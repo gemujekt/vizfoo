@@ -1,0 +1,2 @@
+{ "titel": "Abgebrochene Antwort und Fortsetzung hintereinander eingefügt; die vollständige Fassung ersetzt die abgebrochene",
+  "grafiken": [ { "modul": "balken", "zeilen": 3 }, { "modul": "status", "listen": { "eintraege": 3 } }, { "modul": "linie", "zeilen": 9, "werte": { "8.offen": 410 } } ] }

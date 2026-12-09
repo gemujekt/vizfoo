@@ -1,0 +1,33 @@
+Here you go:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "kpi",
+      "title": "The SOC closes more cases automatically every month",
+      "source": "SOC report September 2026",
+      "fields": {
+        "items": [
+          { "name": "Time to detect", "value": 18, "unit": "min", "change": -6, "comparison": "vs. last month", "trend": [41, 36, 33, 29, 24, 18], "target": 20, "goodWhen": "low" },
+          { "name": "Auto-closed", "value": 91, "unit": "%", "change": 4, "comparison": "vs. last month", "trend": [78, 80, 84, 85, 87, 91], "target": 90, "goodWhen": "high" }
+        ]
+      }
+    },
+    {
+      "module": "status",
+      "title": "Two of four work packages are at risk",
+      "source": "Program office",
+      "fields": {
+        "entries": [
+          { "topic": "Risk framework", "status": "green", "comment": "Policy approved", "owner": "CISO office", "due": "done" },
+          { "topic": "Register of information", "status": "amber", "comment": "Subcontractors missing", "owner": "Outsourcing", "due": "2026-11-30" },
+          { "topic": "Resilience tests", "status": "red", "comment": "No test plan", "owner": "IT operations", "due": "2026-10-31" },
+          { "topic": "Training", "status": "not started", "comment": "Starts in November", "owner": "HR", "due": "2026-12-15" }
+        ]
+      }
+    }
+  ]
+}
+```

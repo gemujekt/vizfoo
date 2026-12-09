@@ -1,0 +1,2 @@
+{ "titel": "Zielerreichung mit goal (Text) und target (Zahl), beide heißen im Modul „Ziel“",
+  "grafiken": [ { "modul": "ziele", "listen": { "ziele": 4 }, "unterfelder": { "ziele.0.text": "Phishing click rate", "ziele.0.ist": 4.1, "ziele.0.ziel": 3, "ziele.0.einheit": "%", "ziele.1.ziel": 95, "ziele.2.text": "Staff trained", "ziele.2.ist": 1840, "ziele.2.ziel": 2000, "ziele.2.einheit": "people", "ziele.3.text": "Tested recovery plans", "ziele.3.ziel": 12 } } ] }

@@ -1,0 +1,23 @@
+Here is a PESTEL view of the external environment for our wealth business. Impact is from -2 (strongly negative) to +2 (strongly positive).
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "PESTEL",
+      "title": "Regulation and demographics shape our market more than technology",
+      "subtitle": "External factors by dimension, impact from -2 to +2, time horizon",
+      "source": "Strategy team, own assessment",
+      "tag": "own assessment",
+      "data": {
+        "Political": [ { "factor": "Pension reform", "impact": 2, "horizon": "2-3 years" } ],
+        "Economic": [ { "factor": "Interest rates stay high", "impact": 1, "horizon": "1 year" }, { "factor": "Weak growth", "impact": -1, "horizon": "1 year" } ],
+        "Social": [ { "factor": "Ageing population", "impact": 2, "horizon": "5+ years" } ],
+        "Technological": [ { "factor": "AI advice", "impact": 1, "horizon": "2-3 years" } ],
+        "Legal": [ { "factor": "Retail investment strategy", "impact": -2, "horizon": "2-3 years" } ]
+      }
+    }
+  ]
+}
+```

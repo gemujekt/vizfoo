@@ -1,0 +1,2 @@
+{ "titel": "Statusliste mit Emoji-Ampeln und dem Thema unter „Maßnahme“",
+  "grafiken": [ { "modul": "status", "listen": { "eintraege": 6 }, "unterfelder": { "eintraege.0.text": "Informationsregister", "eintraege.0.status": "gut", "eintraege.1.status": "warnung", "eintraege.2.text": "Exit-Strategien", "eintraege.2.status": "kritisch", "eintraege.3.status": "gut", "eintraege.5.status": "offen", "eintraege.0.termin": "30.04.2026" } } ] }

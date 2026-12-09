@@ -1,0 +1,7 @@
+{ "titel": "Listenfelder mit anders benannten Unterschlüsseln, Liste als Texte",
+  "grafiken": [
+    { "modul": "ziele", "listen": { "ziele": 4 }, "unterfelder": { "ziele.0.text": "Konten mit Passkey", "ziele.0.ist": 3400, "ziele.0.ziel": 4000, "ziele.3.ist": 210 } },
+    { "modul": "risikomatrix", "felder": { "appetit": 7 }, "listen": { "risiken": 3 }, "unterfelder": { "risiken.0.nr": "R1", "risiken.0.text": "Ransomware im Rechenzentrum", "risiken.0.w": 3, "risiken.0.s": 5, "risiken.0.w2": 2, "risiken.0.s2": 4, "risiken.1.w": 2, "risiken.1.s": 5, "risiken.2.w": 5 } },
+    { "modul": "prinzip", "listen": { "schritte": 3 }, "unterfelder": { "schritte.0.titel": "Website fordert an", "schritte.0.text": "Der Dienst sendet eine zufällige Aufgabe.", "schritte.2.titel": "Nutzer bestätigt" } },
+    { "modul": "ringe", "listen": { "ringe": 3 }, "unterfelder": { "ringe.0.text": "Grundlagen", "ringe.2.text": "Cloud" } }
+  ] }

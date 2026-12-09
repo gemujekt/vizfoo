@@ -1,0 +1,6 @@
+{ "titel": "Feldnamen in anderer Schreibweise (Groß/klein, _ und -, Bezeichnung statt Schlüssel), Werte als Liste",
+  "grafiken": [
+    { "modul": "linie", "felder": { "einheit": "Alarme", "ziel": 300, "zielText": "Zielwert", "schwelle": 600, "schwelleText": "Eskalation", "yTitel": "Fehlalarme je Woche", "punkte": true, "null": false }, "zeilen": 4 },
+    { "modul": "planist", "felder": { "mehrIstGut": false, "summe": true, "dec": 0 }, "zeilen": 2 },
+    { "modul": "verteilung", "felder": { "klassen": 8, "grenze": 30, "grenzeText": "SLA 30 Tage", "mittel": false }, "zeilen": 16, "spalten": ["wert"], "werte": { "0.wert": 25, "15.wert": 31 } }
+  ] }

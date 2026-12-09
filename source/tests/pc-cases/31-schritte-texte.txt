@@ -1,0 +1,19 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "saeulen",
+      "titel": "Die Zahl der gemeldeten Phishing-Mails steigt nach jeder Schulung",
+      "quelle": "Meldestelle 2026",
+      "daten": { "spalten": [{"k":"kategorie","label":"Quartal","typ":"text"},{"k":"meldungen","label":"Meldungen","typ":"zahl"}], "zeilen": [["Q1", 120], ["Q2", 210], ["Q3", 260]] },
+      "schrittplan": "kategorie",
+      "schritte": [
+        "Im ersten Quartal meldeten Mitarbeitende 120 verdächtige Mails.",
+        { "heading": "Nach der Schulung", "caption": "Im zweiten Quartal stieg die Zahl auf 210." },
+        { "Titel": "Weiter steigend", "Bildunterschrift": "Im dritten Quartal waren es 260." }
+      ]
+    }
+  ]
+}
+```

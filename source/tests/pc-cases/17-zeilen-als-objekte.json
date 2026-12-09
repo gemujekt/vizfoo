@@ -1,0 +1,5 @@
+{ "titel": "Zeilen als Objekte (nach Schlüssel und nach Bezeichnung), Spalten als Namen",
+  "grafiken": [
+    { "modul": "sankey", "zeilen": 4, "spalten": ["von", "nach", "wert"], "werte": { "0.wert": 420, "3.von": "SOC", "3.wert": 35 } },
+    { "modul": "treemap", "zeilen": 3, "spalten": ["gruppe", "name", "wert"], "werte": { "0.name": "Cloud", "2.wert": 2210, "2.gruppe": "Sicherheit" } }
+  ] }

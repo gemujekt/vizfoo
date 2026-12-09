@@ -1,0 +1,30 @@
+Sure! Here's a risk heat map for the cloud migration. I rated likelihood and impact on a 1–5 scale.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "Risk heat map",
+      "title": "Two of six migration risks sit above our risk appetite before mitigation",
+      "subtitle": "Likelihood and impact, 1 (low) to 5 (very high), before and after mitigation",
+      "source": "Cloud migration risk workshop, September 2026",
+      "fields": {
+        "risks": [
+          { "id": "R1", "risk": "Data loss during cutover", "likelihood": "High", "impact": "Very high", "likelihood_after": "Low", "impact_after": "High" },
+          { "id": "R2", "risk": "Vendor lock-in", "likelihood": 4, "impact": 3 },
+          { "id": "R3", "risk": "Skills gap in the platform team", "likelihood": "4/5", "impact": "3/5" },
+          { "id": "R4", "risk": "Cost overrun", "probability": "60%", "severity": "medium" },
+          { "id": "R5", "risk": "Regulatory objection", "likelihood": 2, "impact": 5, "after": { "likelihood": 1, "impact": 4 } },
+          { "id": "R6", "risk": "Latency for trading apps", "likelihood": 3, "impact": 4 }
+        ],
+        "risk appetite": 12,
+        "x axis": "Likelihood",
+        "y axis": "Impact"
+      }
+    }
+  ]
+}
+```
+
+Let me know if you want me to add mitigation measures as captions.

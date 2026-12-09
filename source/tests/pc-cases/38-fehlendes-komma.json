@@ -1,0 +1,2 @@
+{ "titel": "Fehlende Kommas zwischen Werten und Objekten",
+  "grafiken": [ { "modul": "status", "quelle": true, "listen": { "eintraege": 3 }, "unterfelder": { "eintraege.1.status": "kritisch" } } ] }

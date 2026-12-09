@@ -1,0 +1,11 @@
+Gerne! Ich habe die Tabelle ausgewertet. Die wichtigste Aussage ist, dass Phishing mit großem Abstand vorne liegt. Hier ist die Grafik im gewünschten Format:
+
+```json
+{"format":"vizfoo","auftrag":"VP-TEST","grafiken":[{"modul":"balken","titel":"Phishing bleibt mit Abstand der häufigste Einstieg in gemeldete Vorfälle","untertitel":"Gemeldete Sicherheitsvorfälle 2026 nach Einstiegsvektor","quelle":"Vorfallregister 2026","kennzeichnung":"","felder":{"hebe":"Phishing"},"daten":{"spalten":[{"k":"kategorie","label":"Einstiegsvektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}],"zeilen":[["Phishing",148],["Gestohlene Zugangsdaten",96],["Ungepatchte Schwachstelle",71],["Fehlkonfiguration Cloud",54],["Dienstleister",38]]},"schrittplan":"einzeln"}]}
+```
+
+**Erläuterung:**
+- Ich habe nur die fünf häufigsten Einstiegsvektoren übernommen.
+- Die Balken sind absteigend sortiert (das macht das Studio automatisch).
+
+Möchten Sie zusätzlich eine Variante mit Vorjahresvergleich?

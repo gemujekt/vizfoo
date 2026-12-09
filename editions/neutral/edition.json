@@ -1,0 +1,54 @@
+{
+  "schema": "vizfoo-edition/1",
+  "id": "neutral",
+  "name": "Vizfoo",
+  "beschreibung": "Vizfoo: interaktive, animierte Grafiken erstellen, mit p&c befüllen und als HTML, Video, PowerPoint, PDF, SVG, PNG und draw.io exportieren.",
+  "ausgabe": "../../dist/vizfoo.html",
+  "logo": "logo.svg",
+  "favicon": "favicon.svg",
+  "oberflaeche": "interface.css",
+  "gestaltungen": "designs.json",
+  "symbole": "symbols/symbols.json",
+  "webschriften": [
+    {
+      "familie": "Inter",
+      "schnitt": 400,
+      "datei": "npm:@fontsource/inter/files/inter-latin-400-normal.woff2"
+    },
+    {
+      "familie": "Inter",
+      "schnitt": 500,
+      "datei": "npm:@fontsource/inter/files/inter-latin-500-normal.woff2"
+    },
+    {
+      "familie": "Inter",
+      "schnitt": 600,
+      "datei": "npm:@fontsource/inter/files/inter-latin-600-normal.woff2"
+    }
+  ],
+  "pdfschriften": {
+    "Inter": {
+      "normal": "kern:assets/Inter-400Regular-subset.ttf",
+      "bold": "kern:assets/Inter-600SemiBold-subset.ttf"
+    },
+    "LiberationSans": {
+      "normal": "kern:assets/LiberationSans-Regular-subset.ttf",
+      "bold": "kern:assets/LiberationSans-Bold-subset.ttf"
+    }
+  },
+  "vorgaben": {
+    "gestaltung": "petrol",
+    "klassifizierung": "intern"
+  },
+  "pruefung": {
+    "abkuerzungen": ""
+  },
+  "texte": {
+    "symbolbibliothek": "Symbolbibliothek",
+    "produktImSatz": "Vizfoo",
+    "hilfeHinweis": "Ausführlich mit Abbildungen: „Vizfoo-Benutzerhandbuch.html“ im selben Ordner; kurz: „Vizfoo-Kurzanleitung.html“. Auf Englisch: „Vizfoo-User-Guide.html“.",
+    "en": {
+      "hilfeHinweis": "In detail with illustrations: “Vizfoo-User-Guide.html” in the same folder; short version: “Vizfoo-Quick-Guide.html”."
+    }
+  }
+}

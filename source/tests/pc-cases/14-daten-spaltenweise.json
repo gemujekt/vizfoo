@@ -1,0 +1,5 @@
+{ "titel": "Daten spaltenweise als Objekt aus Listen",
+  "grafiken": [
+    { "modul": "linie", "zeilen": 6, "reihen": 1, "spalten": ["x"], "werte": { "0.x": "Jan", "5.verfuegbarkeit": 99.97 }, "felder": { "ziel": 99.9 } },
+    { "modul": "planist", "zeilen": 4, "spalten": ["kategorie", "plan", "ist"], "werte": { "3.kategorie": "Awareness", "1.ist": 1395, "0.plan": 1840 } }
+  ] }

@@ -1,0 +1,26 @@
+Hier ist die Beschlussvorlage für den Vorstand:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "beschluss",
+      "titel": "Der Vorstand soll den Umzug in die Private Cloud bis März 2027 beschließen",
+      "quelle": "Projektteam Infrastruktur",
+      "kennzeichnung": "Vorschlag",
+      "felder": {
+        "Anlass": "Der Vertrag für das Rechenzentrum läuft Ende 2027 aus. Eine Verlängerung kostet 20 % mehr.",
+        "Optionen": [
+          { "Option": "A: Verlängern", "Beschreibung": "Bestehenden Vertrag um fünf Jahre verlängern.", "Empfohlen": "nein" },
+          { "Option": "B: Private Cloud", "Beschreibung": "Umzug in die Private Cloud des Konzerns.", "Empfohlen": "ja" },
+          { "Option": "C: Public Cloud", "Beschreibung": "Umzug zu einem Hyperscaler.", "Empfohlen": false }
+        ],
+        "Beschlussvorschlag": "Der Vorstand beschließt Option B und gibt 4,2 Mio. Euro frei.",
+        "Nächste Schritte": ["Vertrag kündigen", "Migrationsplan erstellen", "Betriebsrat informieren"],
+        "Frist": "31.03.2027"
+      }
+    }
+  ]
+}
+```

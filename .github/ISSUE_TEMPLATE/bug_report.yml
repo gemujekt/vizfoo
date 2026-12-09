@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check the existing issues first. Security problems go to the private reporting form, see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Vizfoo version
+      description: The release you downloaded
+      placeholder: "2.6.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Edge, Firefox, Safari, Other]
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: Module or area
+      description: For example "Sankey", "PowerPoint export", "p&c import", "language switch"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the sample project "Climate and energy"
+        2. Select graphic 3
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Screenshots or project file
+      description: A screenshot or a minimal project file (.json) helps a lot. Please remove confidential content first.

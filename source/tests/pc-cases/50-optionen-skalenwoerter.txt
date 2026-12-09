@@ -1,0 +1,25 @@
+Hier ist die Bewertung der drei Optionen für das neue Kernsystem. Ich habe die Einschätzungen aus dem Workshop als Harvey Balls übersetzt (0 = schlecht, 4 = sehr gut).
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Optionen bewerten",
+      "titel": "Die Standardsoftware schneidet bei Kosten und Zeit am besten ab",
+      "untertitel": "Bewertung je Kriterium, 0 bis 4",
+      "quelle": "Bewertungsworkshop Oktober 2026",
+      "kennzeichnung": "Einordnung",
+      "felder": { "Gewichtung": "30;30;20;20", "empfohlen": "Standardsoftware", "Gesamtwert anzeigen": "ja" },
+      "daten": {
+        "spalten": ["Option", "Kosten", "Zeit", "Flexibilität", "Risiko"],
+        "zeilen": [
+          ["Eigenentwicklung", "niedrig", "1", "sehr hoch", "2"],
+          ["Standardsoftware", "hoch", "4", "mittel", "3"],
+          ["Auslagerung", "3", "3", "gering", "1"]
+        ]
+      }
+    }
+  ]
+}
+```

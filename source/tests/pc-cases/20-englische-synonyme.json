@@ -1,0 +1,5 @@
+{ "titel": "Englische Synonyme für Listenfelder und Unterschlüssel (items, entries, name, value, owner, due, green/amber/red)",
+  "grafiken": [
+    { "modul": "kpi", "listen": { "kacheln": 2 }, "unterfelder": { "kacheln.0.titel": "Time to detect", "kacheln.0.wert": 18, "kacheln.0.einheit": "min", "kacheln.0.delta": -6, "kacheln.0.deltaText": "vs. last month", "kacheln.0.verlauf": "41;36;33;29;24;18", "kacheln.0.ziel": 20, "kacheln.0.gut": "niedrig", "kacheln.1.gut": "hoch" } },
+    { "modul": "status", "listen": { "eintraege": 4 }, "unterfelder": { "eintraege.0.text": "Risk framework", "eintraege.0.status": "gut", "eintraege.1.status": "warnung", "eintraege.2.status": "kritisch", "eintraege.3.status": "offen", "eintraege.1.verantwortlich": "Outsourcing", "eintraege.1.termin": "2026-11-30", "eintraege.2.kommentar": "No test plan" } }
+  ] }

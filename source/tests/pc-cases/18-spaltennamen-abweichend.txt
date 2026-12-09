@@ -1,0 +1,31 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "planist",
+      "titel": "Cloud-Sicherheit liegt als einziger Bereich über Budget",
+      "quelle": "Controlling",
+      "daten": [
+        { "Position": "Identität", "Budget": 1840, "Actual": 1712, "Kommentar": "Lizenzen günstiger" },
+        { "Position": "Cloud", "Budget": 1260, "Actual": 1395, "Kommentar": "Zusätzliche Region" },
+        { "Position": "SOC", "Budget": 2210, "Actual": 2104, "Kommentar": "" }
+      ]
+    },
+    {
+      "modul": "hantel",
+      "titel": "In allen Bereichen ist der Abstand zum Ziel kleiner geworden",
+      "quelle": "Reifegradbewertung",
+      "daten": { "spalten": [{"k":"bereich","label":"Bereich","typ":"text"},{"k":"2025","label":"2025","typ":"zahl"},{"k":"2026","label":"2026","typ":"zahl"}],
+                 "zeilen": [["Identität", 2.1, 3.4], ["Netz", 1.8, 2.6], ["Cloud", 2.4, 3.1]] },
+      "felder": { "name1": "2025", "name2": "2026" }
+    },
+    {
+      "modul": "streuung",
+      "titel": "Größere Anwendungen haben mehr offene Schwachstellen",
+      "quelle": "CMDB und Scanner",
+      "daten": [ { "Anwendung": "Portal", "Nutzer": 12000, "Schwachstellen": 41, "Bereich": "Vertrieb" }, { "Anwendung": "Depot", "Nutzer": 800, "Schwachstellen": 12, "Bereich": "Betrieb" }, { "Anwendung": "Handel", "Nutzer": 300, "Schwachstellen": 4, "Bereich": "Betrieb" } ]
+    }
+  ]
+}
+```

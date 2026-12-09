@@ -1,0 +1,23 @@
+Zuerst die Datengrundlage als Übersicht:
+
+| Bereich | Plan | Ist |
+|---|---|---|
+| Identität | 1.840 | 1.712 |
+| Cloud | 1.260 | 1.395 |
+
+Grafik 1:
+
+```json
+{ "grafik": { "modul": "planist", "titel": "Das Sicherheitsbudget bleibt insgesamt unter Plan, die Cloud liegt darüber", "untertitel": "Ausgaben 2026 in Tsd. Euro", "quelle": "Controlling 2026",
+  "daten": { "spalten": [{"k":"kategorie","label":"Bereich","typ":"text"},{"k":"plan","label":"Plan","typ":"zahl"},{"k":"ist","label":"Ist","typ":"zahl"}],
+             "zeilen": [["Identität", 1840, 1712], ["Cloud", 1260, 1395], ["SOC", 2210, 2104]] } } }
+```
+
+Grafik 2:
+
+```json
+{ "modul": "donut", "titel": "Mehr als die Hälfte der Vorfälle beginnt mit Phishing oder gestohlenen Zugangsdaten", "untertitel": "Vorfälle 2026 nach Einstiegsvektor", "quelle": "Vorfallregister 2026",
+  "felder": { "mitteText": "Vorfälle 2026" },
+  "daten": { "spalten": [{"k":"kategorie","label":"Einstiegsvektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}],
+             "zeilen": [["Phishing", 148], ["Zugangsdaten", 96], ["Schwachstelle", 71], ["Sonstige", 104]] } }
+```

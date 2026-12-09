@@ -1,0 +1,16 @@
+Antwort:
+```json
+{
+  "antwort": {
+    "format": "vizfoo",
+    "grafiken": [
+      { "modul": "scqa", "titel": "Ein zweiter Standort sichert den Betrieb der Fondsbuchhaltung", "quelle": "Konzept Ausweichbetrieb",
+        "felder": { "situation": "Die Fondsbuchhaltung läuft in einem Rechenzentrum.", "komplikation": "Ein Ausfall stoppt die Bewertung der Fonds.", "frage": "Wie sichern wir den Betrieb?", "antwort": "Ein zweiter Cloud-Standort übernimmt binnen vier Stunden." } }
+    ]
+  }
+}
+```
+```json
+{ "graphic": { "module": "zusammenfassung", "title": "Drei Entscheidungen sichern die Resilienz bis 2027", "source": "Vorstandsvorlage",
+  "fields": { "punkte": [ { "aussage": "Zweiter Standort", "text": "Ausweichbetrieb in vier Stunden", "kennzahl": "4 h" }, { "aussage": "Tests", "text": "Halbjährlicher Wiederanlauf" }, { "aussage": "Budget", "text": "1,2 Mio. Euro einmalig", "kennzahl": "1,2 Mio. €" } ] } } }
+```

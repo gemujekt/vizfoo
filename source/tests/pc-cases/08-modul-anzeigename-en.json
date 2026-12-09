@@ -1,0 +1,6 @@
+{ "titel": "Englische Modulnamen, labels/values, englische Spalten- und Feldnamen",
+  "grafiken": [
+    { "modul": "balken", "zeilen": 4, "spalten": ["kategorie", "wert"], "werte": { "0.kategorie": "Phishing", "3.wert": 54 } },
+    { "modul": "wasserfall", "zeilen": 4, "spalten": ["position", "wert", "art"], "werte": { "0.art": "start", "1.art": "delta", "3.art": "ende", "2.wert": -3.1 }, "felder": { "einheit": "EUR m" } },
+    { "modul": "kpi", "listen": { "kacheln": 2 }, "unterfelder": { "kacheln.0.titel": "Time to detect", "kacheln.0.wert": 16, "kacheln.0.ziel": 20, "kacheln.0.gut": "niedrig", "kacheln.1.einheit": "%" } }
+  ] }

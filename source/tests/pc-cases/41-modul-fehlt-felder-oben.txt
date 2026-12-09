@@ -1,0 +1,24 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "titel": "Das SOC erkennt Angriffe schneller als je zuvor",
+      "quelle": "SOC-Bericht",
+      "felder": { "kacheln": [ { "titel": "Erkennung", "wert": 16, "einheit": "min" }, { "titel": "Automatisch geschlossen", "wert": 92, "einheit": "%" } ] }
+    },
+    {
+      "modul": "status",
+      "titel": "Zwei Handlungsfelder liegen im Plan, eines ist gefährdet",
+      "quelle": "Programmbüro",
+      "eintraege": [ { "text": "Identität", "status": "gut" }, { "text": "Netz", "status": "warnung" }, { "text": "Cloud", "status": "gut" } ]
+    },
+    {
+      "modul": "saeule",
+      "titel": "Die Meldungen steigen seit dem Frühjahr",
+      "quelle": "Meldestelle",
+      "werte": { "spalten": [{"k":"kategorie","label":"Quartal","typ":"text"},{"k":"meldungen","label":"Meldungen","typ":"zahl"}], "zeilen": [["Q1",12],["Q2",19],["Q3",27]] }
+    }
+  ]
+}
+```

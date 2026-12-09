@@ -1,0 +1,6 @@
+{ "titel": "Zahlen als Text im englischen Format (1,234.5; 12.5%; $3.2M), Spalten als Liste von Namen",
+  "grafiken": [
+    { "modul": "balken", "zeilen": 5, "spalten": ["kategorie", "wert"], "werte": { "0.wert": 1234.5, "1.wert": 1102, "2.wert": 1050, "3.wert": 812.75, "4.kategorie": "Admin" } },
+    { "modul": "saeulen", "zeilen": 3, "reihen": 1, "werte": { "0.kategorie": "Q1", "0.share": 18.2, "2.share": 12.5 }, "felder": { "einheit": "%" } },
+    { "modul": "kpi", "listen": { "kacheln": 2 }, "unterfelder": { "kacheln.0.wert": 3.2, "kacheln.0.ziel": 4, "kacheln.1.wert": 76.5, "kacheln.1.titel": "Utilization" } }
+  ] }

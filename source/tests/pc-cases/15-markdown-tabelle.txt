@@ -1,0 +1,14 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "planist",
+      "titel": "Das Sicherheitsbudget bleibt insgesamt 4 % unter Plan",
+      "untertitel": "Ausgaben Informationssicherheit 2026 in Tsd. Euro",
+      "quelle": "Controlling, Stand Oktober",
+      "daten": "| Bereich | Plan | Ist |\n|---|---:|---:|\n| Identität und Zugriff | 1.840 | 1.712 |\n| Cloud-Sicherheit | 1.260 | 1.395 |\n| SOC und Erkennung | 2.210 | 2.104 |\n| Awareness | 420 | 371 |"
+    }
+  ]
+}
+```

@@ -1,0 +1,2 @@
+{ "titel": "Englische freie Szene mit Elementen auf oberster Ebene, ohne Modulangabe",
+  "grafiken": [ { "modul": "szene", "szene": { "elemente": 5, "schritte": 3, "layout": "graph", "typen": { "task": "knoten", "e1": "kante" }, "symbole": { "task": "mensch", "policy": "pruefung", "token": "geheimnis" }, "zeige": { "2": ["e2", "token"] } } } ] }

@@ -1,0 +1,2 @@
+{ "titel": "Deutsch und Englisch gemischt, Daten als Liste von Objekten, Schritte als Texte",
+  "grafiken": [ { "modul": "balken", "untertitel": true, "quelle": true, "felder": { "einheit": "%", "dec": 1 }, "spalten": ["kategorie", "wert"], "zeilen": 5, "werte": { "0.kategorie": "Handel", "4.wert": 81.3 }, "schritte": 2 } ] }

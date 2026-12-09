@@ -1,0 +1,5 @@
+{ "titel": "Daten als CSV-Text (Semikolon mit Dezimalkomma, Komma mit Dezimalpunkt)",
+  "grafiken": [
+    { "modul": "saeulen", "zeilen": 4, "reihen": 2, "spalten": ["kategorie"], "werte": { "0.kategorie": "Q1", "2.vorfaelle": 131, "0.davon_kritisch": 8.5, "2.davon_kritisch": 14.25 } },
+    { "modul": "balken", "zeilen": 3, "spalten": ["kategorie", "wert"], "werte": { "0.wert": 97.5, "2.kategorie": "Depot" } }
+  ] }

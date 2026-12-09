@@ -1,0 +1,22 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "balken",
+      "title": "Drei von fünf Bereichen erreichen die Patchquote von 95 %",
+      "untertitel": "Patchquote kritischer Systeme je Bereich, September 2026",
+      "source": "Patchmanagement, Auswertung September",
+      "felder": { "einheit": "%", "decimals": 1 },
+      "data": [
+        { "Bereich": "Handel", "Quote": 97.5 },
+        { "Bereich": "Fonds", "Quote": 96.1 },
+        { "Bereich": "Depot", "Quote": 95.4 },
+        { "Bereich": "Vertrieb", "Quote": 88.0 },
+        { "Bereich": "Verwaltung", "Quote": 81.3 }
+      ],
+      "steps": ["Alle Bereiche im Überblick", "Zwei Bereiche verfehlen das Ziel"]
+    }
+  ]
+}
+```

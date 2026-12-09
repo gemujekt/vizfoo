@@ -1,0 +1,3 @@
+{ "titel": "Überlanger Titel (über 200 Zeichen), Quelle fehlt",
+  "grafiken": [ { "modul": "balken", "titel": "kaum eine Rolle spielen", "zeilen": 4 } ],
+  "befunde": ["Titel", "Quelle"] }

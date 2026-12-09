@@ -1,0 +1,20 @@
+```json
+{
+  // Grafik für den Lenkungskreis
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "ziele",
+      "titel": "Zwei von drei Zielen sind zu mehr als 80 % erreicht",
+      "quelle": "Programmbericht", /* Stand September */
+      "felder": {
+        "ziele": [
+          { "text": "Passkeys", "ist": 3400, "ziel": 4000, },
+          { "text": "EDR", "ist": 1180, "ziel": 1200, },
+          { "text": "Wiederanläufe", "ist": 4, "ziel": 12, },
+        ],
+      },
+    },
+  ],
+}
+```

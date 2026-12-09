@@ -1,0 +1,2 @@
+{ "titel": "Beschlusspunkte: „Zur Kenntnisnahme“ ist die Option Kenntnisnahme",
+  "grafiken": [ { "modul": "beschlusspunkte", "listen": { "punkte": 3 }, "felder": { "einheit": "Mio. €" }, "unterfelder": { "punkte.0.art": "beschluss", "punkte.1.art": "auftrag", "punkte.2.art": "kenntnis", "punkte.0.betrag": 4.2 } } ] }

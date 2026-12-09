@@ -1,0 +1,2 @@
+{ "titel": "Kacheln auf oberster Ebene, Veränderung in Prozentpunkten, Dauer als Uhrzeit",
+  "grafiken": [ { "modul": "kpi", "schritte": 3, "listen": { "kacheln": 3 }, "unterfelder": { "kacheln.0.wert": 41, "kacheln.0.delta": 3, "kacheln.1.wert": 78.5, "kacheln.1.einheit": "%", "kacheln.1.delta": 2.1, "kacheln.2.gut": "niedrig" } } ] }

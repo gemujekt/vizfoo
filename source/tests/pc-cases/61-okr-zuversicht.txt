@@ -1,0 +1,20 @@
+Hier sind die OKR für das vierte Quartal:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "OKR",
+      "titel": "Zwei von drei Schlüsselergebnissen liegen im Zielkorridor",
+      "quelle": "OKR-Review Q4 2026",
+      "felder": { "Leitziel": "Digitaler Service als erste Wahl", "Zeitraum": "Q4 2026" },
+      "daten": [
+        { "Objective": "Mehr digitale Abschlüsse", "Key Result": "Anteil digitaler Abschlüsse", "Start": "38 %", "Ist": "51 %", "Ziel": "60 %", "Confidence": "70%", "Owner": "Vertrieb" },
+        { "Objective": "Mehr digitale Abschlüsse", "Key Result": "Abbruchquote im Antrag", "Start": "42 %", "Ist": "30 %", "Ziel": "25 %", "Confidence": "0,8", "Owner": "Produkt" },
+        { "Objective": "Schnellerer Service", "Key Result": "Antwortzeit Chat (Min.)", "Start": "12", "Ist": "9,5", "Ziel": "5", "Confidence": "niedrig", "Owner": "Service" }
+      ]
+    }
+  ]
+}
+```

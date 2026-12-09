@@ -1,0 +1,28 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "sankey",
+      "titel": "Zwei Drittel der Meldungen landen beim SOC",
+      "untertitel": "Weg der Meldungen im Oktober",
+      "quelle": "Ticketsystem",
+      "daten": {
+        "spalten": [{"k":"von","label":"Von","typ":"text"},{"k":"nach","label":"Nach","typ":"text"},{"k":"wert","label":"Anzahl","typ":"zahl"}],
+        "zeilen": [
+          { "von": "Mitarbeitende", "nach": "Servicedesk", "wert": 420 },
+          { "von": "Servicedesk", "nach": "SOC", "wert": 280 },
+          { "von": "Servicedesk", "nach": "Gelöst", "wert": 140 },
+          { "Von": "SOC", "Nach": "Vorfall", "Anzahl": 35 }
+        ]
+      }
+    },
+    {
+      "modul": "treemap",
+      "titel": "Die Cloud-Plattform bindet den größten Teil des Budgets",
+      "quelle": "Controlling",
+      "daten": { "spalten": ["Gruppe", "Element", "Wert"], "zeilen": [ { "Gruppe": "Plattform", "Element": "Cloud", "Wert": 4200 }, { "Gruppe": "Plattform", "Element": "Rechenzentrum", "Wert": 1800 }, { "Gruppe": "Sicherheit", "Element": "SOC", "Wert": 2210 } ] }
+    }
+  ]
+}
+```

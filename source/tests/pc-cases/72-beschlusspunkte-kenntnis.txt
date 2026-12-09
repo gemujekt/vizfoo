@@ -1,0 +1,24 @@
+Hier die Beschlusspunkte für die Vorstandssitzung:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Beschlusspunkte",
+      "titel": "Der Vorstand beschließt zwei Punkte und nimmt einen zur Kenntnis",
+      "quelle": "Vorstandsvorlage 12/2026",
+      "kennzeichnung": "Vorschlag",
+      "felder": {
+        "Einleitung": "Der Vorstand möge beschließen:",
+        "Punkte": [
+          { "Typ": "Beschluss", "Text": "Freigabe des Budgets für die Private Cloud", "Betrag": "4,2 Mio. €", "Verantwortlich": "CIO", "Frist": "31.01.2027" },
+          { "Typ": "Auftrag", "Text": "Migrationsplan bis Ende Februar vorlegen", "Verantwortlich": "IT-Betrieb", "Frist": "28.02.2027" },
+          { "Typ": "Zur Kenntnisnahme", "Text": "Risikobericht Q3", "Verantwortlich": "CRO" }
+        ],
+        "Einheit": "Mio. €"
+      }
+    }
+  ]
+}
+```

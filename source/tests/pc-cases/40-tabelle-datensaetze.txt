@@ -1,0 +1,19 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "tabelle",
+      "titel": "Zwei kritische Dienstleister haben noch keine getestete Ausstiegsstrategie",
+      "untertitel": "Kritische IKT-Dienstleister nach Vertragsvolumen",
+      "quelle": "Informationsregister 2026",
+      "felder": { "balken": "Volumen in Tsd. Euro", "statusSpalte": "Ausstieg getestet", "sortieren": "volumen" },
+      "daten": [
+        { "Dienstleister": "Cloud-Anbieter", "Funktion": "Plattform", "Volumen in Tsd. Euro": "4.200", "Standort": "EU", "Ausstieg getestet": "gefährdet" },
+        { "Dienstleister": "Depotbank-Software", "Funktion": "Kernsystem", "Volumen in Tsd. Euro": "3.100", "Standort": "DE", "Ausstieg getestet": "kritisch" },
+        { "Dienstleister": "Zahlungsdienst", "Funktion": "Zahlungen", "Volumen in Tsd. Euro": "1.250", "Standort": "DE", "Ausstieg getestet": "im Plan" }
+      ]
+    }
+  ]
+}
+```

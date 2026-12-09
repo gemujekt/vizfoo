@@ -1,0 +1,28 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "linie",
+      "titel": "Die Zahl der Fehlalarme sinkt seit Einführung der neuen Regeln",
+      "quelle": "SIEM-Auswertung",
+      "felder": { "Einheit": "Alarme", "ZIEL": 300, "ziel_text": "Zielwert", "Schwelle": 600, "schwelle-text": "Eskalation", "y_titel": "Fehlalarme je Woche", "Punkte": "ja", "Null": "nein" },
+      "daten": { "spalten": [{"k":"x","label":"Woche","typ":"text"},{"k":"alarme","label":"Fehlalarme","typ":"zahl"}], "zeilen": [["KW 30", 720], ["KW 31", 650], ["KW 32", 480], ["KW 33", 350]] }
+    },
+    {
+      "modul": "planist",
+      "titel": "Die Ausgaben liegen in Summe im Plan",
+      "quelle": "Controlling",
+      "felder": { "mehr_ist_gut": "false", "Summe": "true", "nachkommastellen": 0 },
+      "daten": { "spalten": [{"k":"kategorie","label":"Position","typ":"text"},{"k":"plan","label":"Plan","typ":"zahl"},{"k":"ist","label":"Ist","typ":"zahl"}], "zeilen": [["A", 10, 9], ["B", 12, 13]] }
+    },
+    {
+      "modul": "verteilung",
+      "titel": "Jede fünfte kritische Schwachstelle bleibt länger als 30 Tage offen",
+      "quelle": "Schwachstellenmanagement",
+      "felder": { "anzahlKlassen": 8, "Grenze": 30, "Grenzetext": "SLA 30 Tage", "Mittelwert": false },
+      "daten": { "werte": [25, 38, 31, 10, 9, 13, 43, 8, 21, 19, 19, 35, 8, 14, 12, 31] }
+    }
+  ]
+}
+```

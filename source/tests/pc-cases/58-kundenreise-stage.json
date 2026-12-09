@@ -1,0 +1,2 @@
+{ "titel": "Kundenreise mit „stage“ als Phasenname und „emotion“ als Erleben",
+  "grafiken": [ { "modul": "kundenreise", "listen": { "phasen": 4 }, "felder": { "person": "First-time investor, 28" }, "unterfelder": { "phasen.0.name": "Discover", "phasen.2.name": "Verify identity", "phasen.0.erleben": 1, "phasen.2.erleben": -2, "phasen.3.erleben": 2 } } ] }

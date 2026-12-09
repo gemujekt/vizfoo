@@ -1,0 +1,22 @@
+Die Daten liegen als CSV vor, ich habe sie direkt eingebettet:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "saeulen",
+      "titel": "Im dritten Quartal gab es die meisten kritischen Vorfälle",
+      "untertitel": "Vorfälle je Quartal nach Schwere",
+      "quelle": "Vorfallregister 2026",
+      "daten": "Quartal;Vorfälle;Davon kritisch\nQ1;112;8,5\nQ2;98;6\nQ3;131;14,25\nQ4;104;9"
+    },
+    {
+      "modul": "balken",
+      "titel": "Handel und Fonds haben die höchste Quote",
+      "quelle": "Auswertung",
+      "daten": { "csv": "Bereich,Quote\nHandel,97.5\nFonds,96.1\nDepot,95.4" }
+    }
+  ]
+}
+```

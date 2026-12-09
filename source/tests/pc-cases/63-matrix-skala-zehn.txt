@@ -1,0 +1,46 @@
+Hier die Priorisierung als 2x2-Matrix und das Zielbild der Organisation.
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "2x2-Matrix",
+      "titel": "Vier Initiativen bringen hohen Nutzen bei geringem Aufwand",
+      "untertitel": "Initiativen nach Aufwand und Nutzen, Skala 1 bis 10",
+      "quelle": "Priorisierungsworkshop",
+      "kennzeichnung": "einordnung",
+      "felder": {
+        "x-Achse": "Aufwand", "x niedrig": "gering", "x hoch": "hoch",
+        "y-Achse": "Nutzen", "y niedrig": "gering", "y hoch": "hoch",
+        "Quadranten": [
+          { "Titel": "Quick Wins", "Text": "Sofort umsetzen" },
+          { "Titel": "Großprojekte", "Text": "Planen" },
+          { "Titel": "Lückenfüller", "Text": "Nebenbei" },
+          { "Titel": "Zeitfresser", "Text": "Streichen" }
+        ]
+      },
+      "daten": [
+        { "Initiative": "Self-Service-Portal", "Aufwand": "3,5", "Nutzen": "8", "Cluster": "Digital" },
+        { "Initiative": "KI-Postkorb", "Aufwand": 2, "Nutzen": 7.5, "Cluster": "Digital" },
+        { "Initiative": "Neues CRM", "Aufwand": 9, "Nutzen": 8, "Cluster": "Plattform" },
+        { "Initiative": "Formular-Redesign", "Aufwand": 2, "Nutzen": 3, "Cluster": "Service" }
+      ]
+    },
+    {
+      "modul": "Organigramm",
+      "titel": "Die neue IT-Organisation bündelt Betrieb und Sicherheit unter dem CIO",
+      "quelle": "Zielbild Organisation 2027",
+      "felder": {
+        "Einheiten": [
+          { "ID": "cio", "Name": "CIO", "Beschreibung": "Bereichsleitung IT" },
+          { "ID": "betrieb", "Name": "IT-Betrieb", "Parent": "cio" },
+          { "ID": "sec", "Name": "Informationssicherheit", "Parent": "cio", "Art": "Fokus" },
+          { "ID": "dev", "Name": "Entwicklung", "Parent": "cio" },
+          { "ID": "soc", "Name": "SOC", "Parent": "sec", "Art": "extern" }
+        ]
+      }
+    }
+  ]
+}
+```

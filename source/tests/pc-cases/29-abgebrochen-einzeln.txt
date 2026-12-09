@@ -1,0 +1,4 @@
+Hier ist die Grafik:
+
+```json
+{"format":"vizfoo","grafiken":[{"modul":"kpi","titel":"Das SOC erkennt Angriffe schneller als je zuvor","untertitel":"Kennzahlen Oktober 2026","quelle":"SOC-Bericht","felder":{"kacheln":[{"titel":"Zeit bis zur Erkennung","wert":16,"einheit":"min","ziel":20,"gut":"niedrig"},{"titel":"Automatisch geschlossen","wert":92,"einheit":"%","ziel":90,"gut":"hoch"},{"titel":"Offene kritische Fälle","wert":2,"ein

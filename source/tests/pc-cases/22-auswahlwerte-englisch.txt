@@ -1,0 +1,19 @@
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    { "module": "programmstatus", "title": "Two of three projects are critical because of missing staff", "source": "Program office October",
+      "fields": { "projekte": [
+        { "name": "Passkeys", "gesamt": "green", "zeit": "on track", "budget": "Green", "qualitaet": "GREEN", "risiko": "amber", "fortschritt": "72%", "soll": 70, "trend": "stable" },
+        { "name": "Privileged access", "gesamt": "red", "zeit": "critical", "budget": "at risk", "qualitaet": "green", "risiko": "red", "fortschritt": 38, "soll": 60, "trend": "worse" },
+        { "name": "SIEM migration", "gesamt": "rot", "zeit": "gelb", "budget": "grün", "qualitaet": "yellow", "risiko": "open", "fortschritt": 55, "soll": 62, "trend": "improving" }
+      ] } },
+    { "module": "ticker", "title": "One incident in progress, two external warnings", "source": "SOC",
+      "fields": { "ereignisse": [ { "zeit": "06:40", "text": "Critical VPN flaw published", "schwere": "high" }, { "zeit": "07:05", "text": "Two gateways affected", "schwere": "medium" }, { "zeit": "08:40", "text": "First gateway patched", "schwere": "low" }, { "zeit": "09:10", "text": "Phishing wave reported", "schwere": "critical" } ] } },
+    { "module": "issuetree", "title": "Detection time drops mainly through better data", "source": "SOC diagnosis",
+      "fields": { "knoten": [ { "id": "L", "text": "How do we halve time to detect?" }, { "id": "A", "text": "Do we see the attacks?", "eltern": "L" }, { "id": "A1", "text": "A third of cloud logs is missing", "eltern": "A", "status": "confirmed" }, { "id": "A2", "text": "More staff would help", "eltern": "A", "status": "rejected" }, { "id": "A3", "text": "Rules are too noisy", "eltern": "A", "status": "pending" } ] } },
+    { "module": "roadmap", "title": "Zero trust rollout completes in Q4 2027", "source": "Program plan",
+      "fields": { "zeitraum": ["Q1", "Q2", "Q3", "Q4"], "pakete": [ { "strang": "Identity", "text": "Passkeys", "von": 1, "bis": 2, "status": "done" }, { "strang": "Identity", "text": "Privileged access", "von": 2, "bis": 4, "status": "delayed" }, { "strang": "Network", "text": "Segmentation", "von": 3, "bis": 5, "status": "planned" } ] } }
+  ]
+}
+```

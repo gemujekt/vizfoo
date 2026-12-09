@@ -1,0 +1,13 @@
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    { "module": "balken", "title": "Cloud costs exceed 1,000 thousand euros in three units", "subtitle": "Cloud costs 2026 by unit, EUR thousand", "source": "Controlling 2026",
+      "data": { "columns": ["Unit", "Cost"], "rows": [["Trading", "1,234.5"], ["Funds", "1,102.0"], ["Custody", "1,050"], ["Sales", "812.75"], ["Admin", "96.4"]] } },
+    { "module": "saeulen", "title": "The share of critical findings falls to 12.5%", "source": "Audit reports 2026",
+      "data": { "categories": ["Q1", "Q2", "Q3"], "series": [ { "name": "Share", "values": ["18.2%", "15.0%", "12.5%"] } ] } },
+    { "module": "kpi", "title": "Three quarters of the budget have been used", "source": "Controlling",
+      "fields": { "tiles": [ { "title": "Budget", "value": "$3.2M", "target": "4.0" }, { "title": "Utilization", "value": "76.5%", "unit": "%" } ] } }
+  ]
+}
+```

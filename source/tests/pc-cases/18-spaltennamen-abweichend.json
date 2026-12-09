@@ -1,0 +1,6 @@
+{ "titel": "Spaltennamen weichen von den Pflichtspalten ab (Budget/Actual, eigene Schlüssel, Zuordnung nach Typ)",
+  "grafiken": [
+    { "modul": "planist", "zeilen": 3, "spalten": ["kategorie", "plan", "ist", "kommentar"], "werte": { "0.plan": 1840, "1.ist": 1395, "1.kommentar": "Zusätzliche Region" } },
+    { "modul": "hantel", "zeilen": 3, "spalten": ["name", "wert1", "wert2"], "werte": { "0.wert1": 2.1, "2.wert2": 3.1, "1.name": "Netz" } },
+    { "modul": "streuung", "zeilen": 3, "spalten": ["name", "x", "y", "gruppe"], "werte": { "0.x": 12000, "0.y": 41, "1.gruppe": "Betrieb" } }
+  ] }

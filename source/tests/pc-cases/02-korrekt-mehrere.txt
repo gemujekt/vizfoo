@@ -1,0 +1,52 @@
+Hier sind die drei Bausteine für das Lagebild Oktober.
+
+```json
+{
+  "format": "vizfoo",
+  "schema": "vizfoo/1",
+  "auftrag": "VP-TEST",
+  "grafiken": [
+    {
+      "modul": "kpi",
+      "titel": "Das SOC erkennt Angriffe im Oktober so schnell wie nie zuvor",
+      "untertitel": "Kennzahlen Erkennung und Reaktion, Oktober 2026",
+      "quelle": "SOC-Monatsbericht Oktober 2026",
+      "felder": {
+        "kacheln": [
+          { "titel": "Zeit bis zur Erkennung", "wert": 16, "einheit": "min", "deltaText": "ggü. Vormonat", "verlauf": "41;36;33;29;24;18;16", "ziel": 20, "gut": "niedrig" },
+          { "titel": "Automatisch geschlossen", "wert": 92, "einheit": "%", "deltaText": "ggü. Vormonat", "verlauf": "78;80;84;85;87;91;92", "ziel": 90, "gut": "hoch" },
+          { "titel": "Offene kritische Fälle", "wert": 2, "einheit": "", "deltaText": "ggü. Vormonat", "verlauf": "6;4;5;2;2;3;2", "ziel": 0, "gut": "niedrig" }
+        ]
+      }
+    },
+    {
+      "modul": "status",
+      "titel": "Eines von vier Handlungsfeldern ist kritisch, weil der Testplan fehlt",
+      "untertitel": "Status der Handlungsfelder, Stand Oktober 2026",
+      "quelle": "Programmbüro, Statusbericht Oktober",
+      "felder": {
+        "eintraege": [
+          { "text": "Risikomanagement", "status": "gut", "kommentar": "Richtlinie verabschiedet", "verantwortlich": "ISB", "termin": "erledigt" },
+          { "text": "Informationsregister", "status": "warnung", "kommentar": "Unterauftragnehmer fehlen", "verantwortlich": "Auslagerung", "termin": "30.11.2026" },
+          { "text": "Resilienztests", "status": "kritisch", "kommentar": "Testplan fehlt", "verantwortlich": "IT-Betrieb", "termin": "31.10.2026" },
+          { "text": "Schulungen", "status": "offen", "kommentar": "Start im November", "verantwortlich": "Personal", "termin": "15.12.2026" }
+        ]
+      },
+      "schritte": [{ "titel": "Überblick", "text": "Drei Felder laufen nach Plan oder sind noch nicht gestartet." }]
+    },
+    {
+      "modul": "linie",
+      "titel": "Die Zeit bis zur Eindämmung liegt seit Juli unter dem Zielwert",
+      "untertitel": "Mittlere Zeit bis zur Eindämmung in Stunden, 2026",
+      "quelle": "SOC-Kennzahlen 2026",
+      "felder": { "ziel": 8, "zielText": "Ziel 8 Stunden", "einheit": "h", "punkte": true },
+      "daten": {
+        "spalten": [{ "k": "x", "label": "Monat", "typ": "text" }, { "k": "mttc", "label": "MTTC", "typ": "zahl" }],
+        "zeilen": [["Mai", 10.2], ["Jun", 9.1], ["Jul", 7.8], ["Aug", 7.2], ["Sep", 6.9], ["Okt", 6.5]]
+      }
+    }
+  ]
+}
+```
+
+Hinweis: Die Werte stammen aus dem Monatsbericht.

@@ -1,0 +1,5 @@
+{ "titel": "Symbole als englische Wörter, Anzeigenamen und Satzschlüssel; Auswahlwerte englisch; Kanten mit from/to",
+  "grafiken": [
+    { "modul": "prinzip", "listen": { "schritte": 5 }, "unterfelder": { "schritte.0.symbol": "akteur", "schritte.1.symbol": "gesperrt", "schritte.2.symbol": "mensch", "schritte.3.symbol": "vorfall", "schritte.4.symbol": "schutz" } },
+    { "modul": "c4", "listen": { "knoten": 6, "kanten": 4 }, "unterfelder": { "knoten.0.symbol": "mensch", "knoten.1.symbol": "code", "knoten.2.art": "fokus", "knoten.2.symbol": "schnittstelle", "knoten.3.art": "datenspeicher", "knoten.3.symbol": "daten", "knoten.4.art": "extern", "knoten.4.symbol": "identitaet", "knoten.5.symbol": "lucide:cloud", "kanten.2.von": "api", "kanten.2.nach": "db", "kanten.3.nach": "idp", "kanten.3.text": "OIDC" }, "felder": { "richtung": "RIGHT" } }
+  ] }

@@ -1,0 +1,3 @@
+{ "titel": "Kurze englische Antwort mit Tausenderkomma („1,250“) und Aufzählung „Q1, 12 sites“",
+  "grafiken": [ { "modul": "balken", "zeilen": 3, "werte": { "0.wert": 1250, "1.wert": 1100, "2.wert": 640 } } ],
+  "befunde": ["mehrdeutig"] }

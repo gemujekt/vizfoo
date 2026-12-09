@@ -1,0 +1,6 @@
+{ "titel": "Zahlen als Text im deutschen Format (1.234,5; 12,5 %; € 3,2 Mio.)",
+  "grafiken": [
+    { "modul": "balken", "zeilen": 5, "werte": { "0.wert": 1234.5, "1.wert": 1102, "2.wert": 1050, "3.wert": 812.75, "4.wert": 96.4 } },
+    { "modul": "saeulen", "zeilen": 3, "reihen": 1, "werte": { "0.anteil": 18.2, "2.anteil": 12.5 }, "felder": { "einheit": "%" } },
+    { "modul": "kpi", "listen": { "kacheln": 2 }, "unterfelder": { "kacheln.0.wert": 3.2, "kacheln.0.ziel": 4, "kacheln.1.wert": 76.5 } }
+  ] }

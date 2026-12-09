@@ -1,0 +1,19 @@
+```javascript
+{
+  format: "vizfoo",
+  grafiken: [
+    {
+      modul: "ziele",
+      titel: "Zwei von drei Zielen sind fast erreicht",
+      quelle: "Programmbericht",
+      felder: {
+        ziele: [
+          { text: "Passkeys", ist: 3400, ziel: 4000 },
+          { text: "EDR", ist: 1180, ziel: 1200 },
+          { text: "Wiederanläufe", ist: 4, ziel: 12 }
+        ]
+      }
+    }
+  ]
+}
+```

@@ -1,0 +1,15 @@
+Sure, here are the charts:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    { "module": "Bar chart", "title": "Phishing remains by far the most common entry point for incidents", "source": "Incident register 2026",
+      "data": { "labels": ["Phishing", "Stolen credentials", "Unpatched vulnerability", "Cloud misconfiguration"], "values": [148, 96, 71, 54] } },
+    { "module": "Waterfall chart", "title": "Three measures cut residual risk by 9.4 million euros", "source": "FAIR risk analysis 2026", "fields": { "unit": "EUR m" },
+      "data": [ { "position": "Gross risk", "value": 18.6, "type": "start" }, { "position": "Passkeys", "value": -4.2, "type": "change" }, { "position": "Segmentation", "value": -3.1, "type": "change" }, { "position": "Residual risk", "value": 0, "type": "total" } ] },
+    { "module": "KPI tiles", "title": "The SOC detects attacks faster than ever", "source": "SOC report October",
+      "fields": { "tiles": [ { "title": "Time to detect", "value": 16, "unit": "min", "target": 20, "goodIs": "low" }, { "title": "Auto-closed", "value": 92, "unit": "%", "target": 90, "goodIs": "high" } ] } }
+  ]
+}
+```
