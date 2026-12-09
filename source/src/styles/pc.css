@@ -1,0 +1,47 @@
+/* Vizfoo · KI-Brücke p&c: Dialog mit Aufträgen, Übernahme der Antwort und Einrichtung (nach app.css geladen) */
+.cp .cp-inhalt { padding-top: 14px; }
+.cp .cp-zwei { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; }
+.cp .cp-liste h3 { margin: 4px 0 6px; font-size: 13px; color: var(--leit); }
+.cp .cp-liste .option { width: 100%; margin-bottom: 6px; padding: 8px 10px; }
+.cp .cp-text { min-height: 220px; }
+.cp .cp-eingabe { min-height: 200px; }
+.cp .cp-eingabe.cp-ziehen { border-color: var(--leit); background: var(--leit-100); }
+.cp .cp-knoepfe { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; }
+.cp .cp-danach { font-size: 12px; color: var(--g700); flex: 1 1 240px; }
+.cp .cp-sprache { color: var(--leit); }
+.cp .cp-fuss { margin-top: 12px; }
+.cp .cp-laedt { font-size: 12.5px; color: var(--g700); padding: 8px 0; }
+/* Ergebnis */
+.cp .cp-allg { margin-bottom: 10px; border: 1px solid var(--g300); border-radius: var(--r); }
+.cp .cp-allg .bericht-zeile:last-child { border-bottom: 0; }
+.cp .cp-kopfzeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 8px; }
+.cp .cp-kopfzeile h3 { font-size: 13px; color: var(--leit); margin: 0; flex: 1 1 auto; }
+.cp .cp-gewaehlt { font-size: 12px; color: var(--g700); }
+.cp .cp-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.cp .cp-karte { margin: 0; display: flex; flex-direction: column; gap: 6px; transition: opacity .15s; }
+.cp .cp-karte.aus { opacity: .55; }
+.cp .cp-karte.aus .cp-vorschau { filter: grayscale(1); }
+.cp .cp-wahl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.cp .cp-wahl input { width: 16px; height: 16px; margin: 0; accent-color: var(--leit); }
+.cp .cp-vorschau { border: 1px solid var(--g200); border-radius: 4px; overflow: hidden; background: var(--weiss); width: 100%; }
+.cp .cp-vorschau svg { display: block; width: 100%; height: 100%; }
+.cp .cp-zahl { font-size: 11.5px; color: var(--g700); white-space: nowrap; }
+.cp .cp-titel { font-size: 13px; line-height: 1.35; }
+.cp .cp-titel.leer { color: var(--g700); font-style: italic; }
+.cp .cp-zuordnung { font-size: 12px; color: var(--g700); line-height: 1.4; }
+.cp .cp-karte details summary { cursor: pointer; font-size: 12px; color: var(--leit); }
+.cp .cp-karte details .bericht-zeile { padding: 5px 2px; }
+.cp .cp-abgelehnt .bericht-zeile { padding: 5px 2px; }
+.cp .cp-leiste { position: sticky; bottom: -16px; background: var(--weiss); padding: 10px 0; margin: 12px 0 0; border-top: 1px solid var(--g200); }
+.cp .cp-luecke { flex: 1 1 auto; }
+/* Fehler */
+.cp .cp-fehler p { margin: 2px 0 8px; }
+.cp .cp-stelle-kopf { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.cp .cp-stelle { margin: 0 0 10px; padding: 8px 10px; background: var(--g100); border: 1px solid var(--g300); border-radius: var(--r); font-size: 12px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; }
+.cp .cp-fehler .cp-knoepfe { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .cp .cp-zwei { grid-template-columns: 1fr; }
+  .cp .cp-karten { grid-template-columns: 1fr; }
+}
+.cp .cp-sprachwahl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.cp .cp-sprachwahl span { flex: 1 1 320px; }

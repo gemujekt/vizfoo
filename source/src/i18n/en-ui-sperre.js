@@ -1,0 +1,31 @@
+/* Vizfoo · Englisch für die freizuhaltenden Flächen (28b-sperre.js, Designmenü, Prüfregel) */
+'use strict';
+GS.I18N.add('en', {
+  'Ecke {e} {b} × {h}': 'corner {e} {b} × {h}',
+  'ohne {l}': 'without {l}',
+  'Randstreifen': 'Edge strips',
+  'Rechtecke in den Ecken': 'Rectangles in the corners',
+  'Etwa für ein Logo: Der Titel und die Fußzeile weichen aus, die Grafik beginnt darunter oder endet darüber.': 'For a logo, for example: the title and the footer move aside, the graphic starts below or ends above it.',
+  '{e}: Breite': '{e}: width',
+  '{e}: Höhe': '{e}: height',
+  'Die Vorlage schreibt selbst': 'The template writes these itself',
+  'Angaben in Pixeln einer Folie mit 1920 × 1080 Pixeln; in PowerPoint entspricht 1 cm rund 57 Pixeln. Die Flächen erscheinen in der Bearbeitung gestrichelt und bleiben in allen Exporten leer.': 'Values in pixels of a 1920 × 1080 slide; in PowerPoint 1 cm is about 57 pixels. The areas appear dashed while editing and stay empty in all exports.',
+  'Keine Flächen': 'No areas',
+  'Freizuhaltende Flächen im Design „{n}“': 'Reserved areas in the design “{n}”',
+  'Bereiche der Folie, in die eine fremde Vorlage schreibt oder die frei bleiben müssen. Vizfoo ordnet Titel, Grafik und Fußzeile nur in der übrigen Fläche an. Gilt für alle Grafiken mit diesem Design; einzelne Folien können abweichen (Reiter „Grafik“).': 'Areas of the slide that another template writes into or that must stay empty. Vizfoo places title, graphic and footer in the remaining area only. Applies to all graphics with this design; single slides can differ (tab “Graphic”).',
+  'Freizuhaltende Flächen: {t}': 'Reserved areas: {t}',
+  'Keine freizuhaltenden Flächen': 'No reserved areas',
+  'Freizuhaltende Flächen': 'Reserved areas',
+  'Wie im Design ({t})': 'As in the design ({t})',
+  'Keine auf dieser Folie': 'None on this slide',
+  'Eigene: {t}': 'Own: {t}',
+  'Eigene für diese Folie …': 'Own for this slide …',
+  'Flächen dieser Folie ändern …': 'Change the areas of this slide …',
+  'Bereiche, in die eine Vorlage schreibt. Für alle Folien: Design, „Freizuhaltende Flächen …“.': 'Areas a template writes into. For all slides: Design, “Reserved areas …”.',
+  'Freizuhaltende Flächen dieser Folie': 'Reserved areas of this slide',
+  'Gilt nur für diese Folie und ersetzt die Angabe des Designs, etwa für eine Titelfolie mit großem Logo.': 'Applies to this slide only and replaces the setting of the design, for example for a title slide with a large logo.',
+  'Freizuhaltende Flächen …': 'Reserved areas …',
+  'für Logo, Fußzeile oder Ränder einer Vorlage': 'for logo, footer or margins of a template',
+  '1 Element ragt in eine freizuhaltende Fläche: verschieben, kürzen oder die Flächen im Design anpassen.': '1 element extends into a reserved area: move it, shorten it or adjust the areas in the design.',
+  '{n} Elemente ragen in eine freizuhaltende Fläche: verschieben, kürzen oder die Flächen im Design anpassen.': '{n} elements extend into a reserved area: move them, shorten them or adjust the areas in the design.'
+});

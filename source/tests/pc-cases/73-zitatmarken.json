@@ -1,0 +1,3 @@
+{ "titel": "Quellenmarken [1] und [^1^] in Titel und Quelle werden entfernt",
+  "grafiken": [ { "modul": "linie", "zeilen": 4, "texteGenau": { "titel": "Die EZB hat den Einlagesatz seit Juni 2024 achtmal gesenkt", "quelle": "Europäische Zentralbank" } } ],
+  "befunde": ["Quellenmarken"] }

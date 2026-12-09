@@ -1,0 +1,36 @@
+/* Oberfläche der neutralen Edition „Werkbank“: gleiches Layout wie der Kern, ruhiger und neutraler.
+   Tinte statt Petrol für laute Elemente (Speichern, aktiver Schritt, Nummern), damit Logo und Grafiken
+   die Farbe tragen; Petrol bleibt für Auswahl, Fokus und Fortschritt. Spektrumlinie unter der Kopfleiste. */
+:root {
+  --leit: #0B6E79; --leit-700: #084C54; --leit-500: #3F949E; --leit-400: #8FC3C9; --leit-300: #C7E1E4; --leit-200: #DDEDEF; --leit-100: #EEF5F6;
+  --g300: #E1E5EA; --g200: #EAEDF0; --g100: #F5F6F8;
+  --tinte: #16181D; --tinte-700: #2B2F37;
+  --r: 8px;
+}
+
+/* Kopfleiste: Wortmarke statt Text, Spektrumlinie als Markenzeichen */
+.tb { position: relative; border-bottom-color: var(--g200); }
+.tb::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, #5B5FC7 0 20%, #C2416B 0 40%, #E07A1F 0 60%, #2E8B57 0 80%, #0B6E79 0); }
+.brand { color: var(--tinte); gap: 7px; }
+.brand svg.logo { width: 30px; height: 30px; }
+body:not(.empf) .tb .brand > span { width: 58px; height: 22px; color: transparent; overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 2 145 55'%3E%3Cg fill='none' stroke='%2316181D' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 18L8 40L16 18 M25 18V40 M34 18H50L34 40H50 M59 18H72 M64 40V15.5C64 10.8 67 9 72 9'/%3E%3Ccircle cx='91' cy='29' r='11'/%3E%3Ccircle cx='121' cy='29' r='11'/%3E%3C/g%3E%3Ccircle cx='25' cy='8.4' r='3.5' fill='%230B6E79'/%3E%3C/svg%3E") no-repeat left center / contain; }
+
+/* Laute Elemente in Tinte */
+.btn.primaer, .stufen button.aktiv, .schritt-chip.aktiv { background: var(--tinte); border-color: var(--tinte); color: var(--weiss); }
+.btn.primaer:hover { background: var(--tinte-700); border-color: var(--tinte-700); }
+.karte-g .nr { background: var(--tinte); border-radius: 4px; }
+.btn:hover { border-color: var(--g600); color: var(--text); }
+.btn.flach:hover { background: var(--g100); color: var(--text); }
+.menu button:hover { background: var(--g100); color: var(--text); }
+
+/* Überschriften und Titel in Textfarbe statt Petrol */
+.dlg-kopf h2, .gs-lese-kopf h2, .gkarte b, .option b, .pv-r b, .pv-name b, .cp .cp-liste h3, .cp .cp-kopfzeile h3 { color: var(--text); }
+.reiter button.aktiv { color: var(--text); border-bottom-color: var(--leit); }
+.reiter button:hover { color: var(--text); }
+
+/* Weichere Flächen: Grafik mit Schatten statt Rahmen, Karten mit runderen Ecken */
+.mitte .buehne .gs-flaeche { outline: 0; box-shadow: 0 1px 2px rgba(22, 24, 29, .06), 0 8px 24px rgba(22, 24, 29, .07); border-radius: 2px; }
+.buehne.gs-buehne { background: #EFF1F4; }
+.karte-g { border-radius: 12px; }

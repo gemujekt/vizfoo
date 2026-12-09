@@ -1,0 +1,6 @@
+{ "titel": "Modul fehlt (aus Feldern erschlossen), Listenfeld auf oberster Ebene, Tippfehler im Modulschlüssel",
+  "grafiken": [
+    { "modul": "kpi", "listen": { "kacheln": 2 } },
+    { "modul": "status", "listen": { "eintraege": 3 }, "unterfelder": { "eintraege.1.status": "warnung" } },
+    { "modul": "saeulen", "zeilen": 3, "reihen": 1 }
+  ] }

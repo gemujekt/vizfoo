@@ -1,0 +1,9 @@
+```python
+{'format': 'vizfoo',
+ 'grafiken': [{'modul': 'balken',
+               'titel': 'Drei von fünf Bereichen erreichen die Patchquote',
+               'quelle': 'Patchmanagement',
+               'felder': {'einheit': '%', 'sortieren': True, 'topn': None},
+               'daten': {'spalten': [{'k': 'kategorie', 'label': 'Bereich', 'typ': 'text'}, {'k': 'wert', 'label': 'Quote', 'typ': 'zahl'}],
+                         'zeilen': [['Handel', 97.5], ['Fonds', 96.1], ['Vertrieb', 88.0]]}}]}
+```

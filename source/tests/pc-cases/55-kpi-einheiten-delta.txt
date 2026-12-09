@@ -1,0 +1,23 @@
+Here are four KPI tiles for the quarterly review:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "KPI tiles",
+      "title": "Net inflows doubled while cost per account kept falling",
+      "subtitle": "Key figures Q3 2026 compared with Q2 2026",
+      "source": "Management reporting Q3 2026",
+      "fields": {
+        "tiles": [
+          { "label": "Net inflows", "value": "€4.2bn", "change": "+105%", "trend": [1.1, 1.6, 2.0, 4.2], "target": "€3.5bn", "good": "higher" },
+          { "label": "Cost per account", "value": "€38.50", "change": "-6.2%", "trend": "41, 40.5, 41, 38.5", "good": "lower" },
+          { "label": "App rating", "value": "4.6", "unit": "stars", "change": "+0.2", "target": 4.5 },
+          { "label": "Complaints", "value": "1.240", "change": "+3%", "good": "lower is better" }
+        ]
+      }
+    }
+  ]
+}
+```

@@ -1,0 +1,35 @@
+Here are the two views you asked for.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "Technology radar",
+      "title": "We adopt platform engineering and put low-code on hold",
+      "source": "Architecture board, radar 2026",
+      "kennzeichnung": "einordnung",
+      "fields": { "quadrants": ["Platforms", "Tools", "Techniques", "Languages"] },
+      "data": [
+        { "Technology": "Kubernetes", "Quadrant": "Platforms", "Ring": "Adopt", "Movement": "unchanged" },
+        { "Technology": "Platform engineering", "Quadrant": "Techniques", "Ring": "Adopt", "Movement": "moved in" },
+        { "Technology": "Low-code", "Quadrant": "Tools", "Ring": "Hold", "Movement": "moved out" },
+        { "Technology": "Rust", "Quadrant": "Languages", "Ring": "Assess", "Movement": "new" },
+        { "Technology": "LLM gateways", "Quadrant": "Tools", "Ring": "Trial", "Movement": "new" }
+      ]
+    },
+    {
+      "module": "Stakeholder map",
+      "title": "The works council is influential and still sceptical",
+      "source": "Change team, own assessment",
+      "fields": { "rings": "Core;Involved;Informed" },
+      "data": [
+        { "Stakeholder": "Board", "Group": "Core", "Influence": "high", "Attitude": "supportive" },
+        { "Stakeholder": "Works council", "Group": "Core", "Influence": "high", "Attitude": "sceptical" },
+        { "Stakeholder": "IT operations", "Group": "Involved", "Influence": "medium", "Attitude": "neutral" },
+        { "Stakeholder": "Branch staff", "Group": "Informed", "Influence": "low", "Attitude": "opposed" }
+      ]
+    }
+  ]
+}
+```

@@ -1,0 +1,3 @@
+{ "titel": "Vier-Felder-Matrix mit Werten auf der Skala 1 bis 10 und Organigramm",
+  "grafiken": [ { "modul": "matrix", "zeilen": 4, "felder": { "xAchse": "Aufwand", "yAchse": "Nutzen" }, "listen": { "felder": 4 }, "werte": { "0.x": 35, "0.y": 80, "2.x": 90, "3.y": 30 } },
+    { "modul": "hierarchie", "listen": { "knoten": 5 }, "unterfelder": { "knoten.4.eltern": "sec", "knoten.2.art": "fokus" } } ] }

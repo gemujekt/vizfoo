@@ -1,0 +1,13 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "status",
+      "titel": "Zwei von drei Arbeitspaketen liegen im Plan"
+      "quelle": "Programmbüro",
+      "felder": { "eintraege": [ { "text": "Register", "status": "gut" } { "text": "Tests", "status": "kritisch" } { "text": "Meldewege", "status": "gut" } ] }
+    }
+  ]
+}
+```

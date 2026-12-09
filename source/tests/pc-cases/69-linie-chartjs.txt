@@ -1,0 +1,23 @@
+Hier ist das Diagramm im gewünschten Format (Chart.js-ähnlich):
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "chart_type": "Liniendiagramm",
+      "titel": "Die Ausfallquote liegt seit Mai unter dem Zielwert von 2,5 %",
+      "untertitel": "Monatliche Ausfallquote der Kartenterminals in Prozent, 2026",
+      "quelle": "Betriebsmonitoring",
+      "felder": { "Zielwert": "2,5 %", "Zielbeschriftung": "Ziel 2,5 %", "Einheit": "%" },
+      "chartData": {
+        "labels": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug"],
+        "datasets": [
+          { "label": "Ausfallquote", "data": [3.4, 3.1, 2.9, 2.7, 2.3, 2.1, 2.2, 1.9] },
+          { "label": "Vorjahr", "data": [3.8, 3.6, 3.5, 3.5, 3.3, 3.2, 3.0, 3.1] }
+        ]
+      }
+    }
+  ]
+}
+```

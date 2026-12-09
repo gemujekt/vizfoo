@@ -1,0 +1,11 @@
+```json
+{
+  "format": "vizfoo",
+  "auftrag": "VP-TEST",
+  "grafiken": [
+    { "modul": "balken", "titel": "Phishing bleibt der häufigste Einstieg in Vorfälle", "quelle": "Vorfallregister",
+      "daten": { "spalten": [{"k":"kategorie","label":"Vektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}], "zeilen": [["Phishing", 148], ["Zugangsdaten", 96], ["Schwachstelle", 71]] } },
+    { "modul": "status", "titel": "Ein Handlungsfeld ist kritisch, zwei liegen im Plan", "quelle": "Programmbüro",
+      "felder": { "eintraege": [ { "text": "Identität", "status": "gut" }, { "text": "Netz", "status": "kritisch" }, { "text": "Cloud", "status": "gut" } ] } },
+    { "modul": "linie", "titel": "Die Zahl der offenen Schwachstellen halbiert sich", "quelle": "Schwachstellenmanagement",
+      "daten": { "spalten": [{"k":"x","label":"Monat","typ":"text"},{"k":"offen","label":"Offen","typ":"zahl"}], "zeilen": [["Jan", 820], ["Feb", 760], ["Mär", 70

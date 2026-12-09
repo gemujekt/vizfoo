@@ -1,0 +1,2 @@
+{ "titel": "Sankey als nodes und links mit Indizes (d3, Plotly)",
+  "grafiken": [ { "modul": "sankey", "zeilen": 5, "spalten": ["von", "nach", "wert"], "werte": { "0.von": "Bank", "0.nach": "IT budget", "0.wert": 310, "4.nach": "Security", "4.wert": 45 }, "felder": { "einheit": "EUR m" } } ] }

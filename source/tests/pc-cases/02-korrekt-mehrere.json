@@ -1,0 +1,6 @@
+{ "titel": "Korrekte Antwort mit drei Grafiken und Text danach",
+  "grafiken": [
+    { "modul": "kpi", "listen": { "kacheln": 3 }, "unterfelder": { "kacheln.0.wert": 16, "kacheln.1.gut": "hoch", "kacheln.2.verlauf": "6;4;5;2;2;3;2" }, "quelle": true },
+    { "modul": "status", "listen": { "eintraege": 4 }, "unterfelder": { "eintraege.2.status": "kritisch", "eintraege.3.status": "offen", "eintraege.1.verantwortlich": "Auslagerung" }, "schritte": 1 },
+    { "modul": "linie", "felder": { "ziel": 8, "einheit": "h", "punkte": true }, "zeilen": 6, "reihen": 1, "werte": { "5.mttc": 6.5 } }
+  ] }

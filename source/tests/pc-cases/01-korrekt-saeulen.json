@@ -1,0 +1,2 @@
+{ "titel": "Korrekte Antwort, ein Codeblock",
+  "grafiken": [ { "modul": "saeulen", "titel": "schneller geschlossen", "quelle": true, "felder": { "stapeln": false }, "spalten": ["kategorie", "kritisch", "hoch"], "zeilen": 4, "reihen": 2, "werte": { "3.hoch": 152, "0.kategorie": "Q1 2026" }, "schritte": 2, "plan": "reihe" } ] }

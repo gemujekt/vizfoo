@@ -1,0 +1,13 @@
+```json
+{
+  “format”: “vizfoo”,
+  “grafiken”: [
+    {
+      “modul”: “status”,
+      “titel”: “Das Projekt „Zero Trust“ liegt im Plan, die Tests sind gefährdet”,
+      “quelle”: “Programmbüro”,
+      “felder”: { “eintraege”: [ { “text”: “Zero Trust”, “status”: “gut” }, { “text”: “Tests”, “status”: “warnung”, “kommentar”: “Termin verschoben” } ] }
+    }
+  ]
+}
+```

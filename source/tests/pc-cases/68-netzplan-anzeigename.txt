@@ -1,0 +1,24 @@
+Here is the network plan for the data center move. Durations in weeks.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "Network plan (critical path)",
+      "title": "The hardware delivery is on the critical path and leaves no buffer",
+      "source": "Project plan DC move",
+      "fields": {
+        "activities": [
+          { "id": "A", "name": "Order hardware", "duration": "2 weeks" },
+          { "id": "B", "name": "Hardware delivery", "duration": "6 weeks", "predecessors": ["A"] },
+          { "id": "C", "name": "Network design", "duration": "3 weeks" },
+          { "id": "D", "name": "Install racks", "duration": "2 weeks", "predecessors": ["B", "C"] },
+          { "id": "E", "name": "Migrate systems", "duration": "4 weeks", "predecessors": "D" }
+        ],
+        "unit": "weeks"
+      }
+    }
+  ]
+}
+```

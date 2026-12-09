@@ -1,0 +1,2 @@
+{ "titel": "Beschlussvorlage mit Datum im deutschen Format und Ja/Nein-Empfehlung",
+  "grafiken": [ { "modul": "beschluss", "listen": { "optionen": 3 }, "felder": { "frist": "31.03.2027", "schritte": "Vertrag kündigen;Migrationsplan erstellen;Betriebsrat informieren" }, "unterfelder": { "optionen.1.empfohlen": true, "optionen.0.empfohlen": false, "optionen.2.titel": "C: Public Cloud" } } ] }

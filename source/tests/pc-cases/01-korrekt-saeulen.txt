@@ -1,0 +1,14 @@
+```json
+{
+  "format": "vizfoo", "schema": "vizfoo/1", "auftrag": "VP-TEST",
+  "grafiken": [
+    { "modul": "saeulen", "titel": "Kritische Schwachstellen werden seit dem zweiten Quartal schneller geschlossen",
+      "untertitel": "Geschlossene Schwachstellen je Quartal nach Schweregrad", "quelle": "Schwachstellenmanagement, Auswertung 2026",
+      "felder": { "stapeln": false, "einheit": "" },
+      "daten": { "spalten": [{"k":"kategorie","label":"Quartal","typ":"text"},{"k":"kritisch","label":"Kritisch","typ":"zahl"},{"k":"hoch","label":"Hoch","typ":"zahl"}],
+                 "zeilen": [["Q1 2026", 42, 118], ["Q2 2026", 57, 131], ["Q3 2026", 71, 140], ["Q4 2026", 78, 152]] },
+      "schrittplan": "reihe",
+      "schritte": [{ "titel": "Kritisch", "text": "Die kritischen Schwachstellen steigen jedes Quartal." }, { "titel": "Hoch", "text": "Auch die hohen Schwachstellen werden schneller geschlossen." }] }
+  ]
+}
+```

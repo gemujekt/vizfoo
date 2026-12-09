@@ -1,0 +1,2 @@
+{ "titel": "Deutsche Antwort mit Datumsangaben und Tausenderpunkt („12.500“)",
+  "grafiken": [ { "modul": "saeulen", "zeilen": 3, "werte": { "0.neue_depots": 12500, "1.neue_depots": 18250, "2.neue_depots": 26000 } } ] }

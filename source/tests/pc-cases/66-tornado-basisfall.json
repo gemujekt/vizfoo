@@ -1,0 +1,2 @@
+{ "titel": "Tornado mit „base case“ als Text mit Einheit",
+  "grafiken": [ { "modul": "tornado", "zeilen": 4, "felder": { "basis": 5.4, "ergebnis": "NPV", "einheit": "EUR m", "dec": 1 }, "werte": { "0.niedrig": 1.2, "0.hoch": 9.8, "3.niedrig": -0.4 } } ] }

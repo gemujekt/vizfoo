@@ -1,0 +1,32 @@
+I've turned the incident log into a timeline. Times are CET.
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "zeitstrahl",
+      "titel": "The outage was contained within four hours, but detection took too long",
+      "untertitel": "Incident 2026-114, 14 March 2026",
+      "quelle": "Incident report, SOC",
+      "felder": {
+        "events": [
+          { "time": "06:12", "title": "First failed logins", "description": "Unusual login pattern on the VPN gateway", "type": "info" },
+          { "time": "07:45", "title": "Alert raised", "description": "SIEM rule fires after threshold", "type": "alert" },
+          { "time": "08:10", "title": "Gateway isolated", "description": "Network team isolates the gateway", "type": "action" },
+          { "time": "10:05", "title": "Service restored", "description": "Traffic moved to the backup gateway", "type": "milestone" }
+        ],
+        "phases": [
+          { "start": "06:12", "end": "07:45", "label": "Undetected" },
+          { "start": "07:45", "end": "10:05", "label": "Containment" }
+        ],
+        "scale": "time-proportional"
+      },
+      "plan": "one event at a time",
+      "animation": { "speed": "slow", "hold": "4 s" }
+    }
+  ]
+}
+```
+
+The 93 minutes between the first signal and the alert are the main lesson.

@@ -1,0 +1,23 @@
+Hier die Verteilung des Fondsvermögens als Ringdiagramm:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Ringdiagramm",
+      "titel": "Aktienfonds stellen mehr als die Hälfte des verwalteten Vermögens",
+      "untertitel": "Anteil am Fondsvermögen nach Fondsart, in Prozent, 30.09.2026",
+      "quelle": "Fondsstatistik Q3 2026",
+      "felder": { "Mitte": "512 Mrd. €", "Mittetext": "Fondsvermögen", "hervorheben": "Aktienfonds" },
+      "daten": {
+        "Aktienfonds": "52,4 %",
+        "Rentenfonds": "21,7 %",
+        "Mischfonds": "14,2 %",
+        "Immobilienfonds": "8,9 %",
+        "Sonstige": "2,8 %"
+      }
+    }
+  ]
+}
+```

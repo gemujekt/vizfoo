@@ -1,0 +1,8 @@
+```json
+{ "format": "vizfoo", "grafiken": [
+  { "modul": "donut", "titel": "Phishing und gestohlene Zugangsdaten verursachen mehr als die Hälfte der Vorfälle", "untertitel": "Vorfälle 2026 nach Einstiegsvektor", "quelle": "Vorfallregister",
+    "daten": { "labels": ["Phishing", "Zugangsdaten", "Schwachstelle", "Fehlkonfiguration", "Sonstige"], "values": [148, 96, 71, 54, 56] } },
+  { "modul": "linie", "titel": "Die offenen Schwachstellen halbieren sich bis September", "quelle": "Schwachstellenmanagement",
+    "daten": { "labels": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep"], "datasets": [ { "label": "Offen", "data": [820, 760, 702, 655, 590, 540, 488, 450, 410] }, { "label": "Davon kritisch", "data": [64, 60, 52, 47, 40, 36, 31, 28, 22] } ] } }
+] }
+```

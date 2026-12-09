@@ -1,0 +1,7 @@
+Gerne erstelle ich die Grafik. Damit die Aussage stimmt, brauche ich noch drei Angaben:
+
+1. Für welchen Zeitraum sollen die Vorfälle gezeigt werden?
+2. Sollen nur kritische Vorfälle zählen oder alle?
+3. Wer ist die Zielgruppe (Vorstand oder Fachbereich)?
+
+Sobald ich das weiß, liefere ich das JSON.

@@ -1,0 +1,24 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "linie",
+      "titel": "Die Verfügbarkeit liegt seit März stabil über 99,9 %",
+      "untertitel": "Verfügbarkeit des Kundenportals je Monat in %",
+      "quelle": "Betriebsbericht 2026",
+      "felder": { "einheit": "%", "ziel": 99.9, "zielText": "Ziel 99,9 %" },
+      "daten": {
+        "Monat": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun"],
+        "Verfügbarkeit": [99.71, 99.82, 99.93, 99.95, 99.94, 99.97]
+      }
+    },
+    {
+      "modul": "planist",
+      "titel": "Zwei von vier Bereichen bleiben unter Plan",
+      "quelle": "Controlling",
+      "daten": { "Bereich": ["Identität", "Cloud", "SOC", "Awareness"], "Plan": [1840, 1260, 2210, 420], "Ist": [1712, 1395, 2104, 371] }
+    }
+  ]
+}
+```

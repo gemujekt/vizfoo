@@ -1,0 +1,6 @@
+{ "titel": "Animationsplan als Bezeichnung, englisch oder unbekannt; Tempo als Wort",
+  "grafiken": [
+    { "modul": "balken", "plan": "einzeln", "tempo": "ruhig", "halten": 3 },
+    { "modul": "status", "plan": "einzeln", "tempo": "zuegig" },
+    { "modul": "linie", "plan": "reihe" }
+  ] }

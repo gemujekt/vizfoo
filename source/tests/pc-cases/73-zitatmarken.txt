@@ -1,0 +1,24 @@
+Hier ist die Grafik zur Entwicklung der Leitzinsen[^1^]:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "linie",
+      "titel": "Die EZB hat den Einlagesatz seit Juni 2024 achtmal gesenkt [1]",
+      "untertitel": "Einlagesatz der EZB in Prozent, 2024 bis 2026",
+      "quelle": "Europäische Zentralbank [^1^] [^2^]",
+      "felder": { "einheit": "%" },
+      "daten": [
+        { "Monat": "06/2024", "Einlagesatz": 3.75 },
+        { "Monat": "09/2024", "Einlagesatz": 3.5 },
+        { "Monat": "12/2024", "Einlagesatz": 3.0 },
+        { "Monat": "06/2025", "Einlagesatz": 2.0 }
+      ]
+    }
+  ]
+}
+```
+
+[1]: https://www.ecb.europa.eu "EZB – Leitzinsen"

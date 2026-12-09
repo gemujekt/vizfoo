@@ -1,0 +1,6 @@
+{ "titel": "Modul als deutscher Anzeigename, Auswahlwerte als Bezeichnung",
+  "grafiken": [
+    { "modul": "wasserfall", "zeilen": 5, "werte": { "0.art": "start", "1.art": "delta", "4.art": "ende", "1.wert": -4.2 }, "felder": { "einheit": "Mio. Euro" } },
+    { "modul": "status", "listen": { "eintraege": 3 }, "unterfelder": { "eintraege.0.status": "gut", "eintraege.1.status": "warnung" } },
+    { "modul": "heatmap", "zeilen": 4, "werte": { "0.wert": 41 } }
+  ] }

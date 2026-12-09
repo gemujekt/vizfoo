@@ -1,0 +1,11 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    { "modul": "KPI", "titel": "Zwei von drei Kennzahlen erreichen das Ziel im September", "quelle": "Monatsbericht", "felder": { "kacheln": [ { "titel": "Erkennung", "wert": 18, "einheit": "min", "ziel": 20, "gut": "niedrig" }, { "titel": "Abdeckung", "wert": 72, "einheit": "%", "ziel": 80, "gut": "hoch" }, { "titel": "Schulungsquote", "wert": 94, "einheit": "%", "ziel": 90, "gut": "hoch" } ] } },
+    { "modul": "Ampel", "titel": "Ein Handlungsfeld ist kritisch, zwei liegen im Plan", "quelle": "Programmbüro", "felder": { "eintraege": [ { "text": "Identität", "status": "gut" }, { "text": "Netz", "status": "kritisch" }, { "text": "Cloud", "status": "gut" } ] } },
+    { "modul": "Zeitleiste", "titel": "Der Angriff war nach 47 Minuten eingedämmt", "quelle": "Vorfallbericht 2026-031", "felder": { "ereignisse": [ { "zeit": "07:31", "titel": "Alarm", "text": "Anmeldung aus ungewöhnlichem Land", "art": "alarm" }, { "zeit": "07:48", "titel": "Konto gesperrt", "text": "Fall eröffnet", "art": "massnahme" }, { "zeit": "08:18", "titel": "Eingedämmt", "text": "Keine weiteren Zugriffe", "art": "meilenstein" } ] } },
+    { "modul": "säulendiagramm", "titel": "Die Zahl der Meldungen steigt seit dem Frühjahr", "quelle": "Meldestelle", "daten": { "spalten": [{"k":"kategorie","label":"Quartal","typ":"text"},{"k":"meldungen","label":"Meldungen","typ":"zahl"}], "zeilen": [["Q1",12],["Q2",19],["Q3",27]] } }
+  ]
+}
+```

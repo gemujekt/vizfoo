@@ -1,0 +1,13 @@
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    { "module": "balken", "title": "Phishing remains the most common entry point", "subtitle": "Incidents 2026 (assumption)", "source": "Estimate", "tag": "assumption",
+      "data": { "columns": [{"key":"category","label":"Vector","type":"text"},{"key":"value","label":"Incidents","type":"number"}], "rows": [["Phishing", 150], ["Credentials", 90]] } },
+    { "module": "balken", "title": "Sample: two vectors dominate the incident register", "source": "Sample data", "kennzeichnung": "sample",
+      "data": { "columns": [{"key":"category","label":"Vector","type":"text"},{"key":"value","label":"Incidents","type":"number"}], "rows": [["Phishing", 148], ["Credentials", 96]] } },
+    { "module": "balken", "title": "Credentials follow phishing as the second entry point", "source": "Incident register", "kennzeichnung": "verified",
+      "data": { "columns": [{"key":"category","label":"Vector","type":"text"},{"key":"value","label":"Incidents","type":"number"}], "rows": [["Phishing", 148], ["Credentials", 96]] } }
+  ]
+}
+```

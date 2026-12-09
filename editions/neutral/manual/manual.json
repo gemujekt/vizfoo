@@ -1,0 +1,8 @@
+{
+  "titel": "Mit Vizfoo gestalten Sie animierte Grafiken, ohne zu zeichnen",
+  "editionOrdner": "vizfoo/editions/neutral",
+  "build": "python3 build.py",
+  "test": "node tests/testsuite.js",
+  "bilder": "node ../manual/bilder.js",
+  "generator": "python3 handbuch.py"
+}

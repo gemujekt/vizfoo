@@ -1,0 +1,26 @@
+/* Vizfoo · Dialog „KI-Anbindung“ (41-ki.js) */
+.ki-dlg h3 { font-size: 14px; margin: 18px 0 6px; }
+.ki-dlg p { margin: 0 0 8px; line-height: 1.45; }
+/* Status: Rahmen ringsum und ein Statuspunkt; keine Balken am linken Rand */
+.ki-dlg .ki-status { padding: 8px 12px; border-radius: 4px; background: var(--g100); border: 1px solid var(--g300); color: var(--g1000); }
+.ki-dlg .ki-status[role="status"] { display: flex; align-items: baseline; gap: 9px; }
+.ki-dlg .ki-status[role="status"]::before { content: ''; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--g500); }
+.ki-dlg .ki-status.an { border-color: var(--leit); background: var(--leit-100); }
+.ki-dlg .ki-status.an::before { background: var(--leit); }
+.ki-dlg .ki-code { background: var(--g100); border-radius: 4px; padding: 10px 12px; margin: 0 0 8px; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; white-space: pre; }
+.ki-dlg textarea { width: 100%; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ki-dlg .ki-bild img { max-width: 100%; border: 1px solid var(--g300); border-radius: 4px; margin-top: 8px; }
+
+/* Folien aus mehreren Teilen: Felder unter der Karte in der Liste, Feldwahl im Inspektor */
+.karte-g .teile { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.teil-chip { font: inherit; font-size: 11.5px; line-height: 1.2; padding: 3px 7px; border: 1px solid var(--g300); border-radius: 4px; background: var(--weiss); color: inherit; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teil-chip b { font-weight: 700; margin-right: 2px; }
+.teil-chip.frei { border-style: dashed; opacity: 0.8; }
+.teil-chip.aktiv { border-color: var(--leit); box-shadow: inset 0 0 0 1px var(--leit); }
+.teil-chip:hover, .teil-chip:focus-visible { border-color: var(--leit); }
+.feld-wahl { display: flex; gap: 6px; }
+.ki-story .ki-plan { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.ki-story .ki-plan th { text-align: left; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--g300); }
+.ki-story .ki-plan td { padding: 4px 6px; border-bottom: 1px solid var(--g200); vertical-align: top; }
+.ki-story .ki-plan textarea { width: 100%; min-width: 320px; font: inherit; resize: vertical; }
+.ki-story .ki-titel { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.5; }

@@ -1,0 +1,2 @@
+{ "titel": "C4 auf Englisch: „external system“ als extern, Schritte mit heading und caption",
+  "grafiken": [ { "modul": "c4", "schritte": 2, "listen": { "knoten": 6, "kanten": 5, "zonen": 1 }, "unterfelder": { "knoten.0.art": "person", "knoten.2.art": "fokus", "knoten.3.art": "datenspeicher", "knoten.4.art": "extern", "knoten.5.art": "extern", "kanten.3.text": "ISO 20022" } } ] }

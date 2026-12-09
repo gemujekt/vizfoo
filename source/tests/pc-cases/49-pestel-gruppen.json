@@ -1,0 +1,3 @@
+{ "titel": "PESTEL als Datensätze nach Gruppen; Wirkung außerhalb der Skala wird gemeldet",
+  "grafiken": [ { "modul": "umfeld", "zeilen": 6, "spalten": ["dimension", "faktor", "wirkung", "zeit"], "werte": { "0.dimension": "Political", "0.faktor": "Pension reform", "1.dimension": "Economic", "2.wirkung": -1, "5.dimension": "Legal", "5.faktor": "Retail investment strategy" } } ],
+  "befunde": ["Skala"] }

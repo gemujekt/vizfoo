@@ -1,0 +1,18 @@
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "balken",
+      "title": "Munich handles twice as many tickets as Berlin",
+      "subtitle": "Q1, 12 sites",
+      "source": "Ticket export, 4 sites, 3 months",
+      "data": [
+        { "Site": "Munich", "Tickets": "1,250" },
+        { "Site": "Hamburg", "Tickets": "1,100" },
+        { "Site": "Berlin", "Tickets": "640" }
+      ]
+    }
+  ]
+}
+```

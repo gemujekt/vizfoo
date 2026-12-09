@@ -1,0 +1,4 @@
+[
+  { "modul": "balken", "titel": "Phishing bleibt der häufigste Einstieg", "quelle": "Vorfallregister", "daten": { "spalten": [{"k":"kategorie","label":"Vektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}], "zeilen": [["Phishing", 148], ["Zugangsdaten", 96]] } },
+  { "modul": "status", "titel": "Ein Handlungsfeld ist kritisch", "quelle": "Programmbüro", "felder": { "eintraege": [ { "text": "Tests", "status": "kritisch" } ] } }
+]

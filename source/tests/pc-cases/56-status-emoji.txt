@@ -1,0 +1,25 @@
+Hier ist der Status der DORA-Maßnahmen als Ampelliste:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Statusliste",
+      "titel": "Drei von sechs DORA-Maßnahmen sind gefährdet, eine ist kritisch",
+      "untertitel": "Umsetzungsstand je Maßnahme, Stand 15.11.2026",
+      "quelle": "DORA-Projektbüro",
+      "felder": {
+        "Einträge": [
+          { "Maßnahme": "Informationsregister", "Status": "🟢", "Kommentar": "Gemeldet", "Verantwortlich": "IT-Governance", "Fällig": "30.04.2026" },
+          { "Maßnahme": "TLPT vorbereiten", "Status": "🟡 gefährdet", "Kommentar": "Dienstleister fehlt", "Verantwortlich": "CISO", "Fällig": "31.12.2026" },
+          { "Maßnahme": "Exit-Strategien", "Status": "🔴", "Kommentar": "Zwei Verträge offen", "Verantwortlich": "Einkauf", "Fällig": "30.09.2026" },
+          { "Maßnahme": "Meldeprozess", "Status": "grün", "Verantwortlich": "SOC" },
+          { "Maßnahme": "Resilienztests", "Status": "Gelb", "Kommentar": "Testplan in Abstimmung" },
+          { "Maßnahme": "Schulung Vorstand", "Status": "⚪ offen", "Fällig": "Q1 2027" }
+        ]
+      }
+    }
+  ]
+}
+```

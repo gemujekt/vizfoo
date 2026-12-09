@@ -1,0 +1,51 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "ziele",
+      "titel": "Drei von vier Jahreszielen sind zu mindestens 75 % erreicht",
+      "quelle": "Programmbericht September",
+      "felder": {
+        "ziele": [
+          { "name": "Konten mit Passkey", "aktuell": 3400, "zielwert": 4000 },
+          { "name": "Server mit EDR", "aktuell": 1180, "zielwert": 1200 },
+          { "name": "Getestete Wiederanläufe", "aktuell": 4, "zielwert": 12 },
+          { "name": "Geschulte Führungskräfte", "aktuell": 210, "zielwert": 250 }
+        ]
+      }
+    },
+    {
+      "modul": "risikomatrix",
+      "titel": "Nach den Maßnahmen liegen nur noch zwei Risiken über dem Appetit",
+      "quelle": "IKT-Risikoregister",
+      "felder": {
+        "risiken": [
+          { "id": "R1", "titel": "Ransomware im Rechenzentrum", "wahrscheinlichkeit": 3, "auswirkung": 5, "wahrscheinlichkeit_nach": 2, "auswirkung_nach": 4 },
+          { "id": "R2", "titel": "Ausfall Cloud-Anbieter", "likelihood": 2, "impact": 5 },
+          { "id": "R3", "titel": "Diebstahl von Zugangsdaten", "Wahrscheinlichkeit": 5, "Auswirkung": 3 }
+        ],
+        "risikoappetit": 7
+      }
+    },
+    {
+      "modul": "prinzip",
+      "titel": "Die Anmeldung mit Passkey bindet den Schlüssel an die echte Website",
+      "quelle": "FIDO Alliance, vereinfacht",
+      "felder": {
+        "schritte": [
+          { "title": "Website fordert an", "description": "Der Dienst sendet eine zufällige Aufgabe." },
+          { "title": "Gerät prüft Adresse", "description": "Der Browser gibt die echte Adresse mit." },
+          { "title": "Nutzer bestätigt", "description": "Fingerabdruck oder PIN entsperrt den Schlüssel." }
+        ]
+      }
+    },
+    {
+      "modul": "ringe",
+      "titel": "Zwei von drei Schulungszielen sind erreicht",
+      "quelle": "Lernplattform",
+      "felder": { "ringe": ["Grundlagen", "Phishing", "Cloud"] }
+    }
+  ]
+}
+```

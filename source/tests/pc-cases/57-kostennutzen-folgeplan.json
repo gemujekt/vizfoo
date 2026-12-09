@@ -1,0 +1,3 @@
+{ "titel": "Zwei Blöcke (json, jsonc mit Schlusskomma): Laufzeit „years“, Schrittname unter „task“, Meilenstein „milestone“",
+  "grafiken": [ { "modul": "kostennutzen", "zeilen": 3, "felder": { "jahre": 5, "empfehlung": "Managed service" }, "werte": { "0.einmalig": 2.4, "1.laufend": 0.9 } },
+    { "modul": "folgeplan", "listen": { "schritte": 3 }, "unterfelder": { "schritte.0.titel": "Tender", "schritte.1.titel": "Contract", "schritte.1.meilenstein": true, "schritte.2.bis": 6 } } ] }

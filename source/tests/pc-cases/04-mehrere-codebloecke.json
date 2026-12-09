@@ -1,0 +1,5 @@
+{ "titel": "Zwei Codeblöcke, Markdown-Tabelle davor, verschachtelte grafik",
+  "grafiken": [
+    { "modul": "planist", "zeilen": 3, "spalten": ["kategorie", "plan", "ist"], "werte": { "1.ist": 1395 } },
+    { "modul": "donut", "felder": { "mitteText": "Vorfälle 2026" }, "zeilen": 4, "werte": { "3.wert": 104 } }
+  ] }

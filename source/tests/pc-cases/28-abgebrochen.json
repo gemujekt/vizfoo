@@ -1,0 +1,2 @@
+{ "titel": "Antwort bricht in der dritten Grafik ab",
+  "grafiken": [ { "modul": "balken", "zeilen": 3 }, { "modul": "status", "listen": { "eintraege": 3 } }, { "modul": "linie", "zeilen": 2, "werte": { "1.offen": 760 } } ] }

@@ -1,0 +1,5 @@
+{ "titel": "Daten als {kategorien, reihen[{name, werte}]} und {x, series[{name, data}]}",
+  "grafiken": [
+    { "modul": "saeulen", "zeilen": 4, "reihen": 3, "spalten": ["kategorie"], "werte": { "0.kategorie": "Q1 2026", "3.kritisch": 78, "2.mittel": 260 }, "felder": { "stapeln": true } },
+    { "modul": "flaeche", "zeilen": 4, "reihen": 2, "spalten": ["x"], "werte": { "0.x": "2023", "3.cloud": 340, "0.rechenzentrum": 480 } }
+  ] }

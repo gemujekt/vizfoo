@@ -1,0 +1,30 @@
+Ergebnis:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "saeulen",
+      "titel": "Kritische und hohe Schwachstellen werden jedes Quartal schneller geschlossen",
+      "untertitel": "Geschlossene Schwachstellen je Quartal",
+      "quelle": "Schwachstellenmanagement 2026",
+      "daten": {
+        "kategorien": ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"],
+        "reihen": [
+          { "name": "Kritisch", "werte": [42, 57, 71, 78] },
+          { "name": "Hoch", "werte": [118, 131, 140, 152] },
+          { "name": "Mittel", "werte": [240, 251, 260, 266] }
+        ]
+      },
+      "felder": { "stapeln": true }
+    },
+    {
+      "modul": "flaeche",
+      "titel": "Der Anteil der Cloud-Arbeitslasten wächst stetig",
+      "quelle": "Betriebsstatistik",
+      "daten": { "x": ["2023", "2024", "2025", "2026"], "series": [ { "name": "Cloud", "data": [120, 180, 260, 340] }, { "name": "Rechenzentrum", "data": [480, 430, 380, 320] } ] }
+    }
+  ]
+}
+```

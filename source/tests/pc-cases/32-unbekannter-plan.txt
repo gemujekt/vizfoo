@@ -1,0 +1,30 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "balken",
+      "titel": "Zwei Bereiche verfehlen die Patchquote von 95 %",
+      "quelle": "Patchmanagement",
+      "daten": { "spalten": [{"k":"kategorie","label":"Bereich","typ":"text"},{"k":"wert","label":"Quote","typ":"zahl"}], "zeilen": [["Handel", 97.5], ["Vertrieb", 88], ["Verwaltung", 81.3]] },
+      "schrittplan": "Ein Balken je Schritt",
+      "anim": { "tempo": "langsam", "halten": "3 s" }
+    },
+    {
+      "modul": "status",
+      "titel": "Ein Handlungsfeld ist kritisch",
+      "quelle": "Programmbüro",
+      "felder": { "eintraege": [ { "text": "Tests", "status": "kritisch" }, { "text": "Register", "status": "gut" } ] },
+      "schrittplan": "row by row",
+      "anim": { "tempo": "fast" }
+    },
+    {
+      "modul": "linie",
+      "titel": "Die Verfügbarkeit steigt seit März",
+      "quelle": "Betrieb",
+      "daten": { "spalten": [{"k":"x","label":"Monat","typ":"text"},{"k":"v","label":"Verfügbarkeit","typ":"zahl"}], "zeilen": [["Jan", 99.7], ["Feb", 99.8], ["Mär", 99.9]] },
+      "schrittplan": "dramatisch"
+    }
+  ]
+}
+```

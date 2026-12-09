@@ -1,0 +1,57 @@
+{
+  "name": "vizfoo",
+  "version": "2.6.0",
+  "description": "Vizfoo: interaktive, animierte Grafiken als eine HTML-Datei, mit austauschbaren Editionen für eigenes Branding",
+  "scripts": {
+    "build": "python3 build.py",
+    "build:edition": "python3 build.py --edition",
+    "test": "node tests/testsuite.js",
+    "test:schnell": "node tests/testsuite.js --schnell",
+    "test:referenz": "node tests/testsuite.js --referenz",
+    "symbole:lucide": "node tools/lucide-uebernehmen.js",
+    "pruefen:vendor": "node tools/vendor-pruefen.js",
+    "sbom": "node tools/sbom.js"
+  },
+  "keywords": [
+    "grafik",
+    "animation",
+    "diagramme",
+    "praesentation",
+    "powerpoint",
+    "svg",
+    "branding",
+    "corporate-design",
+    "offline"
+  ],
+  "author": "Patrick Thoma",
+  "license": "MIT",
+  "dependencies": {
+    "@expo-google-fonts/inter": "^0.2.3",
+    "@fontsource/inter": "^5.2.8",
+    "d3-array": "^3.2.4",
+    "d3-dispatch": "^3.0.1",
+    "d3-force": "^3.0.0",
+    "d3-hierarchy": "^3.1.2",
+    "d3-path": "^3.1.0",
+    "d3-quadtree": "^3.0.1",
+    "d3-sankey": "^0.12.3",
+    "d3-shape": "^3.2.0",
+    "d3-timer": "^3.0.1",
+    "elkjs": "^0.9.3",
+    "gifenc": "^1.0.3",
+    "jspdf": "^4.2.1",
+    "mp4-muxer": "^5.1.3",
+    "pptxgenjs": "^3.12.0",
+    "svg2pdf.js": "^2.9.0",
+    "webm-muxer": "^5.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "lucide-static": "1.49.0",
+    "playwright": "^1.47.0"
+  },
+  "private": true,
+  "overrides": {
+    "image-size": "^2.3.0"
+  }
+}

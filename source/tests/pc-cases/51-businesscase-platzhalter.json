@@ -1,0 +1,3 @@
+{ "titel": "Business Case mit Platzhaltern (-, n/a) in der Investitionsspalte und „show KPIs“",
+  "grafiken": [ { "modul": "businesscase", "zeilen": 5, "spalten": ["jahr", "investition", "kosten", "nutzen"], "felder": { "einheit": "EUR k", "zins": 6, "kennzahlen": true },
+    "werte": { "0.investition": 1200, "1.investition": 400, "2.investition": 0, "3.investition": "", "4.investition": "", "2.nutzen": 1250, "0.kosten": -150 } } ] }

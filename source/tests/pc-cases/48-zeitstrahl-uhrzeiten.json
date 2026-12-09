@@ -1,0 +1,2 @@
+{ "titel": "Zeitstrahl mit Uhrzeiten; Untertitel „2026-114, 14 March“ darf die Zahlschreibweise nicht bestimmen",
+  "grafiken": [ { "modul": "zeitstrahl", "tempo": "ruhig", "halten": 4, "listen": { "ereignisse": 4, "phasen": 2 }, "felder": { "massstab": "zeit" }, "unterfelder": { "ereignisse.1.art": "alarm", "ereignisse.3.art": "meilenstein", "ereignisse.0.zeit": "06:12", "phasen.1.text": "Containment" } } ] }

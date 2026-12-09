@@ -1,0 +1,2 @@
+{ "titel": "Freie Szene mit englischen Schlüsseln, unbekanntem Baustein, Hex-Farbe und Kante ins Leere",
+  "grafiken": [ { "modul": "szene", "szene": { "elemente": 8, "schritte": 3, "layout": "raster", "typen": { "l1": "knoten", "k1": "kante", "zahl": "zaehler" }, "symbole": { "l1": "gruppe", "l2": "schutz", "l3": "pruefung" }, "zeige": { "1": ["k1", "l2"] } } } ] }

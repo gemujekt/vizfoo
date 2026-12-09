@@ -1,0 +1,25 @@
+I mapped your project plan to a roadmap. Months are 2027.
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "roadmap",
+      "titel": "The new CRM goes live in September after a three-month pilot",
+      "untertitel": "Work packages by workstream, January to December 2027",
+      "quelle": "CRM program plan v2",
+      "felder": {
+        "zeitraum": "Jan;Feb;Mar;Apr;May;Jun;Jul;Aug;Sep;Oct;Nov;Dec",
+        "pakete": [
+          { "strang": "Build", "text": "Configuration", "von": "2027-01-01", "bis": "2027-03-31", "status": "done" },
+          { "strang": "Build", "text": "Integrations", "von": "2027-02-15", "bis": "2027-05-31", "status": "at risk" },
+          { "strang": "Rollout", "text": "Pilot", "von": "2027-06-01", "bis": "2027-08-31", "status": "planned" },
+          { "strang": "Rollout", "text": "Go-live", "von": "2027-09-01", "bis": "2027-09-30", "status": "planned" }
+        ],
+        "meilensteine": [ { "text": "Go-live", "bei": "2027-09-15" } ]
+      }
+    }
+  ]
+}
+```

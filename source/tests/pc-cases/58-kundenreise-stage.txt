@@ -1,0 +1,24 @@
+Here is the customer journey for opening a securities account:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "Customer journey map",
+      "title": "Customers drop out at identity verification, not at product choice",
+      "subtitle": "Journey for opening a securities account, experience from -2 to +2",
+      "source": "UX research, 14 interviews",
+      "fields": {
+        "persona": "First-time investor, 28",
+        "stages": [
+          { "stage": "Discover", "actions": "Compares offers online", "touchpoint": "Website", "emotion": 1, "pain point": "Too many funds", "opportunity": "Guided selection" },
+          { "stage": "Sign up", "actions": "Fills in the form", "touchpoint": "App", "emotion": 0, "pain point": "Long form", "opportunity": "Prefill data" },
+          { "stage": "Verify identity", "actions": "Video ident", "touchpoint": "Partner app", "emotion": -2, "pain point": "Waiting time 20 min", "opportunity": "Online ID card" },
+          { "stage": "First trade", "actions": "Starts a savings plan", "touchpoint": "App", "emotion": 2, "pain point": "", "opportunity": "Welcome bonus" }
+        ]
+      }
+    }
+  ]
+}
+```

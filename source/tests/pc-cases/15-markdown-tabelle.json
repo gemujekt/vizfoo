@@ -1,0 +1,2 @@
+{ "titel": "Daten als Markdown-Tabelle im Textfeld, Tausenderpunkte",
+  "grafiken": [ { "modul": "planist", "zeilen": 4, "spalten": ["kategorie", "plan", "ist"], "werte": { "0.plan": 1840, "0.ist": 1712, "2.plan": 2210, "3.kategorie": "Awareness" } } ] }

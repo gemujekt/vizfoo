@@ -1,0 +1,2 @@
+{ "titel": "Markdown-Tabelle mit Emoji-Ampeln und Ja/Nein in der Statusspalte",
+  "grafiken": [ { "modul": "tabelle", "zeilen": 5, "felder": { "statusSpalte": "exit_getestet", "balken": "volumen_mio" }, "werte": { "0.exit_getestet": "kritisch", "1.exit_getestet": "warnung", "2.exit_getestet": "gut", "4.exit_getestet": "kritisch", "0.volumen_mio": 12.4 } } ] }

@@ -1,0 +1,53 @@
+name: Content feedback
+description: A calculation, text, translation, accessibility or display problem in a module or its sample content
+labels: [content]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping to keep the graphics correct and readable. See CONTENT-FEEDBACK.md for what this form is for. Please do not include confidential or personal data. Bugs in operation or export go to the bug report, security problems to the private reporting form (SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Vizfoo version
+      description: The release you downloaded
+      placeholder: "2.6.0"
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: Module
+      description: Name or key, for example "Q-Q plot" or qqplot
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of feedback
+      options: [Calculation or key sentence, Text, Translation, Accessibility, Display, Sample topic]
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the graphic
+      options: [German, English]
+  - type: input
+    id: context
+    attributes:
+      label: Design, format and step
+      description: For example "Petrol, 16:9, final image" or "step 3"
+  - type: textarea
+    id: current
+    attributes:
+      label: What it says or shows
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would be right
+      description: Include a reason or source where possible. A screenshot of the sample graphic is welcome.
+    validations:
+      required: true

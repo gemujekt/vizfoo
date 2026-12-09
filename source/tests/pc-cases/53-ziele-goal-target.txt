@@ -1,0 +1,23 @@
+Here are the security goals for 2026 with progress to date:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "goal attainment",
+      "titel": "Three of four security goals for 2026 are at least 80% achieved",
+      "untertitel": "Progress against the annual target, as of October 2026",
+      "quelle": "Security program office",
+      "felder": {
+        "goals": [
+          { "goal": "Phishing click rate", "current": "4.1%", "target": "3%", "unit": "%" },
+          { "goal": "Systems patched within 30 days", "current": "92%", "target": "95%" },
+          { "goal": "Staff trained", "current": "1,840", "target": "2,000", "unit": "people" },
+          { "goal": "Tested recovery plans", "current": "9", "target": "12" }
+        ]
+      }
+    }
+  ]
+}
+```
