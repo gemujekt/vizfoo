@@ -1,0 +1,23 @@
+Sensitivity of the NPV to the main drivers:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "Tornado chart",
+      "title": "Adoption rate moves the NPV more than all other drivers combined",
+      "subtitle": "NPV of the digital advice program, EUR m, low and high case per driver",
+      "source": "Business case model v3",
+      "kennzeichnung": "assumption",
+      "fields": { "base case": "EUR 5.4m", "result": "NPV", "unit": "EUR m", "decimals": 1 },
+      "data": [
+        { "Driver": "Adoption rate", "Range": "20% to 45%", "Low": "€1.2m", "High": "€9.8m" },
+        { "Driver": "Cost per advice", "Range": "EUR 18 to 30", "Low": "€4.1m", "High": "€6.2m" },
+        { "Driver": "Churn", "Range": "5% to 9%", "Low": "€4.6m", "High": "€5.9m" },
+        { "Driver": "Implementation cost", "Range": "±20%", "Low": "-€0.4m", "High": "€0.6m" }
+      ]
+    }
+  ]
+}
+```

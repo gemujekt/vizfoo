@@ -1,0 +1,13 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "balken",
+      "titel": "Phishing bleibt im Jahr 2026 mit großem Abstand der häufigste Einstieg in gemeldete Sicherheitsvorfälle, gefolgt von gestohlenen Zugangsdaten und ungepatchten Schwachstellen, während Innentäter kaum eine Rolle spielen",
+      "untertitel": "Gemeldete Sicherheitsvorfälle 2026 nach Einstiegsvektor",
+      "daten": { "spalten": [{"k":"kategorie","label":"Vektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}], "zeilen": [["Phishing", 148], ["Zugangsdaten", 96], ["Schwachstelle", 71], ["Innentäter", 12]] }
+    }
+  ]
+}
+```

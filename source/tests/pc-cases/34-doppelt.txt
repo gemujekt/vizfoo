@@ -1,0 +1,11 @@
+Entwurf:
+
+```json
+{ "format": "vizfoo", "grafiken": [ { "modul": "balken", "titel": "Phishing bleibt der häufigste Einstieg in Vorfälle", "quelle": "Vorfallregister", "daten": { "spalten": [{"k":"kategorie","label":"Vektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}], "zeilen": [["Phishing", 148], ["Zugangsdaten", 96]] } } ] }
+```
+
+Endgültige Fassung (unverändert übernommen):
+
+```json
+{ "format": "vizfoo", "grafiken": [ { "modul": "balken", "titel": "Phishing bleibt der häufigste Einstieg in Vorfälle", "quelle": "Vorfallregister", "daten": { "spalten": [{"k":"kategorie","label":"Vektor","typ":"text"},{"k":"wert","label":"Vorfälle","typ":"zahl"}], "zeilen": [["Phishing", 148], ["Zugangsdaten", 96]] } } ] }
+```

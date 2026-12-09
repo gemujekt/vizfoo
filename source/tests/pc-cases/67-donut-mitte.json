@@ -1,0 +1,2 @@
+{ "titel": "Ring mit „Mitte“ als Zahl in der Mitte und Anteilen als Name-Wert-Paare",
+  "grafiken": [ { "modul": "donut", "zeilen": 5, "felder": { "mitteWert": "512 Mrd. €", "mitteText": "Fondsvermögen", "hebe": "Aktienfonds", "einheit": "%" }, "werte": { "0.wert": 52.4, "4.wert": 2.8 } } ] }

@@ -1,0 +1,2 @@
+{ "titel": "Tabelle aus Datensätzen mit Bezeichnungen als Spaltennamen; Felder verweisen auf Bezeichnungen",
+  "grafiken": [ { "modul": "tabelle", "zeilen": 3, "spalten": ["name", "funktion", "volumen_in_tsd_euro", "standort", "ausstieg_getestet"], "werte": { "0.name": "Cloud-Anbieter", "0.volumen_in_tsd_euro": 4200, "2.volumen_in_tsd_euro": 1250 }, "felder": { "balken": "volumen_in_tsd_euro", "statusSpalte": "ausstieg_getestet", "sortieren": "volumen_in_tsd_euro" } } ] }

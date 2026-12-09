@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new module, export or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to show or achieve?
+      description: Describe the message or task, not only the chart type.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+      description: Sketches, examples or links to similar visualizations are welcome.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this myself (please read CONTRIBUTING.md)

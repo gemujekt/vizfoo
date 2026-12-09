@@ -1,0 +1,2 @@
+{ "titel": "Linie mit Chart.js-Hülle chartData { labels, datasets }",
+  "grafiken": [ { "modul": "linie", "zeilen": 8, "reihen": 2, "felder": { "ziel": 2.5, "zielText": "Ziel 2,5 %", "einheit": "%" }, "werte": { "0.x": "Jan", "4.ausfallquote": 2.3, "7.vorjahr": 3.1 } } ] }

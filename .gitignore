@@ -1,0 +1,8 @@
+node_modules/
+/dist/
+source/tests/output/
+source/tests/bericht.json
+source/module-images/
+.DS_Store
+editions/*/manual/images*/
+manual/__pycache__/

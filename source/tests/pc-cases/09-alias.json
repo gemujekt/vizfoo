@@ -1,0 +1,7 @@
+{ "titel": "Module als Alias und in anderer Schreibweise (KPI, Ampel, Zeitleiste, säulendiagramm)",
+  "grafiken": [
+    { "modul": "kpi", "listen": { "kacheln": 3 } },
+    { "modul": "status", "listen": { "eintraege": 3 }, "unterfelder": { "eintraege.1.status": "kritisch" } },
+    { "modul": "zeitstrahl", "listen": { "ereignisse": 3 }, "unterfelder": { "ereignisse.2.art": "meilenstein" } },
+    { "modul": "saeulen", "zeilen": 3, "reihen": 1 }
+  ] }

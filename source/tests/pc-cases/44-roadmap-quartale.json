@@ -1,0 +1,3 @@
+{ "titel": "Roadmap mit Quartalsnamen statt Abschnittsnummern, Haupttext unter „Paket“, Meilensteine mit „Datum“",
+  "grafiken": [ { "modul": "roadmap", "plan": "strang", "schritte": 3, "listen": { "pakete": 5, "meilensteine": 2 }, "felder": { "heute": 4.5 },
+    "unterfelder": { "pakete.0.text": "Datenbereinigung", "pakete.0.von": 1, "pakete.0.bis": 2, "pakete.1.von": 3, "pakete.1.bis": 5, "pakete.3.text": "Abschaltung Altsystem", "pakete.3.von": 6, "pakete.3.bis": 8, "pakete.4.von": 4, "pakete.0.status": "gut", "pakete.3.status": "offen", "meilensteine.0.text": "Go-live Kontenmodul", "meilensteine.0.bei": 4.5, "meilensteine.1.bei": 8.5 } } ] }

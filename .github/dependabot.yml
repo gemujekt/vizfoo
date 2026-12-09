@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /source
+    schedule:
+      interval: weekly
+    # Die Bibliotheken liegen fest in source/vendor/ und werden bewusst aktualisiert (siehe DEVELOPMENT.md);
+    # Versions-Pull-Requests passen deshalb nie zur Prüfung gegen npm. Sicherheitsmeldungen bleiben aktiv.
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # Pillow für den Handbuch-Generator (manual/requirements.txt, mit Prüfsummen)
+  - package-ecosystem: pip
+    directory: /manual
+    schedule:
+      interval: weekly

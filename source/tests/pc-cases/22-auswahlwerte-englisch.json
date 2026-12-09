@@ -1,0 +1,7 @@
+{ "titel": "Auswahlwerte als englische Wörter und Ampelfarben (green/amber/red, high/medium/low, confirmed/rejected, done/delayed)",
+  "grafiken": [
+    { "modul": "programmstatus", "listen": { "projekte": 3 }, "unterfelder": { "projekte.0.gesamt": "gut", "projekte.0.zeit": "gut", "projekte.0.budget": "gut", "projekte.0.qualitaet": "gut", "projekte.0.risiko": "warnung", "projekte.0.fortschritt": 72, "projekte.0.trend": "gleich", "projekte.1.gesamt": "kritisch", "projekte.1.budget": "warnung", "projekte.1.trend": "ab", "projekte.2.gesamt": "kritisch", "projekte.2.zeit": "warnung", "projekte.2.budget": "gut", "projekte.2.qualitaet": "warnung", "projekte.2.risiko": "offen", "projekte.2.trend": "auf" } },
+    { "modul": "ticker", "listen": { "ereignisse": 4 }, "unterfelder": { "ereignisse.0.schwere": "hoch", "ereignisse.1.schwere": "mittel", "ereignisse.2.schwere": "niedrig", "ereignisse.3.schwere": "hoch" } },
+    { "modul": "issuetree", "listen": { "knoten": 5 }, "unterfelder": { "knoten.2.status": "bestaetigt", "knoten.3.status": "widerlegt", "knoten.4.status": "offen" } },
+    { "modul": "roadmap", "felder": { "zeitraum": "Q1;Q2;Q3;Q4" }, "listen": { "pakete": 3 }, "unterfelder": { "pakete.0.status": "gut", "pakete.1.status": "warnung", "pakete.2.status": "offen" } }
+  ] }

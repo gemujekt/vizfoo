@@ -1,0 +1,2 @@
+{ "titel": "Einzige Grafik bricht mitten in der Liste ab; vollständige Einträge bleiben erhalten",
+  "grafiken": [ { "modul": "kpi", "quelle": true, "listen": { "kacheln": 2 }, "unterfelder": { "kacheln.1.wert": 92 } } ] }

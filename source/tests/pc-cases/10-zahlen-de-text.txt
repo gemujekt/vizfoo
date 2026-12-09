@@ -1,0 +1,16 @@
+Ich habe die Werte aus dem Bericht übernommen (deutsche Schreibweise):
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    { "modul": "balken", "titel": "Die Cloud-Kosten liegen in drei Bereichen über 1.000 Tsd. Euro", "untertitel": "Cloud-Kosten 2026 je Bereich in Tsd. Euro", "quelle": "Controlling 2026",
+      "daten": { "spalten": [{"k":"kategorie","label":"Bereich","typ":"text"},{"k":"wert","label":"Kosten","typ":"zahl"}],
+                 "zeilen": [["Handel", "1.234,5"], ["Fonds", "1.102,0"], ["Depot", "1.050"], ["Vertrieb", "812,75"], ["Verwaltung", "96,4"]] } },
+    { "modul": "saeulen", "titel": "Die Quote kritischer Funde sinkt auf 12,5 %", "untertitel": "Anteil kritischer Funde je Quartal", "quelle": "Prüfberichte 2026",
+      "daten": [ { "Quartal": "Q1", "Anteil": "18,2 %" }, { "Quartal": "Q2", "Anteil": "15,0 %" }, { "Quartal": "Q3", "Anteil": "12,5 %" } ] },
+    { "modul": "kpi", "titel": "Das Budget ist zu drei Vierteln ausgeschöpft", "quelle": "Controlling",
+      "felder": { "kacheln": [ { "titel": "Budget", "wert": "€ 3,2 Mio.", "ziel": "4,0" }, { "titel": "Ausschöpfung", "wert": "76,5 %", "einheit": "%" } ] } }
+  ]
+}
+```

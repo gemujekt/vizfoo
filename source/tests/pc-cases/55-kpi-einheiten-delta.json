@@ -1,0 +1,3 @@
+{ "titel": "Kacheln mit Einheit nur aus dem Wert, Veränderung in % bei anderer Einheit, Verlauf als Kommaliste",
+  "grafiken": [ { "modul": "kpi", "listen": { "kacheln": 4 }, "unterfelder": { "kacheln.0.wert": 4.2, "kacheln.0.einheit": "€bn", "kacheln.0.delta": "", "kacheln.0.deltaText": "+105%", "kacheln.0.ziel": 3.5, "kacheln.1.einheit": "€", "kacheln.1.verlauf": "41;40.5;41;38.5", "kacheln.1.deltaText": "-6.2%", "kacheln.2.einheit": "stars", "kacheln.2.delta": 0.2, "kacheln.3.einheit": "", "kacheln.3.gut": "niedrig" } } ],
+  "befunde": ["andere Einheit"] }

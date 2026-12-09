@@ -1,0 +1,38 @@
+Hier ist die Roadmap für das Programm „Kernbanken-Modernisierung“ als vizfoo-JSON:
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Roadmap",
+      "titel": "Die Migration der Kernbank ist bis Ende 2027 in drei Strängen abgeschlossen",
+      "untertitel": "Arbeitspakete je Strang, Quartale 2026 bis 2027",
+      "quelle": "Programmplanung, Stand Oktober 2026",
+      "felder": {
+        "zeitraum": ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027"],
+        "pakete": [
+          { "Strang": "Daten", "Paket": "Datenbereinigung", "Start": "Q1 2026", "Ende": "Q2 2026", "Status": "erledigt" },
+          { "Strang": "Daten", "Paket": "Migration Bestandsdaten", "Start": "Q3 2026", "Ende": "Q1 2027", "Status": "verzögert" },
+          { "Strang": "Anwendungen", "Paket": "Neues Kontenmodul", "Start": "Q2 2026", "Ende": "Q4 2026", "Status": "im Plan" },
+          { "Strang": "Anwendungen", "Paket": "Abschaltung Altsystem", "Start": "Q2 2027", "Ende": "Q4 2027", "Status": "geplant" },
+          { "Strang": "Betrieb", "Paket": "Parallelbetrieb", "Start": "Q4 2026", "Ende": "Q2 2027", "Status": "kritisch" }
+        ],
+        "meilensteine": [
+          { "Meilenstein": "Go-live Kontenmodul", "Datum": "Q4 2026" },
+          { "Meilenstein": "Altsystem aus", "Datum": "Q4 2027" }
+        ],
+        "heute": "Q4 2026"
+      },
+      "schrittplan": "je Strang",
+      "schritte": [
+        { "titel": "Daten", "text": "Die Datenbereinigung ist abgeschlossen, die Migration verzögert sich." },
+        { "titel": "Anwendungen", "text": "Das Kontenmodul geht im vierten Quartal live." },
+        { "titel": "Betrieb", "text": "Der Parallelbetrieb ist der kritische Pfad." }
+      ]
+    }
+  ]
+}
+```
+
+Hinweis: Die Statuswerte habe ich aus dem letzten Lenkungskreis übernommen.

@@ -1,0 +1,32 @@
+No module fits exactly, so I built a free scene:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "scene",
+      "title": "Three lines of defense stop an attack at the second line",
+      "source": "Security concept",
+      "scene": {
+        "layout": { "type": "grid", "columns": 3, "rows": 2 },
+        "elements": [
+          { "id": "l1", "type": "node", "text": "First line", "subtext": "Business units", "icon": "users", "column": 1, "row": 1 },
+          { "id": "l2", "type": "node", "text": "Second line", "subtext": "Risk and compliance", "icon": "shield", "column": 2, "row": 1, "kind": "focus" },
+          { "id": "l3", "type": "node", "text": "Third line", "subtext": "Internal audit", "icon": "audit", "column": 3, "row": 1 },
+          { "id": "angriff", "type": "hexagon", "text": "Attack", "column": 1, "row": 2, "color": "#FF0000" },
+          { "id": "k1", "type": "edge", "from": "l1", "to": "l2" },
+          { "id": "k2", "type": "edge", "from": "l2", "to": "l3" },
+          { "id": "k3", "type": "arrow", "from": "angriff", "to": "l9" },
+          { "id": "zahl", "type": "counter", "value": 2, "prefix": "Stopped at line ", "column": 2, "row": 2, "size": "large" }
+        ],
+        "steps": [
+          { "title": "First line", "show": ["l1"] },
+          { "title": "Second line", "show": ["k1", "l2"], "highlight": ["l2"] },
+          { "title": "Third line", "show": ["k2", "l3", "zahl"], "camera": "full" }
+        ]
+      }
+    }
+  ]
+}
+```

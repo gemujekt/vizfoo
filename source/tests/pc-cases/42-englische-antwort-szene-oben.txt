@@ -1,0 +1,22 @@
+I could not find a perfect module, so here is a free scene. Elements are given at the top level.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "title": "An agent only gets the rights it needs and loses them afterwards",
+      "source": "Scene example",
+      "layout": "graph",
+      "elements": [
+        { "id": "task", "type": "card", "text": "Task", "subtext": "User assigns the agent", "icon": "person" },
+        { "id": "policy", "type": "card", "text": "Policy check", "icon": "audit" },
+        { "id": "token", "type": "card", "text": "Rights on time", "icon": "key", "kind": "critical" },
+        { "id": "e1", "type": "connector", "from": "task", "to": "policy" },
+        { "id": "e2", "type": "connector", "from": "policy", "to": "token", "text": "approved" }
+      ],
+      "steps": [ { "title": "Task", "show": ["task"] }, { "title": "Check", "show": ["e1", "policy"] }, { "title": "Token", "show": ["e2", "token"], "highlight": ["token"] } ]
+    }
+  ]
+}
+```

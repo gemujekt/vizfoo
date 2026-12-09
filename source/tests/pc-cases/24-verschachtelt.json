@@ -1,0 +1,5 @@
+{ "titel": "Verschachtelt in {antwort: …} und {graphic: …}",
+  "grafiken": [
+    { "modul": "scqa", "felder": { "situation": "Die Fondsbuchhaltung läuft in einem Rechenzentrum.", "antwort": "Ein zweiter Cloud-Standort übernimmt binnen vier Stunden." } },
+    { "modul": "zusammenfassung", "listen": { "punkte": 3 }, "unterfelder": { "punkte.0.kennzahl": "4 h", "punkte.2.text": "1,2 Mio. Euro einmalig" } }
+  ] }

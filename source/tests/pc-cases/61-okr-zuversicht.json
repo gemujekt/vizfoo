@@ -1,0 +1,2 @@
+{ "titel": "OKR mit Zuversicht als Prozent, Bruch und Wort",
+  "grafiken": [ { "modul": "okr", "zeilen": 3, "spalten": ["objective", "ergebnis", "start", "ist", "ziel", "vertrauen", "wer"], "werte": { "0.vertrauen": 7, "1.vertrauen": 8, "2.vertrauen": 2.5, "2.ist": 9.5, "0.start": 38 } } ] }

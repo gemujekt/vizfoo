@@ -1,0 +1,2 @@
+{ "titel": "Englische Schlüssel: module, title, fields, data.columns/rows, steps mit caption",
+  "grafiken": [ { "modul": "linie", "titel": "below target", "quelle": true, "untertitel": true, "felder": { "ziel": 8, "einheit": "h", "zielText": "Target 8 hours", "punkte": true }, "spalten": ["x"], "zeilen": 7, "reihen": 2, "werte": { "6.x": "Jul" }, "schritte": 2, "schritt0": "Containment time", "plan": "reihe" } ] }

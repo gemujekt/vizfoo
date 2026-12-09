@@ -1,0 +1,21 @@
+Hier die Entwicklung der Depoteröffnungen. Stand der Daten: 31.10.2026, Freigabe am 04.11.2026.
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "saeulen",
+      "titel": "Die Depoteröffnungen haben sich seit dem ersten Quartal mehr als verdoppelt",
+      "untertitel": "Neue Depots je Quartal, Stand 31.10.2026",
+      "quelle": "Vertriebscontrolling, Auswertung vom 04.11.2026",
+      "fussnote": "Q3 vorläufig, Bereinigung bis 15.12.2026",
+      "daten": [
+        { "Quartal": "Q1 2026", "Neue Depots": "12.500" },
+        { "Quartal": "Q2 2026", "Neue Depots": "18.250" },
+        { "Quartal": "Q3 2026", "Neue Depots": "26.000" }
+      ]
+    }
+  ]
+}
+```

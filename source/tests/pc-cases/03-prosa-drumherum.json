@@ -1,0 +1,2 @@
+{ "titel": "Prosa vor und nach dem JSON, Markdown-Liste",
+  "grafiken": [ { "modul": "balken", "felder": { "hebe": "Phishing" }, "spalten": ["kategorie", "wert"], "zeilen": 5, "werte": { "0.wert": 148, "4.kategorie": "Dienstleister" }, "plan": "einzeln" } ] }

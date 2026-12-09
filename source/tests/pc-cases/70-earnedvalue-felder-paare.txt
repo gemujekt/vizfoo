@@ -1,0 +1,20 @@
+Here you go:
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "earnedvalue",
+      "title": "The project has spent more than it has delivered since March",
+      "subtitle": "Planned value, earned value and actual cost, cumulative, EUR k",
+      "source": "Project controlling",
+      "fields": [ { "name": "bac", "value": "1,800" }, { "name": "unit", "value": "EUR k" } ],
+      "data": {
+        "columns": [ { "key": "month", "label": "Month" }, { "key": "pv", "label": "PV" }, { "key": "ev", "label": "EV" }, { "key": "ac", "label": "AC" } ],
+        "rows": [ ["Jan", 150, 140, 150], ["Feb", 320, 290, 330], ["Mar", 500, 430, 520], ["Apr", 700, 590, 740] ]
+      }
+    }
+  ]
+}
+```

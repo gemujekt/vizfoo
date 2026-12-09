@@ -1,0 +1,46 @@
+Great question! I'll split this into two graphics.
+
+**1. Cost vs. benefit of the three sourcing options**
+
+```json
+{
+  "modul": "kostennutzen",
+  "title": "Only the managed service option pays off within five years",
+  "subtitle": "One-off and running costs vs. benefit over five years, EUR m",
+  "source": "Sourcing study 2026",
+  "kennzeichnung": "assumption",
+  "fields": { "years": 5, "unit": "EUR m", "recommendation": "Managed service" },
+  "data": {
+    "columns": ["Option", "One-off cost", "Running cost p.a.", "Benefit p.a."],
+    "rows": [
+      ["In-house", "2.4", "1.1", "1.3"],
+      ["Managed service", "0.8", "0.9", "1.4"],
+      ["Full outsourcing", "0.3", "1.5", "1.4"]
+    ]
+  }
+}
+```
+
+**2. Follow-up plan after the decision**
+
+```jsonc
+{
+  // plan for the first six months
+  "modul": "folgeplan",
+  "title": "The managed service goes live six months after the board decision",
+  "source": "Sourcing study 2026",
+  "fields": {
+    "steps": [
+      { "task": "Tender", "deliverable": "Shortlist of two providers", "owner": "Procurement", "start": 1, "end": 2 },
+      { "task": "Contract", "deliverable": "Signed contract", "owner": "Legal", "start": 3, "end": 3, "milestone": "yes" },
+      { "task": "Transition", "deliverable": "Service in operation", "owner": "IT operations", "start": 4, "end": 6 },
+    ],
+    "unit": "months"
+  }
+}
+```
+
+| Option | 5-year net |
+|---|---|
+| In-house | -2.4 |
+| Managed service | 1.7 |

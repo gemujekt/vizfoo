@@ -1,0 +1,17 @@
+Hier die Übersicht der kritischen Dienstleister als Tabelle. Ich habe die Daten als Markdown-Tabelle eingebettet.
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Tabelle",
+      "titel": "Zwei kritische Dienstleister haben noch keine getestete Exit-Strategie",
+      "untertitel": "Kritische IKT-Dienstleister nach Vertragsvolumen",
+      "quelle": "Informationsregister, Stand September 2026",
+      "felder": { "balken": "Volumen", "statusSpalte": "Exit getestet", "sortieren": "Volumen" },
+      "daten": "| Dienstleister | Funktion | Volumen (Mio. €) | Exit getestet |\n|---|---|---:|:---:|\n| Cloud-Anbieter A | Rechenzentrum | 12,4 | 🔴 nein |\n| Software B | Kernbank | 8,9 | 🟡 teilweise |\n| Netzwerk C | WAN | 3,1 | 🟢 ja |\n| Druck D | Output | 0,8 | 🟢 ja |\n| Callcenter E | Service | 2,6 | 🔴 nein |"
+    }
+  ]
+}
+```

@@ -1,0 +1,3 @@
+{ "titel": "Scorecard mit „Learning & growth“ und „measure“, RACI als Spalten und Zeilen",
+  "grafiken": [ { "modul": "scorecard", "listen": { "ziele": 4 }, "unterfelder": { "ziele.0.kennzahl": "Fee income", "ziele.3.perspektive": "lernen", "ziele.3.status": "kritisch", "ziele.1.status": "warnung" } },
+    { "modul": "raci", "zeilen": 4 } ] }

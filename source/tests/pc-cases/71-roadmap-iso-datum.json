@@ -1,0 +1,2 @@
+{ "titel": "Roadmap mit ISO-Daten bei Monaten als Zeitabschnitten",
+  "grafiken": [ { "modul": "roadmap", "listen": { "pakete": 4, "meilensteine": 1 }, "unterfelder": { "pakete.0.von": 1, "pakete.0.bis": 3, "pakete.1.von": 2.5, "pakete.1.bis": 5, "pakete.2.von": 6, "pakete.2.bis": 8, "pakete.3.von": 9, "pakete.3.bis": 9, "pakete.1.status": "warnung", "meilensteine.0.bei": 9.47 } } ] }

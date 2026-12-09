@@ -1,0 +1,16 @@
+Klar, hier als einzelne Grafik ohne Hülle:
+
+```json
+{
+  "modul": "kpi",
+  "titel": "Die Kundenzufriedenheit steigt zum dritten Mal in Folge",
+  "untertitel": "Kennzahlen Kundenservice, Q3 2026",
+  "quelle": "Servicereporting",
+  "kacheln": [
+    { "titel": "NPS", "wert": "41", "delta": "+3", "deltaText": "ggü. Vorquartal", "verlauf": "32;35;38;41", "ziel": "45", "gut": "hoch" },
+    { "titel": "Erstlösungsquote", "wert": "78,5 %", "delta": "+2,1 Pp.", "verlauf": [74, 75.2, 76.4, 78.5] },
+    { "titel": "Wartezeit", "wert": "2:40 min", "delta": "-0:35", "gut": "niedrig" }
+  ],
+  "schritte": ["Zufriedenheit", "Lösungsquote", "Wartezeit"]
+}
+```

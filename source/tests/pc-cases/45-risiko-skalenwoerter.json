@@ -1,0 +1,4 @@
+{ "titel": "Risiko-Heatmap mit Skalenwörtern, Brüchen, Prozent, verschachteltem „after“ und vertauschten Achsentiteln",
+  "grafiken": [ { "modul": "risikomatrix", "listen": { "risiken": 6 }, "felder": { "appetit": 12, "xTitel": "Impact", "yTitel": "Likelihood" },
+    "unterfelder": { "risiken.0.text": "Data loss during cutover", "risiken.0.w": 4, "risiken.0.s": 5, "risiken.0.w2": 2, "risiken.0.s2": 4, "risiken.2.w": 4, "risiken.2.s": 3, "risiken.3.w": 3, "risiken.3.s": 3, "risiken.4.w2": 1, "risiken.4.s2": 4 } } ],
+  "befunde": ["Skala"] }

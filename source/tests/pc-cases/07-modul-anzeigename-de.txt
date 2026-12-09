@@ -1,0 +1,31 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Überleitung vom Start- zum Endwert (Wasserfall)",
+      "titel": "Drei Maßnahmen senken das Restrisiko um 9,4 Mio. Euro",
+      "untertitel": "Erwarteter Jahresverlust aus Cyberrisiken in Mio. Euro",
+      "quelle": "Risikoanalyse nach FAIR, 2026",
+      "felder": { "einheit": "Mio. Euro", "dec": 1 },
+      "daten": {
+        "spalten": [{"k":"position","label":"Position","typ":"text"},{"k":"wert","label":"Wert","typ":"zahl"},{"k":"art","label":"Art","typ":"auswahl"}],
+        "zeilen": [["Ausgangsrisiko", 18.6, "Ausgangswert"], ["Anmeldung mit Passkey", -4.2, "Veränderung"], ["Segmentierung", -3.1, "Veränderung"], ["Wiederanlauf erprobt", -2.1, "Veränderung"], ["Restrisiko", 0, "Ergebnis"]]
+      }
+    },
+    {
+      "modul": "Statusliste mit Ampel",
+      "titel": "Zwei von drei Arbeitspaketen laufen nach Plan",
+      "quelle": "Programmbüro",
+      "felder": { "eintraege": [ { "text": "Register", "status": "im Plan" }, { "text": "Tests", "status": "gefährdet" }, { "text": "Meldewege", "status": "im Plan" } ] }
+    },
+    {
+      "modul": "Heatmap",
+      "titel": "Die meisten Alarme fallen montags zwischen 8 und 10 Uhr an",
+      "quelle": "SIEM, Auswertung Q3",
+      "daten": { "spalten": [{"k":"zeile","label":"Tag","typ":"text"},{"k":"spalte","label":"Uhrzeit","typ":"text"},{"k":"wert","label":"Alarme","typ":"zahl"}],
+                 "zeilen": [["Mo","8 Uhr",41],["Mo","10 Uhr",33],["Di","8 Uhr",22],["Di","10 Uhr",19]] }
+    }
+  ]
+}
+```

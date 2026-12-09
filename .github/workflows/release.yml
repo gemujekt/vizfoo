@@ -1,0 +1,115 @@
+name: Release
+
+# Runs when a version tag (v2.2.0, …) is pushed. Builds everything from the tag in GitHub Actions,
+# creates SHA256SUMS and a build provenance attestation, publishes the GitHub release
+# and deploys the attested app as live demo to GitHub Pages (user guide in English and German under guide/).
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write       # create the release
+      id-token: write       # sign the attestation (Sigstore)
+      attestations: write   # store the attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Version must match tag
+        run: |
+          V="$(node -p "require('./source/package.json').version")"
+          test "v$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match package.json version $V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        working-directory: source
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Check bundled libraries against npm
+        working-directory: source
+        run: npm run pruefen:vendor
+      - name: Build app
+        working-directory: source
+        run: npm run build
+      - name: Test suite
+        working-directory: source
+        run: npm run test:schnell
+      - name: User manual and quick guide
+        working-directory: source
+        run: |
+          python3 -m pip install --require-hashes --only-binary :all: -r ../manual/requirements.txt
+          node ../manual/bilder.js
+          node ../manual/bilder.js --sprache en
+          cd ../manual && python3 handbuch.py
+      - name: Assemble release files
+        working-directory: source
+        run: |
+          R="$RUNNER_TEMP/release"; P="$RUNNER_TEMP/paket/vizfoo-$V"
+          mkdir -p "$R" "$P"
+          cp ../dist/vizfoo.html ../dist/vizfoo-User-Guide.html ../dist/vizfoo-Quick-Guide.html ../dist/vizfoo-Benutzerhandbuch.html ../dist/vizfoo-Kurzanleitung.html "$P/"
+          node ../manual/liefern.js --ziel "$P"
+          rm -rf "$P/examples"   # Beispielexporte (PDF, PPTX) enthalten Zeitstempel; das ZIP bleibt so reproduzierbar
+          mkdir -p "$P/mcp" && cp ../mcp/vizfoo-mcp.js ../mcp/werkzeuge.json ../mcp/README.md "$P/mcp/"
+          cp ../AI-ACT-STATEMENT.md ../CONTENT-FEEDBACK.md "$P/" && node tools/sbom.js "$P/SBOM.cdx.json"
+          (cd "$RUNNER_TEMP/paket" && find "vizfoo-$V" -exec touch -d "@$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ct)" {} + && find "vizfoo-$V" -type f | LC_ALL=C sort | zip -X -q "$R/vizfoo-$V.zip" -@)
+          cp ../dist/vizfoo.html "$R/vizfoo.html"
+          node tools/sbom.js "$R/vizfoo-$V.cdx.json"
+          (cd "$R" && sha256sum vizfoo.html "vizfoo-$V.zip" "vizfoo-$V.cdx.json" > SHA256SUMS && cat SHA256SUMS)
+          G="$RUNNER_TEMP/site/guide"; mkdir -p "$G" && cp ../dist/vizfoo.html "$RUNNER_TEMP/site/index.html"
+          cp ../dist/vizfoo-User-Guide.html ../dist/vizfoo-Quick-Guide.html ../dist/vizfoo-Benutzerhandbuch.html ../dist/vizfoo-Kurzanleitung.html "$G/" && cp "$G/vizfoo-User-Guide.html" "$G/index.html"
+          echo "R=$R" >> "$GITHUB_ENV"
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ env.R }}/vizfoo.html
+            ${{ env.R }}/vizfoo-*.zip
+            ${{ env.R }}/vizfoo-*.cdx.json
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## / && on {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          cat >> "$RUNNER_TEMP/notes.md" <<NOTES
+
+          ---
+          **Download:** \`vizfoo-$V.zip\` contains the app, the user guide and quick guide in English and German, and the files for the AI assistant. Unzip and open \`vizfoo.html\` in Chrome, Edge, Firefox or Safari. Live demo: https://gemujekt.github.io/vizfoo/
+
+          **Verify:** \`sha256sum -c SHA256SUMS\` and \`gh attestation verify vizfoo.html --repo gemujekt/vizfoo\`. Details in the README under "Verify your download".
+          NOTES
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "vizfoo $V" --notes-file "$RUNNER_TEMP/notes.md" \
+            "$R/vizfoo.html" "$R/vizfoo-$V.zip" "$R/vizfoo-$V.cdx.json" "$R/SHA256SUMS"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+
+  pages:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

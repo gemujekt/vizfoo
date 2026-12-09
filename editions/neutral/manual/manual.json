@@ -1,0 +1,17 @@
+{
+  "titel": "Mit vizfoo gestalten Sie animierte Grafiken, ohne zu zeichnen",
+  "editionOrdner": "vizfoo/editions/neutral",
+  "build": "python3 build.py",
+  "test": "node tests/testsuite.js",
+  "bilder": "node ../manual/bilder.js",
+  "generator": "python3 handbuch.py",
+  "sprachen": [
+    "en",
+    "de"
+  ],
+  "en": {
+    "titel": "With vizfoo you design animated graphics without drawing",
+    "stand": "December 2026"
+  },
+  "stand": "Dezember 2026"
+}

@@ -1,0 +1,3 @@
+{ "titel": "Optionsbewertung mit Wörtern statt Punkten und „Gewichtung“",
+  "grafiken": [ { "modul": "optionen", "zeilen": 3, "reihen": 4, "spalten": ["option", "kosten", "zeit", "flexibilitaet", "risiko"], "felder": { "gewichte": "30;30;20;20", "empfehlung": "Standardsoftware", "gesamt": true },
+    "werte": { "0.kosten": 1, "0.flexibilitaet": 4, "1.kosten": 3, "1.flexibilitaet": 2, "2.kosten": 3, "2.flexibilitaet": 1, "1.zeit": 4 } } ] }

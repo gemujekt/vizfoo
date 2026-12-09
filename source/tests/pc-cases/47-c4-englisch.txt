@@ -1,0 +1,38 @@
+Below is a system context diagram (C4 level 1) for the payments platform.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "System context (C4)",
+      "title": "The payment hub is the only system that talks to the card schemes",
+      "subtitle": "System context, level 1",
+      "source": "Architecture board, target picture 2027",
+      "fields": {
+        "nodes": [
+          { "id": "customer", "label": "Retail customer", "description": "Pays by card or app", "type": "person", "icon": "user" },
+          { "id": "app", "label": "Banking app", "type": "system", "icon": "mobile", "zone": "bank" },
+          { "id": "hub", "label": "Payment hub", "description": "Routes and screens payments", "type": "focus", "icon": "server", "zone": "bank" },
+          { "id": "db", "label": "Payments ledger", "type": "database", "zone": "bank" },
+          { "id": "schemes", "label": "Card schemes", "type": "external system", "icon": "network" },
+          { "id": "fraud", "label": "Fraud screening service", "type": "external", "icon": "shield" }
+        ],
+        "edges": [
+          { "source": "customer", "target": "app", "label": "pays with" },
+          { "source": "app", "target": "hub", "label": "sends payment" },
+          { "source": "hub", "target": "db", "label": "books" },
+          { "source": "hub", "target": "schemes", "label": "ISO 20022" },
+          { "source": "hub", "target": "fraud", "label": "checks" }
+        ],
+        "zones": [ { "id": "bank", "name": "Bank data center", "type": "boundary" } ],
+        "direction": "left to right"
+      },
+      "steps": [
+        { "heading": "Customer", "caption": "The customer starts a payment in the app.", "speaker notes": "Keep it short." },
+        { "heading": "Hub", "caption": "The hub routes it to the schemes." }
+      ]
+    }
+  ]
+}
+```

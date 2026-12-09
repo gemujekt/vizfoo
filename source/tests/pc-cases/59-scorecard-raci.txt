@@ -1,0 +1,36 @@
+I prepared two graphics: a balanced scorecard and the RACI for the program.
+
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "Balanced Scorecard",
+      "titel": "Customer and process goals are on track, learning lags behind",
+      "quelle": "Strategy office, Q3 2026",
+      "felder": {
+        "ziele": [
+          { "perspective": "Financial", "objective": "Grow fee income", "measure": "Fee income", "actual": "EUR 412m", "target": "EUR 400m", "status": "green" },
+          { "perspective": "Customer", "objective": "Raise satisfaction", "measure": "NPS", "actual": "41", "target": "45", "status": "amber" },
+          { "perspective": "Internal processes", "objective": "Faster onboarding", "measure": "Days to open", "actual": "3", "target": "2", "status": "amber" },
+          { "perspective": "Learning & growth", "objective": "Build data skills", "measure": "Certified staff", "actual": "120", "target": "300", "status": "red" }
+        ]
+      }
+    },
+    {
+      "modul": "RACI matrix",
+      "titel": "The CISO is accountable for every security task except budget",
+      "quelle": "Program charter",
+      "daten": {
+        "columns": ["Task", "CISO", "CIO", "Business", "Audit"],
+        "rows": [
+          ["Define policy", "A/R", "C", "I", "I"],
+          ["Run controls", "A", "R", "I", ""],
+          ["Approve budget", "C", "A", "R", "I"],
+          ["Test controls", "A", "I", "", "R"]
+        ]
+      }
+    }
+  ]
+}
+```

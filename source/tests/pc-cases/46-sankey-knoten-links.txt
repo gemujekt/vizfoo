@@ -1,0 +1,26 @@
+Here is a Sankey diagram of where the IT budget goes. I used the classic nodes/links structure.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "sankey",
+      "title": "Two thirds of the IT budget flow into running the existing landscape",
+      "subtitle": "IT budget 2027 by source and use, EUR m",
+      "source": "IT finance, budget plan 2027",
+      "fields": { "unit": "EUR m", "decimals": 0 },
+      "data": {
+        "nodes": [ { "name": "Bank" }, { "name": "Asset management" }, { "name": "IT budget" }, { "name": "Run" }, { "name": "Change" }, { "name": "Security" } ],
+        "links": [
+          { "source": 0, "target": 2, "value": 310 },
+          { "source": 1, "target": 2, "value": 140 },
+          { "source": 2, "target": 3, "value": 300 },
+          { "source": 2, "target": 4, "value": 105 },
+          { "source": 2, "target": 5, "value": 45 }
+        ]
+      }
+    }
+  ]
+}
+```

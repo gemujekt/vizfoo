@@ -1,0 +1,3 @@
+{ "titel": "Stakeholder mit Einfluss als Wort und eigener Haltungsspalte; Technologieradar auf Englisch",
+  "grafiken": [ { "modul": "technologieradar", "zeilen": 5, "spalten": ["name", "bereich", "ring", "bewegung"] },
+    { "modul": "stakeholder", "zeilen": 4, "spalten": ["name", "gruppe", "einfluss", "haltung"], "werte": { "0.einfluss": 75, "2.einfluss": 50, "3.einfluss": 25, "0.haltung": "unterstuetzend", "1.haltung": "kritisch", "2.haltung": "neutral", "3.haltung": "kritisch" } } ] }

@@ -1,0 +1,5 @@
+{ "titel": "Daten als {labels, values} und im Chart.js-Stil {labels, datasets}",
+  "grafiken": [
+    { "modul": "donut", "zeilen": 5, "spalten": ["kategorie", "wert"], "werte": { "0.kategorie": "Phishing", "4.wert": 56 } },
+    { "modul": "linie", "zeilen": 9, "reihen": 2, "spalten": ["x"], "werte": { "8.x": "Sep", "0.offen": 820, "8.davon_kritisch": 22 } }
+  ] }

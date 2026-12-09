@@ -1,0 +1,6 @@
+{ "titel": "Kennzeichnung englisch (tag/assumption, sample, verified)",
+  "grafiken": [
+    { "modul": "balken", "kennzeichnung": "annahme", "zeilen": 2, "spalten": ["kategorie", "wert"] },
+    { "modul": "balken", "kennzeichnung": "beispiel", "zeilen": 2 },
+    { "modul": "balken", "kennzeichnung": "", "zeilen": 2 }
+  ] }

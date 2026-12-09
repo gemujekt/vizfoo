@@ -1,0 +1,24 @@
+Here's the business case for the process automation program in vizfoo format. All amounts in EUR thousands.
+
+```json
+{
+  "format": "vizfoo",
+  "graphics": [
+    {
+      "module": "Business case",
+      "title": "The automation program pays back in year three and returns EUR 2.1m over five years",
+      "subtitle": "Investment, running costs and benefits per year, EUR k",
+      "source": "Finance business partner, plan figures",
+      "tag": "assumption",
+      "fields": { "unit": "EUR k", "discount rate": "6%", "show KPIs": "yes" },
+      "data": [
+        { "Year": "2027", "Investment": "€1,200k", "Running cost": "(150)", "Benefit": "300" },
+        { "Year": "2028", "Investment": "400", "Running cost": "180", "Benefit": "950" },
+        { "Year": "2029", "Investment": "0", "Running cost": "200", "Benefit": "1,250" },
+        { "Year": "2030", "Investment": "-", "Running cost": "210", "Benefit": "1,300" },
+        { "Year": "2031", "Investment": "n/a", "Running cost": "220", "Benefit": "1,320" }
+      ]
+    }
+  ]
+}
+```

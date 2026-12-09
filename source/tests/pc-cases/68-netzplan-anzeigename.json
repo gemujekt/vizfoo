@@ -1,0 +1,3 @@
+{ "titel": "Netzplan über den Anzeigenamen „Network plan (critical path)“, Dauer mit Einheit",
+  "grafiken": [ { "modul": "netzplan", "listen": { "vorgaenge": 5 }, "felder": { "einheit": "weeks" }, "unterfelder": { "vorgaenge.0.name": "Order hardware", "vorgaenge.1.dauer": 6, "vorgaenge.3.vor": "B; C", "vorgaenge.4.vor": "D" } } ],
+  "abgelehnt": 0 }

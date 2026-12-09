@@ -1,0 +1,38 @@
+```json
+{
+  "format": "vizfoo",
+  "grafiken": [
+    {
+      "modul": "prinzip",
+      "titel": "So stoppt die mehrstufige Anmeldung einen Angriff mit gestohlenem Passwort",
+      "quelle": "Sicherheitskonzept 2026",
+      "felder": {
+        "schritte": [
+          { "titel": "Angreifer hat das Passwort", "text": "Das Passwort stammt aus einem Datenleck.", "symbol": "hacker" },
+          { "titel": "Anmeldung", "text": "Der Dienst verlangt einen zweiten Faktor.", "symbol": "lock" },
+          { "titel": "Gerät fragt nach", "text": "Die Nutzerin lehnt die unerwartete Anfrage ab.", "symbol": "user" },
+          { "titel": "Alarm", "text": "Das SOC sieht den Fehlversuch.", "symbol": "alert" },
+          { "titel": "Geschützt", "text": "Das Konto bleibt sicher.", "symbol": "shield" }
+        ]
+      }
+    },
+    {
+      "modul": "c4",
+      "titel": "Das Portal erreicht die Depotverwaltung nur über eine geprüfte Schnittstelle",
+      "quelle": "Architekturdokumentation",
+      "felder": {
+        "knoten": [
+          { "id": "kunde", "text": "Kundin", "art": "person", "symbol": "person" },
+          { "id": "web", "text": "Webanwendung", "symbol": "Code, Policy as Code" },
+          { "id": "api", "text": "Portal-API", "art": "focus", "symbol": "api" },
+          { "id": "db", "text": "Datenbank", "art": "database", "symbol": "database" },
+          { "id": "idp", "text": "Identitätsanbieter", "art": "external", "symbol": "fingerprint" },
+          { "id": "cloud", "text": "Cloud-Speicher", "symbol": "lucide:cloud" }
+        ],
+        "kanten": [ { "von": "kunde", "nach": "web", "text": "HTTPS" }, { "von": "web", "nach": "api" }, { "from": "api", "to": "db" }, { "source": "api", "target": "idp", "label": "OIDC" } ],
+        "richtung": "left to right"
+      }
+    }
+  ]
+}
+```
