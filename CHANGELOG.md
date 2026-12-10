@@ -4,6 +4,10 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- More English and German gallery search aliases for gauges, swimlanes, hierarchies, mind maps, status charts and timelines.
+
 ## [2.6.0] - 2026-12-09
 
 First public release. vizfoo turns a message and its numbers into animated graphics for presentations and reports. It is a single HTML file that runs offline in the browser, with no installation, no server and no account.

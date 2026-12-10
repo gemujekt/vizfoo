@@ -1324,7 +1324,10 @@
     roadmap: 'gantt zeitplan projektplan timeline meilensteine', liniennetz: 'gantt zeitplan timeline', saeulen: 'column säulendiagramm stacked bar',
     balken: 'bar balkendiagramm ranking', streuung: 'scatter punktwolke bubble', treemap: 'kacheln', tabelle: 'table', trichter: 'funnel',
     konversion: 'funnel', wasserfall: 'waterfall bridge', kpi: 'kennzahl dashboard', heatmap: 'matrix', halbkreis: 'parliament parlament sitze',
-    sankey: 'flow fluss', chord: 'circle kreis verbindungen', netzwerk: 'network graph', ringe: 'progress fortschritt'
+    sankey: 'flow fluss', chord: 'circle kreis verbindungen', netzwerk: 'network graph', ringe: 'progress fortschritt',
+    tacho: 'speedometer gauge tachometer', hierarchie: 'org chart orgchart organigram organization chart',
+    bahnen: 'swimlane swimlanes lane process flow', themenbaum: 'mind map mindmap topic tree',
+    status: 'ampel traffic light rag', zeitstrahl: 'timeline time line chronology'
   };
   A.SUCH_FUELL = new Set(['chart', 'charts', 'diagram', 'diagramm', 'graph', 'grafik', 'plot', 'a', 'the', 'ein', 'eine']);
   A.musterkatalog = () => {
