@@ -9,6 +9,7 @@
 [![CI](https://github.com/gemujekt/vizfoo/actions/workflows/ci.yml/badge.svg)](https://github.com/gemujekt/vizfoo/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/gemujekt/vizfoo?label=release)](https://github.com/gemujekt/vizfoo/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17944/badge)](https://www.bestpractices.dev/projects/17944)
 
 **[Open vizfoo in your browser](https://gemujekt.github.io/vizfoo/?lang=en)** &nbsp;·&nbsp; [Download vizfoo.html](https://github.com/gemujekt/vizfoo/releases/latest/download/vizfoo.html) &nbsp;·&nbsp; [User guide](https://gemujekt.github.io/vizfoo/guide/) &nbsp;·&nbsp; [Deutsch](#deutsch)
 
