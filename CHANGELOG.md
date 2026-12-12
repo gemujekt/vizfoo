@@ -4,6 +4,14 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-12
+
+### Changed
+
+- Texts that vizfoo takes from data, AI answers and imported projects are cleaned of HTML tags more thoroughly, including nested remains.
+- The developer tools build test calls and package references without placing outside text into code or patterns.
+- The website carries the Google Search Console verification file. Files for the root of the site live in `pages/`, and the release copies them along.
+
 ## [2.7.0] - 2026-12-12
 
 vizfoo is easier to find, to connect to your AI assistant and to extend.
@@ -41,6 +49,7 @@ First public release. vizfoo turns a message and its numbers into animated graph
 - Five sample projects with ten graphics each, 23 project templates, and entry links: `#module=<key>`, `#example=<id>`, `#gallery`, `?lang=en` and `?lang=de`.
 - Reproducible build: building from source with `npm ci && npm run build` gives the same `vizfoo.html` as the release, with SHA256SUMS, a software bill of materials and a build provenance attestation.
 
-[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.7.1...HEAD
+[2.7.1]: https://github.com/gemujekt/vizfoo/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/gemujekt/vizfoo/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/gemujekt/vizfoo/releases/tag/v2.6.0

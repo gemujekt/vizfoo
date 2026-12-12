@@ -1,6 +1,6 @@
 {
   "name": "vizfoo-mcp",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "description": "MCP server for vizfoo: your AI assistant designs animated charts, diagrams and slides in a local studio in your browser, offline, with export to PowerPoint.",
   "mcpName": "io.github.gemujekt/vizfoo",
   "bin": {

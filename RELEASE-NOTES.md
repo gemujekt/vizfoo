@@ -1,5 +1,13 @@
 # Versionshinweise
 
+## 2.7.1 (12. Dezember 2026)
+
+### Geändert
+
+- **Gründlichere Bereinigung:** Texte, die vizfoo aus Daten, KI-Antworten und eingelesenen Projekten übernimmt, werden noch gründlicher von HTML-Tags befreit, auch von verschachtelten Resten.
+- **Werkzeuge für Entwickler:** Testaufrufe und Paketverweise entstehen, ohne fremden Text in Code oder Suchmuster einzusetzen.
+- **Website:** Die Website trägt die Bestätigungsdatei der Google Search Console. Dateien für das Hauptverzeichnis der Website liegen in `pages/`, der Release kopiert sie mit.
+
 ## 2.7.0 (12. Dezember 2026)
 
 vizfoo ist leichter zu finden, schneller mit dem eigenen KI-Assistenten verbunden und einfacher zu erweitern.

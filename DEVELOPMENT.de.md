@@ -32,6 +32,7 @@ Daraus folgt für Beiträge zum Kern:
 | `.github/` | Workflows (`ci.yml`, `release.yml`, `scorecard.yml`), Dependabot, Vorlagen für Fehlerberichte, Wünsche und Pull Requests |
 | `editions/neutral/` | neutrale Edition, Standard für Build und Tests |
 | `manual/` | Generator für Benutzerhandbuch und Kurzanleitung: `handbuch.py`, Kapitel in `chapters/*.py`, englisch in `chapters-en/*.py`, Abbildungen per `bilder.js`, Begleitdateien (p&c, Beispiele) per `liefern.js` |
+| `pages/` | Dateien, die der Release unverändert ins Hauptverzeichnis der Website kopiert, etwa die Bestätigungsdatei der Google Search Console (siehe `pages/README.md`) |
 
 ## Bauen
 

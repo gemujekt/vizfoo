@@ -695,7 +695,7 @@
   CP.text = (v, max) => {
     if (v == null) return '';
     const s = typeof v === 'string' ? v : (Array.isArray(v) ? v.filter((x) => x == null || typeof x !== 'object').join('\n') : (typeof v === 'number' ? String(v) : ''));
-    return S.ohneMarken(s.replace(/<[^>]*>/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')).slice(0, max || 400).trim();
+    return S.ohneMarken(GS.ohneTags(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')).slice(0, max || 400).trim();
   };
   /* Statuswert einer Tabellenspalte: Ampelwort, Emoji, ja/teilweise/nein → gut, warnung, kritisch, offen (sonst null) */
   const STATUS = [['gut', 'im Plan'], ['warnung', 'gefährdet'], ['kritisch', 'kritisch'], ['offen', 'offen']];
