@@ -2,7 +2,12 @@ name: Release
 
 # Runs when a version tag (v2.2.0, …) is pushed. Builds everything from the tag in GitHub Actions,
 # creates SHA256SUMS and a build provenance attestation, publishes the GitHub release
-# and deploys the attested app as live demo to GitHub Pages (user guide in English and German under guide/).
+# and deploys the attested app as live demo to GitHub Pages (user guide in English and German under guide/,
+# one page per form under forms/ and de/forms/, sitemap.xml).
+# The MCP server is attached as npm package (vizfoo-mcp-<version>.tgz) and as MCP Bundle for Claude Desktop (.mcpb).
+# Publishing it is off by default and needs repository variables (Settings → Secrets and variables → Actions → Variables):
+#   NPM_PUBLISH = true           publishes the attested .tgz to npm with trusted publishing (OIDC, no token) and provenance
+#   MCP_REGISTRY_PUBLISH = true  publishes mcp/server.json to the official MCP Registry (GitHub OIDC), after npm
 on:
   push:
     tags: ["v*"]
@@ -33,6 +38,7 @@ jobs:
         run: |
           V="$(node -p "require('./source/package.json').version")"
           test "v$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match package.json version $V"; exit 1; }
+          node source/tools/mcp-paket.js --check   # mcp/package.json, mcp/server.json, mcp/manifest.json, mcp/werkzeuge.json
           echo "V=$V" >> "$GITHUB_ENV"
       - name: Install dependencies
         working-directory: source
@@ -41,13 +47,13 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Check bundled libraries against npm
         working-directory: source
-        run: npm run pruefen:vendor
+        run: npm run check:vendor
       - name: Build app
         working-directory: source
         run: npm run build
       - name: Test suite
         working-directory: source
-        run: npm run test:schnell
+        run: npm run test:quick
       - name: User manual and quick guide
         working-directory: source
         run: |
@@ -68,10 +74,16 @@ jobs:
           (cd "$RUNNER_TEMP/paket" && find "vizfoo-$V" -exec touch -d "@$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ct)" {} + && find "vizfoo-$V" -type f | LC_ALL=C sort | zip -X -q "$R/vizfoo-$V.zip" -@)
           cp ../dist/vizfoo.html "$R/vizfoo.html"
           node tools/sbom.js "$R/vizfoo-$V.cdx.json"
-          (cd "$R" && sha256sum vizfoo.html "vizfoo-$V.zip" "vizfoo-$V.cdx.json" > SHA256SUMS && cat SHA256SUMS)
+          M="$RUNNER_TEMP/mcp"; node tools/mcp-paket.js --out "$M" && cp "$M/vizfoo-mcp-$V.tgz" "$M/vizfoo-mcp-$V.mcpb" "$R/" && cp ../mcp/server.json "$M/"
+          (cd "$R" && sha256sum vizfoo.html "vizfoo-$V.zip" "vizfoo-$V.cdx.json" "vizfoo-mcp-$V.tgz" "vizfoo-mcp-$V.mcpb" > SHA256SUMS && cat SHA256SUMS)
           G="$RUNNER_TEMP/site/guide"; mkdir -p "$G" && cp ../dist/vizfoo.html "$RUNNER_TEMP/site/index.html"
           cp ../dist/vizfoo-User-Guide.html ../dist/vizfoo-Quick-Guide.html ../dist/vizfoo-Benutzerhandbuch.html ../dist/vizfoo-Kurzanleitung.html "$G/" && cp "$G/vizfoo-User-Guide.html" "$G/index.html"
-          echo "R=$R" >> "$GITHUB_ENV"
+          echo "R=$R" >> "$GITHUB_ENV"; echo "M=$M" >> "$GITHUB_ENV"
+      - name: Form pages (one page per form in English and German, sitemap)
+        working-directory: source
+        run: |
+          node tools/catalog.js
+          node tools/form-pages.js --ziel "$RUNNER_TEMP/site"
       - name: Build provenance attestation
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -79,13 +91,17 @@ jobs:
             ${{ env.R }}/vizfoo.html
             ${{ env.R }}/vizfoo-*.zip
             ${{ env.R }}/vizfoo-*.cdx.json
+            ${{ env.R }}/vizfoo-mcp-*.tgz
+            ${{ env.R }}/vizfoo-mcp-*.mcpb
       - name: Release notes from CHANGELOG.md
         run: |
-          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## / && on {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## / && on {exit} on && !/^\[[^]]*\]: /' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           cat >> "$RUNNER_TEMP/notes.md" <<NOTES
 
           ---
           **Download:** \`vizfoo-$V.zip\` contains the app, the user guide and quick guide in English and German, and the files for the AI assistant. Unzip and open \`vizfoo.html\` in Chrome, Edge, Firefox or Safari. Live demo: https://gemujekt.github.io/vizfoo/
+
+          **AI assistant:** open \`vizfoo-mcp-$V.mcpb\` with Claude Desktop to add vizfoo as an extension. \`vizfoo-mcp-$V.tgz\` is the npm package of the MCP server with the app included. Setup for other applications: https://github.com/gemujekt/vizfoo/blob/main/mcp/README.md
 
           **Verify:** \`sha256sum -c SHA256SUMS\` and \`gh attestation verify vizfoo.html --repo gemujekt/vizfoo\`. Details in the README under "Verify your download".
           NOTES
@@ -95,7 +111,17 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "vizfoo $V" --notes-file "$RUNNER_TEMP/notes.md" \
-            "$R/vizfoo.html" "$R/vizfoo-$V.zip" "$R/vizfoo-$V.cdx.json" "$R/SHA256SUMS"
+            "$R/vizfoo.html" "$R/vizfoo-$V.zip" "$R/vizfoo-$V.cdx.json" "$R/vizfoo-mcp-$V.tgz" "$R/vizfoo-mcp-$V.mcpb" "$R/SHA256SUMS"
+      - name: Keep the MCP package for the publishing jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcp-package
+          path: |
+            ${{ env.M }}/vizfoo-mcp-*.tgz
+            ${{ env.M }}/vizfoo-mcp-*.mcpb
+            ${{ env.M }}/server.json
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/site
@@ -113,3 +139,75 @@ jobs:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # npm: publishes exactly the .tgz that was attested and attached to the release.
+  # Trusted publishing: npm exchanges the GitHub OIDC token for a short-lived publish token, no NPM_TOKEN secret exists.
+  # Provenance links the package to this workflow run. Set up once on npmjs.com, see mcp/README.md ("Releasing the package").
+  npm:
+    needs: build
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/vizfoo-mcp
+    permissions:
+      id-token: write   # OIDC for trusted publishing and provenance
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"   # bundles npm 11; no registry-url, so no .npmrc token can take precedence over OIDC
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcp-package
+          path: ${{ runner.temp }}/mcp
+      - name: Publish vizfoo-mcp to npm
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error('npm '+process.argv[1]+' is too old for trusted publishing (11.5.1 or later)'); process.exit(1); }" "$(npm --version)"
+          npm publish "$RUNNER_TEMP/mcp/vizfoo-mcp-$V.tgz" --provenance --access public
+
+  # Official MCP Registry: publishes the metadata in mcp/server.json (the package itself stays on npm and on the release).
+  # Authentication with GitHub OIDC grants the namespace io.github.gemujekt/*. The release bundle (.mcpb) is added with its SHA-256.
+  mcp-registry:
+    needs: [build, npm]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.npm.result == 'success' && vars.MCP_REGISTRY_PUBLISH == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write   # GitHub OIDC login at the registry
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.26
+      MCP_PUBLISHER_SHA256: 0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6   # mcp-publisher_linux_amd64.tar.gz of v1.8.26
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcp-package
+          path: ${{ runner.temp }}/mcp
+      - name: Download and verify mcp-publisher (fixed version and checksum)
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --output mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum -c -
+          tar xzf mcp-publisher.tar.gz mcp-publisher && rm mcp-publisher.tar.gz
+      - name: Add the release bundle to server.json
+        working-directory: ${{ runner.temp }}/mcp
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "
+            const fs = require('fs'), crypto = require('crypto'), [v, repo, tag] = process.argv.slice(1);
+            const s = JSON.parse(fs.readFileSync('server.json', 'utf8')), f = 'vizfoo-mcp-' + v + '.mcpb';
+            if (s.version !== v) { console.error('server.json has version ' + s.version + ', tag is ' + tag); process.exit(1); }
+            s.packages.push({ registryType: 'mcpb', identifier: 'https://github.com/' + repo + '/releases/download/' + tag + '/' + f,
+              fileSha256: crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'), transport: { type: 'stdio' } });
+            fs.writeFileSync('server.json', JSON.stringify(s, null, 2) + '\n');
+          " "$V" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+          cat server.json
+      - name: Publish to the MCP Registry
+        working-directory: ${{ runner.temp }}/mcp
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish server.json

@@ -1,50 +1,58 @@
-# vizfoo: Weiterentwicklung
+# vizfoo: development
 
-Diese Anleitung beschreibt, wie vizfoo aufgebaut ist, wie Sie es bauen und testen, wie Sie neue Darstellungen (Module) ergänzen und wie Sie eine eigene Edition mit Ihrem Branding anlegen.
+*Deutsche Fassung: [DEVELOPMENT.de.md](DEVELOPMENT.de.md). The German names used in the code are explained in [GLOSSARY.md](GLOSSARY.md).*
 
-## Grundsatz: Kern und Edition
+This guide describes how vizfoo is built, how to build and test it, how to add new visualizations (modules, called forms in the app) and how to create your own edition with your branding.
 
-Der **Kern** (`source/src/`) enthält die gesamte Funktion, aber keine Marke: keine Farbwerte, keine Schriftnamen, keine Symbole, kein Logo. Alles Markenspezifische liefert eine **Edition**. Der Build bettet ihre Daten als `<script id="data-edition">` (Gestaltungen, Schriften, Symbolsätze, Logo, Vorgaben, Texte) und `data-symbole` (SVG der Symbole) in die HTML-Datei ein.
+The code keeps German identifiers and comments; German is also the source language of all visible texts. You do not need to speak German to contribute: the glossary explains the names you meet most often, and the tools below write the files you need.
 
-Daraus folgt für Beiträge zum Kern:
+<a id="grundsatz-kern-und-edition"></a>
+## Principle: core and edition
 
-- Farben nur über Farbrollen der Gestaltung (`T.c.primary`, `T.series`, `T.grau.g100` …), nie als Hex-Wert.
-- Schrift nur über `T.font` (`css`, `w()`, `face()`, `metrik`).
-- Symbole nur über Begriffe (`cloud`, `server` …) oder `GS.ikonRef(name)`, nie über den Schlüssel eines bestimmten Symbolsatzes.
-- Oberflächenfarben nur über CSS-Variablen (`var(--leit)`, `var(--g300)` …).
-- Keine Bezeichner, Kommentare oder Texte mit Bezug zu einer bestimmten Marke.
+The **core** (`source/src/`) contains all functionality but no brand: no color values, no font names, no icons, no logo. Everything brand-specific comes from an **edition**. The build embeds its data in the HTML file as `<script id="data-edition">` (designs, fonts, icon sets, logo, defaults, texts) and `data-symbole` (the SVG of the icons).
 
-## Inhalt des Repositorys
+For contributions to the core this means:
 
-| Pfad | Inhalt |
+- Colors only through the color roles of the design (`T.c.primary`, `T.series`, `T.grau.g100` …), never as hex values.
+- Fonts only through `T.font` (`css`, `w()`, `face()`, `metrik`).
+- Icons only through terms (`cloud`, `server` …) or `GS.ikonRef(name)`, never through the key of a particular icon set.
+- Interface colors only through CSS variables (`var(--leit)`, `var(--g300)` …).
+- No identifiers, comments or texts that refer to a particular brand.
+
+<a id="inhalt-des-repositorys"></a>
+## Repository contents
+
+| Path | Contents |
 |---|---|
-| `source/build.py` | Build: setzt Kern und Edition zu einer HTML-Datei zusammen |
-| `source/package.json`, `package-lock.json` | Abhängigkeiten mit festen Versionen |
-| `source/src/` | Kern (siehe unten) |
-| `source/assets/` | PDF-Schriften als Teilmengen (Inter, Liberation Sans; SIL OFL) |
-| `source/vendor/` | Kopie der Bibliotheksdateien mit Lizenzen; erlaubt den Build ohne Internet |
-| `source/tests/testsuite.js` | 50 automatische Prüfungen; Referenzbilder liegen je Edition in `<edition>/tests/referenz.json` |
-| `source/tests/teil-*.js` | Teilprüfungen je Bereich (Oberfläche, Inspektor, Werkzeuge, p&c mit Fallsammlung in `tests/pc-cases/`, KI-Anbindung mit MCP-Server und Folienanteilen, Folien aus mehreren Teilen und Storyline, Module in beiden Sprachen); die Testsuite ruft sie am Ende auf (`--ohne-teile` lässt sie weg) |
-| `source/tools/` | `modulbild.js` (Module als PNG), `beispielbild.js` (Beispielprojekte zeichnen und prüfen), `sprache.js` (Wörterbuchvorlagen, Prüfung der englischen Fassung), `lucide-uebernehmen.js` (Symbole der neutralen Edition), `vendor-pruefen.js` (vendor/ gegen npm), `sbom.js` (Stückliste), `ki-werkzeuge.js` (Werkzeugliste des MCP-Servers aus dem Build) |
-| `mcp/` | lokaler MCP-Server `vizfoo-mcp.js` (Node.js, ohne Abhängigkeiten), Werkzeugliste `werkzeuge.json` (erzeugt mit `node tools/ki-werkzeuge.js`), Anleitung `README.md` |
-| `.github/` | Workflows (`ci.yml`, `release.yml`, `scorecard.yml`), Dependabot, Vorlagen für Fehlerberichte, Wünsche und Pull Requests |
-| `editions/neutral/` | neutrale Edition, Standard für Build und Tests |
-| `manual/` | Generator für Benutzerhandbuch und Kurzanleitung: `handbuch.py`, Kapitel in `chapters/*.py`, englisch in `chapters-en/*.py`, Abbildungen per `bilder.js`, Begleitdateien (p&c, Beispiele) per `liefern.js` |
+| `source/build.py` | Build: combines core and edition into one HTML file |
+| `source/package.json`, `package-lock.json` | Dependencies with pinned versions |
+| `source/src/` | Core (see below) |
+| `source/src/forms/` | New forms, one file each, picked up by the build automatically (see [Create a new module](#create-a-new-module)) |
+| `source/assets/` | PDF fonts as subsets (Inter, Liberation Sans; SIL OFL) |
+| `source/vendor/` | Copy of the library files with licenses; allows building without internet |
+| `source/tests/testsuite.js` | 50 automatic checks; reference images per edition in `<edition>/tests/referenz.json` |
+| `source/tests/teil-*.js` | Sub-tests per area (interface, inspector, tools, p&c with the case collection in `tests/pc-cases/`, AI connection with MCP server and slide parts, slides made of several parts and storyline, modules in both languages, generator for new forms, npm package of the MCP server, form pages); the test suite runs them at the end (`--ohne-teile` skips them) |
+| `source/tools/` | `modulbild.js` (modules as PNG), `beispielbild.js` (draw and check sample projects), `sprache.js` (dictionary templates, check of the English version, translator template for further languages), `new-form.js` (create and remove a new form from the template in `tools/form-template/`), `lucide-uebernehmen.js` (icons of the neutral edition), `vendor-pruefen.js` (vendor/ against npm), `sbom.js` (bill of materials), `ki-werkzeuge.js` (tool list of the MCP server from the build), `mcp-paket.js` (npm package `vizfoo-mcp` and MCP Bundle `.mcpb`, `npm run mcp:pack`; `--set-version` carries the version into `mcp/`, `--check` compares), `catalog.js` (form catalog as `dist/catalog.json`), `form-pages.js` (static page per form in English and German for GitHub Pages, `npm run site:forms`) |
+| `mcp/` | Local MCP server `vizfoo-mcp.js` (Node.js, no dependencies), tool list `werkzeuge.json` (written by `node tools/ki-werkzeuge.js`), guide `README.md`, npm package `package.json`, MCP Registry entry `server.json`, MCP Bundle manifest `manifest.json` and `icon.png` |
+| `.github/` | Workflows (`ci.yml`, `release.yml`, `scorecard.yml`), Dependabot, templates for bug reports, feature requests and pull requests |
+| `editions/neutral/` | Neutral edition, default for build and tests |
+| `manual/` | Generator for the user guide and quick guide: `handbuch.py`, chapters in `chapters/*.py` (German) and `chapters-en/*.py` (English), images via `bilder.js`, companion files (p&c, samples) via `liefern.js` |
 
-## Bauen
+<a id="bauen"></a>
+## Build
 
-Ohne Internet und ohne npm (nur Python 3):
+Without internet and without npm (Python 3 only):
 
 ```
 cd source
-python3 build.py                                  # neutrale Edition → ../dist/vizfoo.html
-python3 build.py --edition ../../meine-edition    # andere Edition → Ausgabe laut edition.json
-python3 build.py --edition … --ausgabe ziel.html  # Ausgabedatei überschreiben
+python3 build.py                                  # neutral edition → ../dist/vizfoo.html
+python3 build.py --edition ../../my-edition       # other edition → output as set in edition.json
+python3 build.py --edition … --ausgabe out.html   # override the output file
 ```
 
-Der Build nimmt die Bibliotheken aus `vendor/`. Ohne esbuild bleibt der eigene Code unverdichtet; die Datei wird etwas größer und funktioniert gleich.
+The build takes the libraries from `vendor/`. Without esbuild your own code is not minified; the file gets a little larger and works the same.
 
-Mit npm (empfohlen für die Entwicklung, verdichtet den Code und bringt Playwright für die Tests):
+With npm (recommended for development; it minifies the code and brings Playwright for the tests):
 
 ```
 cd source
@@ -53,26 +61,31 @@ npx playwright install chromium
 npm run build
 ```
 
-Liegt `node_modules` vor, nimmt der Build die Bibliotheken von dort, sonst aus `vendor/`.
+If `node_modules` exists, the build takes the libraries from there, otherwise from `vendor/`.
 
-## Testen
+<a id="testen"></a>
+## Test
 
 ```
-npm test                                   # neutrale Edition, 50 Prüfungen, einige Minuten
-node tests/testsuite.js --edition ../../meine-edition
-npm run test:schnell                       # ohne Video, GIF und Bildvergleich
-npm run test:referenz                      # Referenzbilder nach gewollten Gestaltungsänderungen neu anlegen
+npm test                                   # neutral edition, 50 checks, a few minutes
+node tests/testsuite.js --edition ../../my-edition
+npm run test:quick                         # without video, GIF and image comparison (the check the CI runs)
+npm run test:reference                     # regenerate reference images after intended design changes
+node tests/teil-m1.js                      # a single sub-test
 ```
 
-Die Suite lädt das Studio und baut alle Module in allen Gestaltungen der Edition. Sie vergleicht sie mit den Referenzbildern und prüft auf Textüberlauf. Sie exportiert in alle Formate und prüft die Dateisignaturen. Sie spielt die PowerPoint-Klickfolge aller Module gegen die Schrittbilder des Studios nach. Außerdem prüft sie das Empfänger-HTML unter der Sicherheitsrichtlinie, Speichern und Wiederladen, die Übernahme aus p&c und den Excel-Import.
+Every npm command has an English name next to the German one; both work: `test:quick` (`test:schnell`), `test:reference` (`test:referenz`), `check:vendor` (`pruefen:vendor`), `symbols:lucide` (`symbole:lucide`), plus `new:form` for new forms.
 
-Nach jeder Änderung an einem Modul: `npm run build`, dann `node tools/modulbild.js <schluessel> [gestaltung] 1600` (Bild in `source/module-images/`) ansehen, in jeder Gestaltung wiederholen, dann `npm run test:referenz` und `npm test`. Prüfen Sie Änderungen am Kern zusätzlich mit mindestens einer zweiten Edition.
+The suite loads the studio and builds every module in every design of the edition. It compares them with the reference images and checks for text overflow. It exports to all formats and checks the file signatures. It replays the PowerPoint click sequence of every module against the step frames of the studio. It also checks the recipient HTML under the content security policy, saving and reloading, import from p&c and Excel import.
 
-Neue oder geänderte Texte brauchen eine englische Fassung (siehe `LANGUAGES.md`): Oberflächentexte mit `GS.t`, Texte in Grafiken mit `B.t`, Module über `node tools/sprache.js vorlage <moduldatei.js>` und `node tools/sprache.js pruefen <moduldatei.js>`. Die Testsuite prüft alle Module auch auf Englisch (Aufbau, Überläufe, fehlende Übersetzungen) und den Sprachwechsel.
+After every change to a module: `npm run build`, then look at `node tools/modulbild.js <key> [design] 1600` (image in `source/module-images/`), repeat in every design, then `npm run test:reference` and `npm test`. Check changes to the core with at least one other edition as well.
 
-## Editionen
+New or changed texts need an English version (see [LANGUAGES.md](LANGUAGES.md)): interface texts with `GS.t`, texts in graphics with `B.t`, modules through `node tools/sprache.js vorlage <module-file.js>` and `node tools/sprache.js pruefen <module-file.js>`. The test suite also checks every module in English (build, overflow, missing translations) and the language switch.
 
-Eine Edition ist ein Ordner mit `edition.json`. Pfade darin sind relativ zum Edition-Ordner. Mit `kern:` beginnen sie in `source/`, mit `npm:` in `node_modules/` beziehungsweise `vendor/`.
+<a id="editionen"></a>
+## Editions
+
+An edition is a folder with `edition.json`. Paths in it are relative to the edition folder. Paths starting with `kern:` start in `source/`, paths starting with `npm:` in `node_modules/` or `vendor/`. The field names are German; the table below explains them.
 
 ### edition.json
 
@@ -81,7 +94,7 @@ Eine Edition ist ein Ordner mit `edition.json`. Pfade darin sind relativ zum Edi
   "schema": "vizfoo-edition/1",
   "id": "meine",
   "name": "vizfoo",
-  "beschreibung": "Text für <meta name=description>",
+  "beschreibung": "Text for <meta name=description>",
   "ausgabe": "dist/vizfoo.html",
   "logo": "logo.svg",
   "favicon": "favicon.svg",
@@ -96,19 +109,23 @@ Eine Edition ist ein Ordner mit `edition.json`. Pfade darin sind relativ zum Edi
 }
 ```
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
-| `name` | Name in Kopfleiste und Fenstertitel |
-| `logo` | SVG ohne `width`/`height`, erscheint 26 × 26 px in der Kopfleiste |
-| `favicon` | SVG mit `xmlns`; ohne Angabe wird das Logo verwendet |
-| `oberflaeche` | CSS, das nach `app.css` eingefügt wird; überschreibt die Token in `:root` |
-| `webschriften` | Schriften für Bildschirm und Textmessung, eingebettet als WOFF2 |
-| `pdfschriften` | TTF-Dateien je Familie für die PDF-Einbettung (`normal`, `bold`) |
-| `vorgaben.gestaltung` | Gestaltung für neue Projekte; ohne Angabe die erste |
-| `vorgaben.sprache` | Sprache der Oberfläche beim ersten Start (`de` oder `en`), solange im Browser keine Wahl gemerkt ist; ohne Angabe gilt die Sprache des Browsers (Deutsch bei `de*`, sonst Englisch) |
-| `pruefung.abkuerzungen` | zusätzliche zulässige Versalwörter, durch Leerzeichen getrennt |
-| `format` | Kennung des Projektformats in gespeicherten Dateien und Antworten der KI-Brücke (Standard `vizfoo`; `vizfoo` und `vizpat` werden immer gelesen) |
-| `texte` | Beschriftungen, die je Edition abweichen dürfen: `symbolbibliothek`, `assistent` (Name der KI-Brücke, Standard „p&c“), `produktImSatz` (Name im Fließtext, z. B. „vizfoo“ oder „das Studio“), `hilfeHinweis` (Kasten in der Kurzanleitung); englische Fassungen unter `texte.en` mit denselben Schlüsseln |
+| `name` | Name in the header bar and window title |
+| `beschreibung` | Description for `<meta name="description">` |
+| `ausgabe` | Output file of the build, relative to the edition folder |
+| `logo` | SVG without `width`/`height`, shown at 26 × 26 px in the header bar |
+| `favicon` | SVG with `xmlns`; without it the logo is used |
+| `oberflaeche` | CSS inserted after `app.css`; overrides the tokens in `:root` |
+| `gestaltungen` | Designs (color sets) and fonts, see designs.json |
+| `symbole` | Icon sets, see symbols/symbols.json |
+| `webschriften` | Fonts for screen and text measurement, embedded as WOFF2 (`familie` family, `schnitt` weight, `datei` file) |
+| `pdfschriften` | TTF files per family for PDF embedding (`normal`, `bold`) |
+| `vorgaben.gestaltung` | Design for new projects; without it the first one |
+| `vorgaben.sprache` | Interface language at first start (`de` or `en`) as long as no choice is stored in the browser; without it the browser language applies (German for `de*`, English otherwise) |
+| `pruefung.abkuerzungen` | Additional allowed all-caps words, separated by spaces |
+| `format` | Identifier of the project format in saved files and in answers of the AI bridge (default `vizfoo`; `vizfoo` and `vizpat` are always read) |
+| `texte` | Labels that may differ per edition: `symbolbibliothek` (icon library), `assistent` (name of the AI bridge, default “p&c”), `produktImSatz` (name in running text, for example “vizfoo” or “the studio”), `hilfeHinweis` (box in the quick guide); English versions under `texte.en` with the same keys |
 
 ### designs.json
 
@@ -135,12 +152,12 @@ Eine Edition ist ein Ordner mit `edition.json`. Pfade darin sind relativ zum Edi
 }
 ```
 
-- **Schrift**: `metrik` sind Ober- und Unterlänge als Anteil der Schriftgröße; sie bestimmen die Grundlinie. `schnitte` ordnen ein angefordertes Gewicht (ab `ab`) dem CSS-Gewicht und dem Office-Schriftnamen zu. Mit `officeFett: true` wird in PowerPoint zusätzlich fett gesetzt. `pdf` nennt die Familie aus `pdfschriften`; fehlt sie, gilt `pdfErsatz`.
-- **Farbrollen `c`**: `bg`, `text`, `muted`, `subtle`, `line`, `lineStrong`, `achse`, `panel`, `panel2`, `panel3`, `flaeche`, `primary`, `primaryDark`, `onPrimary`, `accent`, `accentText`, `accentSoft`, `title`, `focus`, `compare`, `context`, `pos`, `neg`, `posText`, `negText`, `grenze`, `hinweis`. Textrollen brauchen auf `bg`, `panel2` und `flaeche` einen Kontrast von mindestens 4,5:1.
-- **Paletten**: `series` für Datenreihen, `seq`/`seq2` sequenziell, `div` divergierend, `risk` für Risikomatrizen, `status` für Ampeln.
-- **`grau`**: neutrale Grautöne heller Gestaltungen. Ohne Angabe werden sie aus den Farbrollen abgeleitet.
-- **`themeXml`**: Farbschema der PowerPoint-Datei (ohne `#`).
-- **`en`**: optional `{ "name": …, "kurz": … }`, englischer Anzeigename der Gestaltung; ohne Angabe übersetzt das Wörterbuch den deutschen Namen.
+- **Font** (`schriften`): `metrik` holds ascender and descender as a share of the font size; they define the baseline. `schnitte` (weights) map a requested weight (from `ab`) to the CSS weight and the Office font name. With `officeFett: true` PowerPoint also sets bold. `pdf` names the family from `pdfschriften`; if it is missing, `pdfErsatz` (fallback) applies.
+- **Color roles `c`**: `bg`, `text`, `muted`, `subtle`, `line`, `lineStrong`, `achse` (axis), `panel`, `panel2`, `panel3`, `flaeche` (area), `primary`, `primaryDark`, `onPrimary`, `accent`, `accentText`, `accentSoft`, `title`, `focus`, `compare`, `context`, `pos`, `neg`, `posText`, `negText`, `grenze` (limit), `hinweis` (note). Text roles need a contrast of at least 4.5:1 on `bg`, `panel2` and `flaeche`.
+- **Palettes**: `series` for data series, `seq`/`seq2` sequential, `div` diverging, `risk` for risk matrices, `status` for traffic lights (`gut` good, `warnung` warning, `kritisch` critical, `offen` open).
+- **`grau`**: neutral grays of light designs. Without them they are derived from the color roles.
+- **`themeXml`**: color scheme of the PowerPoint file (without `#`).
+- **`en`**: optional `{ "name": …, "kurz": … }`, English display name of the design; without it the dictionary translates the German name.
 
 ### symbols/symbols.json
 
@@ -156,15 +173,15 @@ Eine Edition ist ein Ordner mit `edition.json`. Pfade darin sind relativ zum Edi
 }
 ```
 
-- **`begriffe`**: Wortschatz der Module und der KI-Brücke (Schlüssel) mit Anzeigenamen. Die Module verwenden nur diese Begriffe. Eine Edition sollte alle Begriffe der neutralen Edition abdecken.
-- **Satz**: `art` ist `linie` (Strichsymbole mit `currentColor`) oder `flaeche` (Flächensymbole). Bei Flächensymbolen nennt `platzhalter: { "leit": "#…", "akzent": "#…" }` die Farben im SVG, die beim Einfärben ersetzt werden. `begriffe` ordnet jedem Begriff einen Schlüssel des Satzes zu. Mit `ersetzbar: true` werden Symbole des Satzes in Gestaltungen mit anderem Satz durch deren Fassung ersetzt. `auswahl: true` zeigt den Satz in der Symbolauswahl.
-- **Formate der Datei**: `svg-meta` = `{"svg": {schluessel: svg}, "meta": [[schluessel, name, schlagworte], …]}`, `begriffe` = `{schluessel: {"b": name, "svg": svg}}`, sonst `{schluessel: svg}`.
-- **`oberflaeche`**: Satz für die Symbole der Bedienoberfläche. `zuordnung` ordnet die Namen, die der Kern verwendet (`save`, `close`, `chevron-small-left` …), den Schlüsseln zu; alternativ bildet `muster` (zum Beispiel `"system/{name}"`) den Schlüssel. Die vollständige Liste der Namen steht in `editions/neutral/symbols/symbols.json`.
-- Referenzen in Projekten: Begriff (`cloud`), `<satz>:<schluessel>` oder nur `<schluessel>`.
+- **`begriffe`** (terms): vocabulary of the modules and the AI bridge (key) with display names. Modules only use these terms. An edition should cover all terms of the neutral edition.
+- **Set** (`saetze`): `art` is `linie` (line icons with `currentColor`) or `flaeche` (filled icons). For filled icons, `platzhalter: { "leit": "#…", "akzent": "#…" }` names the colors in the SVG that are replaced when coloring. `begriffe` maps every term to a key of the set. With `ersetzbar: true`, icons of the set are replaced by the version of another set in designs that use it. `auswahl: true` shows the set in the icon picker.
+- **File formats**: `svg-meta` = `{"svg": {key: svg}, "meta": [[key, name, tags], …]}`, `begriffe` = `{key: {"b": name, "svg": svg}}`, otherwise `{key: svg}`.
+- **`oberflaeche`** (interface): set for the icons of the user interface. `zuordnung` maps the names the core uses (`save`, `close`, `chevron-small-left` …) to keys; alternatively `muster` (for example `"system/{name}"`) forms the key. The full list of names is in `editions/neutral/symbols/symbols.json`.
+- References in projects: term (`cloud`), `<set>:<key>` or just `<key>`.
 
 ### interface.css
 
-Überschreibt die Token aus `source/src/app.css`:
+Overrides the tokens from `source/src/app.css`:
 
 ```css
 :root {
@@ -176,100 +193,122 @@ Eine Edition ist ein Ordner mit `edition.json`. Pfade darin sind relativ zum Edi
 }
 ```
 
-### Neue Edition anlegen
+`--leit` is the lead color of the interface.
 
-1. `editions/neutral` in einen eigenen Ordner oder ein eigenes Repository kopieren.
-2. `id`, `name`, `logo.svg`, `favicon.svg` anpassen.
-3. Farben in `designs.json` und `interface.css` setzen und die Kontraste prüfen.
-4. Optional eigene Schriften (`webschriften`, `pdfschriften`) und einen eigenen Symbolsatz einbinden.
-5. `python3 build.py --edition <ordner>`, dann `node tests/testsuite.js --edition <ordner> --referenz` und `node tests/testsuite.js --edition <ordner>`.
+### Create a new edition
 
-## Beispielprojekte
+1. Copy `editions/neutral` into a folder or repository of your own.
+2. Change `id`, `name`, `logo.svg`, `favicon.svg`.
+3. Set colors in `designs.json` and `interface.css` and check the contrasts.
+4. Optionally add your own fonts (`webschriften`, `pdfschriften`) and your own icon set.
+5. `python3 build.py --edition <folder>`, then `node tests/testsuite.js --edition <folder> --referenz` and `node tests/testsuite.js --edition <folder>`.
 
-Mitgelieferte Projekte mit je zehn Grafiken; das mit dem kleinsten Rang erscheint beim ersten Start, alle stehen unter „Weitere Funktionen“, „Beispielprojekte …“.
+<a id="beispielprojekte"></a>
+## Sample projects
 
-- Ein Projekt ist eine Datei `source/src/examples/<id>.js`, die sich mit `GS.Beispiele.add({ id, rang, titel, kurz, module, grafiken(H) })` anmeldet (`source/src/27-beispiele.js`). Die Helfer `H.neu(modul, { titel, untertitel, quelle, felder, daten, perioden })` und `H.ut(grafik, [[titel, text], …])` legen Grafiken und Bildunterschriften an; Texte laufen über das Modulwörterbuch.
-- Englische Texte stehen in `source/src/i18n/en-beispiel-<id>.js`: Titel und Kurztext allgemein, alle Texte der Grafiken je Modul. Gleiche deutsche Texte müssen in allen Projekten gleich übersetzt sein.
-- Prüfen: `node tools/beispielbild.js <id> [de,en] [ordner] [html]` zeichnet jede Grafik als PNG und meldet Schritte, Warnungen, Überläufe, fehlende Übersetzungen und eine falsche Zahl von Bildunterschriften. Kleine Kacheln im Lagebild zusätzlich im Bild ansehen; nicht jede Überlappung gilt als Überlauf.
-- `VP_BEISPIELE=<id>,<id> python3 build.py` baut nur diese Projekte ein, etwa um mehrere Projekte nebeneinander zu entwickeln (mit `--ausgabe` in getrennte Dateien).
-- Titel und Bildunterschriften müssen zu den Daten passen; Zahlen darin nachrechnen. Alle Daten sind erfunden und tragen „Beispieldaten“ in der Quelle.
+Bundled projects with ten graphics each; the one with the lowest rank appears at first start, all of them are under “More functions”, “Sample projects …”.
 
-## Benutzerhandbuch
+- A project is a file `source/src/examples/<id>.js` that registers with `GS.Beispiele.add({ id, rang, titel, kurz, module, grafiken(H) })` (`source/src/27-beispiele.js`). The helpers `H.neu(modul, { titel, untertitel, quelle, felder, daten, perioden })` and `H.ut(grafik, [[titel, text], …])` create graphics and captions; texts go through the module dictionary.
+- English texts are in `source/src/i18n/en-beispiel-<id>.js`: title and short text in general, all texts of the graphics per module. Identical German texts must be translated identically in all projects.
+- Check: `node tools/beispielbild.js <id> [de,en] [folder] [html]` draws every graphic as PNG and reports steps, warnings, overflow, missing translations and a wrong number of captions. Also look at small tiles in the situation report in the image; not every overlap counts as overflow.
+- `VP_BEISPIELE=<id>,<id> python3 build.py` builds only these projects, for example to develop several projects side by side (with `--ausgabe` into separate files).
+- Titles and captions must match the data; recalculate the numbers in them. All data is invented and carries “Beispieldaten” (sample data) in the source.
 
-Handbuch und Kurzanleitung entstehen für jede Edition aus dem Kern, mit Abbildungen der gebauten App. Abbildungen sind nicht versioniert (`manual/images/` der Edition), sie entstehen neu:
+<a id="benutzerhandbuch"></a>
+## User guide
+
+User guide and quick guide are generated for every edition from the core, with images of the built app. Images are not versioned (`manual/images/` of the edition); they are created anew:
 
 ```
 cd source
 python3 build.py [--edition …]
-node ../manual/bilder.js [--edition …]        # Abbildungen nach <edition>/manual/images/
-node ../manual/bilder.js --sprache en         # englische Abbildungen nach <edition>/manual/images-en/
+node ../manual/bilder.js [--edition …]        # images to <edition>/manual/images/
+node ../manual/bilder.js --sprache en         # English images to <edition>/manual/images-en/
 cd ../manual
-python3 handbuch.py [--edition …]               # alle Sprachen der Edition neben der App: englisch „<Name>-User-Guide.html“
-                                                # und „<Name>-Quick-Guide.html“, deutsch „<Name>-Benutzerhandbuch.html“ und
-                                                # „<Name>-Kurzanleitung.html“ (Kapitel: chapters/, englisch chapters-en/)
-python3 handbuch.py [--edition …] --pruefen     # fehlende Abbildungen, Verweise, Platzhalter, Geviertstriche
+python3 handbuch.py [--edition …]               # all languages of the edition next to the app: English “<Name>-User-Guide.html”
+                                                # and “<Name>-Quick-Guide.html”, German “<Name>-Benutzerhandbuch.html” and
+                                                # “<Name>-Kurzanleitung.html” (chapters: chapters/, English chapters-en/)
+python3 handbuch.py [--edition …] --pruefen     # missing images, references, placeholders, em dashes
 cd ../source
-node ../manual/liefern.js [--edition …] --ziel <ordner>   # p&c-Anweisung und Modulkatalog (DE/EN), Beispielausgaben
+node ../manual/liefern.js [--edition …] --ziel <folder>   # p&c instructions and module catalog (DE/EN), sample outputs
 ```
 
-Die Kapitel stehen in `manual/chapters/*.py` (Aufrufe von `kap(id, titel, html)`, Abbildungen über `bild(name, alt, …)`). Der Text ist editionsneutral; Platzhalter wie `§NAME§`, `§DATEI§`, `§SYMBOLE§`, `§GESTALTUNGEN§` füllt der Generator aus `edition.json`, `designs.json` und der optionalen `<edition>/manual/manual.json` (Beschreibung der Gestaltungen, zusätzliche Gestaltungsregeln, Farben und Schrift des Handbuchs, Befehle für das Kapitel „Für Betreuende“). Eine Edition kann mit `<edition>/manual/zusatz.py` (englisch `zusatz-en.py`) eigene Kapitel ergänzen. Die englische Fassung steht in `manual/chapters-en/*.py` mit denselben Kapiteln, Kennungen und Abbildungsnamen; `"sprachen": ["en", "de"]` in `manual.json` erzeugt beide, ohne Angabe entsteht nur die deutsche. Nach Änderungen an der Oberfläche Abbildungen in beiden Sprachen neu aufnehmen und betroffene Kapitel in beiden Fassungen anpassen.
+The chapters are in `manual/chapters/*.py` (calls of `kap(id, titel, html)`, images through `bild(name, alt, …)`). The text is edition-neutral; the generator fills placeholders such as `§NAME§`, `§DATEI§`, `§SYMBOLE§`, `§GESTALTUNGEN§` from `edition.json`, `designs.json` and the optional `<edition>/manual/manual.json` (description of the designs, additional design rules, colors and font of the guide, commands for the chapter for maintainers). An edition can add chapters of its own with `<edition>/manual/zusatz.py` (English `zusatz-en.py`). The English version is in `manual/chapters-en/*.py` with the same chapters, identifiers and image names; `"sprachen": ["en", "de"]` in `manual.json` produces both, without it only the German one is produced. After changes to the interface, take the images again in both languages and update the affected chapters in both versions.
 
-## Aufbau der Laufzeit
+<a id="aufbau-der-laufzeit"></a>
+## Runtime structure
 
-Die HTML-Datei enthält gzip-komprimierte Teile in `<script type="application/x-gs-gzip">`. Ein kleiner Lader entpackt sie beim Öffnen in fester Reihenfolge: Symbole, d3, elkjs, `gs-core`, `gs-studio`, Office-Bibliotheken, Medienbibliotheken. Die Edition-Daten liegen unkomprimiert in `data-edition`. Eine Inhaltssicherheitsrichtlinie erlaubt nur den Lader und die entpackten Teile (SHA-256). Office- und Medienbibliotheken werden bei Bedarf nachgeladen; Exporte warten darauf (`E.warte`).
+The HTML file contains gzip-compressed parts in `<script type="application/x-gs-gzip">`. A small loader unpacks them on opening in a fixed order: icons, d3, elkjs, `gs-core`, `gs-studio`, Office libraries, media libraries. The edition data lies uncompressed in `data-edition`. A content security policy allows only the loader and the unpacked parts (SHA-256). Office and media libraries are loaded on demand; exports wait for them (`E.warte`).
 
-| Datei in `src/` | Aufgabe |
+| File in `src/` | Task |
 |---|---|
-| `00b-sprache.js` | Sprachen: `GS.t`, `GS.tn`, `GS.tm` (Oberfläche), `GS.tg`, `GS.tmg`, `B.t` (Inhalt der Grafiken), Wörterbücher, Beispiele je Sprache (`GS.beispielVon`), Übersetzung unveränderter Beispieltexte beim Sprachwechsel; Regeln in `LANGUAGES.md` |
-| `00-core.js` | Grundfunktionen: Zahlen und Formate (`GS.fmt`, `GS.fmtS`, `GS.mitEinheit`), Farben und Kontrast (`GS.mix`, `GS.auf`, `GS.kontrast`), Edition und Gestaltungen (`GS.EDITION`, `GS.THEMES`, `GS.STANDARD`), Symbolsätze (`GS.iconRef`, `GS.ikon`), Textmessung und Umbruch (`GS.wrap` mit weichen Trennstellen) |
-| `01-szene.js` | Szenenmodell und Builder `B` (`rect`, `circle`, `ellipse`, `line`, `poly`, `path`, `text`, `icon`, `image`), Modulregister `GS.modul`, Gruppen `GS.GRUPPEN`, `GS.resolve` |
-| `02-render.js` | Ausgabe als SVG und Canvas |
-| `03-anim.js` | Zeitplan der Animation (`GS.Zeitplan`), Schritt- und Endbilder |
-| `04-rahmen.js` | Achsen und Skalen (`GS.lin`, `GS.band`, `GS.nice`, `GS.wertAchse`, `GS.katAchse`), Karten und Badges |
-| `10-…19b-m-*.js` | Module, thematisch auf Dateien verteilt; die Gruppe in der Bibliothek legt jedes Modul selbst fest (`gruppe`, siehe `GS.GRUPPEN`) |
-| `10b-m-verlaeufe.js`, `10c-m-anteile.js`, `17b-m-topo.js`, `19c-m-vorlagen.js` | Erweiterung um 35 Module (siehe `EXTENSIONS.md`): Datenlandschaft mit Höhenlinien (`topo`, Marching Squares in `GS.A.konturen`), Verteilungsformen, Verläufe im Detail, Anteile und Flüsse, Netze, Status und Bewertung |
-| `10d-m-einblicke.js`, `19d-m-einblicke.js` | 15 Module mit eigener Auswertung: Themenfluss, Renditedreieck (annualisierte Rendite je Zeitraum), UpSet, Konversionstrichter, Bilanzstruktur mit Kennzahlen, Quantil-Punktdiagramm (Umkehrfunktion der Normalverteilung), Verweildauer (Kaplan-Meier), verbundene Streuung, Cluster-Heatmap (hierarchische Gruppierung mit mittlerem Abstand), Kachelkarte (`KARTEN`: Bundesländer, EU), Fischgräte, Wertstrom, Durchlaufzeiten mit Perzentilen, Fehlerbaum (UND/ODER durchgerechnet), Wardley-Karte. Die Datenspalte `periode` ist im Kern für Perioden reserviert und darf in eigenen Modulen nicht anders verwendet werden |
-| `10e-m-evidenz.js`, `10f-m-modelle.js`, `10g-m-erklaeren.js`, `10h-m-produkt.js`, `10i-m-wachstum.js`, `19e-m-entscheiden.js` | 30 Module aus Forschung und Produktpräsentation (siehe `EXTENSIONS.md` Abschnitt 7): Evidenz und Unsicherheit, Modellgüte, Erklären mit Formwandel, Produkt und Wachstum, Märkte, Prozesse und Gremien |
-| `19f-m-entscheiden.js`, `19g-m-abwaegen.js`, `19h-m-beschliessen.js` | 15 Module für Entscheidungsvorlagen (siehe `EXTENSIONS.md` Abschnitt 8): Herleitung, Steckbrief, Muss-Kriterien, Kriteriengewichte, Empfehlung, Annahmen, Kipppunkte, Risiken je Option, Kosten und Nutzen, Szenarien, Kosten des Abwartens, Abhängigkeiten, Beschlussantrag, Mitzeichnung, nächste Schritte. Gemeinsame Bausteine in `GS.E` (`pille`, `kern`, `haken`, `kreuz`, `kopf`) |
-| `10j-m-maerkte.js`, `10k-m-zeitraffer.js`, `17c-m-muster.js`, `19j-m-netze.js`, `19k-m-steuern.js` | 10 besondere Darstellungsformen (siehe `EXTENSIONS.md` Abschnitt 9): Kerzen mit gleitenden Durchschnitten, Q-Q-Diagramm, Rangfolge im Zeitraffer, Marey-Diagramm, Nightingale-Rose, Einflussmatrix nach Vester, Netzwerkanalyse (Louvain, Zwischenzentralität, Schnittknoten), Kreiskartogramm, Fieberkurve der kritischen Kette, morphologischer Kasten. Kraftlayouts mit d3-force deterministisch über eigenen Pseudozufall |
-| `10l-m-karten.js`, `10m-m-zeit.js` | 10 Module redaktioneller Infografik (siehe `EXTENSIONS.md` Abschnitt 10): Ströme zwischen Orten, Entfernungsringe (Großkreis), bivariate Kachelkarte, Höhenvergleich, Füllform, Prognosen gegen das Ist, Takt, Zeitraffer auf einen Tag, 24-Stunden-Uhr, Blasenleiste. Gemeinsame Ortstabelle `ORTE` mit Koordinaten in `10l`, Zeithilfen (`uhr`, `datum`, `sig`) in `10m` |
-| `14-szene-frei.js` | freie Szene und Lagebild-Komposition |
-| `20-player.js` | Abspielen, Schritte, Zeitregler |
-| `21-app.js` | Oberfläche, Projekt, Vorlagen (`A.VORLAGEN`), Speichern in place |
-| `21b-sprache.js` | Sprachwechsel der Anwendung: Oberfläche und Sprache der Grafiken gemeinsam oder getrennt, ein Rückgängig-Schritt |
-| `i18n/*.js` | Wörterbücher (Englisch) je Bereich und Moduldatei; Vorlagen mit `node tools/sprache.js vorlage <moduldatei.js>` |
-| `styles/*.css` | zusätzliche Stilblätter je Bereich, nach `app.css` geladen |
-| `22-inspektor.js` | Reiter Inhalt, Daten, Schritte, Gestaltung, Symbolauswahl |
-| `24-sammel.js` | Mehrere Grafiken ändern: Änderungsarten (`GS.Sammel.ARTEN`), Suchen und Ersetzen nur in freien Texten, Assistent in drei Schritten, Anwenden als ein Rückgängig-Schritt |
-| `25-design.js` | Eigene Designs: Generator aus Markenfarben (`GS.Design.erzeugen`, Lesbarkeit über OKLCH-Helligkeit bei gleichem Farbton), Prüfung (Kontrast, Unterscheidbarkeit, Farbsehschwäche), Import aus Farbcodes, PowerPoint-Vorlage, Bild und Designdatei (`vizfoo-design/1`), Auswahlmenü und Editor. Designs liegen in `meta.designs` des Projekts, `GS.theme()` findet sie über `GS.designQuelle`; der Browser merkt sie zusätzlich unter „Meine Designs“ |
-| `23-pruefung.js` | Prüfregeln (Schreibregeln, Kontrast, Mindestgröße, Überlauf, schräge Verbinder, Abkürzungsliste `P.ABK`) |
-| `30-export.js` | SVG, PNG, PDF, PowerPoint (Animation auf einer Folie oder Morph je Schritt), draw.io, CSV, Excel, JSON, HTML, GIF, WebM, MP4 |
-| `40-copilot.js` | KI-Brücke p&c: Anweisung, Wissensdatei, Aufträge, Übernahme mit Prüfbericht |
-| `41-ki.js` | KI-Anbindung: Werkzeuge (`GS.KI.WERKZEUGE`) für mitgebrachte KI-Anwendungen, erreichbar über den lokalen MCP-Server (Brücke), `window.vizfoo`, WebMCP und den Dialog „KI-Anbindung“ |
-| `app.css` | Oberfläche mit neutralen Standard-Token |
+| `00b-sprache.js` | Languages: `GS.t`, `GS.tn`, `GS.tm` (interface), `GS.tg`, `GS.tmg`, `B.t` (content of the graphics), dictionaries, examples per language (`GS.beispielVon`), translation of unchanged sample texts on a language switch; rules in [LANGUAGES.md](LANGUAGES.md) |
+| `00-core.js` | Basics: numbers and formats (`GS.fmt`, `GS.fmtS`, `GS.mitEinheit`), colors and contrast (`GS.mix`, `GS.auf`, `GS.kontrast`), edition and designs (`GS.EDITION`, `GS.THEMES`, `GS.STANDARD`), icon sets (`GS.iconRef`, `GS.ikon`), text measurement and line breaking (`GS.wrap` with soft hyphens) |
+| `01-szene.js` | Scene model and builder `B` (`rect`, `circle`, `ellipse`, `line`, `poly`, `path`, `text`, `icon`, `image`), module registry `GS.modul`, groups `GS.GRUPPEN`, `GS.resolve` |
+| `02-render.js` | Output as SVG and canvas |
+| `03-anim.js` | Animation schedule (`GS.Zeitplan`), step and end frames |
+| `04-rahmen.js` | Axes and scales (`GS.lin`, `GS.band`, `GS.nice`, `GS.wertAchse`, `GS.katAchse`), cards and badges |
+| `10-…19b-m-*.js` | Modules, spread over files by topic; every module sets its group in the library itself (`gruppe`, see `GS.GRUPPEN`) |
+| `10b-m-verlaeufe.js`, `10c-m-anteile.js`, `17b-m-topo.js`, `19c-m-vorlagen.js` | Extension by 35 modules (see `EXTENSIONS.md`): data landscape with contour lines (`topo`, marching squares in `GS.A.konturen`), distribution shapes, detailed trends, shares and flows, networks, status and assessment |
+| `10d-m-einblicke.js`, `19d-m-einblicke.js` | 15 modules with their own analysis: topic flow, return triangle (annualized return per period), UpSet, conversion funnel, balance sheet structure with ratios, quantile dot plot (inverse of the normal distribution), survival (Kaplan-Meier), connected scatter, cluster heatmap (hierarchical clustering with average distance), tile map (`KARTEN`: German states, EU), fishbone, value stream, lead times with percentiles, fault tree (AND/OR computed), Wardley map. The data column `periode` is reserved in the core for periods and must not be used differently in your own modules |
+| `10e-m-evidenz.js`, `10f-m-modelle.js`, `10g-m-erklaeren.js`, `10h-m-produkt.js`, `10i-m-wachstum.js`, `19e-m-entscheiden.js` | 30 modules from research and product presentation (see `EXTENSIONS.md` section 7): evidence and uncertainty, model quality, explaining with morphing shapes, product and growth, markets, processes and committees |
+| `19f-m-entscheiden.js`, `19g-m-abwaegen.js`, `19h-m-beschliessen.js` | 15 modules for decision papers (see `EXTENSIONS.md` section 8): derivation, profile, must criteria, criteria weights, recommendation, assumptions, tipping points, risks per option, cost and benefit, scenarios, cost of waiting, dependencies, motion, sign-off, next steps. Shared building blocks in `GS.E` (`pille`, `kern`, `haken`, `kreuz`, `kopf`) |
+| `10j-m-maerkte.js`, `10k-m-zeitraffer.js`, `17c-m-muster.js`, `19j-m-netze.js`, `19k-m-steuern.js` | 10 special forms (see `EXTENSIONS.md` section 9): candlesticks with moving averages, Q-Q plot, bar chart race, Marey chart, Nightingale rose, influence matrix after Vester, network analysis (Louvain, betweenness, cut vertices), circle cartogram, fever chart of the critical chain, morphological box. Force layouts with d3-force, deterministic through their own pseudo random numbers |
+| `10l-m-karten.js`, `10m-m-zeit.js` | 10 modules of editorial infographics (see `EXTENSIONS.md` section 10): flows between places, distance rings (great circle), bivariate tile map, height comparison, fill shape, forecasts against actuals, beat, time lapse onto one day, 24-hour clock, bubble strip. Shared table of places `ORTE` with coordinates in `10l`, time helpers (`uhr`, `datum`, `sig`) in `10m` |
+| `14-szene-frei.js` | Free scene and situation report composition |
+| `forms/*.js` | New forms, one per file; their dictionaries next to them as `<key>.en.js`; the build includes them without an entry in `KERN` |
+| `20-player.js` | Playback, steps, time slider |
+| `21-app.js` | Interface, project, project templates (`A.VORLAGEN`), save in place |
+| `21b-sprache.js` | Language switch of the application: interface and language of the graphics together or separately, one undo step |
+| `i18n/*.js` | Dictionaries (English) per area and module file; templates with `node tools/sprache.js vorlage <module-file.js>` |
+| `styles/*.css` | Additional style sheets per area, loaded after `app.css` |
+| `22-inspektor.js` | Inspector tabs Content, Data, Steps, Design, icon picker |
+| `24-sammel.js` | Edit multiple graphics: kinds of change (`GS.Sammel.ARTEN`), find and replace in free texts only, assistant in three steps, apply as one undo step |
+| `25-design.js` | Own designs: generator from brand colors (`GS.Design.erzeugen`, readability through OKLCH lightness at the same hue), check (contrast, distinctness, color vision deficiency), import from color codes, PowerPoint template, image and design file (`vizfoo-design/1`), selection menu and editor. Designs live in `meta.designs` of the project, `GS.theme()` finds them through `GS.designQuelle`; the browser also keeps them under “My designs” |
+| `23-pruefung.js` | Check rules (writing rules, contrast, minimum size, overflow, slanted connectors, list of abbreviations `P.ABK`) |
+| `30-export.js` | SVG, PNG, PDF, PowerPoint (animation on one slide or morph per step), draw.io, CSV, Excel, JSON, HTML, GIF, WebM, MP4 |
+| `40-copilot.js` | AI bridge p&c: instructions, knowledge file, briefs, import with report |
+| `41-ki.js` | AI connection: tools (`GS.KI.WERKZEUGE`) for AI applications you bring along, reachable through the local MCP server (bridge), `window.vizfoo`, WebMCP and the dialog “AI connection” |
+| `app.css` | Interface with neutral default tokens |
 
-## KI-Anbindung
+<a id="ki-anbindung"></a>
+## AI connection
 
-`41-ki.js` definiert die Werkzeuge einmal (`werkzeug(name, beschreibung, eigenschaften, pflicht, fn)`); jedes liefert `{ daten }`, `{ text }`, `{ bild }` oder `{ datei }`, Fehler entstehen mit `fehler('…')` und kommen als `{ fehler }` zurück. `GS.KI.aufruf(name, argumente)` führt Aufrufe nacheinander aus. Änderungen am Projekt laufen über `A.commit`, damit der Anwender sie zurücknehmen kann; Inhalte der KI gehen durch das tolerante Lesen der KI-Brücke (`CP.lesen`).
+`41-ki.js` defines the tools once (`werkzeug(name, beschreibung, eigenschaften, pflicht, fn)`); each returns `{ daten }`, `{ text }`, `{ bild }` or `{ datei }`, errors are raised with `fehler('…')` and come back as `{ fehler }`. `GS.KI.aufruf(name, argumente)` runs calls one after the other. Changes to the project go through `A.commit` so the user can undo them; content from the AI passes the tolerant reader of the AI bridge (`CP.lesen`).
 
-Vier Wege nutzen diese Werkzeuge: der MCP-Server (`mcp/vizfoo-mcp.js`) über die Brücke `GS.KI.bruecke` (Langabfrage an den Pfad aus `<meta name="vizfoo-bruecke">`, den nur der Server in die ausgelieferte Seite setzt), `window.vizfoo` für Agenten mit Skriptzugriff, WebMCP (`document.modelContext.registerTool`) und der Dialog `GS.KI.dialog`.
+Four ways use these tools: the MCP server (`mcp/vizfoo-mcp.js`) through the bridge `GS.KI.bruecke` (long polling to the path from `<meta name="vizfoo-bruecke">`, which only the server puts into the page it serves), `window.vizfoo` for agents with script access, WebMCP (`document.modelContext.registerTool`) and the dialog `GS.KI.dialog`.
 
-Regeln für Änderungen:
+Rules for changes:
 
-- Namen der Werkzeuge und Schlüssel folgen dem Projektformat (deutsch), Beschreibungen für die KI sind englisch und nennen weder Produkt noch Edition, damit `mcp/werkzeuge.json` für jede Edition gilt.
-- Nach Änderungen an Werkzeugen: `npm run build`, dann `node tools/ki-werkzeuge.js`; `node tests/teil-ki.js` prüft die Übereinstimmung, die Werkzeuge in der Seite und den Server bis in die geöffnete Seite.
-- Der Server bekommt keine Werkzeuge für Dateien, Befehle oder das Netz; er schreibt nur Exporte in den Exportordner und prüft `Host` und `Origin` jeder Anfrage.
-- Die direkt geöffnete Datei baut keine Verbindung auf: Die Brücke startet nur mit dem Meta-Element und unter `http:`; die Sicherheitsrichtlinie der Datei lässt ohne die Ersetzung durch den Server (`connect-src 'self'`) keinen Abruf zu.
+- Names of tools and keys follow the project format (German); descriptions for the AI are English and name neither product nor edition, so that `mcp/werkzeuge.json` applies to every edition.
+- After changes to tools: `npm run build`, then `node tools/ki-werkzeuge.js`; `node tests/teil-ki.js` checks that they match, the tools in the page and the server all the way into the opened page.
+- The server gets no tools for files, commands or the network; it only writes exports into the export folder and checks `Host` and `Origin` of every request.
+- The file opened directly makes no connection: the bridge starts only with the meta element and under `http:`; without the replacement by the server (`connect-src 'self'`) the security policy of the file allows no request.
 
-## Folienanteile
+<a id="folienanteile"></a>
+## Slide parts
 
-Formate mit `folie` in `GS.FORMATE` (halb, zweidrittel, drittel, halb-quer, viertel) füllen einen Teil einer 16:9-Folie. `GS.folienPlatz(g)` liefert Folie, Lage, Platz und Maßstab; `GS.formatGr(g)` die Fläche, auf der das Modul aufbaut (Anteil geteilt durch den Maßstab `g.massstab`). Module brauchen dafür nichts Eigenes: Sie bauen wie in jedem Format auf `B.W` × `B.H`. Nur der PowerPoint-Export rechnet um (`E.pptxFolie` mit Versatz und Maßstab, Bewegungspfade in Anteilen der ganzen Folie).
+Formats with `folie` in `GS.FORMATE` (halb, zweidrittel, drittel, halb-quer, viertel: half, two thirds, third, half landscape, quarter) fill part of a 16:9 slide. `GS.folienPlatz(g)` returns slide, position, room and scale; `GS.formatGr(g)` the area the module builds on (share divided by the scale `g.massstab`). Modules need nothing of their own for this: they build on `B.W` × `B.H` as in every format. Only the PowerPoint export converts (`E.pptxFolie` with offset and scale, motion paths in shares of the whole slide).
 
-## Ein neues Modul anlegen
+<a id="ein-neues-modul-anlegen"></a>
+## Create a new module
 
-1. Datei unter `src/` anlegen oder ein bestehendes Gruppenmodul erweitern. Die Datei in `build.py` in die Liste `KERN` eintragen, vor `'14-szene-frei.js'`.
-2. Die Gruppe nach dem Zweck wählen: Was soll die Grafik zeigen? Die Gruppen stehen in `GS.GRUPPEN` (`01-szene.js`). Eine neue Gruppe nur anlegen, wenn kein Zweck passt, und dann vor `'frei'` eintragen. Namen beschreiben, was man sieht oder wofür man es braucht; Fachbegriffe gehören in Klammern dahinter, zum Beispiel „Mengenflüsse (Sankey)“.
-3. Modul registrieren:
+The shortest way is the forms folder. One command creates a working, commented example:
+
+```
+cd source
+npm run new:form -- <key> --group <group>     # src/forms/<key>.js and src/forms/<key>.en.js, build, preview, checks
+npm run new:form -- --groups                   # list the groups
+npm run new:form -- --remove <key>             # delete both files again and rebuild
+```
+
+The build includes every file in `src/forms/` in alphabetical order after the other modules and before `14-szene-frei.js`, and their dictionaries (`<key>.<lang>.js`) after all other dictionaries. No shared list changes. While the folder holds no `.js` files, `dist/vizfoo.html` is byte-for-byte the same. `tests/teil-neue-form.js` checks the way from creating to removing. The step-by-step guide is in [CONTRIBUTING.md](CONTRIBUTING.md#your-first-form-in-30-minutes).
+
+For modules in the core (topic files directly under `src/`):
+
+1. Create a file under `src/` or extend an existing group file. Add the file to the list `KERN` in `build.py`, before `'14-szene-frei.js'`.
+2. Choose the group by purpose: what should the graphic show? The groups are in `GS.GRUPPEN` (`01-szene.js`). Create a new group only if no purpose fits, and then add it before `'frei'`. Names describe what you see or what you need it for; technical terms follow in parentheses, for example “Mengenflüsse (Sankey)”.
+3. Register the module:
 
 ```js
 GS.modul({
@@ -288,56 +327,63 @@ GS.modul({
 });
 ```
 
-Wichtige Eigenschaften der Elemente: `id` (eindeutig, sprechend), `st` (Schritt, in dem das Element erscheint), `ord` (Reihenfolge im Schritt), `ef` (Effekt: einblenden, wachsen, zeichnen, gleiten, aufdecken, zaehlen, pfad, sofort), `ori` (Richtung), `dl` (Verzögerung), `zv` (Zustand ab Schritt k, Farben als Hex), `aus` (Schritt, in dem es verschwindet), `dim: false` (beim Hervorheben nicht abblenden), `grp` und `kat` (Hervorheben und Filtern), `tip` (Hinweis), `bind` (Pfad zum Bearbeiten direkt in der Grafik), `role` (achse, raster, legende, referenz, tabelle, connector).
+In words: `key` is the unique key, `gruppe` the group, `name` and `kurz` (short text) appear in the library, `daten.spalten` defines the data columns (`k` key, `label`, `typ` type: `text` or `zahl` = number), `felder` the fields of the Content tab (`std` default value), `plaene` the animation plans, `beispiel` the sample content, and `build(g, B)` draws the graphic with the builder `B`. The template in `tools/form-template/form.js` explains every line.
 
-Hilfen für Module: `B.fs('titel'|'text'|'label'|'klein')` (nie unter 20 px), `B.f`, `B.fn`, `B.fb`, `B.liste`, `B.zeilen`, `B.reihen`, `B.spalten`, `B.legende`, `B.hebe(schritt, ids)`, `B.mass(text, size, weight, w)`, `GS.S` (Bausteine für Vorlagen: `nummer`, `kopf`, `harvey`, `chevron`, `busNachUnten`, `platziere`, `umMarke`), `GS.A` (`stufe` für Farbstufen, `marke` und `FORMEN` für Markenformen, `quadranten`), `GS.statusMarke` (Status in Form und Farbe).
+Important properties of the elements: `id` (unique, meaningful), `st` (step in which the element appears), `ord` (order within the step), `ef` (effect: einblenden fade in, wachsen grow, zeichnen draw, gleiten slide, aufdecken reveal, zaehlen count up, pfad follow path, sofort at once), `ori` (direction), `dl` (delay), `zv` (state from step k, colors as hex), `aus` (step in which it disappears), `dim: false` (not dimmed when highlighting), `grp` and `kat` (highlighting and filtering), `tip` (tooltip), `bind` (path for editing directly in the graphic), `role` (achse axis, raster grid, legende legend, referenz reference, tabelle table, connector).
 
-Reserviert: Eine Datenspalte mit dem Schlüssel `periode` schaltet den Zeitregler ein. Verwenden Sie für Monate oder Jahre andere Schlüssel, wenn kein Zeitregler gewünscht ist.
+Helpers for modules: `B.fs('titel'|'text'|'label'|'klein')` (font sizes, never below 20 px), `B.f`, `B.fn`, `B.fb` (read a field as text, number, boolean), `B.liste`, `B.zeilen` (data rows), `B.reihen` (number columns), `B.spalten`, `B.legende`, `B.hebe(step, ids)` (highlight), `B.mass(text, size, weight, w)` (measure), `GS.S` (building blocks for templates: `nummer`, `kopf`, `harvey`, `chevron`, `busNachUnten`, `platziere`, `umMarke`), `GS.A` (`stufe` for color steps, `marke` and `FORMEN` for brand shapes, `quadranten`), `GS.statusMarke` (status in shape and color).
 
-4. KI-Brücke p&c: bei weniger bekannten Modulen in `40-copilot.js` einen Eintrag in `CP.HINWEISE` ergänzen (Schlüssel, kurzer Zweck) und die englische Fassung im Wörterbuch `_pc` in `i18n/en-ui-pc.js`; beide Anweisungen (Deutsch, Englisch) unter 7.900 Zeichen halten, geprüft in `tests/teil-pc.js`. Die Wissensdatei entsteht automatisch aus `kurz`, Feldern, Spalten und Beispiel.
-5. Schräge Linien: Module, deren Verbinder bauartbedingt schräg sind (Führungslinien, Gräten), tragen `schraegErlaubt: true`; sonst meldet die Prüfung „Schräger Verbinder“ (eingebaute Ausnahmen in `P.SCHRAEG`, `23-pruefung.js`).
-6. Englisch: `node tools/sprache.js vorlage <moduldatei.js>`, Übersetzungen eintragen, in der Grafik erzeugte Texte mit `B.t` einwickeln, dann `node tools/sprache.js pruefen <moduldatei.js> --bilder` (siehe `LANGUAGES.md`).
-7. Optional eine Projektvorlage in `A.VORLAGEN` (`21-app.js`).
-8. Bauen, Bilder in allen Gestaltungen ansehen, `npm run test:referenz`, `npm test`.
+Reserved: a data column with the key `periode` switches on the time slider. Use other keys for months or years if you do not want a time slider.
 
-## Gestaltungsregeln, die jedes Modul einhält
+4. AI bridge p&c: for lesser-known modules add an entry to `CP.HINWEISE` in `40-copilot.js` (key, short purpose) and the English version in the dictionary `_pc` in `i18n/en-ui-pc.js`. Keep both instructions (German, English) below 7,900 characters, checked in `tests/teil-pc.js`. Every module adds its key to the instructions (`CP.katalogKurz`), so the room shrinks with each new module; `npm run new:form` reports the remaining characters. The knowledge file is generated automatically from `kurz`, fields, columns and example.
+5. Slanted lines: modules whose connectors are slanted by design (leader lines, fishbones) carry `schraegErlaubt: true`; otherwise the check reports “Schräger Verbinder” (slanted connector) (built-in exceptions in `P.SCHRAEG`, `23-pruefung.js`).
+6. English: `node tools/sprache.js vorlage <module-file.js>` (for the forms folder `forms/<key>.js`), fill in the translations, wrap texts created in the graphic with `B.t`, then `node tools/sprache.js pruefen <module-file.js> --bilder` (see [LANGUAGES.md](LANGUAGES.md)).
+7. Optionally a project template in `A.VORLAGEN` (`21-app.js`).
+8. Build, look at the images in all designs, `npm run test:reference`, `npm test`.
 
-- Farben ausschließlich aus Farbrollen und Paletten der Gestaltung. Die Leitfarbe (`primary`) trägt die Aussage, der Akzent (`accent`) hebt hervor und bleibt sparsam.
-- Farbe nie einziges Merkmal: zusätzlich Form, Linienart oder Wort.
-- Textkontrast mindestens 4,5:1 (`GS.auf` wählt Schrift auf Flächen), Mindestschrift 20 px.
-- Verbinder gerade oder rechtwinklig; mehrere Quellen zu einem Ziel über eine gemeinsame Sammelschiene.
-- Symbole nur über Begriffe aus `GS.BEGRIFFE`.
-- Keine Schatten.
-- Sprache: Aussage-Titel als ganze Sätze, Ansprache „Sie“, keine Gedankenstriche, keine Versalien außer Abkürzungen, deutsche Zahlenformate („12 %“, „−3“).
+<a id="gestaltungsregeln-die-jedes-modul-einhält"></a>
+## Design rules for every module
 
-## Prüfung der PowerPoint-Dateien
+- Colors only from the color roles and palettes of the design. The lead color (`primary`) carries the message, the accent (`accent`) highlights and stays sparse.
+- Color is never the only signal: add a shape, a line style or a word.
+- Text contrast at least 4.5:1 (`GS.auf` picks the text color on areas), minimum font size 20 px.
+- Connectors straight or right-angled; several sources to one target through a shared bus.
+- Icons only through terms from `GS.BEGRIFFE`.
+- No shadows.
+- Language: action titles as full sentences, polite address („Sie“) in German, no em dashes, no all caps except abbreviations, German number formats in German („12 %“, „−3“).
 
-Die Testsuite prüft Aufbau und Zeitsteuerung jeder Folie. Für eine zusätzliche Schemaprüfung lassen sich die Folien gegen `pml.xsd` aus ISO/IEC 29500 validieren; LibreOffice (`soffice --headless --convert-to pdf`) zeigt, ob alle Effekte importiert werden.
+<a id="prüfung-der-powerpoint-dateien"></a>
+## Checking the PowerPoint files
 
-## Lizenzen
+The test suite checks structure and timing of every slide. For an additional schema check, validate the slides against `pml.xsd` from ISO/IEC 29500; LibreOffice (`soffice --headless --convert-to pdf`) shows whether all effects are imported.
 
-vizfoo steht unter der MIT-Lizenz. Die Lizenztexte der mitgelieferten Bibliotheken liegen jeweils als `LICENSE` in `source/vendor/<paket>/`; eine Übersicht steht in `THIRD-PARTY-NOTICES.md`.
+<a id="lizenzen"></a>
+## Licenses
 
-## Mitgelieferte Bibliotheken prüfen und aktualisieren
+vizfoo is licensed under the MIT license. The license texts of the bundled libraries are in `source/vendor/<package>/LICENSE`; an overview is in `THIRD-PARTY-NOTICES.md`.
 
-`source/vendor/` enthält dieselben Dateien wie `node_modules` nach `npm ci`, damit der Build ohne Internet gelingt. Die CI und der Release-Workflow prüfen das bitgenau:
+<a id="mitgelieferte-bibliotheken-prüfen-und-aktualisieren"></a>
+## Check and update bundled libraries
+
+`source/vendor/` contains the same files as `node_modules` after `npm ci`, so the build works without internet. CI and the release workflow check this byte by byte:
 
 ```
-npm run pruefen:vendor                     # jede Datei in vendor/ gegen das npm-Paket aus package-lock.json
-npm run pruefen:vendor -- --aktualisieren  # nach einem Update: abweichende Dateien aus node_modules übernehmen
-npm run sbom                               # Stückliste im Format CycloneDX nach ../dist/vizfoo-<version>.cdx.json
+npm run check:vendor                       # every file in vendor/ against the npm package from package-lock.json
+npm run check:vendor -- --update           # after an update: take over differing files from node_modules
+npm run sbom                               # bill of materials in CycloneDX format to ../dist/vizfoo-<version>.cdx.json
 ```
 
-Lizenztexte, die ein npm-Paket nicht mitliefert (elkjs, gifenc), stammen aus dem Quell-Repository und werden nur als Hinweis gemeldet. Nach einem Dependabot-Update muss `vendor/` mitgezogen werden, sonst schlägt die CI fehl.
+License texts that an npm package does not ship (elkjs, gifenc) come from the source repository and are only reported as a note. After a Dependabot update, `vendor/` must follow, otherwise CI fails.
 
+<a id="release"></a>
 ## Release
 
-Ein Release entsteht ausschließlich in GitHub Actions aus einer Versionsmarke (signiert, wenn ein Schlüssel eingerichtet ist):
+A release is created only in GitHub Actions from a version tag (signed if a key is set up):
 
-1. Version setzen: `source/package.json` und `source/package-lock.json` (zwei Stellen), `GS.VERSION` (`source/src/00-core.js`), Platzhalter in `.github/ISSUE_TEMPLATE/*.yml` und `CONTENT-FEEDBACK.md`, Tabelle in `SECURITY.md` bei neuer Haupt- oder Nebenversion.
-2. `CHANGELOG.md` (Abschnitt `## [x.y.z] - Datum`, Verweise am Ende) und `RELEASE-NOTES.md` ergänzen.
-3. Bauen, dann `node tools/ki-werkzeuge.js` (schreibt `mcp/werkzeuge.json` mit der neuen Version) und `npm test`.
-4. `git tag -s vx.y.z -m "vizfoo x.y.z"` (ohne Schlüssel `git tag -a`) und `git push origin vx.y.z`.
-5. `.github/workflows/release.yml` prüft, dass Marke und Version übereinstimmen, prüft `vendor/`, baut, testet, erzeugt Handbuch, Kurzanleitung und p&c-Dateien, schreibt `SHA256SUMS` und die Stückliste, erstellt die Herkunftsbestätigung (`actions/attest-build-provenance`), veröffentlicht das Release mit dem Abschnitt aus `CHANGELOG.md` und stellt die App als Live-Demo auf GitHub Pages.
+1. Set the version: `source/package.json` and `source/package-lock.json` (two places), `GS.VERSION` (`source/src/00-core.js`), placeholders in `.github/ISSUE_TEMPLATE/*.yml` and `CONTENT-FEEDBACK.md`, table in `SECURITY.md` for a new major or minor version.
+2. Add to `CHANGELOG.md` (section `## [x.y.z] - date`, links at the end) and `RELEASE-NOTES.md`.
+3. Build, then `node tools/ki-werkzeuge.js` (writes `mcp/werkzeuge.json` with the new version), `npm run mcp:pack -- --set-version` (version in `mcp/package.json`, `server.json`, `manifest.json`), `npm run mcp:pack -- --check` and `npm test`.
+4. `git tag -s vx.y.z -m "vizfoo x.y.z"` (without a key `git tag -a`) and `git push origin vx.y.z`.
+5. `.github/workflows/release.yml` checks that tag and version match, checks `vendor/`, builds, tests, generates user guide, quick guide and p&c files, writes `SHA256SUMS` and the bill of materials, creates the provenance attestation (`actions/attest-build-provenance`), publishes the release with the section from `CHANGELOG.md` deploys the app as live demo on GitHub Pages together with the form pages (`forms/`, `de/forms/`, `sitemap.xml`), and attaches the MCP package (`vizfoo-mcp-x.y.z.tgz`) and bundle (`.mcpb`). With the repository variables `NPM_PUBLISH` and `MCP_REGISTRY_PUBLISH` set to `true`, it also publishes the package to npm (trusted publishing with provenance) and to the official MCP Registry; see [mcp/README.md](mcp/README.md).
 
-Der Build ist reproduzierbar: `npm ci && npm run build` aus der Marke ergibt dieselbe `vizfoo.html` wie das Release. Die CI baut bei jeder Änderung zweimal und vergleicht. Der Bildvergleich der Testsuite läuft nur lokal, weil Schriften unter Linux anders gerastert werden; die CI nutzt `npm run test:schnell`.
+The build is reproducible: `npm ci && npm run build` from the tag gives the same `vizfoo.html` as the release. CI builds twice on every change and compares. The image comparison of the test suite runs only locally because fonts rasterize differently on Linux; CI runs the quick suite (`npm run test:quick`, the same as `npm run test:schnell`).

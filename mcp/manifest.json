@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "vizfoo",
+  "display_name": "vizfoo",
+  "version": "2.7.0",
+  "description": "Designed, animated charts, diagrams and slides in a local studio in your browser, with export to PowerPoint.",
+  "long_description": "vizfoo lets your AI assistant create charts, diagrams and consulting slides in the vizfoo studio, which opens in your default browser. Every change is visible there and you can undo it. The assistant can choose from 256 forms, plan a deck with a storyline, check its work and export to PowerPoint with animation, PDF, PNG, SVG, HTML, draw.io, Excel and CSV. The server runs on your computer, listens on 127.0.0.1 only, has no tools for files, shell or network and writes exported files into ~/vizfoo-Export. The studio is bundled with this extension and needs no internet connection.",
+  "author": {
+    "name": "Patrick Thoma",
+    "url": "https://github.com/gemujekt"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gemujekt/vizfoo"
+  },
+  "homepage": "https://gemujekt.github.io/vizfoo/",
+  "documentation": "https://github.com/gemujekt/vizfoo/blob/main/mcp/README.md",
+  "support": "https://github.com/gemujekt/vizfoo/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/vizfoo-mcp.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/vizfoo-mcp.js"
+      ]
+    }
+  },
+  "keywords": [
+    "charts",
+    "diagrams",
+    "data visualization",
+    "slides",
+    "powerpoint",
+    "animation",
+    "svg",
+    "offline"
+  ],
+  "license": "MIT",
+  "privacy_policies": [],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

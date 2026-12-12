@@ -4,7 +4,7 @@
 #   DATEI    Zieldatei (Standard: "ausgabe" aus edition.json, relativ zum Edition-Ordner)
 #
 # Der Kern (src/) enthält keine Marke. Gestaltungen, Schriften, Symbolsätze, Logo, Oberflächenfarben,
-# Vorgaben und Texte kommen aus der Edition; siehe DEVELOPMENT.md, Abschnitt „Editionen“.
+# Vorgaben und Texte kommen aus der Edition; siehe DEVELOPMENT.de.md, Abschnitt „Editionen“ (englisch: DEVELOPMENT.md, „Editions“).
 #
 # Aufbau der Datei
 #   - Programmteile und Symbole liegen gzip-komprimiert und base64-kodiert in <script type="application/x-gs-gzip">.
@@ -55,8 +55,22 @@ KERN = ['00-core.js', '00b-sprache.js', '01-szene.js', '02-render.js', '03-anim.
 # VP_BEISPIELE=id,id baut nur diese Beispielprojekte ein (zum Entwickeln einzelner Projekte nebeneinander)
 NUR_BSP = [x for x in os.environ.get('VP_BEISPIELE', '').split(',') if x]
 KERN += sorted('examples/' + f for f in os.listdir(P('src', 'examples')) if f.endswith('.js') and (not NUR_BSP or f[:-3] in NUR_BSP))
-# Wörterbücher (src/i18n/*.js, alphabetisch): reine Daten, nach allen Modulen geladen
-KERN += sorted('i18n/' + f for f in os.listdir(P('src', 'i18n')) if f.endswith('.js') and not (NUR_BSP and f.startswith('en-beispiel-') and f[12:-3] not in NUR_BSP))
+# Wörterbücher (src/i18n/*.js, alphabetisch): reine Daten, nach allen Modulen geladen. Eingebunden werden nur Sprachen,
+# die in GS.SPRACHEN (src/00b-sprache.js) stehen; Übersetzervorlagen einer weiteren Sprache (tools/sprache.js vorlage --lang xx)
+# vergrößern die App also erst, wenn die Sprache dort eingetragen ist.
+SPRACHEN = re.findall(r"\['([a-z]{2,3})'", re.search(r'GS\.SPRACHEN\s*=\s*\[(.*?)\];', lese(P('src', '00b-sprache.js')), re.S).group(1))
+KERN += sorted('i18n/' + f for f in os.listdir(P('src', 'i18n')) if f.endswith('.js') and f.split('-')[0] in SPRACHEN and not (NUR_BSP and f.startswith('en-beispiel-') and f[12:-3] not in NUR_BSP))
+# Neue Formen (src/forms/, alphabetisch): je Form eine Moduldatei <key>.js, eingebunden nach den übrigen Modulen und vor
+# 14-szene-frei.js; ihre Wörterbücher <key>.<sprache>.js (etwa <key>.en.js) nach allen anderen Wörterbüchern.
+# Ohne Dateien im Ordner bleibt die Ausgabe bitgleich. Anlegen und entfernen mit tools/new-form.js (npm run new:form).
+FORMEN = sorted(os.listdir(P('src', 'forms'))) if os.path.isdir(P('src', 'forms')) else []
+FORM_MOD = [f for f in FORMEN if re.fullmatch(r'[a-z][a-z0-9_]*\.js', f)]
+FORM_WB = [f for f in FORMEN if re.fullmatch(r'[a-z][a-z0-9_]*\.[a-z]{2}\.js', f)]
+for f in FORMEN:
+    if f.endswith('.js') and f not in FORM_MOD and f not in FORM_WB:
+        sys.exit('src/forms/' + f + ': Name passt nicht (erwartet <key>.js oder <key>.<sprache>.js, Kleinbuchstaben)')
+KERN[KERN.index('14-szene-frei.js'):KERN.index('14-szene-frei.js')] = ['forms/' + f for f in FORM_MOD]
+KERN += ['forms/' + f for f in FORM_WB if f.split('.')[-2] in SPRACHEN]
 STUDIO = ['40-copilot.js', '41-ki.js']
 
 d3 = ';\n'.join(lese(os.path.join(NM, f)) for f in D3) + ';'

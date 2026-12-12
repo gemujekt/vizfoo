@@ -1,8 +1,13 @@
 node_modules/
 /dist/
+/site/
 source/tests/output/
 source/tests/bericht.json
 source/module-images/
 .DS_Store
 editions/*/manual/images*/
 manual/__pycache__/
+# MCP-Paket: die Anwendung kommt erst beim Packen hinein (npm run mcp:pack), nie ins Repo
+mcp/vizfoo.html
+mcp/*.tgz
+mcp/*.mcpb

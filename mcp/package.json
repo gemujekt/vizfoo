@@ -1,0 +1,45 @@
+{
+  "name": "vizfoo-mcp",
+  "version": "2.7.0",
+  "description": "MCP server for vizfoo: your AI assistant designs animated charts, diagrams and slides in a local studio in your browser, offline, with export to PowerPoint.",
+  "mcpName": "io.github.gemujekt/vizfoo",
+  "bin": {
+    "vizfoo-mcp": "vizfoo-mcp.js"
+  },
+  "files": [
+    "vizfoo-mcp.js",
+    "werkzeuge.json",
+    "vizfoo.html",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "charts",
+    "diagrams",
+    "data-visualization",
+    "slides",
+    "powerpoint",
+    "animation",
+    "svg",
+    "offline",
+    "claude",
+    "cursor"
+  ],
+  "author": "Patrick Thoma",
+  "license": "MIT",
+  "homepage": "https://gemujekt.github.io/vizfoo/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gemujekt/vizfoo.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/gemujekt/vizfoo/issues"
+  }
+}
