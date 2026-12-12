@@ -219,11 +219,11 @@ function uebersetzerVorlage(lang) {
       schritte.push({ name, deutsch: basis ? r.filter((x) => !basis.has(x)) : r });
     };
     const zu = async () => { await p.evaluate(() => { document.querySelectorAll('.dlg-hg, .menu').forEach((x) => x.remove()); }); await p.waitForTimeout(80); };
-    const tu = async (name, fn) => { try { await p.evaluate(fn); await p.waitForTimeout(450); await scan(name); } catch (e) { schritte.push({ name, fehler: e.message.split('\n')[0] }); } await zu(); };
+    const tu = async (name, fn, arg) => { try { await (arg === undefined ? p.evaluate(fn) : p.evaluate(fn, arg)); await p.waitForTimeout(450); await scan(name); } catch (e) { schritte.push({ name, fehler: e.message.split('\n')[0] }); } await zu(); };
     await p.evaluate(() => { GS.I18N.fehlend.clear(); const A = GS.App; if (A.spracheWechseln) A.spracheWechseln('en'); else { GS.spracheSetzen('en', false); A.topRendern(); A.inspektorRendern(); } });
     await p.waitForTimeout(900); await scan('Hauptansicht');
     const tabs = await p.evaluate(() => [...document.querySelectorAll('.reiter [role=tab], .reiter button')].map((x) => x.getAttribute('data-tab') || x.getAttribute('data-r') || '').filter(Boolean));
-    for (const t of ['inhalt', 'daten', 'schritte', 'element', 'grafik', 'pruefung'].concat(tabs)) await tu('Reiter ' + t, `(() => { GS.App.tab = ${JSON.stringify(t)}; GS.App.inspektorRendern(); })()`);
+    for (const t of ['inhalt', 'daten', 'schritte', 'element', 'grafik', 'pruefung'].concat(tabs)) await tu('Reiter ' + t, (tab) => { GS.App.tab = tab; GS.App.inspektorRendern(); }, t);
     await tu('Element ausgewählt', '(() => { const A = GS.App, e = A.player.fr && A.player.fr.items.find((x) => x.e.t === "text" && x.e.bind); if (e) { A.sel = A.wurzel(e.e.id); A.tab = "element"; A.auswahlZeichnen(); A.inspektorRendern(); } })()');
     const knoepfe = ['neu', 'copilot', 'ansicht', 'design-menu', 'export', 'mehr', 'auswahl-modus', 'sprache'];
     for (const k of knoepfe) await tu('Knopf ' + k, `(() => { const b = document.querySelector('[data-act="${k}"]'); if (!b) throw new Error('Knopf fehlt'); b.click(); })()`);

@@ -37,6 +37,7 @@ For contributions to the core this means:
 | `.github/` | Workflows (`ci.yml`, `release.yml`, `scorecard.yml`), Dependabot, templates for bug reports, feature requests and pull requests |
 | `editions/neutral/` | Neutral edition, default for build and tests |
 | `manual/` | Generator for the user guide and quick guide: `handbuch.py`, chapters in `chapters/*.py` (German) and `chapters-en/*.py` (English), images via `bilder.js`, companion files (p&c, samples) via `liefern.js` |
+| `pages/` | Files the release copies unchanged into the root of the website, such as the Google Search Console verification file (see `pages/README.md`) |
 
 <a id="bauen"></a>
 ## Build

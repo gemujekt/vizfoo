@@ -1,6 +1,6 @@
 {
   "name": "vizfoo",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "description": "vizfoo: interaktive, animierte Grafiken als eine HTML-Datei, mit austauschbaren Editionen für eigenes Branding",
   "scripts": {
     "build": "python3 build.py",

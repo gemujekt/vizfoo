@@ -3,11 +3,13 @@
 'use strict';
 
 const GS = window.GS = window.GS || {};
-GS.VERSION = '2.7.0';
+GS.VERSION = '2.7.1';
 
 /* ---------------------------------------------------------------- Hilfen */
 GS.uid = (p) => (p || 'g') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 GS.clone = (o) => JSON.parse(JSON.stringify(o));
+/* Text ohne HTML-Tags; wiederholt, bis nichts mehr zu entfernen ist (verschachtelte Reste wie "<<b>b>") */
+GS.ohneTags = (s) => { let t = String(s == null ? '' : s), alt; do { alt = t; t = t.replace(/<[^>]*>/g, ''); } while (t !== alt); return t; };
 GS.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 GS.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 GS.lerp = (a, b, t) => a + (b - a) * t;

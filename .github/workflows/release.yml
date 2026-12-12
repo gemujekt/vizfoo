@@ -84,6 +84,10 @@ jobs:
         run: |
           node tools/catalog.js
           node tools/form-pages.js --ziel "$RUNNER_TEMP/site"
+      - name: Files for the site root (search engine verification, see pages/README.md)
+        run: |
+          ls pages/google*.html > /dev/null   # stops the release if the Google verification file is missing
+          find pages -maxdepth 1 -type f ! -name README.md -exec cp {} "$RUNNER_TEMP/site/" \;
       - name: Build provenance attestation
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

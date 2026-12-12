@@ -1,4 +1,4 @@
-# Python-Pakete für handbuch.py (Abbildungen verkleinern), mit Prüfsummen:
+# Python packages for handbuch.py (shrinks the images), pinned with checksums:
 #   python3 -m pip install --require-hashes -r manual/requirements.txt
 pillow==13.0.0 \
     --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca \

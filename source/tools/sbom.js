@@ -13,7 +13,7 @@ const hashes = (sri) => (sri || '').split(' ').filter(Boolean).map((s) => { cons
 const komponenten = namen.map((n) => {
   const info = lock.packages['node_modules/' + n];
   if (!info) throw new Error(n + ' fehlt in package-lock.json');
-  const purl = 'pkg:npm/' + n.replace('@', '%40') + '@' + info.version;
+  const purl = 'pkg:npm/' + n.replace(/@/g, '%40') + '@' + info.version;
   return { type: 'library', 'bom-ref': purl, name: n, version: info.version, licenses: info.license ? [{ license: { id: info.license } }] : undefined, purl, hashes: hashes(info.integrity), externalReferences: info.resolved ? [{ type: 'distribution', url: info.resolved }] : undefined };
 });
 // Fester Zeitstempel und feste Seriennummer aus dem Inhalt: dieselben Eingaben ergeben dieselbe Datei

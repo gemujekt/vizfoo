@@ -189,7 +189,7 @@ def pruefen(seite, kap_ids):
     meldungen = []
     rest = sorted(set(re.findall(r'§[A-ZÄÖÜ]+§', seite)))
     if rest: meldungen.append('Unbekannte Platzhalter: ' + ', '.join(rest))
-    text = re.sub(r'<script.*?</script>|<style.*?</style>', '', seite, flags=re.S)
+    text = re.sub(r'<script\b.*?</script[^>]*>|<style\b.*?</style[^>]*>', '', seite, flags=re.S | re.I)
     text = re.sub(r'data:image/[^"]+', '', text)
     gv = re.sub(r'[(„]—[)“]', '', text)  # das Zeichen selbst, etwa in der Prüfregel „Geviertstrich (—)“
     if '—' in gv: meldungen.append('Geviertstrich im Text (%d×)' % gv.count('—'))

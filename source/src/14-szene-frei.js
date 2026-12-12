@@ -656,7 +656,7 @@ GS.SZENE.ROLLEN = GS.ROLLEN.map((r) => r[0]);
   const ZEITWORT = /jahr|year|periode|period|zeit|time|datum|date|monat|month|quartal|quarter|woche|week|tag|day|kw/;
   const einheitVon = (liste) => { const e = liste.filter((x) => x && x.einheit).map((x) => x.einheit); return e.length && e.length === liste.filter(Boolean).length && e.every((x) => x === e[0]) ? e[0] : ''; };
   const slugK = (s, i) => (GS.slug(String(s == null ? '' : s)).replace(/-/g, '_').slice(0, 30) || 'c' + (i + 1));
-  const zelleText = (v) => (v == null ? '' : (typeof v === 'object' ? '' : String(v).replace(/<[^>]*>/g, '').slice(0, 300)));
+  const zelleText = (v) => (v == null ? '' : (typeof v === 'object' ? '' : GS.ohneTags(v).slice(0, 300)));
 
   /* Daten eines Moduls lesen: jede Form, Spalten nach Schlüssel, Bezeichnung, Synonym und Typ zuordnen, Zahlen nach der
      Schreibweise des Materials lesen. Namenstreffer gehen vor Typtreffern; Platzhalter („-“, „n/a“) bleiben leer; Wörter,
@@ -908,20 +908,20 @@ GS.SZENE.ROLLEN = GS.ROLLEN.map((r) => r[0]);
           return d.std !== undefined ? GS.clone(d.std) : undefined;
         }
         case 'strs': {
-          if (Array.isArray(v)) return S.ohneMarken(v.filter(prim).map((x) => String(x == null ? '' : x).replace(/<[^>]*>/g, '').trim()).filter(Boolean).join(';')).slice(0, 2000);
+          if (Array.isArray(v)) return S.ohneMarken(v.filter(prim).map((x) => GS.ohneTags(x).trim()).filter(Boolean).join(';')).slice(0, 2000);
           if (typeof v === 'object') return undefined;
-          const s = String(v).replace(/<[^>]*>/g, ''), k = kommaListe(d, s, fmt);
+          const s = GS.ohneTags(v), k = kommaListe(d, s, fmt);
           if (k) sm('komma|' + d.k, 'hinweis', ['Kommaliste in „{f}“ mit ; getrennt', 'Kommaliste in „{f}“ mit ; getrennt ({n}-mal)'], { f: lab(d) }, 'form');
           return S.ohneMarken(k || s).slice(0, 2000);
         }
-        case 'area': return Array.isArray(v) ? S.ohneMarken(v.filter(prim).map((x) => String(x == null ? '' : x)).join('\n').replace(/<[^>]*>/g, '')).slice(0, 2000) : (typeof v === 'object' ? undefined : S.ohneMarken(String(v).replace(/<[^>]*>/g, '')).slice(0, 2000));
+        case 'area': return Array.isArray(v) ? S.ohneMarken(GS.ohneTags(v.filter(prim).map((x) => String(x == null ? '' : x)).join('\n'))).slice(0, 2000) : (typeof v === 'object' ? undefined : S.ohneMarken(GS.ohneTags(v)).slice(0, 2000));
         default: {
           if (typeof v === 'object') {
-            if (Array.isArray(v) && v.every(prim)) return v.map((x) => String(x == null ? '' : x)).join(v.every((x) => typeof x === 'number') ? ';' : '; ').replace(/<[^>]*>/g, '').slice(0, 2000);
+            if (Array.isArray(v) && v.every(prim)) return GS.ohneTags(v.map((x) => String(x == null ? '' : x)).join(v.every((x) => typeof x === 'number') ? ';' : '; ')).slice(0, 2000);
             melde(add, 'warnung', 'Feld „{f}“ enthält eine Struktur statt Text, ignoriert', { f: lab(d) });
             return undefined;
           }
-          let s = S.ohneMarken(String(v).replace(/<[^>]*>/g, ''));
+          let s = S.ohneMarken(GS.ohneTags(v));
           const k = kommaListe(d, s, fmt); if (k) { s = k; sm('komma|' + d.k, 'hinweis', ['Kommaliste in „{f}“ mit ; getrennt', 'Kommaliste in „{f}“ mit ; getrennt ({n}-mal)'], { f: lab(d) }, 'form'); }
           if (s.length > 2000) melde(add, 'hinweis', 'Text in „{f}“ auf 2.000 Zeichen gekürzt', { f: lab(d) });
           return s.slice(0, 2000);
@@ -1041,7 +1041,7 @@ GS.SZENE.ROLLEN = GS.ROLLEN.map((r) => r[0]);
   const FARBWORT = wort({ gut: 'green gruen gut', warnung: 'amber yellow gelb orange', kritisch: 'red rot', muted: 'grey gray grau muted', primary: 'primary leitfarbe blue blau', accent: 'accent akzent' });
   GS.SZENE.pruefen = (roh) => {
     const issues = []; const add = (sev, msg, v, p, art) => issues.push({ sev, msg, v: v || msg, p, art });
-    const txt = (v, max) => { if (v == null) return ''; let s = typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : (Array.isArray(v) ? v.filter(prim).join('\n') : '')); s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/<[^>]*>/g, ''); if (s.length > (max || 600)) { s = s.slice(0, max || 600); melde(add, 'hinweis', 'Text gekürzt'); } return s; };
+    const txt = (v, max) => { if (v == null) return ''; let s = typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : (Array.isArray(v) ? v.filter(prim).join('\n') : '')); s = GS.ohneTags(s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')); if (s.length > (max || 600)) { s = s.slice(0, max || 600); melde(add, 'hinweis', 'Text gekürzt'); } return s; };
     const num = (v, lo, hi, std) => { if (v == null || v === '') return std; const z = S.zahlLesen(v, 'en'); const n = z ? z.n : GS.num(v); return isFinite(n) ? GS.clamp(n, lo, hi) : std; };
     const id = (v, i) => { const s = String(v == null || typeof v === 'object' ? '' : v).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); return s || 'e' + (i + 1); };
     const farbe = (v) => {
