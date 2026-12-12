@@ -85,6 +85,8 @@ claude mcp add vizfoo -- npx -y vizfoo-mcp
 
 Other applications use the command `npx` with the arguments `-y vizfoo-mcp` (Node.js 18 or later). In Claude Desktop, open `vizfoo-mcp-<version>.mcpb` from the [latest release](https://github.com/gemujekt/vizfoo/releases/latest). The [setup guide](mcp/README.md) has the entry for each application and the way with a path for a clone.
 
+[![vizfoo MCP server on Glama](https://glama.ai/mcp/servers/gemujekt/vizfoo/badges/score.svg)](https://glama.ai/mcp/servers/gemujekt/vizfoo)
+
 No MCP at work? **p&c** gives Microsoft Copilot or any chat assistant an instruction and the form catalog. Paste its answer back, vizfoo repairs what does not fit and shows you each fix. [More about the AI connection](mcp/README.md)
 
 ## Your brand, without code
