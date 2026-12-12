@@ -4,6 +4,13 @@
 //       Legt src/i18n/en-<datei>.js an oder ergänzt sie: je Modul der Datei alle übersetzbaren Texte
 //       (Name, Kurztext, Feldbezeichnungen, Hilfen, Auswahltexte, Pläne, Spalten, Vorgaben, Beispielinhalt) mit "" als Platzhalter.
 //       Vorhandene Übersetzungen und von Hand ergänzte Einträge (etwa Texte aus B.t im Aufbau) bleiben erhalten.
+//       Neue Formen (forms/<key>.js) bekommen ihr Wörterbuch daneben: src/forms/<key>.en.js.
+//
+//   node tools/sprache.js vorlage --lang xx
+//       Übersetzervorlage für eine weitere Sprache (ohne Browser): zu jedem englischen Wörterbuch src/i18n/en-<bereich>.js
+//       eine Datei src/i18n/xx-<bereich>.js, zu src/forms/<key>.en.js eine Datei src/forms/<key>.xx.js. Schlüssel ist der deutsche
+//       Text, dahinter steht als Kommentar die englische Fassung; "" = noch nicht übersetzt. Erneut aufrufen ist gefahrlos:
+//       vorhandene Übersetzungen bleiben, neue Schlüssel kommen hinzu. Meldet den Stand je Datei. Siehe LANGUAGES.md.
 //
 //   node tools/sprache.js pruefen <datei.js|schluessel,schluessel|alle> [--gestaltung ID] [--bilder] [--breite 1280] [--json]
 //       Baut jedes Modul mit englischem Beispiel in englischer Inhaltssprache und meldet je Modul:
@@ -17,23 +24,26 @@
 //   Gemeinsame Option: --edition ORDNER (Standard ../editions/neutral). Vorher bauen: python3 build.py
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), SPR = path.join(SRC, 'i18n');
+const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), SPR = path.join(SRC, 'i18n'), FORMS = path.join(SRC, 'forms');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
 const flag = (n) => { const i = argv.indexOf(n); if (i < 0) return false; argv.splice(i, 1); return true; };
 const ED = path.resolve(opt('--edition', path.join(ROOT, '..', 'editions', 'neutral')));
-const THEME = opt('--gestaltung', ''), BREITE = +opt('--breite', 1280), BILDER = flag('--bilder'), JSONOUT = flag('--json');
+const LANG = opt('--lang', 'en'), THEME = opt('--gestaltung', ''), BREITE = +opt('--breite', 1280), BILDER = flag('--bilder'), JSONOUT = flag('--json');
 const cmd = argv.shift();
 
-/* Module je Quelldatei */
+/* Module je Quelldatei; neue Formen unter dem Namen forms/<key>.js */
 const modulDateien = () => {
   const out = {};
-  fs.readdirSync(SRC).filter((f) => f.endsWith('.js')).forEach((f) => {
-    const t = fs.readFileSync(path.join(SRC, f), 'utf8'); const re = /GS\.modul\(\{\s*key:\s*'([a-z0-9_]+)'/g; let m;
-    while ((m = re.exec(t))) (out[f] = out[f] || []).push(m[1]);
-  });
+  const lies = (dir, pre, re0) => { if (!fs.existsSync(dir)) return; fs.readdirSync(dir).filter((f) => re0.test(f)).forEach((f) => {
+    const t = fs.readFileSync(path.join(dir, f), 'utf8'); const re = /GS\.modul\(\{\s*key:\s*'([a-z0-9_]+)'/g; let m;
+    while ((m = re.exec(t))) (out[pre + f] = out[pre + f] || []).push(m[1]);
+  }); };
+  lies(SRC, '', /\.js$/); lies(FORMS, 'forms/', /^[a-z][a-z0-9_]*\.js$/);
   return out;
 };
+/* Dateiangabe vereinheitlichen: src/forms/x.js, forms/x.js → forms/x.js; sonst der Dateiname */
+const dateiName = (f) => { const n = String(f).replace(/\\/g, '/').replace(/^(\.\/)?(source\/)?(src\/)?/, ''); return n.startsWith('forms/') ? n : path.basename(n); };
 const DE_RE = /[äöüßÄÖÜ„]|\b(und|oder|der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|mit|für|von|vom|zum|zur|nicht|ist|sind|wird|werden|wurde|auf|bei|nach|aus|über|unter|noch|nur|auch|als|wie|im|bis|seit|ohne|gegen|je|Quelle|Ziel|Ziele|Summe|Gesamt|Anteil|Jahr|Jahre|Monat|Monate|Woche|Wochen|Tage|Mio|Mrd|Kosten|Nutzen|Risiko|Risiken|Kunden|Prozent|Wert|Werte|Schritt|Abweichung|Vorjahr|Vormonat|Anzahl|Beispiel|Bereich|Leistung)\b/;
 const deutsch = (s) => typeof s === 'string' && DE_RE.test(s);
 
@@ -56,7 +66,10 @@ function lesen(datei) {
 }
 const J = (s) => JSON.stringify(s);
 function schreiben(datei, quelle, erg, reihen) {
-  let t = '/* vizfoo · Englisch für ' + quelle + ': Bezeichnungen, Beispielinhalte und Texte der Module.\n   Vorlage aus tools/sprache.js; Schlüssel ist der deutsche Text, "" = noch nicht übersetzt (bleibt deutsch). */\n\'use strict\';\n';
+  /* neue Formen: Kopf wie in der Vorlage von tools/new-form.js (englisch, für Mitwirkende) */
+  const kopf = () => fs.readFileSync(path.join(__dirname, 'form-template', 'form.en.js'), 'utf8').split('*/')[0].split('__KEY__').join(path.basename(quelle, '.js')) + '*/\n\'use strict\';\n';
+  let t = quelle.startsWith('forms/') ? kopf()
+    : '/* vizfoo · Englisch für ' + quelle + ': Bezeichnungen, Beispielinhalte und Texte der Module.\n   Vorlage aus tools/sprache.js; Schlüssel ist der deutsche Text, "" = noch nicht übersetzt (bleibt deutsch). */\n\'use strict\';\n';
   const g = Object.keys(erg.add);
   if (g.length) t += 'GS.I18N.add(\'en\', {\n' + g.map((k) => '  ' + J(k) + ': ' + J(erg.add[k] || '')).join(',\n') + '\n});\n';
   t += 'GS.I18N.module(\'en\', {\n' + reihen.map((key) => {
@@ -66,13 +79,48 @@ function schreiben(datei, quelle, erg, reihen) {
   fs.writeFileSync(datei, t);
 }
 
+/* alle Einträge einer Wörterbuchdatei je Sprache: { w: { lang: {…} }, m: { lang: { key: {…} } } } (auch direkt in GS.I18N.w geschriebene) */
+function woerter(datei) {
+  const I = { w: {}, m: {}, _bsp: {}, _std: {} };
+  I.add = (l, map) => { const z = (I.w[l] = I.w[l] || {}); Object.keys(map || {}).forEach((k) => { z[k] = map[k]; }); };
+  I.module = (l, maps) => { const z = (I.m[l] = I.m[l] || {}); Object.keys(maps || {}).forEach((key) => { z[key] = Object.assign(z[key] || {}, maps[key]); }); };
+  I.inhaltErlauben = () => {};
+  if (fs.existsSync(datei)) vm.runInNewContext(fs.readFileSync(datei, 'utf8'), { GS: { I18N: I }, window: {} }, { filename: datei });
+  return I;
+}
+/* Übersetzervorlage für eine weitere Sprache aus den englischen Wörterbüchern */
+function uebersetzerVorlage(lang) {
+  if (!/^[a-z]{2}$/.test(lang) || lang === 'de' || lang === 'en') { console.log('--lang needs a two-letter language code other than de and en, for example: node tools/sprache.js vorlage --lang fr'); process.exit(1); }
+  const paare = fs.readdirSync(SPR).filter((f) => /^en-.+\.js$/.test(f)).sort().map((f) => [path.join(SPR, f), path.join(SPR, lang + f.slice(2)), 'i18n/' + f])
+    .concat(fs.existsSync(FORMS) ? fs.readdirSync(FORMS).filter((f) => /^[a-z][a-z0-9_]*\.en\.js$/.test(f)).sort().map((f) => [path.join(FORMS, f), path.join(FORMS, f.replace(/\.en\.js$/, '.' + lang + '.js')), 'forms/' + f]) : []);
+  const zeile = (k, v, en, ein) => ein + J(k) + ': ' + J(v || '') + ', // en: ' + J(en);
+  let summe = 0, fertig = 0;
+  paare.forEach(([quelle, ziel, name]) => {
+    const Q = woerter(quelle), Z = woerter(ziel), qw = Q.w.en || {}, qm = Q.m.en || {}, zw = Z.w[lang] || {}, zm = Z.m[lang] || {};
+    let n = 0, voll = 0; const zaehl = (v) => { n++; if (v) voll++; };
+    let t = '/* vizfoo · ' + lang + ' translation of src/' + name + ' (template from: node tools/sprache.js vorlage --lang ' + lang + ').\n' +
+      '   Key: the German text, never change it. Value: your translation; "" = not translated yet. The comment shows the English version.\n' +
+      '   Run the command again after updates: your translations stay, new keys are added. Rules: LANGUAGES.md, "Add a language". */\n\'use strict\';\n';
+    const wk = Object.keys(qw).concat(Object.keys(zw).filter((k) => !(k in qw)));
+    if (wk.length) t += 'GS.I18N.add(' + J(lang) + ', {\n' + wk.map((k) => { zaehl(zw[k]); return zeile(k, zw[k], qw[k] || '', '  '); }).join('\n') + '\n});\n';
+    const mk = Object.keys(qm).concat(Object.keys(zm).filter((k) => !(k in qm)));
+    if (mk.length) t += 'GS.I18N.module(' + J(lang) + ', {\n' + mk.map((key) => { const a = qm[key] || {}, b = zm[key] || {};
+      const ks = Object.keys(a).concat(Object.keys(b).filter((k) => !(k in a)));
+      return '  ' + J(key) + ': {\n' + ks.map((k) => { zaehl(b[k]); return zeile(k, b[k], a[k] || '', '    '); }).join('\n') + '\n  },'; }).join('\n') + '\n});\n';
+    fs.writeFileSync(ziel, t); summe += n; fertig += voll;
+    console.log(path.relative(ROOT, ziel).padEnd(44) + String(voll).padStart(6) + ' of ' + String(n).padStart(5) + ' translated');
+  });
+  console.log('\n' + paare.length + ' files, ' + fertig + ' of ' + summe + ' texts translated (' + (summe ? Math.round(fertig / summe * 1000) / 10 : 0) + ' %)');
+}
+
 (async () => {
+  if (cmd === 'vorlage' && LANG !== 'en') { uebersetzerVorlage(LANG); return; }
   if (cmd === 'vorlage') {
-    const md = modulDateien(); const dateien = argv.filter(Boolean);
+    const md = modulDateien(); const dateien = argv.filter(Boolean).map(dateiName);
     if (!dateien.length) { console.log('Dateien angeben, zum Beispiel: node tools/sprache.js vorlage 10-m-daten.js'); process.exit(1); }
     const { b, p } = await seite();
     for (const f of dateien) {
-      const keys = md[path.basename(f)] || []; if (!keys.length) { console.log(f + ': keine Module gefunden'); continue; }
+      const keys = md[f] || []; if (!keys.length) { console.log(f + ': keine Module gefunden'); continue; }
       const texte = await p.evaluate((keys) => {
         GS.inhaltFest('de'); const out = {};
         const nur = (s) => typeof s === 'string' && s.trim() && /[A-Za-zÄÖÜäöüß]/.test(s);
@@ -87,7 +135,7 @@ function schreiben(datei, quelle, erg, reihen) {
         });
         return out;
       }, keys);
-      const ziel = path.join(SPR, 'en-' + path.basename(f));
+      const ziel = f.startsWith('forms/') ? path.join(FORMS, path.basename(f, '.js') + '.en.js') : path.join(SPR, 'en-' + path.basename(f));
       const alt = lesen(ziel), neu = { add: alt.add, module: {} };
       let n = 0, offen = 0;
       keys.forEach((k) => {
@@ -96,7 +144,7 @@ function schreiben(datei, quelle, erg, reihen) {
         Object.keys(a).forEach((s) => { if (!(s in m)) { m[s] = a[s]; n++; if (!m[s]) offen++; } });
         neu.module[k] = m;
       });
-      fs.mkdirSync(SPR, { recursive: true }); schreiben(ziel, path.basename(f), neu, keys);
+      fs.mkdirSync(path.dirname(ziel), { recursive: true }); schreiben(ziel, f, neu, keys);
       console.log(path.relative(ROOT, ziel) + ': ' + keys.length + ' Module, ' + n + ' Texte, davon ' + offen + ' offen');
     }
     await b.close(); return;
@@ -105,7 +153,7 @@ function schreiben(datei, quelle, erg, reihen) {
   if (cmd === 'pruefen') {
     const md = modulDateien(); const ziel = (argv[0] || 'alle');
     let keys = [];
-    if (ziel === 'alle') keys = null; else ziel.split(',').forEach((z) => { if (md[z]) keys.push(...md[z]); else if (md[z + '.js']) keys.push(...md[z + '.js']); else keys.push(z); });
+    if (ziel === 'alle') keys = null; else ziel.split(',').forEach((z) => { const d = dateiName(z); if (md[d]) keys.push(...md[d]); else if (md[d + '.js']) keys.push(...md[d + '.js']); else keys.push(z); });
     const { b, p, fehler } = await seite();
     const r = await p.evaluate(async ([keys, theme, breite, bilder, DE]) => {
       const re = new RegExp(DE.src, DE.fl); const deutsch = (s) => typeof s === 'string' && re.test(s);

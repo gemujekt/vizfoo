@@ -9,8 +9,10 @@
 
    Ohne Abhängigkeiten, Node.js ab Version 18.
 
-   Aufruf:  node vizfoo-mcp.js [--app <datei.html>] [--port 4747] [--ordner <exportordner>] [--kein-browser]
-     --app          Anwendungsdatei (Standard: dist/vizfoo.html neben diesem Ordner, sonst vizfoo.html daneben); auch VIZFOO_APP
+   Aufruf:  node vizfoo-mcp.js [--app <datei.html>] [--port 4747] [--ordner <exportordner>] [--kein-browser] [--help] [--version]
+            als npm-Paket: npx -y vizfoo-mcp [Optionen]
+     --app          Anwendungsdatei (Standard: dist/vizfoo.html neben diesem Ordner, sonst vizfoo.html daneben; im npm-Paket die
+                    mitgelieferte vizfoo.html); auch VIZFOO_APP
      --port         bevorzugter Port; ist er belegt, wird der nächste freie genommen; auch VIZFOO_PORT
      --ordner       Ordner für exportierte Dateien (Standard: ~/vizfoo-Export); auch VIZFOO_EXPORT
      --kein-browser den Browser nicht selbst öffnen, nur die Adresse nennen
@@ -29,7 +31,9 @@ const log = (...a) => process.stderr.write('[vizfoo-mcp] ' + a.join(' ') + '\n')
 
 const APP = (() => {
   const w = opt('--app', 'VIZFOO_APP', '');
-  const kandidaten = w ? [path.resolve(w)] : [path.join(__dirname, '..', 'dist', 'vizfoo.html'), path.join(__dirname, 'vizfoo.html'), path.join(__dirname, '..', 'vizfoo.html')];
+  /* als npm-Paket installiert (npx -y vizfoo-mcp): zuerst die mitgelieferte Datei, nie eine fremde aus node_modules/dist */
+  const paket = __dirname.split(path.sep).includes('node_modules');
+  const kandidaten = w ? [path.resolve(w)] : paket ? [path.join(__dirname, 'vizfoo.html')] : [path.join(__dirname, '..', 'dist', 'vizfoo.html'), path.join(__dirname, 'vizfoo.html'), path.join(__dirname, '..', 'vizfoo.html')];
   return kandidaten.find((p) => fs.existsSync(p)) || kandidaten[0];
 })();
 const PORT0 = +opt('--port', 'VIZFOO_PORT', 4747) || 4747;
@@ -229,5 +233,19 @@ const start = async () => {
   });
   process.stdin.on('end', () => process.exit(0));
 };
-if (require.main === module) start().catch((e) => { log(e.message); process.exit(1); });
+/* kurze Hilfe und Version für den Aufruf von Hand (npx -y vizfoo-mcp --help); im Betrieb startet die KI-Anwendung den Server ohne diese Schalter */
+const HILFE = 'vizfoo-mcp ' + VERSION + ': MCP server for vizfoo (stdio). Your AI application starts it; it serves the studio at http://127.0.0.1:' + PORT0 + '/ and opens it in your browser.\n\n'
+  + 'Usage: vizfoo-mcp [--app <file.html>] [--port <n>] [--ordner <folder>] [--kein-browser]\n'
+  + '  --app <file.html>  application file (VIZFOO_APP); default: the vizfoo.html that comes with the package, in a clone dist/vizfoo.html\n'
+  + '  --port <n>         preferred port (VIZFOO_PORT), default 4747; the next free port is used if it is taken\n'
+  + '  --ordner <folder>  folder for exported files (VIZFOO_EXPORT), default ~/vizfoo-Export\n'
+  + '  --kein-browser     do not open the browser\n'
+  + '  --version          print the version\n\n'
+  + 'Example for Claude Code: claude mcp add vizfoo -- npx -y vizfoo-mcp\n'
+  + 'Guide: https://github.com/gemujekt/vizfoo/blob/main/mcp/README.md\n';
+if (require.main === module) {
+  if (argv.includes('--help') || argv.includes('-h')) { process.stdout.write(HILFE); process.exit(0); }
+  if (argv.includes('--version') || argv.includes('-v')) { process.stdout.write(VERSION + '\n'); process.exit(0); }
+  start().catch((e) => { log(e.message); process.exit(1); });
+}
 module.exports = { ablegen, inhalt, studioHinweis, standMerken, seiteHtml, B, S };

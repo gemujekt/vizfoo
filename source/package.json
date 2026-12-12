@@ -1,6 +1,6 @@
 {
   "name": "vizfoo",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "vizfoo: interaktive, animierte Grafiken als eine HTML-Datei, mit austauschbaren Editionen für eigenes Branding",
   "scripts": {
     "build": "python3 build.py",
@@ -10,7 +10,14 @@
     "test:referenz": "node tests/testsuite.js --referenz",
     "symbole:lucide": "node tools/lucide-uebernehmen.js",
     "pruefen:vendor": "node tools/vendor-pruefen.js",
-    "sbom": "node tools/sbom.js"
+    "sbom": "node tools/sbom.js",
+    "test:quick": "node tests/testsuite.js --schnell",
+    "test:reference": "node tests/testsuite.js --referenz",
+    "check:vendor": "node tools/vendor-pruefen.js",
+    "symbols:lucide": "node tools/lucide-uebernehmen.js",
+    "new:form": "node tools/new-form.js",
+    "mcp:pack": "node tools/mcp-paket.js",
+    "site:forms": "node tools/catalog.js && node tools/form-pages.js --app"
   },
   "keywords": [
     "grafik",

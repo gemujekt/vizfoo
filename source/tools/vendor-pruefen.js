@@ -3,10 +3,10 @@
 // (also dem npm-Paket in der Version aus package-lock.json, nach `npm ci`).
 // Aufruf (im Ordner source):
 //   node tools/vendor-pruefen.js                 prüfen, Exit 1 bei Abweichung
-//   node tools/vendor-pruefen.js --aktualisieren vendor/ aus node_modules neu kopieren
+//   node tools/vendor-pruefen.js --aktualisieren vendor/ aus node_modules neu kopieren (gleichbedeutend: --update)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const Q = path.join(__dirname, '..'), V = path.join(Q, 'vendor'), NM = path.join(Q, 'node_modules');
-const neu = process.argv.includes('--aktualisieren');
+const neu = process.argv.includes('--aktualisieren') || process.argv.includes('--update');
 if (!fs.existsSync(path.join(NM, 'd3-array'))) { console.error('node_modules fehlt: zuerst `npm ci` im Ordner source ausführen.'); process.exit(2); }
 const lock = JSON.parse(fs.readFileSync(path.join(Q, 'package-lock.json'), 'utf8'));
 const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');

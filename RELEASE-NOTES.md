@@ -1,5 +1,24 @@
 # Versionshinweise
 
+## 2.7.0 (12. Dezember 2026)
+
+vizfoo ist leichter zu finden, schneller mit dem eigenen KI-Assistenten verbunden und einfacher zu erweitern.
+
+### Neu
+
+- **KI-Assistent in einer Zeile anbinden:** Der MCP-Server erscheint als npm-Paket `vizfoo-mcp` mit der App darin, zum Beispiel `claude mcp add vizfoo -- npx -y vizfoo-mcp`. Die Anleitung in `mcp/README.md` beschreibt die Einrichtung für Claude Desktop, Claude Code, Cursor, VS Code, Codex und Gemini CLI. Neu sind auch `vizfoo-mcp --help` und `--version`.
+- **Erweiterung für Claude Desktop:** Die Datei `vizfoo-mcp-2.7.0.mcpb` aus dem Release öffnen, und vizfoo ist mit einem Klick eingerichtet.
+- **Eine Seite für jede Form:** Auf der Website der Live-Demo hat jede Form eine eigene Seite auf Englisch unter `forms/` und auf Deutsch unter `de/forms/`, mit Vorschau, Datenfeldern, drei Schritten, verwandten Formen und einem Knopf, der die Form in vizfoo öffnet. Übersichten nach Gruppen und eine `sitemap.xml` gehören dazu. Die Seiten kommen ohne JavaScript und ohne fremde Quellen aus.
+- **Neue Formen in einer eigenen Datei:** Neue Formen liegen in `source/src/forms/`, jede in einer Datei mit ihren englischen Texten daneben. `npm run new:form -- <schlüssel>` legt ein lauffähiges, kommentiertes Beispiel an, baut es, zeichnet eine Vorschau und meldet Überläufe und fehlende Übersetzungen.
+- **Englische Namen für die npm-Befehle:** `test:quick`, `test:reference`, `check:vendor`, `symbols:lucide` und `new:form`. Die deutschen Namen funktionieren weiter.
+- **Vorlagen für eine weitere Sprache:** `node tools/sprache.js vorlage --lang xx` schreibt Übersetzungsvorlagen mit dem englischen Text neben jedem Eintrag.
+- **Mehr Suchwörter in der Galerie** auf Englisch und Deutsch, etwa für Tachometer, Schwimmbahnen, Hierarchien, Mindmaps, Statusgrafiken und Zeitleisten.
+
+### Geändert
+
+- **Entwicklerdoku auf Englisch:** `DEVELOPMENT.md` und `LANGUAGES.md` sind englisch, die deutschen Fassungen stehen in `DEVELOPMENT.de.md` und `LANGUAGES.de.md`. Das neue `GLOSSARY.md` erklärt die deutschen Namen im Code, und `CONTRIBUTING.md` führt durch „Your first form in 30 minutes“ und „Add a language“.
+- **Mehr im Release:** Der Release enthält zusätzlich das npm-Paket und die Erweiterung für Claude Desktop, beide mit Herkunftsbestätigung und in `SHA256SUMS`. Das npm-Paket wird mit Trusted Publishing und Herkunftsnachweis veröffentlicht, ohne Token.
+
 ## 2.6.0 (9. Dezember 2026)
 
 Erste öffentliche Version. vizfoo macht aus Aussage und Zahlen bewegte Grafiken für Präsentationen und Berichte: eine einzige HTML-Datei, offline im Browser, ohne Installation, ohne Server und ohne Konto.

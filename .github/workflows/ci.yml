@@ -37,7 +37,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
       - name: Check bundled libraries against npm
-        run: npm run pruefen:vendor
+        run: npm run check:vendor
       - name: Build
         run: npm run build
       - name: Reproducibility (second build must be identical)
@@ -46,8 +46,12 @@ jobs:
           npm run build
           cmp /tmp/erster.html ../dist/vizfoo.html
           echo "SHA-256 of dist/vizfoo.html: \`$(sha256sum ../dist/vizfoo.html | cut -d' ' -f1)\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: MCP package (npm package and MCP Bundle, as in the release)
+        run: |
+          npm run mcp:pack -- --out "$RUNNER_TEMP/mcp"
+          (cd "$RUNNER_TEMP/mcp" && echo "MCP package: \`$(sha256sum vizfoo-mcp-*.tgz)\`, bundle: \`$(sha256sum vizfoo-mcp-*.mcpb)\`" >> "$GITHUB_STEP_SUMMARY")
       - name: Test suite (without image comparison, fonts differ between operating systems)
-        run: npm run test:schnell
+        run: npm run test:quick
       - name: Upload test report on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

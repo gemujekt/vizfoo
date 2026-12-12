@@ -39,7 +39,7 @@ Kopieren Sie diese Angaben in Ihre Rückmeldung. Felder, die Sie nicht kennen, l
 Copy these fields into your feedback. Leave out fields you do not know.
 
 ```
-vizfoo-Version / vizfoo version:      (heruntergeladene Version, z. B. 2.6.0 / downloaded release)
+vizfoo-Version / vizfoo version:      (heruntergeladene Version, z. B. 2.7.0 / downloaded release)
 Modul / Module:                        (Name oder Schlüssel, z. B. „Q-Q-Diagramm“ oder qqplot)
 Art / Kind:                            Rechnung | Text | Übersetzung | Barrierefreiheit | Darstellung | Beispielthema
 Sprache der Grafik / Graphic language: Deutsch | English

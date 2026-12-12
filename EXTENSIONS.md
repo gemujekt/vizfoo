@@ -1,5 +1,7 @@
 # vizfoo: Erweiterungsliste für tiefere Datenvisualisierung
 
+*In English: this German file records which visualizations the core covers, which gaps were found and which modules each extension added; section 4 lists ideas for further forms. Some of them have been built since: `paarvergleich`, `risikowanderung`, `sensitivitaet` and the streamgraph `themenfluss`, and the swimlane process `bahnen` already draws decisions with yes and no paths. The calendar plan with a capacity band per team is still open and makes a good contribution (see [CONTRIBUTING.md](CONTRIBUTING.md#your-first-form-in-30-minutes)).*
+
 Stand November 2026. Diese Liste hält fest, welche Darstellungen der Kern bisher abdeckt, wo Lücken für eine ausgefeiltere Visualisierung von Datenformationen liegen und welche Vorlagen dafür ergänzt wurden. Da der Kern markenfrei ist, gelten alle Ergänzungen zugleich für die neutrale Edition (`editions/neutral`, Ausgabe `dist/vizfoo.html`) und für jede weitere Edition. Beide Editionen bauen aus denselben Quellen; nur Farben, Schriften, Symbole und Logo unterscheiden sich.
 
 ## 1 Bestand vor der Erweiterung (139 Module)

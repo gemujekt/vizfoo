@@ -73,17 +73,17 @@ Play it step by step in the browser, or export to PowerPoint with animation, PDF
 
 <p align="center"><b><a href="https://gemujekt.github.io/vizfoo/?lang=en#gallery">See all 256 forms in the gallery</a></b> &nbsp;·&nbsp; click any picture to open it in vizfoo</p>
 
+<p align="center">Every form also has its own page with a preview and a short guide: <a href="https://gemujekt.github.io/vizfoo/forms/">browse all forms</a> (also <a href="https://gemujekt.github.io/vizfoo/de/forms/">in German</a>).</p>
+
 ## Work with your AI assistant
 
-vizfoo comes with a small local server for the Model Context Protocol. Claude, Cursor, VS Code, Codex and other assistants can then create, change, check and export graphics, and you watch every step in the open studio.
+vizfoo comes with a small local server for the Model Context Protocol. Claude, Cursor, VS Code, Codex, Gemini CLI and other assistants can then create, change, check and export graphics, and you watch every step in the open studio. One line sets it up, for example in Claude Code:
 
-```json
-{
-  "mcpServers": {
-    "vizfoo": { "command": "node", "args": ["/path/to/vizfoo/mcp/vizfoo-mcp.js"] }
-  }
-}
+```sh
+claude mcp add vizfoo -- npx -y vizfoo-mcp
 ```
+
+Other applications use the command `npx` with the arguments `-y vizfoo-mcp` (Node.js 18 or later). In Claude Desktop, open `vizfoo-mcp-<version>.mcpb` from the [latest release](https://github.com/gemujekt/vizfoo/releases/latest). The [setup guide](mcp/README.md) has the entry for each application and the way with a path for a clone.
 
 No MCP at work? **p&c** gives Microsoft Copilot or any chat assistant an instruction and the form catalog. Paste its answer back, vizfoo repairs what does not fit and shows you each fix. [More about the AI connection](mcp/README.md)
 
@@ -114,10 +114,10 @@ For development with tests:
 ```bash
 cd source
 npm ci && npx playwright install chromium
-npm run build && npm run test:schnell
+npm run build && npm run test:quick
 ```
 
-Code identifiers and developer notes are in German; see [DEVELOPMENT.md](DEVELOPMENT.md).
+Code identifiers stay German; the developer documentation is in English, see [DEVELOPMENT.md](DEVELOPMENT.md) and the [glossary](GLOSSARY.md).
 
 </details>
 
@@ -157,7 +157,13 @@ Full list of changes: [CHANGELOG.md](CHANGELOG.md)
 
 ## Join in
 
-Questions and ideas go to [Discussions](https://github.com/gemujekt/vizfoo/discussions), bugs to [Issues](https://github.com/gemujekt/vizfoo/issues). Translations, sample content and new forms are especially welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues marked [good first issue](https://github.com/gemujekt/vizfoo/labels/good%20first%20issue). Please report security problems privately, see [SECURITY.md](SECURITY.md). Found a wrong calculation, an awkward text or an accessibility problem in the sample content? Tell us via [CONTENT-FEEDBACK.md](CONTENT-FEEDBACK.md). How vizfoo relates to the EU AI Act: [AI-ACT-STATEMENT.md](AI-ACT-STATEMENT.md).
+You can help without writing code and without speaking German. Questions and ideas go to [Discussions](https://github.com/gemujekt/vizfoo/discussions), bugs to [Issues](https://github.com/gemujekt/vizfoo/issues).
+
+- **Add a form.** `npm run new:form -- <key>` creates a working, commented example in `source/src/forms/`. The guide [Your first form in 30 minutes](CONTRIBUTING.md#your-first-form-in-30-minutes) takes you from there to a pull request.
+- **Translate.** vizfoo speaks German and English, and a third language is welcome. `node tools/sprache.js vorlage --lang fr` writes translator files with the English text next to every entry; [Add a language](CONTRIBUTING.md#add-a-language) explains the rest.
+- **Check and report.** Look at sample projects, exports and English texts, and tell us what reads oddly. Issues marked [good first issue](https://github.com/gemujekt/vizfoo/labels/good%20first%20issue) are a good start.
+
+The developer documentation is in English: [CONTRIBUTING.md](CONTRIBUTING.md), [DEVELOPMENT.md](DEVELOPMENT.md), [LANGUAGES.md](LANGUAGES.md) and a [glossary](GLOSSARY.md) of the German names in the code. Please report security problems privately, see [SECURITY.md](SECURITY.md). Found a wrong calculation, an awkward text or an accessibility problem in the sample content? Tell us via [CONTENT-FEEDBACK.md](CONTENT-FEEDBACK.md). How vizfoo relates to the EU AI Act: [AI-ACT-STATEMENT.md](AI-ACT-STATEMENT.md).
 
 vizfoo is free software under the [MIT license](LICENSE). Bundled libraries and their licenses: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
@@ -176,6 +182,8 @@ vizfoo is free software under the [MIT license](LICENSE). Bundled libraries and 
 2. **Neue Grafik** wählen oder ein Beispielprojekt öffnen.
 3. Aussage als Titel schreiben, Zahlen aus Excel einfügen, Schritte abspielen oder nach PowerPoint, PDF, SVG oder Video exportieren.
 
-Oberfläche, Formen, Beispiele und Zahlenformate gibt es vollständig auf Deutsch. Die KI-Anbindung, eigene Designs und die Entwicklung sind im [Benutzerhandbuch](https://gemujekt.github.io/vizfoo/guide/vizfoo-Benutzerhandbuch.html) (kurz: [Kurzanleitung](https://gemujekt.github.io/vizfoo/guide/vizfoo-Kurzanleitung.html)) und in [DEVELOPMENT.md](DEVELOPMENT.md) beschrieben.
+Jede Form hat eine eigene Seite mit Vorschau und kurzer Anleitung: [alle Formen auf Deutsch](https://gemujekt.github.io/vizfoo/de/forms/). KI-Assistenten binden vizfoo mit einer Zeile an, etwa in Claude Code mit `claude mcp add vizfoo -- npx -y vizfoo-mcp`; die Einrichtung für weitere Anwendungen steht in [mcp/README.md](mcp/README.md).
+
+Oberfläche, Formen, Beispiele und Zahlenformate gibt es vollständig auf Deutsch. Die KI-Anbindung, eigene Designs und die Entwicklung sind im [Benutzerhandbuch](https://gemujekt.github.io/vizfoo/guide/vizfoo-Benutzerhandbuch.html) (kurz: [Kurzanleitung](https://gemujekt.github.io/vizfoo/guide/vizfoo-Kurzanleitung.html)) und in [DEVELOPMENT.de.md](DEVELOPMENT.de.md) beschrieben.
 
 </details>

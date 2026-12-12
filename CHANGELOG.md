@@ -4,9 +4,25 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-12
+
+vizfoo is easier to find, to connect to your AI assistant and to extend.
+
 ### Added
 
+- Set up vizfoo in your AI assistant with one line: the MCP server is available as the npm package `vizfoo-mcp` with the app included, for example `claude mcp add vizfoo -- npx -y vizfoo-mcp`. The setup guide in `mcp/README.md` covers Claude Desktop, Claude Code, Cursor, VS Code, Codex and Gemini CLI.
+- Claude Desktop extension: open `vizfoo-mcp-<version>.mcpb` from the release to add vizfoo with one click.
+- `vizfoo-mcp --help` and `--version`.
+- Every form has its own page in English and German under `forms/` and `de/forms/` on the live demo site, with a preview, the data fields, three steps, related forms and a button that opens the form in vizfoo. Overviews by group and a `sitemap.xml` come with them; the pages use no JavaScript and no external resources.
+- New forms can live in `source/src/forms/`, one file each with its English texts next to it. `npm run new:form -- <key>` creates a working, commented example, builds it, renders a preview and reports overflow and missing translations; `--remove` deletes it again.
+- English names for the npm commands: `test:quick`, `test:reference`, `check:vendor`, `symbols:lucide`, `new:form`. The German names keep working.
+- `node tools/sprache.js vorlage --lang xx` writes translator templates for a further language with the English text next to every entry.
 - More English and German gallery search aliases for gauges, swimlanes, hierarchies, mind maps, status charts and timelines.
+
+### Changed
+
+- The developer documentation is in English (`DEVELOPMENT.md`, `LANGUAGES.md`), with the German versions in `DEVELOPMENT.de.md` and `LANGUAGES.de.md`. The new `GLOSSARY.md` explains the German names in the code, and `CONTRIBUTING.md` guides you through "Your first form in 30 minutes" and "Add a language".
+- The release attaches the npm package and the Claude Desktop extension, attests both and lists them in `SHA256SUMS`. Publishing to npm uses trusted publishing with provenance and no token.
 
 ## [2.6.0] - 2026-12-09
 
@@ -25,5 +41,6 @@ First public release. vizfoo turns a message and its numbers into animated graph
 - Five sample projects with ten graphics each, 23 project templates, and entry links: `#module=<key>`, `#example=<id>`, `#gallery`, `?lang=en` and `?lang=de`.
 - Reproducible build: building from source with `npm ci && npm run build` gives the same `vizfoo.html` as the release, with SHA256SUMS, a software bill of materials and a build provenance attestation.
 
-[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/gemujekt/vizfoo/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/gemujekt/vizfoo/releases/tag/v2.6.0

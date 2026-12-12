@@ -295,7 +295,7 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   ok('Keine Laufzeitfehler im Studio', !fehler.length, fehler.slice(0, 3).join(' | '));
   await b.close();
 
-  // 12 Teilprüfungen der Bereiche (tests/teil-*.js), je eigener Prozess
+  // Teilprüfungen der Bereiche (tests/teil-*.js), je eigener Prozess
   const { spawnSync } = require('child_process');
   if (!ARG.has('--ohne-teile')) fs.readdirSync(__dirname).filter((f) => /^teil-.*\.js$/.test(f)).sort().forEach((f) => {
     const r = spawnSync(process.execPath, [path.join(__dirname, f)].concat(ARGV.includes('--edition') ? ['--edition', ED] : []), { encoding: 'utf8', timeout: 300000 });
