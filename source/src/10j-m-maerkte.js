@@ -116,9 +116,11 @@
       const T = B.T, ein = D.einheit(B), lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
       const sp = B.spalten(), hat = (k) => sp.some((s) => s.k === k);
       if (!hat('schluss')) return B.warnung('Spalte „{s}“ fehlt: Ohne Schlusskurse lässt sich kein Verlauf zeichnen.', { s: 'schluss' });
-      const roh = B.zeilen().filter((r) => !leer(r.schluss));
+      const alle = B.zeilen(), roh = alle.filter((r) => !D.fehlt(r.schluss)), mitU = roh.some((r) => GS.num(r.umsatz) > 0);
+      /* Umsatz ist freigestellt; fehlt er nur an einzelnen Tagen, wird das gemeldet */
+      B.luecke(alle.length - roh.length + (mitU ? D.zellen(roh, ['umsatz']) : 0));
       if (!roh.length) return B.warnung('Keine Kursdaten.');
-      let P = roh.map((r) => ({ r, d: leer(r.datum) ? '' : String(r.datum), c: GS.num(r.schluss), o: leer(r.eroeffnung) ? NaN : GS.num(r.eroeffnung), h: leer(r.hoch) ? NaN : GS.num(r.hoch), l: leer(r.tief) ? NaN : GS.num(r.tief), v: leer(r.umsatz) ? NaN : GS.num(r.umsatz) }));
+      let P = roh.map((r) => ({ r, d: leer(r.datum) ? '' : String(r.datum), c: GS.num(r.schluss), o: D.fehlt(r.eroeffnung) ? NaN : GS.num(r.eroeffnung), h: D.fehlt(r.hoch) ? NaN : GS.num(r.hoch), l: D.fehlt(r.tief) ? NaN : GS.num(r.tief), v: D.fehlt(r.umsatz) ? NaN : GS.num(r.umsatz) }));
       const ohneC = P.filter((p) => !(p.c > 0)).length; P = P.filter((p) => p.c > 0);
       if (ohneC) warnN(B, ohneC, 'Eine Periode ohne positiven Schlusskurs bleibt unberücksichtigt.', '{n} Perioden ohne positiven Schlusskurs bleiben unberücksichtigt.');
       if (P.length < 2) return B.warnung('Mindestens zwei Perioden mit Schlusskurs nötig.');
@@ -553,7 +555,8 @@
       const T = B.T, ein = D.einheit(B), lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
       const sp = B.spalten(), hat = (k) => sp.some((s) => s.k === k);
       if (!hat('wert')) return B.warnung('Spalte „{s}“ fehlt: Ohne Messwerte gibt es nichts zu vergleichen.', { s: 'wert' });
-      const roh = B.zeilen().filter((r) => !leer(r.wert)), unz = roh.filter((r) => !GS.isNum(r.wert)).length;
+      const alle = B.zeilen(), roh = alle.filter((r) => !GS.fehlt(r.wert)); B.luecke(alle.length - roh.length);
+      const unz = roh.filter((r) => !GS.isNum(r.wert)).length;
       if (unz) warnN(B, unz, 'Ein Wert ist keine Zahl und bleibt unberücksichtigt.', '{n} Werte sind keine Zahlen und bleiben unberücksichtigt.');
       let P = roh.filter((r) => GS.isNum(r.wert)).map((r) => ({ r, v: GS.num(r.wert) }));
       if (P.length < 5) return B.warnung('Mindestens fünf Werte nötig, vorhanden: {n}.', { n: P.length });

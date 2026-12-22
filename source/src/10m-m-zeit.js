@@ -19,7 +19,7 @@
   const stunden = (v) => {
     if (leer(v)) return null; if (typeof v === 'number') return isFinite(v) ? v : null;
     const s = String(v).trim(), m = /^(\d{1,2})[:.h](\d{2})/.exec(s); if (m) return +m[1] + +m[2] / 60;
-    const n = GS.num(s); return isFinite(n) ? n : null;
+    return GS.zahlLesen(s);
   };
   /* Datum aus JJJJ-MM-TT, JJJJ-MM oder JJJJ als Millisekunden (UTC) */
   const datum = (v) => {
@@ -39,7 +39,7 @@
   GS.modul({
     key: 'prognosen', gruppe: 'zahlen', name: 'Prognosen im Rückblick gegen das Ist (Igeldiagramm)', symbol: 'kennzahl',
     kurz: 'Die tatsächliche Entwicklung als kräftige Linie, daran setzen die Prognosen der einzelnen Jahrgänge an wie Stacheln. Abweichungen werden je Vorlauf ausgewertet: wie oft zu niedrig oder zu hoch, im Mittel um wie viel. Zeigt systematische Fehleinschätzung, anders als Szenariofächer (eine Prognose mit Bandbreite), Meilensteintrend (Termine) oder Kalibrierung (Wahrscheinlichkeiten).',
-    daten: { spalten: [{ k: 'reihe', label: 'Reihe (Ist oder Prognosejahrgang)', typ: 'text' }, { k: 'zeit', label: 'Zeitpunkt (Jahr)', typ: 'zahl' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'reihe', label: 'Reihe (Ist oder Prognosejahrgang)', typ: 'text' }, { k: 'zeit', label: 'Zeitpunkt (Jahr)', typ: 'zahl' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['zeit', 'wert'] },
     felder: [{ k: 'ist', typ: 'text', label: 'Name der Ist-Reihe', std: 'Ist' }, F.einheit, F.dec,
       { k: 'vorlauf', typ: 'auswahl', label: 'Zeiteinheit des Vorlaufs', std: 'jahr', opt: [['jahr', 'Jahre'], ['quartal', 'Quartale'], ['monat', 'Monate'], ['schritt', 'Schritte']] },
       { k: 'fehler', typ: 'bool', label: 'Abweichung nach Vorlauf auswerten', std: true }, { k: 'fehlerArt', typ: 'auswahl', label: 'Abweichung als', std: 'absolut', opt: [['absolut', 'Differenz in der Einheit'], ['prozent', 'Prozent vom Ist']] },
@@ -156,7 +156,10 @@
         y += rowH;
       });
       const nUnter = alleF.filter((f) => f.e < 0).length, nUeber = alleF.filter((f) => f.e > 0).length, mAll = GS.sum(alleF.map((f) => f.e)) / alleF.length;
-      const satz = nUnter >= nUeber ? B.t('{k} von {n} überprüfbaren Prognosen lagen unter dem Ist, im Mittel um {v}.', { k: GS.fmt(nUnter, 0), n: GS.fmt(alleF.length, 0), v: fmtE(Math.abs(mAll)).replace(/^\+/, '') })
+      /* liegen alle auf derselben Seite, nennt der Satz ihren mittleren Abstand; sonst die mittlere Abweichung mit Vorzeichen */
+      const einig = Math.max(nUnter, nUeber) === alleF.length;
+      const satz = !einig ? B.t(nUnter >= nUeber ? '{k} von {n} überprüfbaren Prognosen lagen unter dem Ist. Im Mittel über alle beträgt die Abweichung {v}.' : '{k} von {n} überprüfbaren Prognosen lagen über dem Ist. Im Mittel über alle beträgt die Abweichung {v}.', { k: GS.fmt(Math.max(nUnter, nUeber), 0), n: GS.fmt(alleF.length, 0), v: fmtE(mAll) })
+        : nUnter >= nUeber ? B.t('{k} von {n} überprüfbaren Prognosen lagen unter dem Ist, im Mittel um {v}.', { k: GS.fmt(nUnter, 0), n: GS.fmt(alleF.length, 0), v: fmtE(Math.abs(mAll)).replace(/^\+/, '') })
         : B.t('{k} von {n} überprüfbaren Prognosen lagen über dem Ist, im Mittel um {v}.', { k: GS.fmt(nUeber, 0), n: GS.fmt(alleF.length, 0), v: fmtE(Math.abs(mAll)).replace(/^\+/, '') });
       const wuchs = H.length > 1 && Math.abs(H[H.length - 1].m) > Math.abs(H[0].m) * 1.3 ? ' ' + B.t('Je weiter voraus, desto größer der Fehler.') : '';
       B.text({ id: 'fs', x: px0, y: y + 10, w: panelW, text: satz + wuchs, size: sm, color: 'text', st: stF, ord: 2 + H.length, ef: 'einblenden', maxLines: 4 });
@@ -179,7 +182,7 @@
   GS.modul({
     key: 'takt', gruppe: 'zahlen', name: 'Wie oft etwas passiert (Takt)', symbol: 'frist',
     kurz: 'Jahres- oder Monatsmengen werden zum Takt: „alle 3 Sekunden“, „alle 3 Monate“. Jede Zeile zeigt dasselbe Zeitfenster (etwa einen Tag) mit einem Strich je Ereignis; zu dichte Folgen werden zur Fläche mit Zahl, seltene Ereignisse zeigen, wie viel davon auf ein Fenster kommt.',
-    daten: { spalten: [{ k: 'name', label: 'Was passiert', typ: 'text' }, { k: 'anzahl', label: 'Anzahl', typ: 'zahl' }, { k: 'zeitraum', label: 'Zeitraum (Jahr, Monat, Tag …)', typ: 'text' }] },
+    daten: { spalten: [{ k: 'name', label: 'Was passiert', typ: 'text' }, { k: 'anzahl', label: 'Anzahl', typ: 'zahl' }, { k: 'zeitraum', label: 'Zeitraum (Jahr, Monat, Tag …)', typ: 'text' }], pflicht: ['anzahl'] },
     felder: [{ k: 'zeitraum', typ: 'auswahl', label: 'Zeitraum der Anzahl, wenn die Spalte leer ist', std: 'jahr', opt: [['jahr', 'Jahr'], ['quartal', 'Quartal'], ['monat', 'Monat'], ['woche', 'Woche'], ['tag', 'Tag'], ['stunde', 'Stunde']] },
       { k: 'fenster', typ: 'auswahl', label: 'Gemeinsames Zeitfenster', std: 'auto', opt: [['auto', 'Automatisch'], ['minute', 'Eine Minute'], ['stunde', 'Eine Stunde'], ['tag', 'Ein Tag'], ['woche', 'Eine Woche'], ['monat', 'Ein Monat'], ['jahr', 'Ein Jahr']] },
       { k: 'einheit', typ: 'text', label: 'Einheit der Anzahl', std: '', hilfe: 'zum Beispiel Mio.' }, { k: 'hebe', typ: 'text', label: 'Zeile hervorheben', std: '' }],
@@ -264,7 +267,7 @@
   GS.modul({
     key: 'eintag', gruppe: 'vergleich', name: 'Lange Zeiträume auf einen Tag verdichtet', symbol: 'frist', schraegErlaubt: true,
     kurz: 'Jahrhunderte oder Jahrzehnte als ein einziger Tag (oder ein Jahr): Jedes Ereignis bekommt eine Uhrzeit, etwa „der DAX entsteht um 21:56 Uhr“. Wo sich die jüngsten Ereignisse am Ende drängen, vergrößert eine Lupe die letzten Stunden; dazu der Maßstab, wie viele Jahre eine Stunde oder eine Minute sind.',
-    daten: { spalten: [{ k: 'ereignis', label: 'Ereignis', typ: 'text' }, { k: 'jahr', label: 'Jahr', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'ereignis', label: 'Ereignis', typ: 'text' }, { k: 'jahr', label: 'Jahr', typ: 'zahl' }], pflicht: ['jahr'] },
     felder: [{ k: 'skala', typ: 'auswahl', label: 'Verdichten auf', std: 'tag', opt: [['tag', 'Einen Tag (24 Stunden)'], ['jahr', 'Ein Jahr (12 Monate)']] },
       { k: 'start', typ: 'zahl', label: 'Beginn (Jahr)', std: '', hilfe: 'leer = frühestes Ereignis' }, { k: 'ende', typ: 'zahl', label: 'Ende (Jahr)', std: '', hilfe: 'leer = spätestes Ereignis' },
       { k: 'endeName', typ: 'text', label: 'Name des Endpunkts', std: 'heute' },
@@ -393,7 +396,8 @@
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), gross = B.fs('zahl'), plan = B.plan, alles = plan === 'alles';
-      const rows = B.zeilen().map((r) => { const v = stunden(r.von), b = stunden(r.bis), o = GS.isNum(r.versatz) ? GS.num(r.versatz) : 0; return { r, name: String(r.name || ''), v, b, o }; }).filter((x) => x.v != null && x.b != null);
+      const alle = B.zeilen(), rows = alle.map((r) => { const v = stunden(r.von), b = stunden(r.bis), o = GS.isNum(r.versatz) ? GS.num(r.versatz) : 0; return { r, name: String(r.name || ''), v, b, o }; }).filter((x) => x.v != null && x.b != null);
+      B.luecke(alle.length - rows.length); /* ohne Von oder Bis; ein leerer Versatz heißt: kein Zeitversatz */
       if (!rows.length) return B.warnung('Keine Zeile mit gültigem Von und Bis (hh:mm).');
       const hebe = D.hebeTreffer(B, B.f('hebe', ''), rows.map((x) => x.name)), zz = B.f('zeitzone', ''), evN = B.f('ereignisName', 'Ereignisse') || B.t('Ereignisse');
       /* Intervalle in Bezugszeit, über Mitternacht in zwei Teile */
@@ -475,7 +479,7 @@
   GS.modul({
     key: 'blasenleiste', gruppe: 'verteilung', name: 'Ereignisse nach Datum und Größe (Blasenleiste)', symbol: 'vorfall',
     kurz: 'Jedes Ereignis ist ein Kreis an seinem Datum, die Fläche zeigt die Größe; Kreise weichen einander aus, wahlweise in Bahnen je Gruppe. Die größten werden benannt, darüber läuft auf Wunsch die aufsummierte Menge, die zeigt, welche Einzelereignisse das Gesamtbild bestimmen.',
-    daten: { spalten: [{ k: 'name', label: 'Ereignis', typ: 'text' }, { k: 'datum', label: 'Datum (JJJJ-MM-TT)', typ: 'text' }, { k: 'wert', label: 'Größe', typ: 'zahl' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }] },
+    daten: { spalten: [{ k: 'name', label: 'Ereignis', typ: 'text' }, { k: 'datum', label: 'Datum (JJJJ-MM-TT)', typ: 'text' }, { k: 'wert', label: 'Größe', typ: 'zahl' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'anordnung', typ: 'auswahl', label: 'Anordnung', std: 'auto', opt: [['auto', 'Automatisch'], ['bahnen', 'Eine Bahn je Gruppe'], ['gemeinsam', 'Alle auf einer Achse']] },
       { k: 'top', typ: 'zahl', label: 'Größte benennen', std: 5 }, { k: 'kumuliert', typ: 'bool', label: 'Aufsummierte Menge zeigen', std: true },
       { k: 'hebe', typ: 'text', label: 'Ereignis oder Gruppe hervorheben', std: '' }],
@@ -494,7 +498,7 @@
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan, alles = plan === 'alles', ein = D.einheit(B);
-      const rows = B.zeilen().map((r) => ({ r, name: String(r.name || ''), t: datum(r.datum), v: GS.num(r.wert), gr: String(r.gruppe == null ? '' : r.gruppe).trim() })).filter((x) => x.t != null && isFinite(x.v) && x.v > 0);
+      const rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, name: String(r.name || ''), t: datum(r.datum), v: GS.num(r.wert), gr: String(r.gruppe == null ? '' : r.gruppe).trim() })).filter((x) => x.t != null && isFinite(x.v) && x.v > 0);
       if (!rows.length) return B.warnung('Keine Ereignisse mit gültigem Datum (JJJJ-MM-TT) und Größe über null.');
       const gruppen = []; rows.forEach((x) => { if (x.gr && !gruppen.includes(x.gr)) gruppen.push(x.gr); });
       const anord = B.f('anordnung', 'auto'), bahnen = anord === 'bahnen' ? gruppen.length > 0 : anord === 'auto' ? gruppen.length >= 2 && gruppen.length <= 6 : false;

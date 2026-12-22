@@ -433,13 +433,20 @@
       const el = kl.map((k) => String(k.eltern || '').trim()), kids = new Map(ids.map((id) => [id, []]));
       ids.forEach((id, i) => { if (el[i] && kids.has(el[i])) kids.get(el[i]).push(id); });
       const roots = ids.filter((id, i) => !el[i] || !kids.has(el[i])); const K = (id) => kl[ids.indexOf(id)];
-      const ev = new Map(), best = new Set();
+      const ev = new Map(), best = new Set(), wk = new Map(); let ohneWert = 0;
+      /* Wahrscheinlichkeiten eines Zufallsknotens gemeinsam lesen: Anteile, wenn alle zusammen höchstens 1 ergeben (0,1 und 0,9), sonst Prozent (1 und 99) */
+      const lesenP = (ch) => { const v = ch.map((c) => Math.abs(GS.num(K(c).p))), t = !ch.some((c) => /%/.test(String(K(c).p))) && GS.sum(v) <= 1.005 ? 1 : 100; ch.forEach((c, i) => wk.set(c, v[i] / t)); return GS.sum(v) / t; };
+      /* null = offen: Ein Wert fehlt, oder die Wahrscheinlichkeiten ergeben nicht 100 %. Dann gibt es weder Erwartungswert noch Empfehlung. */
       const calc = (id) => { const k = K(id), ch = kids.get(id); let v;
-        if (!ch.length || k.art === 'ergebnis') v = GS.num(k.wert);
-        else if (k.art === 'entscheidung') { ch.forEach(calc); const vals = ch.map((c) => ev.get(c)); v = minZ ? GS.min(vals) : GS.max(vals); best.add(ch[vals.indexOf(v)]); }
-        else { ch.forEach(calc); v = GS.sum(ch.map((c) => pnum(K(c).p) * ev.get(c))); }
+        if (!ch.length || k.art === 'ergebnis') { v = GS.zahlLesen(k.wert); if (v == null) ohneWert++; }
+        else if (k.art === 'entscheidung') { ch.forEach(calc); const vals = ch.map((c) => ev.get(c)); v = vals.includes(null) ? null : minZ ? GS.min(vals) : GS.max(vals); if (v != null) best.add(ch[vals.indexOf(v)]); }
+        else {
+          ch.forEach(calc); const s = lesenP(ch), voll = Math.abs(s - 1) <= 0.005;
+          if (!voll) B.warnung('Bei „{k}“ ergeben die Wahrscheinlichkeiten {p} statt 100 %: Erwartungswert und Empfehlung bleiben offen.', { k: k.text || id, p: GS.mitEinheit(GS.fmt(s * 100), '%') });
+          v = !voll || ch.some((c) => ev.get(c) == null) ? null : GS.sum(ch.map((c) => wk.get(c) * ev.get(c)));
+        }
         ev.set(id, v); };
-      roots.forEach(calc);
+      roots.forEach(calc); B.luecke(ohneWert);
       const depth = new Map(), order = []; const visit = (id, d) => { depth.set(id, d); order.push(id); kids.get(id).forEach((c) => visit(c, d + 1)); }; roots.forEach((r) => visit(r, 0));
       const leaves = order.filter((id) => !kids.get(id).length), D0 = GS.max(Array.from(depth.values())) + 1;
       const resW = 210, colW = (box.w - resW) / Math.max(1, D0 - 1 + 0.4), lh = Math.min(120, box.h / leaves.length);
@@ -452,17 +459,18 @@
           const x0 = X(id) + 24, y0 = pos.get(id), xm = X(id) + colW * 0.28, x1 = X(c) - 24, y1 = pos.get(c);
           const isBest = onBest(c);
           B.poly({ id: 'ast:' + c, pts: [[x0, y0], [xm, y0], [xm, y1], [x1, y1]], stroke: 'lineStrong', sw: 2.5, st: s1, ord: depth.get(c), ef: 'zeichnen', role: 'connector', zv: isBest && B.plan !== 'alles' ? { [s3]: { stroke: T.c.accent, sw: 6 } } : (isBest ? { 0: { stroke: T.c.accent, sw: 6 } } : undefined) });
-          const k = K(c), pt = K(id).art === 'zufall' && k.p !== '' && k.p != null ? GS.mitEinheit(GS.fmt(pnum(k.p) * 100), '%') : '';
+          const k = K(c), pt = K(id).art === 'zufall' && wk.has(c) && !GS.fehlt(k.p) ? GS.mitEinheit(GS.fmt(wk.get(c) * 100), '%') : '';
           B.text({ id: 'ast:' + c + ':t', x: xm + 10, y: y1 - lab * 1.3 - 4, w: x1 - xm - 20, text: (k.text || '') + (pt ? '  ·  ' + pt : ''), size: sm, weight: 700, st: s1, ord: depth.get(c), maxLines: 1, bind: 'felder.knoten.' + ids.indexOf(c) + '.text' });
         });
       });
       order.forEach((id) => {
         const k = K(id), x = X(id), y = pos.get(id), art = kids.get(id).length ? k.art : 'ergebnis';
-        const tip = GS.tip(k.text, [B.t('Erwartungswert: {v}', { v: GS.mitEinheit(GS.fmt(ev.get(id), 1), ein) })]);
+        const offen = ev.get(id) == null, tip = GS.tip(k.text, [B.t('Erwartungswert: {v}', { v: offen ? '–' : GS.mitEinheit(GS.fmt(ev.get(id), 1), ein) })]);
         if (art === 'entscheidung') B.rect({ id: 'kn:' + id, x: x - 22, y: y - 22, w: 44, h: 44, fill: 'primary', st: s1, ord: depth.get(id), ef: 'wachsen', wvon: 0, tip });
         else if (art === 'zufall') B.circle({ id: 'kn:' + id, cx: x, cy: y, r: 22, fill: 'accent', st: s1, ord: depth.get(id), ef: 'wachsen', wvon: 0, tip });
         else B.poly({ id: 'kn:' + id, pts: [[x - 20, y], [x + 18, y - 20], [x + 18, y + 20]], closed: true, fill: 'lineStrong', st: s1, ord: depth.get(id), tip });
-        if (art === 'ergebnis') B.text({ id: 'kn:' + id + ':w', x: x + 32, y: y - lab * 0.62, text: GS.mitEinheit(GS.fmt(GS.num(k.wert), 1), ein), size: lab, weight: 700, st: s1, ord: 9 });
+        if (art === 'ergebnis') B.text({ id: 'kn:' + id + ':w', x: x + 32, y: y - lab * 0.62, text: offen ? '–' : GS.mitEinheit(GS.fmt(ev.get(id), 1), ein), size: lab, weight: 700, st: s1, ord: 9 });
+        else if (offen) B.text({ id: 'kn:' + id + ':ev', x: Math.max(B.box.x, x - 90), y: y + 30, w: 180, text: B.t('EW offen'), size: sm, weight: 700, color: 'muted', align: 'center', st: s2, ord: 10 - depth.get(id), fill: T.c.bg });
         else { const evz = GS.D.zahlIn(B, 'EW {v}', ev.get(id), 1, ein); B.text({ id: 'kn:' + id + ':ev', x: Math.max(B.box.x, x - 90), y: y + 30, w: 180, text: evz.text, size: sm, weight: 700, color: 'title', align: 'center', st: s2, ord: 10 - depth.get(id), ef: 'zaehlen', zahl: evz.zahl, fill: T.c.bg }); }
       });
     }

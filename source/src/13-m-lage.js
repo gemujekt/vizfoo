@@ -129,7 +129,7 @@
   GS.modul({
     key: 'ziele', gruppe: 'vergleich', name: 'Zielerreichung mit Fortschritt', symbol: 'ziel',
     kurz: 'Fortschritt je Ziel als Balken bis 100 %, mit Ist und Ziel.',
-    felder: [{ k: 'ziele', typ: 'liste', label: 'Ziele', sub: [{ k: 'text', typ: 'text', label: 'Ziel' }, { k: 'ist', typ: 'zahl', label: 'Ist' }, { k: 'ziel', typ: 'zahl', label: 'Ziel' }, { k: 'einheit', typ: 'text', label: 'Einheit' }] }],
+    felder: [{ k: 'ziele', typ: 'liste', label: 'Ziele', sub: [{ k: 'text', typ: 'text', label: 'Ziel' }, { k: 'ist', typ: 'zahl', label: 'Ist' }, { k: 'ziel', typ: 'zahl', label: 'Ziel' }, { k: 'einheit', typ: 'text', label: 'Einheit' }, { k: 'niedriger', typ: 'bool', label: 'Niedriger ist besser' }] }],
     plaene: [['std', 'Gemeinsamer Aufbau'], ['einzeln', 'Ziel für Ziel'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Drei von fünf Jahreszielen sind nach neun Monaten zu mindestens 75 % erreicht', untertitel: 'Zielerreichung Sicherheitsprogramm 2026, Stand September', quelle: 'Programmbericht, Beispieldaten',
@@ -143,15 +143,20 @@
       const xs = GS.lin(0, 1.2, x0, x1);
       B.line({ id: 'z100', x1: xs(1), y1: y0 - 10, x2: xs(1), y2: y0 + n * rh, stroke: 'text', sw: 2, dash: 'fein', st: 0, dim: false, role: 'referenz' });
       B.text({ id: 'z100:t', x: xs(1), y: y0 - 14 - sm * 1.2, anchor: 'middle', text: GS.mitEinheit('100', '%'), size: sm, color: 'muted', st: 0, dim: false });
+      const ja = (v) => v === true || v === 1 || /^(true|ja|yes|1)$/i.test(String(v));
+      B.luecke(zl.filter((z) => GS.zahlLesen(z.ist) == null || GS.zahlLesen(z.ziel) == null).length);
       zl.forEach((z, i) => {
-        const y = y0 + i * rh + rh / 2, ist = GS.num(z.ist), zi = GS.num(z.ziel) || 1, f = ist / zi, st = B.plan === 'einzeln' ? i + 1 : 0; if (B.plan === 'einzeln') B.schritt(i + 1, z.text);
+        /* niedriger ist besser: Ziel durch Ist (8 Tage statt höchstens 4 sind 50 %); bei Ziel 0 zählt nur, ob es eingehalten ist */
+        const nied = ja(z.niedriger), ist = GS.zahlLesen(z.ist), z0 = GS.zahlLesen(z.ziel), fehlt = ist == null || z0 == null, zi = z0, f = fehlt ? 0 : !nied ? ist / (zi || 1) : ist > 0 && zi > 0 ? zi / ist : ist <= zi ? 1 : 0;
+        const y = y0 + i * rh + rh / 2, st = B.plan === 'einzeln' ? i + 1 : 0; if (B.plan === 'einzeln') B.schritt(i + 1, z.text);
         const col = f >= 1 ? T.c.pos : (f >= 0.75 ? T.c.primary : T.c.neg);
-        const base = { st, ord: i, tip: GS.tip(z.text, [B.t('Ist: {v}', { v: GS.mitEinheit(GS.fmt(ist), z.einheit) }), B.t('Ziel: {v}', { v: GS.mitEinheit(GS.fmt(zi), z.einheit) }), B.t('{p} erreicht', { p: GS.mitEinheit(GS.fmt(f * 100), '%') })]) };
+        const wt = (v) => (v == null ? '–' : GS.mitEinheit(GS.fmt(v), z.einheit)), base = { st, ord: i, tip: GS.tip(z.text, [B.t('Ist: {v}', { v: wt(ist) }), nied ? B.t('Ziel: höchstens {v}', { v: wt(zi) }) : B.t('Ziel: {v}', { v: wt(zi) }), fehlt ? null : B.t('{p} erreicht', { p: GS.mitEinheit(GS.fmt(f * 100), '%') })]) };
         B.text(Object.assign({ id: 'l:' + i, x: box.x, y, vAnchor: 'middle', w: labW - 24, text: z.text || '', size: txt, weight: 700, maxLines: 2, bind: 'felder.ziele.' + i + '.text' }, base));
         B.rect(Object.assign({ id: 't:' + i, x: x0, y: y - bh / 2, w: xs(1) - x0, h: bh, fill: 'panel2', rx: bh / 2, dim: false }, base));
+        if (fehlt) { B.text(Object.assign({ id: 'p:' + i, x: x1 + 18, y, vAnchor: 'middle', text: '–', size: txt, weight: 700, color: 'muted' }, base)); return; }
         B.rect(Object.assign({ id: 'b:' + i, x: x0, y: y - bh / 2, w: Math.max(bh, xs(Math.min(f, 1.2)) - x0), h: bh, fill: col, rx: bh / 2, ef: 'wachsen', ori: 'links' }, base));
         B.text(Object.assign({ id: 'p:' + i, x: x1 + 18, y: y - txt * 0.7, vAnchor: 'middle', text: GS.mitEinheit(GS.fmt(f * 100), '%'), size: txt, weight: 700, color: f >= 0.75 ? 'text' : 'negText', ef: 'zaehlen', zahl: { wert: f * 100, dec: 0, suffix: GS.einheitSuffix('%') }, dl: 0.3 }, base));
-        B.text(Object.assign({ id: 'v:' + i, x: x1 + 18, y: y + txt * 0.6, vAnchor: 'middle', text: B.t('{a} von {b}', { a: GS.fmt(ist), b: GS.mitEinheit(GS.fmt(zi), z.einheit) }), size: sm, color: 'muted', dl: 0.35, maxW: pw - 20 }, base));
+        B.text(Object.assign({ id: 'v:' + i, x: x1 + 18, y: y + txt * 0.6, vAnchor: 'middle', text: B.t(nied ? '{a}, höchstens {b}' : '{a} von {b}', { a: GS.fmt(ist), b: wt(zi) }), size: sm, color: 'muted', dl: 0.35, maxW: pw - 20 }, base));
       });
     }
   });
@@ -160,18 +165,18 @@
   GS.modul({
     key: 'rangliste', gruppe: 'vergleich', name: 'Rangliste Top N', symbol: 'kennzahl',
     kurz: 'Tabellarische Rangfolge mit Balken und Platzveränderung; mit Zeitregler als Rennen.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }, { k: 'vorher', label: 'Wert vorher', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }, { k: 'vorher', label: 'Wert vorher', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'topn', typ: 'zahl', label: 'Anzahl', std: 8 }, { k: 'einheit', typ: 'text', label: 'Einheit', std: '' }, { k: 'mehrIstSchlecht', typ: 'bool', label: 'Hohe Werte sind schlecht', std: true }],
     plaene: [['std', 'Gemeinsamer Aufbau'], ['einzeln', 'Platz für Platz von unten'], ['alles', 'Alles auf einmal']],
     perioden: true,
     beispiel: {
-      titel: 'Drei Anwendungen vereinen zwei Drittel aller offenen kritischen Schwachstellen', untertitel: 'Offene kritische Schwachstellen je Anwendung, Top 8', quelle: 'Schwachstellenscanner, Beispieldaten',
+      titel: 'Drei Anwendungen vereinen drei Viertel aller offenen kritischen Schwachstellen', untertitel: 'Offene kritische Schwachstellen je Anwendung, Top 8', quelle: 'Schwachstellenscanner, Beispieldaten',
       daten: { spalten: [{ k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'wert', label: 'Offen', typ: 'zahl' }, { k: 'vorher', label: 'Vormonat', typ: 'zahl' }],
         zeilen: [['Kundenportal', 38, 31], ['Datenplattform', 29, 33], ['Altsystem Archiv', 24, 25], ['Handelssystem', 9, 14], ['Personalsystem', 7, 4], ['Intranet', 6, 6], ['CRM', 5, 9], ['Reisekosten', 2, 3], ['Wiki', 1, 2]] }
     },
     build(g, B) {
       const T = B.T, ein = B.f('einheit', ''), schlecht = B.fb('mehrIstSchlecht', true);
-      let rows = B.zeilen().map((r) => ({ r, n: String(r.name), v: GS.num(r.wert), p: r.vorher === '' || r.vorher == null ? null : GS.num(r.vorher) }));
+      let rows = B.zeilen().map((r) => ({ r, n: String(r.name), v: GS.num(r.wert), p: GS.zahlLesen(r.vorher) }));
       if (!rows.length) return B.warnung('Keine Daten.');
       const prevRank = new Map(rows.filter((x) => x.p != null).slice().sort((a, b) => b.p - a.p).map((x, i) => [x.n, i + 1]));
       rows.sort((a, b) => b.v - a.v); rows = rows.slice(0, Math.max(1, Math.round(B.fn('topn', 8))));
@@ -348,7 +353,7 @@
     build(g, B) {
       const T = B.T; let rows = B.zeilen(); const sp = B.spalten(); if (!rows.length || !sp.length) return B.warnung('Keine Daten.');
       const bk = B.f('balken', ''), sk = B.f('statusSpalte', ''), so = B.f('sortieren', '');
-      if (so && sp.some((s) => s.k === so)) rows = rows.slice().sort((a, b) => GS.num(b[so]) - GS.num(a[so]));
+      if (so && sp.some((s) => s.k === so)) { const w = (r) => { const n = GS.zahlLesen(r[so]); return n == null ? -Infinity : n; }; rows = rows.slice().sort((a, b) => (w(a) === w(b) ? 0 : w(b) - w(a))); }
       const box = B.box, lab = B.fs('label'), sm = B.fs('klein'), n = rows.length, headH = lab * 2.4, rh = Math.min(80, (box.h - headH) / n);
       const wts = sp.map((s) => (s.k === bk ? 2.4 : s.typ === 'zahl' ? 1 : s.k === sk ? 1.3 : 1.6)), tot = GS.sum(wts);
       let cx = box.x; const cols = sp.map((s, i) => { const c = { s, x: cx, w: box.w * wts[i] / tot }; cx += c.w; return c; });
@@ -361,7 +366,9 @@
         const base = { st, ord: i, kat: String(r[sp[0].k]) };
         cols.forEach((c, j) => {
           const v = r[c.s.k], bind = GS.D.cellBind(r, B, c.s.k);
-          if (c.s.k === bk) {
+          /* leere Zahlenzelle: in der Tabelle sichtbar als Strich, ohne Balken */
+          if (c.s.typ === 'zahl' && GS.zahlLesen(v) == null) B.text(Object.assign({ id: 'z:' + i + ':' + j, x: c.x + 10, y, w: c.w - 20, h: rh, text: '–', size: lab, color: 'muted', va: 'middle', align: c.s.k === bk ? 'left' : 'right', bind }, base));
+          else if (c.s.k === bk) {
             const n2 = GS.num(v), bw = (c.w - 130) * n2 / bmax;
             B.rect(Object.assign({ id: 'z:' + i + ':' + j + ':b', x: c.x + 10, y: y + rh * 0.3, w: Math.max(2, bw), h: rh * 0.4, fill: 'primary', ef: 'wachsen', ori: 'links', bind }, base));
             B.text(Object.assign({ id: 'z:' + i + ':' + j, x: c.x + 20 + bw, y: y, h: rh, w: 110, text: GS.fmt(n2), size: lab, va: 'middle', ef: 'zaehlen', zahl: { wert: n2, dec: GS.decFor([n2]) }, dl: 0.3 }, base));
@@ -432,7 +439,7 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
-      const R = GS.D.reihen(B);
+      const R = GS.D.reihen(B); B.luecke(GS.sum(rows.map((r) => R.filter((s) => GS.zahlLesen(r[s.k]) == null).length)));
       const cols = R.map((r, i) => [T.c.neg, T.status.warnung, T.seq[3], T.seq[1]][i] || B.ser(i));
       B.legende(R.map((r, i) => ({ name: r.label, color: cols[i], grp: r.k })));
       const box = B.box, lab = B.fs('label'), txt = B.fs('text'), sm = B.fs('klein'), n = rows.length, fr = B.fn('frist', 99) - 1;
@@ -445,6 +452,7 @@
         B.text(Object.assign({ id: 'kl:' + i, x: box.x, y, vAnchor: 'middle', w: labW - 20, text: String(r.klasse), size: txt, weight: over ? 700 : 400, color: over ? 'negText' : 'text', bind: GS.D.cellBind(r, B, 'klasse') }, base));
         let acc = 0;
         R.forEach((s, j) => {
+          if (GS.zahlLesen(r[s.k]) == null) return;
           const v = GS.num(r[s.k]), x = xs(acc), w = xs(acc + v) - x; acc += v;
           B.rect(Object.assign({ id: 'sg:' + String(r.klasse) + ':' + s.k, x, y: y - bh / 2, w: Math.max(0, w), h: bh, fill: cols[j], stroke: 'bg', sw: 2, ef: 'wachsen', ori: 'links', grp: s.k, tip: GS.tip(String(r.klasse) + '  ·  ' + s.label, [String(v)]), bind: GS.D.cellBind(r, B, s.k) }, base));
           if (w > GS.textW(String(v), sm, 700, T) + 12) B.text(Object.assign({ id: 'sv:' + String(r.klasse) + ':' + s.k, x, y: y - bh / 2, w, h: bh, text: String(v), size: sm, weight: 700, color: GS.auf(cols[j], T), align: 'center', va: 'middle', grp: s.k, dl: 0.3 }, base));

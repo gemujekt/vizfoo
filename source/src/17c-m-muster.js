@@ -84,8 +84,10 @@
       if (rows.length < 3) return B.warnung('Mindestens drei Sektoren nötig, zum Beispiel zwölf Monate oder acht Himmelsrichtungen.');
       if (rows.length > 36) { B.warnung('Gezeigt werden die ersten 36 Sektoren; {n} weitere bleiben unberücksichtigt.', { n: rows.length - 36 }); rows = rows.slice(0, 36); }
       const n = rows.length, K = R.length, namen = rows.map((r, i) => (leer(r.sektor) ? B.t('Sektor {n}', { n: i + 1 }) : String(r.sektor)));
-      let neg = 0, fehl = 0;
-      const V = rows.map((r) => R.map((c) => { const x = r[c.k]; if (leer(x)) return 0; if (keineZahl(x)) { fehl++; return 0; } const v = GS.num(x); if (v < 0) { neg++; return 0; } return v; }));
+      let neg = 0, fehl = 0, luecken = 0;
+      const V = rows.map((r) => R.map((c) => { const x = r[c.k]; if (GS.fehlt(x)) { luecken++; return 0; } if (keineZahl(x)) { fehl++; return 0; } const v = GS.num(x); if (v < 0) { neg++; return 0; } return v; }));
+      /* fehlende Mengen zählen in keiner Summe mit und werden gemeldet */
+      B.luecke(luecken);
       if (neg) B.warnung('{n} negative Werte zählen als null: Eine Rose zeigt nur Mengen.', { n: neg });
       if (fehl) B.warnung('{n} Zellen enthalten keine Zahl und zählen als null.', { n: fehl });
       const Ssum = V.map((v) => GS.sum(v)), summe = GS.sum(Ssum);
@@ -353,8 +355,10 @@
       const ab = GS.range(n).find((i) => norm(C[i].label) !== norm(namen[i]));
       if (ab != null) B.warnung('Spalte {i} heißt „{s}“, Zeile {i} „{z}“: Zeilen und Spalten sollten dieselben Faktoren in derselben Reihenfolge enthalten.', { i: ab + 1, s: C[ab].label, z: namen[ab] });
       const mx = GS.clamp(Math.round(B.fn('skalaMax', 3)) || 3, 1, 10);
-      let raus = 0, fehl = 0;
-      const M = rows.map((r, i) => C.slice(0, n).map((c, j) => { if (i === j) return 0; const x = r[c.k]; if (leer(x)) return 0; if (keineZahl(x)) { fehl++; return 0; } const v = GS.num(x); if (v < 0 || v > mx) raus++; return GS.clamp(v, 0, mx); }));
+      let raus = 0, fehl = 0, luecken = 0;
+      const M = rows.map((r, i) => C.slice(0, n).map((c, j) => { if (i === j) return 0; const x = r[c.k]; if (GS.fehlt(x)) { luecken++; return 0; } if (keineZahl(x)) { fehl++; return 0; } const v = GS.num(x); if (v < 0 || v > mx) raus++; return GS.clamp(v, 0, mx); }));
+      /* Die Diagonale bleibt leer; außerhalb davon ist eine leere Zelle eine nicht bewertete Wirkung und wird gemeldet */
+      B.luecke(luecken);
       if (raus) B.warnung('{n} Bewertungen liegen außerhalb von 0 bis {m} und werden begrenzt.', { n: raus, m: mx });
       if (fehl) B.warnung('{n} Zellen enthalten keine Zahl und zählen als 0.', { n: fehl });
 

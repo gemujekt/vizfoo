@@ -2,6 +2,10 @@
    Vorlage aus tools/sprache.js; Schlüssel ist der deutsche Text, "" = noch nicht übersetzt (bleibt deutsch). */
 'use strict';
 GS.I18N.add('en', {
+  "Ein Wert liegt außerhalb der Skala von {a} bis {b} und ist am Rand gezeigt.": "One value is outside the scale from {a} to {b} and shown at its edge.",
+  "{n} Werte liegen außerhalb der Skala von {a} bis {b} und sind am Rand gezeigt.": "{n} values are outside the scale from {a} to {b} and shown at its edge.",
+  "Ein Wert liegt außerhalb der Skala von {a} bis {b} und ist nicht gezeigt.": "One value is outside the scale from {a} to {b} and not shown.",
+  "{n} Werte liegen außerhalb der Skala von {a} bis {b} und sind nicht gezeigt.": "{n} values are outside the scale from {a} to {b} and not shown.",
   "Keine Knoten.": "No nodes.",
   "Ausgangspunkt": "Starting point",
   "Ebene {n}": "Level {n}",

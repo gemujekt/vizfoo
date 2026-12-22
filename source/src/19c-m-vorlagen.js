@@ -70,7 +70,7 @@
   GS.modul({
     key: 'chord', gruppe: 'struktur', name: 'Beziehungen im Kreis (Chord)', symbol: 'integration',
     kurz: 'Beteiligte als Kreisbögen, Bogenlänge nach Gesamtmenge; Bänder zwischen den Bögen zeigen, wie viel zwischen zwei Beteiligten fließt. Für Abhängigkeiten, Datenflüsse und Zusammenarbeit.',
-    daten: { spalten: [{ k: 'von', label: 'Von', typ: 'text' }, { k: 'nach', label: 'Nach', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'von', label: 'Von', typ: 'text' }, { k: 'nach', label: 'Nach', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'einheit', typ: 'text', label: 'Einheit', std: '' }, { k: 'hebe', typ: 'text', label: 'Beteiligten hervorheben', std: '' }],
     plaene: [['einzeln', 'Ein Beteiligter je Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -80,7 +80,7 @@
         zeilen: [['Kundenportal', 'Datenplattform', 420], ['Kundenportal', 'Depotverwaltung', 310], ['Kundenportal', 'Identität', 560], ['Depotverwaltung', 'Datenplattform', 260], ['Depotverwaltung', 'Zahlungsverkehr', 180], ['Zahlungsverkehr', 'Datenplattform', 140], ['Zahlungsverkehr', 'Identität', 90], ['Datenplattform', 'Berichtswesen', 380], ['Identität', 'Datenplattform', 120], ['Berichtswesen', 'Depotverwaltung', 60]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().map((r) => ({ r, a: String(r.von || ''), b: String(r.nach || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0 && x.a && x.b); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, a: String(r.von || ''), b: String(r.nach || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0 && x.a && x.b); if (!rows.length) return B.warnung('Keine Daten.');
       const N = []; rows.forEach((x) => { [x.a, x.b].forEach((k) => { if (!N.includes(k)) N.push(k); }); });
       const ein = B.f('einheit', ''), hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), N), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       const tot = N.map((k) => GS.sum(rows.filter((x) => x.a === k || x.b === k).map((x) => x.v))), summe = GS.sum(tot) || 1, dec = GS.decFor(rows.map((x) => x.v));
@@ -170,7 +170,10 @@
         zeilen: [['Kundenportal', 'Identität', 56], ['Kundenportal', 'Depotverwaltung', 31], ['Kundenportal', 'Datenplattform', 42], ['Identität', 'Depotverwaltung', 12], ['Datenplattform', 'Depotverwaltung', 26], ['CRM', 'Depotverwaltung', 8], ['Depotverwaltung', 'Zahlungsverkehr', 18], ['Depotverwaltung', 'Handelssystem', 22], ['Depotverwaltung', 'Berichtswesen', 14], ['Handelssystem', 'Zahlungsverkehr', 9], ['Berichtswesen', 'Archiv', 5], ['Datenplattform', 'Berichtswesen', 38]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().map((r) => ({ r, a: String(r.von || ''), b: String(r.nach || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.a && x.b); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = B.zeilen().map((r) => ({ r, a: String(r.von || ''), b: String(r.nach || ''), hat: GS.zahlLesen(r.wert) != null && GS.num(r.wert) >= 0, v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.a && x.b); if (!rows.length) return B.warnung('Keine Daten.');
+      /* ohne Stärke bleibt die Verbindung als dünnste Linie stehen; gemeldet, wenn andere eine haben */
+      GS.D.meldeNegative(B, rows.filter((x) => GS.num(x.r.wert) < 0).length);
+      const ohneS = rows.filter((x) => GS.zahlLesen(x.r.wert) == null).length; if (ohneS < rows.length) B.luecke(ohneS);
       const N = GS.strs(B.f('reihenfolge', '')); rows.forEach((x) => { [x.a, x.b].forEach((k) => { if (!N.includes(k)) N.push(k); }); });
       const hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), N), lab = B.fs('label'), sm = B.fs('klein'), box = B.box, n = N.length;
       const grad = N.map((k) => rows.filter((x) => x.a === k || x.b === k).length), gmax = GS.max(grad) || 1, vmax = GS.max(rows.map((x) => x.v)) || 1;
@@ -182,7 +185,7 @@
         const i = N.indexOf(x.a), k = N.indexOf(x.b), xa = xp(Math.min(i, k)), xb = xp(Math.max(i, k)), r = (xb - xa) / 2, cxm = (xa + xb) / 2, sc = Math.min(1, maxR / Math.max(1, r));
         const hl = !hebe || x.a === hebe || x.b === hebe, st = B.plan === 'einzeln' ? Math.min(i, k) + 1 : 0, sw = 2 + 10 * (x.v / vmax);
         const segs = [['M', xa, y0]]; const arc = GS.P.arc(cxm, y0, r, -90, 90, true).slice(1); arc.forEach((s) => segs.push(s.map((v, ii) => (ii === 0 ? v : (ii % 2 ? v : y0 - (y0 - v) * sc)))));
-        B.path({ id: 'b:' + x.a + ':' + x.b, segs, fill: null, stroke: hl ? (hebe ? T.c.accent : T.c.primary) : GS.mix(T.c.primary, T.c.bg, 0.7), sw, st, ord: j, grp: 'n' + i, kat: x.a + ' → ' + x.b, ef: 'zeichnen', dl: 0.08 * j, tip: GS.tip(x.a + ' → ' + x.b, [GS.fmt(x.v)]), bind: GS.D.cellBind(x.r, B, 'wert') });
+        B.path({ id: 'b:' + x.a + ':' + x.b, segs, fill: null, stroke: hl ? (hebe ? T.c.accent : T.c.primary) : GS.mix(T.c.primary, T.c.bg, 0.7), sw, st, ord: j, grp: 'n' + i, kat: x.a + ' → ' + x.b, ef: 'zeichnen', dl: 0.08 * j, tip: GS.tip(x.a + ' → ' + x.b, [x.hat ? GS.fmt(x.v) : null]), bind: GS.D.cellBind(x.r, B, 'wert') });
       });
       N.forEach((k, i) => {
         const hl = hebe ? hebe === k : true, st = B.plan === 'einzeln' ? i + 1 : 0, r = 8 + 14 * Math.sqrt(grad[i] / gmax), x = xp(i);
@@ -256,7 +259,7 @@
       const T = B.T, rows = B.zeilen(), R = D.alleReihen(B), ein = B.f('einheit', ''); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       const k = R.length, fristAb = leer(B.f('fristAb', '')) ? k : GS.clamp(Math.round(B.fn('fristAb', k)), 1, k), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       B.legende(R.map((s, j) => ({ name: j + 1 >= fristAb ? B.t('{s} (über Frist)', { s: s.label }) : s.label, color: stufe(T.seq.slice(1), j / Math.max(1, k - 1)), grp: s.k })));
-      const bx = B.box, V = R.map((s) => rows.map((r) => Math.max(0, GS.num(r[s.k])))), tot = rows.map((_, i) => GS.sum(V.map((v) => v[i]))), ueber = rows.map((_, i) => GS.sum(V.slice(fristAb - 1).map((v) => v[i])));
+      const bx = B.box, V = D.mengen(B, rows, R.map((s) => s.k)), tot = rows.map((_, i) => GS.sum(V.map((v) => v[i]))), ueber = rows.map((_, i) => GS.sum(V.slice(fristAb - 1).map((v) => v[i])));
       const labW = Math.min(bx.w * 0.22, GS.max(rows.map((r) => GS.textW(String(r.klasse || ''), lab, 700, T))) + 24), rechtsW = Math.min(bx.w * 0.3, 360);
       const x0 = bx.x + labW, x1 = bx.x + bx.w - rechtsW, n = rows.length, rowH = Math.min(120, bx.h / n), barH = Math.max(22, rowH * 0.56), xs = GS.lin(0, GS.max(tot) || 1, x0, x1);
       const y0 = bx.y + (bx.h - n * rowH) / 2;
@@ -266,6 +269,7 @@
         B.text({ id: 'k:' + i, x: bx.x, y: cy, vAnchor: 'middle', w: labW - 16, text: name, size: lab, weight: 700, align: 'right', maxLines: 2, st: stK, grp: 'r' + i, kat: name });
         let x = x0;
         R.forEach((s, j) => {
+          if (V[j][i] == null) return;
           const v = V[j][i], w = xs(v) - x0, st = B.plan === 'alter' ? j + 1 : stK, col = stufe(T.seq.slice(1), j / Math.max(1, k - 1)), alt = j + 1 >= fristAb;
           const base = { st, ord: i * 10 + j, grp: 'r' + i, kat: s.label, tip: GS.tip(name + ', ' + s.label, [fz(v, 0, ein), tot[i] ? B.t('{p} % der Klasse', { p: GS.fmt(v / tot[i] * 100, 0) }) : null, alt ? B.t('über der Frist') : null]), bind: D.cellBind(r, B, s.k) };
           B.rect(Object.assign({ id: 'b:' + i + ':' + j, x, y: cy - barH / 2, w, h: barH, fill: col, stroke: alt ? T.c.neg : null, sw: alt ? 2 : 0, ef: 'wachsen', ori: 'links', dl: 0.1 * j }, base));
@@ -299,7 +303,10 @@
       const k = R.length, lab = B.fs('label'), sm = B.fs('klein'), box = B.box, skala = B.fn('skala', 10) || 10;
       let G = GS.nums(B.f('gewichte', '')); if (G.length !== k || GS.sum(G) <= 0) { if (B.f('gewichte', '')) B.warnung('Gewichte passen nicht zu den Kriterien; gleiche Gewichte verwendet.'); G = R.map(() => 1); }
       const gs = GS.sum(G), W = G.map((w) => w / gs);
-      const O = rows.map((r) => { const p = R.map((s) => GS.clamp(GS.num(r[s.k]), 0, skala)), teile = p.map((v, j) => v * W[j]); return { r, name: String(r.option || ''), p, teile, nutz: GS.sum(teile) }; }).sort((a, b) => b.nutz - a.nutz);
+      /* fehlende Punkte zählen nicht als 0: Der Nutzwert ergibt sich aus den bewerteten Kriterien, deren Gewichte zusammen wieder 100 % sind; ganz ohne Punkte null */
+      GS.D.meldeSkala(B, rows, [...R.map((s) => s.k)], 0, skala);
+      const O = rows.map((r) => { const p = R.map((s) => { const v = GS.zahlLesen(r[s.k]); return v == null ? null : GS.clamp(v, 0, skala); }), gda = GS.sum(G.filter((_, j) => p[j] != null)), w = G.map((x, j) => (p[j] == null || !(gda > 0) ? 0 : x / gda)), teile = p.map((v, j) => (v || 0) * w[j]); return { r, name: String(r.option || ''), p, w, teile, nutz: gda > 0 ? GS.sum(teile) : null }; }).sort((a, b) => (b.nutz == null ? -1 : b.nutz) - (a.nutz == null ? -1 : a.nutz));
+      B.luecke(GS.sum(O.map((o) => o.p.filter((v) => v == null).length)));
       const hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), O.map((o) => o.name));
       B.legende(R.map((s, j) => ({ name: s.label + ' ' + pc(W[j] * 100, 0), color: B.ser(j), grp: 'k' + j })));
       const bx = B.box, labW = Math.min(bx.w * 0.24, GS.max(O.map((o) => GS.textW(o.name, lab, 700, T))) + 60), valW = GS.textW(B.t('{a} von {b}', { a: GS.fmt(88.8, 1).replace(/8/g, '0'), b: '00' }), lab, 700, T) + 30;
@@ -312,14 +319,16 @@
         B.text({ id: 'o:' + i + ':t', x: bx.x + 52, y: cy, vAnchor: 'middle', w: labW - 68, text: o.name, size: lab, weight: hl && hebe ? 700 : 400, color: hl ? 'text' : 'muted', maxLines: 2, st: stO, grp: 'o' + i, kat: o.name, bind: D.cellBind(o.r, B, 'option') });
         let x = x0;
         R.forEach((s, j) => {
+          if (o.p[j] == null) return;
           const w = xs(o.teile[j]) - x0, st = B.plan === 'kriterium' ? j + 1 : stO, col = hl ? B.ser(j) : GS.mix(B.ser(j), T.c.bg, 0.55);
-          const base = { st, ord: i * 10 + j, grp: 'o' + i, kat: s.label, tip: GS.tip(o.name + ', ' + s.label, [B.t('{a} von {b} Punkten', { a: GS.fmt(o.p[j]), b: GS.fmt(skala) }), B.t('Gewicht {p}', { p: pc(W[j] * 100, 0) }), B.t('Beitrag {v}', { v: GS.fmt(o.teile[j], 2) })]), bind: D.cellBind(o.r, B, s.k) };
+          const base = { st, ord: i * 10 + j, grp: 'o' + i, kat: s.label, tip: GS.tip(o.name + ', ' + s.label, [B.t('{a} von {b} Punkten', { a: GS.fmt(o.p[j]), b: GS.fmt(skala) }), B.t('Gewicht {p}', { p: pc(o.w[j] * 100, 0) }), B.t('Beitrag {v}', { v: GS.fmt(o.teile[j], 2) })]), bind: D.cellBind(o.r, B, s.k) };
           B.rect(Object.assign({ id: 'b:' + i + ':' + j, x, y: cy - barH / 2, w, h: barH, fill: col, stroke: T.c.bg, sw: 1, ef: 'wachsen', ori: 'links', dl: 0.1 * j }, base));
           if (w >= GS.textW(GS.fmt(o.p[j]), sm, 700, T) + 8) B.text(Object.assign({ id: 'b:' + i + ':' + j + ':t', x, y: cy - barH / 2, w, h: barH, text: GS.fmt(o.p[j]), size: sm, weight: 700, color: GS.auf(col, T), align: 'center', va: 'middle', dl: 0.3 }, base));
           x += w;
         });
         const stE = B.plan === 'kriterium' ? k : stO;
-        B.text({ id: 'n:' + i, x: x1 + 14, y: cy, vAnchor: 'middle', text: B.t('{a} von {b}', { a: GS.fmt(o.nutz, 1), b: GS.fmt(skala) }), size: lab, weight: 700, color: hl ? 'text' : 'muted', st: stE, grp: 'o' + i, kat: o.name, ef: 'zaehlen', zahl: { wert: o.nutz, dec: 1, suffix: B.t(' von {b}', { b: GS.fmt(skala) }) }, dl: 0.4 });
+        if (o.nutz == null) B.text({ id: 'n:' + i, x: x1 + 14, y: cy, vAnchor: 'middle', text: '–', size: lab, weight: 700, color: 'muted', st: stE, grp: 'o' + i, kat: o.name });
+        else B.text({ id: 'n:' + i, x: x1 + 14, y: cy, vAnchor: 'middle', text: B.t('{a} von {b}', { a: GS.fmt(o.nutz, 1), b: GS.fmt(skala) }), size: lab, weight: 700, color: hl ? 'text' : 'muted', st: stE, grp: 'o' + i, kat: o.name, ef: 'zaehlen', zahl: { wert: o.nutz, dec: 1, suffix: B.t(' von {b}', { b: GS.fmt(skala) }) }, dl: 0.4 });
       });
       B.text({ id: 'hinweis', x: x0, y: y0 + n * rowH + sm * 1.5 + 6, w: x1 - x0, text: B.t('Balkenlänge = Punkte × Gewicht je Kriterium; Summe = Nutzwert. Gewichte in Prozent, Punkte 0 bis {s}.', { s: GS.fmt(skala) }), size: sm, color: 'muted', st: 0, dim: false, maxLines: 1 });
     }

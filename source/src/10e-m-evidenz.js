@@ -76,12 +76,14 @@
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B), box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
-      const G = B.zeilen().filter((r) => !leer(r.name)).map((r) => {
-        const hatQ = !leer(r.unten) && !leer(r.oben) && GS.num(r.oben) > GS.num(r.unten), lo = GS.num(r.unten), hi = GS.num(r.oben);
-        const mu = !leer(r.mittel) ? GS.num(r.mittel) : hatQ ? (lo + hi) / 2 : NaN;
-        const sd = !leer(r.streuung) && GS.num(r.streuung) > 0 ? GS.num(r.streuung) : hatQ ? (hi - lo) / (2 * 1.2815516) : NaN;
-        return { r, nm: String(r.name), mu, sd, hatQ: hatQ && leer(r.streuung) };
-      }).filter((q) => isFinite(q.mu) && isFinite(q.sd)).slice(0, 4);
+      const alleG = B.zeilen().filter((r) => !leer(r.name)).map((r) => {
+        const hatQ = !D.fehlt(r.unten) && !D.fehlt(r.oben) && GS.num(r.oben) > GS.num(r.unten), lo = GS.num(r.unten), hi = GS.num(r.oben);
+        const mu = !D.fehlt(r.mittel) ? GS.num(r.mittel) : hatQ ? (lo + hi) / 2 : NaN;
+        const sd = !D.fehlt(r.streuung) && GS.num(r.streuung) > 0 ? GS.num(r.streuung) : hatQ ? (hi - lo) / (2 * 1.2815516) : NaN;
+        return { r, nm: String(r.name), mu, sd, hatQ: hatQ && D.fehlt(r.streuung), offen: !hatQ && (D.fehlt(r.mittel) || D.fehlt(r.streuung)) };
+      }), G = alleG.filter((q) => isFinite(q.mu) && isFinite(q.sd)).slice(0, 4);
+      /* Mittelwert und Streuung oder beide Quantile: Fehlt beides, lässt sich nichts ziehen */
+      B.luecke(alleG.filter((q) => q.offen).length);
       if (G.length < 2) return B.warnung('Mindestens zwei Größen mit Mittelwert und Streuung (oder 10-%- und 90-%-Quantil) nötig.');
       const J = G.length, namen = G.map((q) => q.nm);
       let iA = namen.indexOf(String(B.f('a', ''))), iB = namen.indexOf(String(B.f('b', '')));
@@ -159,7 +161,7 @@
   GS.modul({
     key: 'schaetzplot', gruppe: 'verteilung', name: 'Unterschied zweier Gruppen mit Schätzintervall (Gardner-Altman)', symbol: 'kennzahl',
     kurz: 'Alle Einzelwerte zweier oder mehrerer Gruppen als Punktschwarm, daneben eine eigene Achse für den Unterschied: Mittelwertdifferenz mit Bootstrap-Konfidenzintervall und der Verteilung der nachgezogenen Differenzen. Zeigt Größe und Unsicherheit eines Effekts statt nur eines p-Werts.',
-    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'referenz', typ: 'text', label: 'Vergleichsgruppe', std: '', hilfe: 'leer = erste Gruppe' }, { k: 'konfidenz', typ: 'auswahl', label: 'Konfidenzniveau', std: '95', opt: [['90', '90 %'], ['95', '95 %'], ['99', '99 %']] },
       { k: 'wiederholungen', typ: 'zahl', label: 'Bootstrap-Wiederholungen', std: 2000, hilfe: '200 bis 10.000' }, F.startwert(1), F.einheit, F.dec],
     plaene: [['std', 'Rohwerte, Mittel, Differenz, Aussage'], ['alles', 'Alles auf einmal']],
@@ -172,7 +174,7 @@
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B), box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
-      const rows = B.zeilen().filter((r) => !leer(r.wert)), namen = [], ohne = B.t('Ohne Gruppe');
+      const rows = B.zeilen(), namen = [], ohne = B.t('Ohne Gruppe');
       rows.forEach((r) => { const k = leer(r.gruppe) ? ohne : String(r.gruppe); if (!namen.includes(k)) namen.push(k); });
       const G = namen.map((nm) => { const L = rows.filter((r) => (leer(r.gruppe) ? ohne : String(r.gruppe)) === nm), v = L.map((r) => GS.num(r.wert)); return { nm, L, v, n: v.length, mu: mittel(v), sd: sdev(v) }; }).filter((q) => q.n >= 2);
       if (G.length < 2) return B.warnung('Mindestens zwei Gruppen mit je zwei Werten nötig.');
@@ -267,7 +269,9 @@
       const h = tests.slice().sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))[0];
       kernsatz(B, { st: st(5), zahl: fzS(h.diff, dec, ein), zahlEl: GS.D.zahl(h.diff, dec, ein, true), farbe: 'title',
         text: B.t('{a} gegenüber {b}, {k} von {lo} bis {hi}', { a: h.nm, b: ref.nm, k: kText, lo: GS.fmt(h.lo, dec), hi: GS.fmt(h.hi, dec) }),
-        sub: B.t(h.nullIn ? 'Die Null liegt im Intervall: Ein Unterschied ist mit diesen Daten nicht belegt. Bootstrap mit {n} Wiederholungen.' : 'Die Null liegt außerhalb des Intervalls: Der Unterschied ist belastbar. Bootstrap mit {n} Wiederholungen.', { n: GS.fmt(nb) }) });
+        /* unter zehn Werten je Gruppe unterschätzt der Bootstrap die Unsicherheit: kein Urteil „belastbar“ */
+        sub: !h.nullIn && Math.min(h.n, ref.n) < 10 ? B.t('Die Null liegt außerhalb des Intervalls, doch die Gruppen sind klein (n = {a} und {b}): Das ist ein Hinweis, kein Beleg. Bootstrap mit {n} Wiederholungen.', { a: h.n, b: ref.n, n: GS.fmt(nb) })
+          : B.t(h.nullIn ? 'Die Null liegt im Intervall: Ein Unterschied ist mit diesen Daten nicht belegt. Bootstrap mit {n} Wiederholungen.' : 'Die Null liegt außerhalb des Intervalls: Der Unterschied ist belastbar. Bootstrap mit {n} Wiederholungen.', { n: GS.fmt(nb) }) });
     }
   });
 
@@ -289,7 +293,7 @@
     build(g, B) {
       const T = B.T, ein = D.einheit(B), box = B.box, lab = B.fs('label'), sm = B.fs('klein'), ratio = B.f('skala', 'differenz') === 'verhaeltnis', fest = B.f('modell', 'zufall') === 'fest';
       const tr = ratio ? Math.log : (v) => v, inv = ratio ? Math.exp : (v) => v, nullv = ratio ? 1 : 0, z = 1.959964;
-      const rows = B.zeilen().filter((r) => !leer(r.effekt) && !leer(r.unten) && !leer(r.oben));
+      const alle = B.zeilen(), rows = alle.filter((r) => !D.fehlt(r.effekt) && !D.fehlt(r.unten) && !D.fehlt(r.oben)); B.luecke(alle.length - rows.length);
       const S = rows.map((r) => ({ r, nm: leer(r.studie) ? B.t('Studie') : String(r.studie), e: GS.num(r.effekt), lo: GS.num(r.unten), hi: GS.num(r.oben) })).filter((s) => s.hi > s.lo && s.e >= s.lo - 1e-9 && s.e <= s.hi + 1e-9 && (!ratio || s.lo > 0));
       if (S.length < rows.length) B.warnung(ratio ? '{n} Zeilen ohne gültiges Intervall (untere Grenze ≤ Effekt ≤ obere Grenze, alle Werte über 0) werden nicht berücksichtigt.' : '{n} Zeilen ohne gültiges Intervall (untere Grenze ≤ Effekt ≤ obere Grenze) werden nicht berücksichtigt.', { n: rows.length - S.length });
       if (S.length < 2) return B.warnung('Mindestens zwei Studien mit Effekt und Intervall nötig.');
@@ -389,7 +393,7 @@
     build(g, B) {
       const T = B.T, ein = D.einheit(B), box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', ze = String(B.f('zeitEinheit', B.t('Monate'))), zeD = GS.inhalt === 'de' && /e$/.test(ze) ? ze + 'n' : ze;
       /* Eigene Pfade oder Simulation */
-      const rows = B.zeilen().filter((r) => !leer(r.zeit) && !leer(r.wert)), eigNamen = [];
+      const rows = B.zeilen({ pflicht: ['zeit', 'wert'] }), eigNamen = [];
       rows.forEach((r) => { const k = leer(r.pfad) ? '1' : String(r.pfad); if (!eigNamen.includes(k)) eigNamen.push(k); });
       let X, Pf, s0, eigen = false;
       if (eigNamen.length >= 2) {
@@ -490,7 +494,8 @@
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', ereignis = B.f('ereignis', B.t('das Ereignis')), mitZ = B.fb('zerlegung', true);
-      let K = B.zeilen().filter((r) => !leer(r.prognose) && !leer(r.beobachtet)).map((r) => ({ r, nm: leer(r.klasse) ? '' : String(r.klasse), f: GS.num(r.prognose), o: GS.num(r.beobachtet), n: leer(r.anzahl) ? 1 : Math.max(0, GS.num(r.anzahl)) })).filter((k) => k.n > 0);
+      const alle = B.zeilen(), mitN = alle.some((r) => !D.fehlt(r.anzahl)); /* ohne Fallzahlen zählt jede Klasse gleich; fehlt nur eine, ist ihr Gewicht unbekannt */
+      let K = alle.filter((r) => !D.fehlt(r.prognose) && !D.fehlt(r.beobachtet) && !(mitN && D.fehlt(r.anzahl))); B.luecke(alle.length - K.length); K = K.map((r) => ({ r, nm: leer(r.klasse) ? '' : String(r.klasse), f: GS.num(r.prognose), o: GS.num(r.beobachtet), n: !mitN ? 1 : Math.max(0, GS.num(r.anzahl)) })).filter((k) => k.n > 0);
       if (K.length < 2) return B.warnung('Mindestens zwei Klassen mit Prognose und beobachteter Häufigkeit nötig.');
       if (GS.max(K.map((k) => Math.max(k.f, k.o))) <= 1) K.forEach((k) => { k.f *= 100; k.o *= 100; });
       K.forEach((k) => { k.f = GS.clamp(k.f, 0, 100) / 100; k.o = GS.clamp(k.o, 0, 100) / 100; });

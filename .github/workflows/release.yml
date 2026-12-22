@@ -109,11 +109,16 @@ jobs:
 
           **Verify:** \`sha256sum -c SHA256SUMS\` and \`gh attestation verify vizfoo.html --repo gemujekt/vizfoo\`. Details in the README under "Verify your download".
           NOTES
-      - name: Publish GitHub release
+      # The release starts as a draft with all files; nobody sees it before the last step of this job publishes it.
+      # A draft left over from a failed run is replaced, so the workflow can simply be started again. A published release is never touched.
+      - name: Create GitHub release as draft with all files
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+          DRAFT="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          if [ "$DRAFT" = "false" ]; then echo "Release $GITHUB_REF_NAME is already published"; exit 1; fi
+          if [ "$DRAFT" = "true" ]; then gh release delete "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --yes; fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "vizfoo $V" --notes-file "$RUNNER_TEMP/notes.md" \
             "$R/vizfoo.html" "$R/vizfoo-$V.zip" "$R/vizfoo-$V.cdx.json" "$R/vizfoo-mcp-$V.tgz" "$R/vizfoo-mcp-$V.mcpb" "$R/SHA256SUMS"
       - name: Keep the MCP package for the publishing jobs
@@ -129,6 +134,13 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/site
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')"
+          test "$N" = "6" || { echo "Draft has $N of 6 files, not published"; exit 1; }
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
 
   pages:
     needs: build
@@ -177,7 +189,7 @@ jobs:
     needs: [build, npm]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.npm.result == 'success' && vars.MCP_REGISTRY_PUBLISH == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       id-token: write   # GitHub OIDC login at the registry
     env:
@@ -209,6 +221,15 @@ jobs:
             fs.writeFileSync('server.json', JSON.stringify(s, null, 2) + '\n');
           " "$V" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
           cat server.json
+      # The registry looks the package up on npm; a new version can take some minutes to appear there
+      - name: Wait until npm delivers the version
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 40); do
+            if curl --fail --silent --show-error --max-time 20 --output /dev/null "https://registry.npmjs.org/vizfoo-mcp/$V"; then echo "vizfoo-mcp $V is available on npm"; exit 0; fi
+            echo "vizfoo-mcp $V not on npm yet (try $i of 40)"; sleep 15
+          done
+          echo "npm did not deliver vizfoo-mcp $V within 10 minutes. Run this job again later."; exit 1
       - name: Publish to the MCP Registry
         working-directory: ${{ runner.temp }}/mcp
         run: |

@@ -1159,7 +1159,7 @@
       ziel.querySelectorAll('[data-sprache]').forEach((b) => (b.onclick = () => { if (A.inhaltWechseln(b.getAttribute('data-sprache'))) { r.list.forEach((it) => { it.vorschau = null; }); aktion('pruefen', null, true); } }));
       knoepfe();
     };
-    dlg = A.dialog({ titel: GS.t('{a}: Inhalte erzeugen und übernehmen', { a: GS.ASSISTENT }), inhalt: box, breit: true, knoepfe: [[GS.t('Schließen'), null, true]] });
+    dlg = A.dialog({ titel: GS.t('KI-Assistent ({a}): Inhalte erzeugen und übernehmen', { a: GS.ASSISTENT }), inhalt: box, breit: true, knoepfe: [[GS.t('Schließen'), null, true]] });
     render();
     return dlg;
   };

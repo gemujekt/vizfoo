@@ -289,7 +289,8 @@ GS.I18N.module('en', {
     "Längste Phase unter Höchststand: {d} ({a} bis {b}, hält an)": "Longest phase below peak: {d} ({a} to {b}, continuing)",
     "Längste Phase unter Höchststand: {d} ({a} bis {b})": "Longest phase below peak: {d} ({a} to {b})",
     "{a} bis {b}": "{a} to {b}",
-    "Alter Höchststand wieder erreicht": "Previous peak regained"
+    "Alter Höchststand wieder erreicht": "Previous peak regained",
+    "Werte bis null sind ausgelassen: Ein Abstand zum Höchststand braucht Werte über null.": "Values of zero or below are left out: a drawdown needs values above zero."
   },
   eventstudie: {
     "Wirkung eines Ereignisses (Ereignisstudie)": "Impact of an event (event study)",

@@ -14,7 +14,7 @@
   GS.modul({
     key: 'annahmen', gruppe: 'entscheidung', name: 'Annahmen nach Sicherheit und Tragweite', symbol: 'pruefung',
     kurz: 'Die Annahmen hinter einer Empfehlung als Liste mit Belegung (wie sicher) und Tragweite (was, wenn falsch), daneben die Einordnung im Raster; schwach belegte Annahmen mit hoher Tragweite sind als kritisch markiert und stehen oben. Zeigt, was vor dem Beschluss noch zu prüfen ist.',
-    daten: { spalten: [{ k: 'annahme', label: 'Annahme', typ: 'text' }, { k: 'sicherheit', label: 'Belegung 1 bis 5', typ: 'zahl' }, { k: 'tragweite', label: 'Tragweite 1 bis 5', typ: 'zahl' }, { k: 'pruefung', label: 'Prüfung', typ: 'text' }] },
+    daten: { spalten: [{ k: 'annahme', label: 'Annahme', typ: 'text' }, { k: 'sicherheit', label: 'Belegung 1 bis 5', typ: 'zahl' }, { k: 'tragweite', label: 'Tragweite 1 bis 5', typ: 'zahl' }, { k: 'pruefung', label: 'Prüfung', typ: 'text' }], pflicht: ['sicherheit', 'tragweite'] },
     felder: [
       { k: 'sortieren', typ: 'bool', label: 'Kritische Annahmen zuerst', std: true },
       { k: 'abTragweite', typ: 'zahl', label: 'Kritisch ab Tragweite', std: 4, hilfe: '1 = gering, 5 = entscheidend für die Empfehlung' },
@@ -31,6 +31,7 @@
       const T = B.T, box = B.box, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
       const lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', gT = GS.clamp(B.fn('abTragweite', 4), 1, 5), gS = GS.clamp(B.fn('bisSicherheit', 2), 1, 5), sp = B.spalten();
       const lbl = (k, std) => ohneTrenn((sp.find((s) => s.k === k) || {}).label || std);
+      GS.D.meldeSkala(B, rows, ['sicherheit', 'tragweite'], 1, 5);
       let A = rows.map((r) => ({ r, name: String(r.annahme || ''), s: GS.clamp(Math.round(GS.num(r.sicherheit)) || 1, 1, 5), t: GS.clamp(Math.round(GS.num(r.tragweite)) || 1, 1, 5), p: String(r.pruefung || '') }));
       A.forEach((x) => { x.krit = x.t >= gT && x.s <= gS; x.wert = x.t * (6 - x.s); });
       if (B.fb('sortieren', true)) A = A.map((x, i) => [x, i]).sort((a, b) => (b[0].krit - a[0].krit) || (b[0].wert - a[0].wert) || (a[1] - b[1])).map((q) => q[0]);
@@ -96,9 +97,9 @@
   GS.modul({
     key: 'kipppunkt', gruppe: 'entscheidung', name: 'Kipppunkte der Empfehlung (Schwellenwerte)', symbol: 'umkehr',
     kurz: 'Je Annahme die Spanne von niedrig bis hoch, der Basiswert und der Wert, ab dem eine andere Option besser wäre; der Puffer bis zum Kipppunkt wird in Prozent des Basiswerts berechnet und als knapp, beachten oder robust eingestuft. Beantwortet die Frage: Wie falsch dürfen wir liegen?',
-    daten: { spalten: [{ k: 'annahme', label: 'Annahme', typ: 'text' }, { k: 'einheit', label: 'Einheit', typ: 'text' }, { k: 'min', label: 'Niedrig', typ: 'zahl' }, { k: 'basis', label: 'Basiswert', typ: 'zahl' }, { k: 'max', label: 'Hoch', typ: 'zahl' }, { k: 'kipp', label: 'Kipppunkt', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'annahme', label: 'Annahme', typ: 'text' }, { k: 'einheit', label: 'Einheit', typ: 'text' }, { k: 'min', label: 'Niedrig', typ: 'zahl' }, { k: 'basis', label: 'Basiswert', typ: 'zahl' }, { k: 'max', label: 'Hoch', typ: 'zahl' }, { k: 'kipp', label: 'Kipppunkt', typ: 'zahl' }], pflicht: ['min', 'basis', 'max'] },
     felder: [
-      { k: 'knapp', typ: 'zahl', label: 'Knapp unter (Puffer in %)', std: 15, hilfe: 'Liegt der Kipppunkt näher am Basiswert, gilt die Annahme als knapp' },
+      { k: 'knapp', typ: 'zahl', label: 'Knapp unter (Puffer in %)', std: 15, hilfe: 'Liegt der Kipppunkt näher am Basiswert, gilt die Annahme als knapp. Beim Basiswert 0 zählt der Anteil an der Spanne.' },
       { k: 'robust', typ: 'zahl', label: 'Robust ab (Puffer in %)', std: 40, hilfe: 'Auch robust: Kipppunkt außerhalb der Spanne oder leer' },
       { k: 'sortieren', typ: 'bool', label: 'Knappste Annahme zuerst', std: true },
       { k: 'zone', typ: 'text', label: 'Beschriftung des Kippbereichs', std: 'Empfehlung kippt' }],
@@ -111,11 +112,14 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
       const lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan, gK = B.fn('knapp', 15), gR = Math.max(gK, B.fn('robust', 40)), zoneT = B.f('zone', B.t('Empfehlung kippt'));
+      const daneben = rows.filter((r) => { const [a, b, v] = [r.min, r.max, r.basis].map(GS.num); return v < Math.min(a, b) || v > Math.max(a, b); });
+      if (daneben.length) B.warnung('Der Basiswert von „{a}“ liegt außerhalb der Spanne und ist am Rand gezeigt.', { a: daneben.map((r) => String(r.annahme || '')).slice(0, 3).join('“, „') });
       let X = rows.map((r) => {
-        const a = GS.num(r.min), b = GS.num(r.max), lo = Math.min(a, b), hi = Math.max(a, b), basis = GS.clamp(GS.num(r.basis), lo, hi), kipp = leer(r.kipp) ? null : GS.num(r.kipp);
-        const inn = kipp != null && kipp >= lo && kipp <= hi && hi > lo, puffer = kipp != null && Math.abs(basis) > 1e-12 ? Math.abs(kipp - basis) / Math.abs(basis) * 100 : null;
+        const a = GS.num(r.min), b = GS.num(r.max), lo = Math.min(a, b), hi = Math.max(a, b), basis = GS.clamp(GS.num(r.basis), lo, hi), kipp = GS.zahlLesen(r.kipp);
+        /* Puffer in Prozent des Basiswerts; ist er 0 (Wachstum, Abweichung), in Prozent der Spanne */
+        const inn = kipp != null && kipp >= lo && kipp <= hi && hi > lo, null0 = Math.abs(basis) <= 1e-12, puffer = !inn ? null : Math.abs(kipp - basis) / (null0 ? hi - lo : Math.abs(basis)) * 100;
         const u = !inn || puffer == null ? 'robust' : puffer < gK ? 'knapp' : puffer < gR ? 'beachten' : 'robust', dec = GS.decFor([a, b, basis].concat(kipp == null ? [] : [kipp]));
-        return { r, name: String(r.annahme || ''), ein: String(r.einheit || ''), lo, hi, basis, kipp, inn, puffer, u, dec, rang: inn && puffer != null ? puffer : 1e9 };
+        return { r, name: String(r.annahme || ''), ein: String(r.einheit || ''), lo, hi, basis, kipp, inn, null0, puffer, u, dec, rang: inn && puffer != null ? puffer : 1e9 };
       });
       if (B.fb('sortieren', true)) X = X.map((x, i) => [x, i]).sort((a, b) => (a[0].rang - b[0].rang) || (a[1] - b[1])).map((q) => q[0]);
       const n = X.length, eng = X.filter((x) => x.inn && x.puffer != null).sort((a, b) => a.puffer - b.puffer)[0], nRob = X.filter((x) => x.u === 'robust').length;
@@ -123,7 +127,8 @@
       B.legende([{ name: B.t('Basiswert'), color: T.c.primary, marker: 'kreis' }, { name: B.t('Kipppunkt'), color: akz, marker: 'linie' }, { name: zoneT, color: zoneC }, { name: B.t('Spanne von niedrig bis hoch'), color: T.c.flaeche }]);
       const box = B.box;
       const kw = eng ? { a: eng.name, k: fz(eng.kipp, eng.dec, eng.ein), p: GS.fmt(eng.puffer, eng.puffer < 10 ? 1 : 0), r: nRob, n } : { n };
-      const kern = eng ? (eng.kipp > eng.basis ? B.t('Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % über dem Basiswert. {r} von {n} Annahmen sind robust.', kw) : B.t('Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % unter dem Basiswert. {r} von {n} Annahmen sind robust.', kw)) : B.t('Keine Annahme hat einen Kipppunkt innerhalb ihrer Spanne: Die Empfehlung ist gegen alle {n} Annahmen robust.', kw);
+      const kern = eng && eng.null0 ? (eng.kipp > eng.basis ? B.t('Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % der Spanne über dem Basiswert. {r} von {n} Annahmen sind robust.', kw) : B.t('Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % der Spanne unter dem Basiswert. {r} von {n} Annahmen sind robust.', kw))
+        : eng ? (eng.kipp > eng.basis ? B.t('Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % über dem Basiswert. {r} von {n} Annahmen sind robust.', kw) : B.t('Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % unter dem Basiswert. {r} von {n} Annahmen sind robust.', kw)) : B.t('Keine Annahme hat einen Kipppunkt innerhalb ihrer Spanne: Die Empfehlung ist gegen alle {n} Annahmen robust.', kw);
       const kH = E.kernH(B, kern, box.w) + 22, uW = Math.min(330, box.w * 0.2), nameW = Math.min(box.w * 0.27, GS.max(X.map((x) => Math.max(GS.textW(x.name, lab, 700, T), GS.textW(x.ein, sm, 400, T)))) + 36);
       const endW = GS.max(X.map((x) => Math.max(GS.textW(GS.fmt(x.lo, x.dec), sm, 400, T), GS.textW(GS.fmt(x.hi, x.dec), sm, 400, T)))) + 22, x0 = box.x + nameW + endW, x1 = box.x + box.w - uW - endW - 30;
       const rh = Math.min(128, (box.h - kH) / n), th = 14;
@@ -131,8 +136,8 @@
       if (plan === 'std') { B.schritt(1, B.t('Spannen und Basiswerte')); B.schritt(2, B.t('Kipppunkte')); B.schritt(3, B.t('Puffer und Urteil')); }
       X.forEach((x, i) => {
         const y = box.y + i * rh, cy = y + rh / 2, xs = GS.lin(x.lo, x.hi, x0, x1), zs = plan === 'zeile' ? i + 1 : null, st = (s) => (zs != null ? zs : s); if (plan === 'zeile') B.schritt(i + 1, x.name);
-        const f = (v) => GS.fmt(v, x.dec), pt = x.puffer == null ? null : E.pc(x.puffer, x.puffer < 10 ? 1 : 0);
-        const tip = GS.tip(x.name, [B.t('Spanne {a} bis {b}', { a: E.von(x.lo, x.dec, x.ein), b: fz(x.hi, x.dec, x.ein) }), B.t('Basiswert {v}', { v: fz(x.basis, x.dec, x.ein) }), x.kipp == null ? B.t('kein Kipppunkt') : x.inn ? B.t('Kipppunkt {v}', { v: fz(x.kipp, x.dec, x.ein) }) : B.t('Kipppunkt {v} (außerhalb der Spanne)', { v: fz(x.kipp, x.dec, x.ein) }), x.inn && pt ? B.t('Puffer {p}', { p: pt }) : null, B.t(URTEIL[x.u][0])]);
+        const pufferT = (p) => (x.null0 ? B.t('Puffer {p} der Spanne', { p }) : B.t('Puffer {p}', { p })), f = (v) => GS.fmt(v, x.dec), pt = x.puffer == null ? null : E.pc(x.puffer, x.puffer < 10 ? 1 : 0);
+        const tip = GS.tip(x.name, [B.t('Spanne {a} bis {b}', { a: E.von(x.lo, x.dec, x.ein), b: fz(x.hi, x.dec, x.ein) }), B.t('Basiswert {v}', { v: fz(x.basis, x.dec, x.ein) }), x.kipp == null ? B.t('kein Kipppunkt') : x.inn ? B.t('Kipppunkt {v}', { v: fz(x.kipp, x.dec, x.ein) }) : B.t('Kipppunkt {v} (außerhalb der Spanne)', { v: fz(x.kipp, x.dec, x.ein) }), x.inn && pt ? pufferT(pt) : null, B.t(URTEIL[x.u][0])]);
         const base = { ord: i, grp: 'a' + i, kat: B.t(URTEIL[x.u][0]), tip };
         if (i) B.line({ id: 'r:' + i + ':l', x1: box.x, y1: y, x2: box.x + box.w, y2: y, stroke: 'line', sw: 1.5, st: 0, dim: false, role: 'tabelle' });
         const tn = B.text(Object.assign({}, base, { id: 'r:' + i + ':t', x: box.x, y: cy - (x.ein ? sm * 0.7 : 0), vAnchor: 'middle', w: nameW - 24, text: x.name, size: lab, weight: 700, color: 'text', maxLines: 2, st: st(s1), bind: D.cellBind(x.r, B, 'annahme') }));
@@ -155,7 +160,7 @@
         const ux = box.x + box.w - uW, ub = Object.assign({}, base, { st: st(s3), ord: i + 0.6, dl: 0.1 * i, dim: false });
         GS.statusMarke(B, 'r:' + i + ':u', ux + 14, cy - (sm * 0.7), URTEIL[x.u][1], ub, 12);
         B.text(Object.assign({}, ub, { id: 'r:' + i + ':ut', x: ux + 40, y: cy - sm * 0.7, vAnchor: 'middle', text: B.t(URTEIL[x.u][0]), size: lab, weight: 700, color: 'text' }));
-        B.text(Object.assign({}, ub, { id: 'r:' + i + ':up', x: ux + 40, y: cy - sm * 0.7 + lab * 0.75, w: uW - 40, text: x.kipp == null ? B.t('kein Kipppunkt') : x.inn ? B.t('Puffer {p}', { p: pt }) : B.t('kippt nicht in der Spanne'), size: sm, color: 'muted', maxLines: 2 }));
+        B.text(Object.assign({}, ub, { id: 'r:' + i + ':up', x: ux + 40, y: cy - sm * 0.7 + lab * 0.75, w: uW - 40, text: x.kipp == null ? B.t('kein Kipppunkt') : x.inn ? pufferT(pt) : B.t('kippt nicht in der Spanne'), size: sm, color: 'muted', maxLines: 2 }));
       });
       E.kern(B, 'kern', box.x, box.y + box.h, box.w, kern, { st: plan === 'std' ? 3 : plan === 'zeile' ? n : 0, ord: n + 2, dim: false }, { unten: true });
     }
@@ -182,9 +187,12 @@
       const T = B.T, box = B.box, rows = B.zeilen(), O = B.reihen(); if (!rows.length || !O.length) return B.warnung('Keine Daten.');
       const lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text'), plan = B.plan, m = O.length, n = rows.length, ST = GS.strs(B.f('stufen', B.t('kein;gering;mittel;hoch;sehr hoch'))), abH = B.fn('abHoch', 3), lastT = B.f('last', B.t('Risikolast'));
       const name = (o) => ohneTrenn(o.label || o.k), emp = ohneTrenn(B.f('empfehlung', '')), ei = emp ? O.findIndex((o) => name(o) === emp) : -1; if (emp && ei < 0) B.warnung('Empfohlene Option „{o}“ kommt in den Spalten nicht vor.', { o: emp });
-      const V = rows.map((r) => O.map((o) => GS.clamp(Math.round(GS.num(r[o.k])), 0, 4))), sum = O.map((o, j) => GS.sum(V.map((v) => v[j]))), hoch = O.map((o, j) => V.filter((v) => v[j] >= abH).length), maxS = 4 * n;
-      const bi = sum.indexOf(Math.min(...sum)), wi = sum.indexOf(Math.max(...sum)), wort = (s) => ST[s] || String(s);
-      const kw1 = { a: name(O[bi]), s: sum[bi], m: maxS, h: hoch[bi] }, kw2 = { b: name(O[wi]), t: sum[wi], h: hoch[wi] };
+      GS.D.meldeSkala(B, rows, [...O.map((o) => o.k)], 0, 4);
+      const V = rows.map((r) => O.map((o) => { const v = GS.zahlLesen(r[o.k]); return v == null ? null : GS.clamp(Math.round(v), 0, 4); })), sum = O.map((o, j) => GS.sum(V.map((v) => v[j]))), hoch = O.map((o, j) => V.filter((v) => v[j] != null && v[j] >= abH).length);
+      /* Risikolast nur aus bewerteten Risiken: Bei einer Lücke sinkt auch die höchstmögliche Last, verglichen wird der Anteil daran */
+      const maxJ = O.map((o, j) => 4 * V.filter((v) => v[j] != null).length), last = sum.map((s, j) => (maxJ[j] ? s / maxJ[j] : 0)), da = GS.range(m).filter((j) => maxJ[j]); B.luecke(n * m - GS.sum(maxJ) / 4); if (!da.length) return B.warnung('Keine Daten.');
+      const bi = da.reduce((a, j) => (last[j] < last[a] ? j : a), da[0]), wi = da.reduce((a, j) => (last[j] > last[a] ? j : a), da[0]), wort = (s) => ST[s] || String(s);
+      const kw1 = { a: name(O[bi]), s: sum[bi], m: maxJ[bi], h: hoch[bi] }, kw2 = { b: name(O[wi]), t: sum[wi], h: hoch[wi] };
       const kern = (hoch[bi] === 0 ? B.t('„{a}“ trägt die geringste Risikolast ({s} von {m}) mit keinem hohen Risiko', kw1) : hoch[bi] === 1 ? B.t('„{a}“ trägt die geringste Risikolast ({s} von {m}) mit einem hohen Risiko', kw1) : B.t('„{a}“ trägt die geringste Risikolast ({s} von {m}) mit {h} hohen Risiken', kw1))
         + (m > 1 && wi !== bi ? (hoch[wi] === 1 ? B.t('; „{b}“ kommt auf {t} und ein hohes Risiko', kw2) : B.t('; „{b}“ kommt auf {t} und {h} hohe Risiken', kw2)) : '') + '.';
       const kH = E.kernH(B, kern, box.w) + 22, gap = 14, nameW = Math.min(box.w * 0.3, GS.max(rows.map((r) => GS.textW(String(r.risiko || ''), lab, 400, T))) + 40), cw = (box.w - nameW - gap * (m - 1)) / m;
@@ -201,15 +209,15 @@
         S.nummer(B, 'o:' + j, x + 16, top + (kopfH - 40) / 2, bu, base, { s: 40, fill: j === ei ? 'bg' : 'lineStrong' });
         B.text(Object.assign({}, base, { id: 'o:' + j + ':t', x: x + 70, y: top, w: cw - 86, h: kopfH, text: o.label || o.k, size: lab, weight: 700, color: j === ei ? T.c.onPrimary : 'title', va: 'middle', maxLines: 2, dl: 0.1 }));
         /* Risikolast */
-        const sb = { st: stE, ord: j, dl: 0.1 * j, grp: o.k, kat: name(o), dim: false, tip: GS.tip(name(o), [B.t('{l} {s} von {m}', { l: lastT, s: sum[j], m: maxS }), B.t('{h} ab Stufe „{w}“', { h: hoch[j], w: wort(abH) })]) };
+        const sb = { st: stE, ord: j, dl: 0.1 * j, grp: o.k, kat: name(o), dim: false, tip: GS.tip(name(o), [B.t('{l} {s} von {m}', { l: lastT, s: sum[j], m: maxJ[j] }), B.t('{h} ab Stufe „{w}“', { h: hoch[j], w: wort(abH) })]) };
         B.rect(Object.assign({}, sb, { id: 's:' + j + ':f', x, y: yS, w: cw, h: sumH, fill: 'panel2', rx: 6 }));
         const zt = B.text(Object.assign({}, sb, { id: 's:' + j, x: x + 20, y: yS + 12, text: String(sum[j]), size: B.fs(40), weight: 700, color: 'title', ef: 'zaehlen', zahl: { wert: sum[j], dec: 0 } }));
-        const zx = x + 20 + GS.textW(String(maxS), B.fs(40), 700, T) + 16, zw = x + cw - 16 - zx;
-        B.text(Object.assign({}, sb, { id: 's:' + j + ':v', x: zx, y: yS + 14, w: zw, text: j === bi && m > 1 ? B.t('von {m}, geringste Last', { m: maxS }) : B.t('von {m}', { m: maxS }), size: sm, weight: j === bi && m > 1 ? 700 : 400, color: j === bi && m > 1 ? 'text' : 'muted', maxLines: 1 }));
+        const zx = x + 20 + GS.textW(String(4 * n), B.fs(40), 700, T) + 16, zw = x + cw - 16 - zx;
+        B.text(Object.assign({}, sb, { id: 's:' + j + ':v', x: zx, y: yS + 14, w: zw, text: j === bi && m > 1 ? B.t('von {m}, geringste Last', { m: maxJ[j] }) : B.t('von {m}', { m: maxJ[j] }), size: sm, weight: j === bi && m > 1 ? 700 : 400, color: j === bi && m > 1 ? 'text' : 'muted', maxLines: 1 }));
         B.text(Object.assign({}, sb, { id: 's:' + j + ':h', x: zx, y: yS + 14 + sm * 1.25, w: zw, text: abH < 4 ? B.t('{h} × {w} oder höher', { h: hoch[j], w: wort(abH) }) : hoch[j] + ' × ' + wort(abH), size: sm, color: 'muted', maxLines: 1 }));
         const bx0 = x + 20, bwM = cw - 40, by = yS + sumH - 20;
         B.rect(Object.assign({}, sb, { id: 's:' + j + ':g', x: bx0, y: by, w: bwM, h: 10, rx: 5, fill: 'flaeche' }));
-        B.rect(Object.assign({}, sb, { id: 's:' + j + ':b', x: bx0, y: by, w: Math.max(10, bwM * sum[j] / maxS), h: 10, rx: 5, fill: j === bi ? 'primary' : 'lineStrong', ef: 'wachsen', ori: 'links', dl: sb.dl + 0.2 }));
+        B.rect(Object.assign({}, sb, { id: 's:' + j + ':b', x: bx0, y: by, w: Math.max(10, bwM * sum[j] / (maxJ[j] || 1)), h: 10, rx: 5, fill: j === bi ? 'primary' : 'lineStrong', ef: 'wachsen', ori: 'links', dl: sb.dl + 0.2 }));
         if (j === ei) {
           B.rect({ id: 'e:r', x, y: top, w: cw, h: yEnd - top, fill: null, stroke: 'primary', sw: 4, rx: 6, st: stE, ord: m + 1, ef: 'zeichnen', dim: false });
           E.pille(B, 'e:m', x + cw - 18, top - sm * 0.85, B.t('Empfehlung'), { st: stE, ord: m + 2, dl: 0.4, dim: false }, { rechts: true, fill: 'bg', stroke: 'primary', color: GS.textFarbe(T.c.primary, T) });
@@ -220,7 +228,9 @@
         const y = y0 + i * rh, rn = String(r.risiko || '');
         B.text({ id: 'r:' + i, x: box.x, y: y + 4, w: nameW - 20, h: rh - 8, text: rn, size: lab, color: 'text', va: 'middle', maxLines: 2, st: stR(i), ord: i, kat: rn, bind: D.cellBind(r, B, 'risiko') });
         O.forEach((o, j) => {
-          const x = box.x + nameW + j * (cw + gap), s = V[i][j], c = farbe(s), st = plan === 'option' ? stO(j) : stR(i);
+          const x = box.x + nameW + j * (cw + gap), s = V[i][j], st = plan === 'option' ? stO(j) : stR(i);
+          if (s == null) { B.text({ id: 'c:' + i + ':' + j + ':t', x, y: y + 4, w: cw, h: rh - 8, text: '–', size: lab, color: 'muted', align: 'center', va: 'middle', st, grp: o.k, bind: D.cellBind(r, B, o.k) }); return; }
+          const c = farbe(s);
           const base = { st, ord: i + j * 0.1, dl: 0.05 * i, grp: o.k, kat: wort(s), tip: GS.tip(rn, [B.t('{o}: {w} (Stufe {s} von 4)', { o: name(o), w: wort(s), s })]), bind: D.cellBind(r, B, o.k) };
           B.rect(Object.assign({}, base, { id: 'c:' + i + ':' + j, x, y: y + 4, w: cw, h: rh - 8, rx: 5, fill: c, ef: 'einblenden' }));
           GS.range(4).forEach((q) => B.rect(Object.assign({}, base, { id: 'c:' + i + ':' + j + ':p' + q, x: x + 18 + q * 15, y: y + rh / 2 - 9, w: 10, h: 18, rx: 2, fill: q < s ? GS.auf(c, T) : null, stroke: q < s ? null : GS.auf(c, T), sw: q < s ? 0 : 1.5, op: q < s ? 1 : 0.45, bind: undefined, dl: base.dl + 0.1 })));
@@ -235,7 +245,7 @@
   GS.modul({
     key: 'kostennutzen', gruppe: 'entscheidung', name: 'Kosten und Nutzen je Option', symbol: 'geld',
     kurz: 'Je Option die Kosten über die Laufzeit (einmalig und laufend) nach links und der Nutzen nach rechts auf derselben Skala; dazu berechnet: Überschuss, Nutzen je Euro Kosten und Amortisationsdauer. Für den wirtschaftlichen Vergleich mehrerer Optionen auf einer Folie.',
-    daten: { spalten: [{ k: 'option', label: 'Option', typ: 'text' }, { k: 'einmalig', label: 'Einmalige Kosten', typ: 'zahl' }, { k: 'laufend', label: 'Laufende Kosten je Jahr', typ: 'zahl' }, { k: 'nutzen', label: 'Nutzen je Jahr', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'option', label: 'Option', typ: 'text' }, { k: 'einmalig', label: 'Einmalige Kosten', typ: 'zahl' }, { k: 'laufend', label: 'Laufende Kosten je Jahr', typ: 'zahl' }, { k: 'nutzen', label: 'Nutzen je Jahr', typ: 'zahl' }], pflicht: ['einmalig', 'laufend', 'nutzen'] },
     felder: [{ k: 'jahre', typ: 'zahl', label: 'Laufzeit in Jahren', std: 5, hilfe: 'Laufende Kosten und Nutzen werden mit der Laufzeit multipliziert' }, F.einheit, F.dec,
       { k: 'empfehlung', typ: 'text', label: 'Empfohlene Option', std: '' }, { k: 'sortieren', typ: 'bool', label: 'Nach Überschuss sortieren', std: false }],
     plaene: [['std', 'Kosten, Nutzen, Überschuss'], ['zeile', 'Option für Option'], ['alles', 'Alles auf einmal']],
@@ -246,7 +256,7 @@
         zeilen: [['Eigenes Rechenzentrum', 4.8, 0.9, 2.2], ['Zweiter Cloud-Standort', 0.6, 1.2, 2.2], ['Dienstleister im Notfall', 0.2, 0.7, 1.2], ['Kaltes Ersatzsystem', 1.5, 0.4, 0.6]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'nutzen'); if (!rows.length) return B.warnung('Keine Daten.');
       const lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text'), plan = B.plan, J = Math.max(1, B.fn('jahre', 5) || 5), ein = B.f('einheit', ''), sp = B.spalten();
       const lbl = (k, std) => ohneTrenn((sp.find((s) => s.k === k) || {}).label || std);
       let O = rows.map((r) => { const e = Math.abs(GS.num(r.einmalig)), l = Math.abs(GS.num(r.laufend)) * J, nu = Math.max(0, GS.num(r.nutzen)) * J, k = e + l, jn = (nu - l) / J; return { r, name: String(r.option || ''), e, l, k, nu, netto: nu - k, verh: k > 0 ? nu / k : null, amort: jn > 0 ? e / jn : null }; });
@@ -309,9 +319,11 @@
       const T = B.T, box = B.box, rows = B.zeilen(), SZ = B.reihen(); if (!rows.length || !SZ.length) return B.warnung('Keine Daten.');
       const lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text'), plan = B.plan === 'szenario', k = SZ.length, n = rows.length, ein = B.f('einheit', ''), nied = B.fb('niedrig', false), vz = nied ? -1 : 1;
       let P = GS.nums(B.f('wahrscheinlichkeiten', '')); const mitP = P.length === k && GS.sum(P) > 0; if (!mitP) { if (B.f('wahrscheinlichkeiten', '')) B.warnung('Wahrscheinlichkeiten passen nicht zu den Szenarien; alle gleich gewichtet.'); P = SZ.map(() => 1); }
-      const ps = GS.sum(P), W = P.map((p) => p / ps), V = rows.map((r) => SZ.map((s) => GS.num(r[s.k]))), dec = B.f('dec', '') === '' ? GS.decFor([].concat(...V)) : B.fn('dec', 1), f = (v) => GS.fmt(v, dec);
-      const bestJ = SZ.map((s, j) => Math.max(...V.map((v) => vz * v[j])) * vz), O = rows.map((r, i) => { const reg = V[i].map((v, j) => Math.abs(bestJ[j] - v)); return { r, i, name: String(r.option || ''), v: V[i], reg, ew: GS.sum(V[i].map((v, j) => v * W[j])), worst: Math.min(...V[i].map((v) => vz * v)) * vz, mreg: Math.max(...reg) }; });
-      const arg = (fn) => O.slice().sort((a, b) => fn(b) - fn(a))[0], bE = arg((o) => vz * o.ew), bW = arg((o) => vz * o.worst), bR = arg((o) => -o.mreg), rob = bW === bR ? bW : bR, einig = bE === bW && bW === bR;
+      const ps = GS.sum(P), W = P.map((p) => p / ps), V = rows.map((r) => SZ.map((s) => GS.zahlLesen(r[s.k]))), dec = B.f('dec', '') === '' ? GS.decFor([].concat(...V)) : B.fn('dec', 1), f = (v) => (v == null ? '–' : GS.fmt(v, dec)), fz0 = (v) => (v == null ? '–' : fz(v, dec, ein));
+      /* Die drei Regeln vergleichen ganze Zeilen: Eine Option ohne Wert in einem Szenario bleibt sichtbar, bekommt aber keine Auswertung und gewinnt keine Regel */
+      B.luecke(GS.sum(V.map((v) => v.filter((x) => x == null).length))); if (!V.some((v) => !v.includes(null))) return B.warnung('Keine Option hat in allen Szenarien einen Wert.');
+      const bestJ = SZ.map((s, j) => Math.max(...V.filter((v) => v[j] != null).map((v) => vz * v[j])) * vz), O = rows.map((r, i) => { const reg = V[i].map((v, j) => (v == null ? null : Math.abs(bestJ[j] - v))), voll = !V[i].includes(null); if (!voll) return { r, i, name: String(r.option || ''), v: V[i], reg, ew: null, worst: null, mreg: null }; return { r, i, name: String(r.option || ''), v: V[i], reg, ew: GS.sum(V[i].map((v, j) => v * W[j])), worst: Math.min(...V[i].map((v) => vz * v)) * vz, mreg: Math.max(...reg) }; });
+      const arg = (fn) => O.filter((o) => o.ew != null).sort((a, b) => fn(b) - fn(a))[0], bE = arg((o) => vz * o.ew), bW = arg((o) => vz * o.worst), bR = arg((o) => -o.mreg), rob = bW === bR ? bW : bR, einig = bE === bW && bW === bR;
       const kw = { a: rob.name, e: f(rob.ew), w: f(rob.worst), r: f(rob.mreg) }, kwE = { b: bE.name, e: f(bE.ew), w: f(bE.worst) }, kwW = { c: bW.name, w: f(bW.worst) };
       const kern = einig ? B.t('„{a}“ führt nach allen drei Regeln: höchster Erwartungswert ({e}), bester schlechtester Fall ({w}) und geringstes Bedauern ({r}).', kw)
         : [bW === rob ? B.t('„{a}“ ist die robuste Wahl: bester schlechtester Fall ({w}) und geringstes Bedauern ({r}).', kw) : B.t('„{a}“ ist die robuste Wahl: geringstes Bedauern ({r}).', kw),
@@ -335,21 +347,22 @@
       B.line({ id: 'kopf:l', x1: box.x, y1: y0 - 6, x2: box.x + box.w, y2: y0 - 6, stroke: 'achse', sw: 2, st: 0, dim: false, role: 'tabelle' });
       O.forEach((o, i) => {
         const y = y0 + i * rh, cy = y + rh / 2, istRob = o === rob, ch = rh - 2 * gap;
-        const tipO = GS.tip(o.name, SZ.map((s, j) => ohneTrenn(s.label || s.k) + ': ' + fz(o.v[j], dec, ein)).concat([B.t('Erwartungswert: {v}', { v: fz(o.ew, dec, ein) }), B.t('Schlechtester Fall: {v}', { v: fz(o.worst, dec, ein) }), B.t('Größtes Bedauern: {v}', { v: fz(o.mreg, dec, ein) })]));
+        const tipO = GS.tip(o.name, SZ.map((s, j) => ohneTrenn(s.label || s.k) + ': ' + fz0(o.v[j])).concat([B.t('Erwartungswert: {v}', { v: fz0(o.ew) }), B.t('Schlechtester Fall: {v}', { v: fz0(o.worst) }), B.t('Größtes Bedauern: {v}', { v: fz0(o.mreg) })]));
         if (istRob) { B.rect({ id: 'o:' + i + ':f', x: box.x, y: y + 3, w: box.w, h: rh - 6, fill: 'panel2', stroke: 'primary', sw: 2, rx: 4, st: stA, ord: -1, dim: false, ef: 'einblenden' }); }
         if (i) B.line({ id: 'o:' + i + ':l', x1: box.x, y1: y, x2: box.x + box.w, y2: y, stroke: 'line', sw: 1.5, st: 0, dim: false, role: 'tabelle' });
         B.text({ id: 'o:' + i + ':t', x: box.x + 20, y: y + 4, w: nameW - 36, h: rh - 8, text: o.name, size: lab, weight: 700, color: 'text', va: 'middle', maxLines: 2, st: 0, ord: i, kat: o.name, tip: tipO, bind: D.cellBind(o.r, B, 'option') });
         SZ.forEach((s, j) => {
-          const x = box.x + nameW + j * cw, top = Math.abs(o.v[j] - bestJ[j]) < 1e-9, b = { st: stS(j), ord: i + 1, dl: 0.08 * i, grp: s.k, kat: o.name, tip: GS.tip(o.name + ', ' + ohneTrenn(s.label || s.k), [fz(o.v[j], dec, ein), top ? B.t('Bestwert im Szenario') : B.t('{v} hinter dem Besten', { v: fz(o.reg[j], dec, ein) })]) };
+          const x = box.x + nameW + j * cw; if (o.v[j] == null) { B.text({ id: 'c:' + i + ':' + j + ':t', x: x + gap, y: cy, vAnchor: 'middle', w: cw - 2 * gap, text: '–', size: txt, color: 'muted', align: 'center', st: stS(j), ord: i + 1, grp: s.k, kat: o.name, bind: D.cellBind(o.r, B, s.k) }); return; }
+          const top = Math.abs(o.v[j] - bestJ[j]) < 1e-9, b = { st: stS(j), ord: i + 1, dl: 0.08 * i, grp: s.k, kat: o.name, tip: GS.tip(o.name + ', ' + ohneTrenn(s.label || s.k), [fz(o.v[j], dec, ein), top ? B.t('Bestwert im Szenario') : B.t('{v} hinter dem Besten', { v: fz(o.reg[j], dec, ein) })]) };
           B.rect(Object.assign({}, b, { id: 'c:' + i + ':' + j, x: x + gap / 2, y: y + gap, w: cw - gap, h: ch, rx: 5, fill: top ? GS.mix(T.c.primary, T.c.bg, 0.82) : 'panel3', stroke: top ? 'primary' : null, sw: top ? 2.5 : 0, ef: 'einblenden', bind: D.cellBind(o.r, B, s.k) }));
           B.text(Object.assign({}, b, { id: 'c:' + i + ':' + j + ':t', x: x + gap, y: cy - sm * 0.75, vAnchor: 'middle', w: cw - 2 * gap, text: f(o.v[j]), size: txt, weight: 700, color: !nied && o.v[j] < 0 ? 'negText' : 'text', align: 'center', maxLines: 1, dl: b.dl + 0.1 }));
           B.text(Object.assign({}, b, { id: 'c:' + i + ':' + j + ':r', x: x + gap, y: cy + txt * 0.42, w: cw - 2 * gap, text: top ? B.t('Bestwert') : B.t('{v} dahinter', { v: f(o.reg[j]) }), size: sm, weight: top ? 700 : 400, color: top ? 'text' : 'muted', align: 'center', maxLines: 1, dl: b.dl + 0.15 }));
         });
         KA.forEach((a, q) => {
-          const x = xA + q * aW, sieg = a[3] === o, v = a[2](o), b = { st: stA, ord: i + 1 + q * 0.2, dl: 0.1 * i + 0.15 * q, kat: o.name, dim: false, tip: GS.tip(o.name, [a[0] + ': ' + fz(v, dec, ein), sieg ? B.t('beste Option nach dieser Regel') : null]) };
+          const x = xA + q * aW, sieg = a[3] === o, v = a[2](o), b = { st: stA, ord: i + 1 + q * 0.2, dl: 0.1 * i + 0.15 * q, kat: o.name, dim: false, tip: GS.tip(o.name, [a[0] + ': ' + fz0(v), sieg ? B.t('beste Option nach dieser Regel') : null]) };
           const pw = Math.min(aW - 14, GS.textW(f(v), txt, 700, T) + 44), ph = Math.round(txt * 1.7);
           if (sieg) B.rect(Object.assign({}, b, { id: 'a:' + i + ':' + q + ':f', x: x + aW / 2 - pw / 2, y: cy - ph / 2, w: pw, h: ph, rx: ph / 2, fill: 'primary', ef: 'wachsen', ori: 'mitte', wvon: 0.6 }));
-          B.text(Object.assign({}, b, { id: 'a:' + i + ':' + q, x: x + 4, y: cy - ph / 2, w: aW - 8, h: ph, text: f(v), size: txt, weight: 700, color: sieg ? T.c.onPrimary : (q < 2 && !nied && v < 0 ? 'negText' : 'text'), align: 'center', va: 'middle', maxLines: 1, dl: b.dl + 0.1 }));
+          B.text(Object.assign({}, b, { id: 'a:' + i + ':' + q, x: x + 4, y: cy - ph / 2, w: aW - 8, h: ph, text: f(v), size: txt, weight: 700, color: sieg ? T.c.onPrimary : (v != null && q < 2 && !nied && v < 0 ? 'negText' : 'text'), align: 'center', va: 'middle', maxLines: 1, dl: b.dl + 0.1 }));
         });
       });
       B.line({ id: 'sep', x1: xA - sep / 2, y1: box.y, x2: xA - sep / 2, y2: y0 + n * rh, stroke: 'lineStrong', sw: 2, st: stA, dim: false, role: 'tabelle', ef: 'aufdecken', ori: 'oben' });

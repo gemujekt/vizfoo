@@ -397,8 +397,11 @@
       const roh = B.zeilen().filter((r) => !leer(r.risiko) || !leer(r.w0) || !leer(r.a0)), rows = roh.filter((r) => GS.isNum(r.w0) && GS.isNum(r.a0));
       if (roh.length > rows.length) B.warnung('{n} Risiken ohne Wahrscheinlichkeit oder Auswirkung vorher: nicht gezeigt.', { n: GS.fmt(roh.length - rows.length) });
       if (!rows.length) return B.warnung('Mindestens ein Risiko mit Wahrscheinlichkeit und Auswirkung nötig.');
+      GS.D.meldeSkala(B, rows, ['w0', 'a0', 'w1', 'a1'], 1, 5);
       if (rows.length > 14) B.warnung('{n} Risiken: Für eine lesbare Matrix höchstens 14 zeigen.', { n: rows.length });
-      const L = rows.slice(0, 14).map((r, i) => { const w0 = ok5(r.w0), a0 = ok5(r.a0), hat = !leer(r.w1) && !leer(r.a1), w1 = hat ? ok5(r.w1) : w0, a1 = hat ? ok5(r.a1) : a0; return { r, i, nr: String(i + 1), name: String(r.risiko == null ? '' : r.risiko), w0, a0, w1, a1, s0: w0 * a0, s1: w1 * a1 }; });
+      /* ohne heutige Einstufung bleibt ein Risiko an seinem alten Platz; hat ein anderes eine, ist das eine Lücke und wird gemeldet */
+      const da = (r) => GS.zahlLesen(r.w1) != null && GS.zahlLesen(r.a1) != null, ohneH = rows.filter((r) => !da(r)).length; if (ohneH < rows.length) B.luecke(ohneH);
+      const L = rows.slice(0, 14).map((r, i) => { const w0 = ok5(r.w0), a0 = ok5(r.a0), hat = da(r), w1 = hat ? ok5(r.w1) : w0, a1 = hat ? ok5(r.a1) : a0; return { r, i, nr: String(i + 1), name: String(r.risiko == null ? '' : r.risiko), w0, a0, w1, a1, s0: w0 * a0, s1: w1 * a1 }; });
       L.forEach((x) => { x.d = x.s1 - x.s0; x.trend = x.d < 0 ? -1 : x.d > 0 ? 1 : 0; x.zieht = x.w0 !== x.w1 || x.a0 !== x.a1; });
       const S0 = GS.sum(L.map((x) => x.s0)), S1 = GS.sum(L.map((x) => x.s1)), dS = S0 ? (S1 - S0) / S0 : 0, nB = L.filter((x) => x.trend < 0).length, nS = L.filter((x) => x.trend > 0).length, nG = L.length - nB - nS;
       const vor = B.f('vorher', B.t('vorher')), jetzt = B.f('jetzt', B.t('jetzt')), sA = plan ? 1 : 0, sW = plan ? 2 : 0, sH = plan && nS ? 3 : 0;
@@ -503,7 +506,7 @@
   GS.modul({
     key: 'halbkreis', gruppe: 'struktur', name: 'Sitzverteilung im Halbkreis', symbol: 'gremium',
     kurz: 'Sitze eines Parlaments, Rats oder Gremiums als Punkte auf konzentrischen Bögen, von links nach rechts nach Gruppen geordnet. Die Mehrheitsschwelle ist einstellbar; berechnet und aufgelistet werden alle minimalen Gewinnkoalitionen mit bis zu drei Partnern, eine davon wird hervorgehoben.',
-    daten: { spalten: [{ k: 'gruppe', label: 'Partei oder Gruppe', typ: 'text' }, { k: 'sitze', label: 'Sitze', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'gruppe', label: 'Partei oder Gruppe', typ: 'text' }, { k: 'sitze', label: 'Sitze', typ: 'zahl' }], pflicht: ['sitze'] },
     felder: [{ k: 'mehrheit', typ: 'zahl', label: 'Mehrheit ab Sitzen', std: '', hilfe: 'leer = absolute Mehrheit' },
       { k: 'partner', typ: 'zahl', label: 'Höchstens Partner je Bündnis', std: 3 },
       { k: 'koalition', typ: 'text', label: 'Hervorgehobenes Bündnis', std: '', hilfe: 'Gruppen mit ; getrennt, leer = knappstes Bündnis' },
@@ -517,7 +520,7 @@
     },
     build(g, B) {
       const T = B.T, BX = B.box, hoch = BX.w < 1100, eng = !hoch && BX.w < 1500, box = hoch ? Object.assign({}, BX, { h: BX.h * 0.55 }) : BX, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
-      const G = B.zeilen().map((r, i) => ({ r, i, name: String(r.gruppe == null ? '' : r.gruppe).trim(), s: Math.max(0, Math.round(GS.num(r.sitze))) })).filter((x) => x.name && x.s > 0);
+      const G = GS.D.ohneNegative(B, B.zeilen(), 'sitze').map((r, i) => ({ r, i, name: String(r.gruppe == null ? '' : r.gruppe).trim(), s: Math.max(0, Math.round(GS.num(r.sitze))) })).filter((x) => x.name && x.s > 0);
       const N = GS.sum(G.map((x) => x.s)); if (!G.length || N < 2) return B.warnung('Mindestens eine Gruppe mit Sitzen nötig.');
       if (N > 800) return B.warnung('Mehr als 800 Sitze lassen sich nicht als einzelne Punkte zeigen.');
       if (G.length > T.series.length) B.warnung('Mehr Gruppen als Farben: Farben wiederholen sich, die Beschriftung unterscheidet.');
@@ -637,7 +640,7 @@
   GS.modul({
     key: 'zinskurve', gruppe: 'zahlen', name: 'Zinsstrukturkurve im Zeitverlauf', symbol: 'kennzahl',
     kurz: 'Rendite je Restlaufzeit für mehrere Stichtage. Die Kurve des Stichtags steht vor einer blassen Vergleichskurve, die Laufzeitachse ist als Wurzelskala gestaucht. Berechnet werden die Steilheit (10 Jahre minus 2 Jahre in Basispunkten) und die Form; eine inverse Kurve wird erkannt und benannt. Mit dem Zeitregler morpht die Kurve von Stichtag zu Stichtag.',
-    daten: { spalten: [{ k: 'laufzeit', label: 'Laufzeit (3M, 2J, 10J)', typ: 'text' }, { k: 'rendite', label: 'Rendite in %', typ: 'zahl' }, { k: 'periode', label: 'Stichtag', typ: 'periode' }] },
+    daten: { spalten: [{ k: 'laufzeit', label: 'Laufzeit (3M, 2J, 10J)', typ: 'text' }, { k: 'rendite', label: 'Rendite in %', typ: 'zahl' }, { k: 'periode', label: 'Stichtag', typ: 'periode' }], pflicht: ['rendite'] },
     felder: [{ k: 'vergleich', typ: 'auswahl', label: 'Vergleichskurve', std: 'erster', opt: [['erster', 'erster Stichtag'], ['vorher', 'vorheriger Stichtag'], ['keine', 'keine']] },
       { k: 'kurzesEnde', typ: 'zahl', label: 'Kurzes Ende der Steilheit in Jahren', std: 2 }, { k: 'langesEnde', typ: 'zahl', label: 'Langes Ende der Steilheit in Jahren', std: 10 },
       { k: 'flach', typ: 'zahl', label: 'Flach bis Basispunkte', std: 25 }],
@@ -649,12 +652,19 @@
       daten: { spalten: [{ k: 'laufzeit', label: 'Laufzeit', typ: 'text' }, { k: 'rendite', label: 'Rendite in %', typ: 'zahl' }, { k: 'periode', label: 'Stichtag', typ: 'periode' }], zeilen: ZK.beispiel }
     },
     build(g, B) {
-      const T = B.T, BX = B.box, hoch = BX.w < 1100, box = hoch ? Object.assign({}, BX, { h: BX.h * 0.6 }) : BX, lab = B.fs('label'), sm = B.fs('klein'), pk = B.periodenSpalte(), alle = B.zeilen({ alle: true }), per = GS.perioden(g), verlauf = B.plan === 'verlauf' && per.length > 1, plan = B.plan === 'std';
+      const T = B.T, BX = B.box, hoch = BX.w < 1100, box = hoch ? Object.assign({}, BX, { h: BX.h * 0.6 }) : BX, lab = B.fs('label'), sm = B.fs('klein'), pk = B.periodenSpalte(), alle = B.zeilen({ alle: true }), plan = B.plan === 'std';
       const kurve = (rs) => { const m = new Map(); rs.forEach((r) => { const t = ZK.jahre(r.laufzeit); if (t == null || !GS.isNum(r.rendite)) return; m.set(GS.round(t, 4), { t, r: GS.num(r.rendite), lz: String(r.laufzeit).trim(), row: r }); }); return Array.from(m.values()).sort((a, b) => a.t - b.t); };
+      /* Stichtage mit weniger als zwei Renditen (Lücken in der Tabelle) ergeben keine Kurve und fallen weg */
+      const vonP = (p) => kurve(alle.filter((r) => String(r[pk]) === p));
+      let per = GS.perioden(g).filter((p) => vonP(p).length > 1), KP = pk ? per.map(vonP) : [kurve(alle)];
+      const kt = [].concat(...KP).map((x) => x.t), kurz = Math.max(GS.min(kt), B.fn('kurzesEnde', 2)), lang = Math.min(GS.max(kt), B.fn('langesEnde', 10));
+      /* Steilheit nur, wenn die Kurve beide Enden erreicht; über den letzten Wert hinaus wird nichts angenommen */
+      const sp = (k) => { if (!k.length || kurz < k[0].t - 1e-6 || lang > k[k.length - 1].t + 1e-6) return null; const a = ZK.bei(k, kurz), b = ZK.bei(k, lang); return a == null || b == null ? null : (b - a) * 100; };
+      if (B.plan === 'verlauf' && per.length > 1) { const voll = per.filter((p, k) => sp(KP[k]) != null); if (voll.length && voll.length < per.length) { per = voll; KP = per.map(vonP); B.warnung('Der Verlauf lässt Stichtage aus, bei denen das kurze oder das lange Ende fehlt.'); } }
+      const verlauf = B.plan === 'verlauf' && per.length > 1;
       const jetzt = pk ? (B.ctx.periode != null ? String(B.ctx.periode) : per[per.length - 1]) : null;
       const ki = per.indexOf(jetzt), wahl = B.f('vergleich', 'erster');
-      const KP = pk ? per.map((p) => kurve(alle.filter((r) => String(r[pk]) === p))) : [kurve(alle)];
-      const K = (verlauf ? KP[0] : (pk ? KP[Math.max(0, ki)] : KP[0])) || [];
+      const K = (verlauf ? KP[0] : (pk ? KP[ki] : KP[0])) || [];
       if (K.length < 2) return B.warnung('Mindestens zwei Laufzeiten mit Rendite nötig.');
       const vi = verlauf ? 0 : wahl === 'erster' && ki > 0 ? 0 : wahl === 'vorher' && ki > 0 ? ki - 1 : -1, KV = vi >= 0 ? KP[vi] : null;
       /* gemeinsame Skalen über alle Stichtage, damit der Übergang ehrlich bleibt */
@@ -663,8 +673,7 @@
       const tk = (v) => pc(v, GS.decFor(yt)), tickW = GS.max(yt.map((t) => GS.textW(tk(t), sm, 400, T))) + 22;
       const panelW = Math.min(440, box.w * 0.26), x0 = box.x + tickW, x1 = box.x + box.w - (hoch ? 12 : panelW + 72) - GS.max(per.concat([B.t('Stichtag')]).map((p) => GS.textW(p, lab, 700, T))), top = box.y + sm * 1.9, bot = box.y + box.h - sm * 3.6;
       const xs = (t) => x0 + (Math.sqrt(t) - Math.sqrt(tmin)) / Math.max(1e-9, Math.sqrt(tmax) - Math.sqrt(tmin)) * (x1 - x0), ys = GS.lin(ylo, yhi, bot, top);
-      const kurz = Math.max(tmin, B.fn('kurzesEnde', 2)), lang = Math.min(tmax, B.fn('langesEnde', 10)), flach = B.fn('flach', 25);
-      const sp = (k) => { const a = ZK.bei(k, kurz), b = ZK.bei(k, lang); return a == null || b == null ? null : (b - a) * 100; };
+      const flach = B.fn('flach', 25);
       const lzJ = (t) => GS.fmt(t, Math.abs(t - Math.round(t)) < 1e-6 ? 0 : 1), lzText = (t) => (t < 1 ? B.t('{n} Mon.', { n: GS.fmt(Math.round(t * 12)) }) : B.t('{n} J.', { n: lzJ(t) }));
       /* Laufzeit im Satz ausgeschrieben, Monate bleiben kurz */
       /* Laufzeit als Beiwort (nur für Sprachen, die es brauchen: „10-year bonds“) */

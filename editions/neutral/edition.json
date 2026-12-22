@@ -2,7 +2,16 @@
   "schema": "vizfoo-edition/1",
   "id": "neutral",
   "name": "vizfoo",
-  "beschreibung": "vizfoo: interaktive, animierte Grafiken erstellen, mit p&c befüllen und als HTML, Video, PowerPoint, PDF, SVG, PNG und draw.io exportieren.",
+  "beschreibung": "Animated graphics for presentations and reports. Type your message and numbers, vizfoo does the design. One HTML file, offline, no account. Auf Deutsch und Englisch.",
+  "vorschau": {
+    "url": "https://gemujekt.github.io/vizfoo/",
+    "titel": "vizfoo: animated graphics for presentations and reports",
+    "text": "Type your message and numbers, vizfoo does the design. Runs offline in your browser, exports to PowerPoint, PDF and video. Free and open source.",
+    "bild": "https://gemujekt.github.io/vizfoo/forms/blasenzeit/blasenzeit.jpg",
+    "breite": 1200,
+    "hoehe": 675,
+    "bildtext": "Bubble chart made with vizfoo"
+  },
   "ausgabe": "../../dist/vizfoo.html",
   "logo": "logo.svg",
   "favicon": "favicon.svg",
@@ -37,8 +46,7 @@
     }
   },
   "vorgaben": {
-    "gestaltung": "petrol",
-    "klassifizierung": "intern"
+    "gestaltung": "petrol"
   },
   "pruefung": {
     "abkuerzungen": ""

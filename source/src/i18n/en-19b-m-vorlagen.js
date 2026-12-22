@@ -36,7 +36,8 @@ GS.I18N.module('en', {
     "{k} Köpfe, davon {f} mit Führung": "{k} employees, {f} of them managers",
     "mittlere Spanne {s}": "average span {s}",
     "{p} % der Spannen unter 4": "{p}% of spans below 4",
-    "{n} Ebenen, {u} mit mittlerer Spanne unter dem Zielkorridor. Gerahmt im Balken: Anteil der Führungskräfte.": "{n} layers, {u} with an average span below the target corridor. Framed in the bar: share of managers."
+    "{n} Ebenen, {u} mit mittlerer Spanne unter dem Zielkorridor. Gerahmt im Balken: Anteil der Führungskräfte.": "{n} layers, {u} with an average span below the target corridor. Framed in the bar: share of managers.",
+    "{k} Köpfe": "{k} employees"
   },
   capabilitymap: {
     "Fähigkeitslandkarte mit Reifegradlücke": "Capability map with maturity gap",
@@ -240,7 +241,8 @@ GS.I18N.module('en', {
     "{c} von {n} ({p} %)": "{c} of {n} ({p}%)",
     "Kumuliert migriert": "Migrated (cumulative)",
     "{m} von {n} Anwendungen werden migriert": "{m} of {n} applications will be migrated",
-    "kritisch hoch": "high criticality"
+    "kritisch hoch": "high criticality",
+    "Mehr als {m} Wellen lassen sich nicht zeigen: Anwendungen mit einer höheren Nummer fehlen in der Grafik.": "More than {m} waves cannot be shown: applications with a higher number are missing from the graphic."
   },
   technologiestandards: {
     "Technologiestandards nach Lebenszyklus": "Technology standards by lifecycle",

@@ -199,10 +199,13 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), K = B.reihen(); if (!rows.length || !K.length) return B.warnung('Keine Daten.');
       const box = B.box, lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text'), max = B.fn('max', 4) || 4, mitG = B.fb('gesamt', true), leg = B.fb('legende', true);
-      let gw = GS.nums(B.f('gewichte', '')); if (gw.length !== K.length || !GS.sum(gw)) gw = K.map(() => 1);
+      let gw = GS.nums(B.f('gewichte', '')); if (gw.length !== K.length || !GS.sum(gw)) { if (gw.length) B.warnung('Gewichte passen nicht zu den Kriterien; gleiche Gewichte verwendet.'); gw = K.map(() => 1); }
       const gsum = GS.sum(gw), emp = String(B.f('empfehlung', ''));
       if (emp && !rows.some((r) => String(r.option) === emp)) B.warnung('Empfohlene Option „{o}“ kommt in den Daten nicht vor.', { o: emp });
-      const punkte = rows.map((r) => GS.sum(K.map((k, j) => gw[j] * GS.clamp(GS.num(r[k.k]), 0, max) / max)) / gsum * 100);
+      /* fehlende Bewertung: zählt nicht als 0, die Punktzahl ergibt sich aus den bewerteten Kriterien; ganz ohne Bewertung null */
+      const W = rows.map((r) => K.map((k) => GS.zahlLesen(r[k.k]))), wt = (v) => (v == null ? '–' : GS.fmt(v)); B.luecke(GS.sum(W.map((w) => w.filter((v) => v == null).length)));
+      GS.D.meldeSkala(B, rows, [...K.map((k) => k.k)], 0, max);
+      const punkte = W.map((w) => { const gda = GS.sum(gw.filter((_, j) => w[j] != null)); return gda > 0 ? GS.sum(w.map((v, j) => (v == null ? 0 : gw[j] * GS.clamp(v, 0, max) / max))) / gda * 100 : null; });
       const legH = leg ? sm * 2.6 : 0;
       const nameW = Math.min(box.w * 0.24, GS.max(rows.map((r) => GS.textW(String(r.option), txt, 700, T))) + 40);
       const gesW = mitG ? 260 : 0, cw = (box.w - nameW - gesW) / K.length;
@@ -224,10 +227,15 @@
       const pmax = Math.max(1, GS.max(punkte));
       rows.forEach((r, i) => {
         const y = y0 + i * rh, cy = y + rh / 2, name = String(r.option), istEmp = emp && name === emp;
-        const base = { st: stO(i), ord: i, kat: name, tip: GS.tip(name, K.map((k, j) => B.t('{k}: {v} von {max}', { k: k.label, v: GS.fmt(GS.num(r[k.k])), max: GS.fmt(max) })).concat([B.t('Gesamt: {n} Punkte', { n: GS.fmt(punkte[i], 0) })])) };
+        const base = { st: stO(i), ord: i, kat: name, tip: GS.tip(name, K.map((k, j) => B.t('{k}: {v} von {max}', { k: k.label, v: wt(W[i][j]), max: GS.fmt(max) })).concat([punkte[i] == null ? null : B.t('Gesamt: {n} Punkte', { n: GS.fmt(punkte[i], 0) })])) };
         B.text(Object.assign({}, base, { id: 'o:' + i, x: box.x, y: cy, vAnchor: 'middle', w: nameW - 24, text: name, size: txt, weight: istEmp ? 700 : 400, color: istEmp ? 'title' : 'text', maxLines: 2, bind: GS.D.cellBind(r, B, 'option') }));
-        K.forEach((k, j) => S.harvey(B, 'h:' + i + ':' + j, box.x + nameW + j * cw + cw / 2, cy, r0, r[k.k], max, Object.assign({}, base, { st: plan === 'kriterium' ? j + 1 : stO(i), ord: i + j * 0.1, grp: k.k, bind: GS.D.cellBind(r, B, k.k) })));
-        if (mitG) {
+        K.forEach((k, j) => {
+          const mx = box.x + nameW + j * cw + cw / 2, b2 = Object.assign({}, base, { st: plan === 'kriterium' ? j + 1 : stO(i), ord: i + j * 0.1, grp: k.k, bind: GS.D.cellBind(r, B, k.k) });
+          if (W[i][j] == null) B.text(Object.assign({}, b2, { id: 'h:' + i + ':' + j + ':r', x: mx, y: cy, anchor: 'middle', vAnchor: 'middle', text: '–', size: txt, color: 'muted' }));
+          else S.harvey(B, 'h:' + i + ':' + j, mx, cy, r0, W[i][j], max, b2);
+        });
+        if (mitG && punkte[i] == null) B.text(Object.assign({}, base, { id: 'g:' + i + ':t', x: box.x + box.w - gesW + 20, y: cy, vAnchor: 'middle', text: '–', size: txt, color: 'muted', st: stG }));
+        else if (mitG) {
           const gx = box.x + box.w - gesW + 20, bw = (gesW - 110) * punkte[i] / pmax;
           B.rect(Object.assign({}, base, { id: 'g:' + i, x: gx, y: cy - 10, w: Math.max(2, bw), h: 20, fill: istEmp ? 'primary' : 'compare', st: stG, ef: 'wachsen', ori: 'links' }));
           B.text(Object.assign({}, base, { id: 'g:' + i + ':t', x: gx + bw + 12, y: cy, vAnchor: 'middle', text: GS.fmt(punkte[i], 0), size: txt, weight: istEmp ? 700 : 400, st: stG, ef: 'zaehlen', zahl: { wert: punkte[i], dec: 0 }, dl: 0.3 }));
@@ -441,7 +449,7 @@
       const T = B.T, box = B.box, rows = B.zeilen(), R = GS.D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       const ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), hebe = B.f('hebe', '');
       const hebeK = hebe ? (R.find((r) => r.label === hebe) || {}).k : null; if (hebe && !hebeK) B.warnung('Anbieter „{a}“ kommt in den Spalten nicht vor.', { a: hebe });
-      const V = rows.map((r) => R.map((s) => Math.max(0, GS.num(r[s.k])))), tot = V.map(GS.sum), all = GS.sum(tot) || 1, dec = GS.D.dec(B, [].concat(...V));
+      const Mg = GS.D.mengen(B, rows, R.map((s) => s.k)), V = rows.map((r, i) => Mg.map((m) => m[i])), tot = V.map(GS.sum), all = GS.sum(tot) || 1, dec = GS.D.dec(B, [].concat(...V));
       const legW = Math.min(box.w * 0.18, GS.max(R.map((s) => GS.textW(s.label, lab, 700, T))) + 40), gap = 6;
       const x0 = box.x, x1 = box.x + box.w - legW, top = box.y + lab * 3, katH = GS.katHoehe(B, rows.map((r) => String(r.segment)), (x1 - x0) / rows.length, 2), bot = box.y + box.h - katH;
       const W = x1 - x0 - gap * (rows.length - 1);
@@ -459,9 +467,9 @@
         R.forEach((s, j) => {
           const v = V[i][j], h = tot[i] ? (bot - top) * v / tot[i] : 0, col = farbe(j), st = plan === 'segment' ? i + 1 : plan === 'reihe' ? j + 1 : 0;
           const base = { st, ord: i + j * 0.1, grp: s.k, kat: seg, tip: GS.tip(seg + ': ' + s.label, [GS.mitEinheit(GS.fmt(v, dec), ein), B.t('{p} des Segments', { p: GS.fmt(tot[i] ? v / tot[i] * 100 : 0, 0) + GS.einheitSuffix('%') })]) };
-          B.rect(Object.assign({}, base, { id: 'z:' + i + ':' + s.k, x, y: y - h, w, h: Math.max(0, h - 2), fill: col, ef: 'wachsen', ori: 'unten', bind: GS.D.cellBind(r, B, s.k) }));
+          if (v != null) B.rect(Object.assign({}, base, { id: 'z:' + i + ':' + s.k, x, y: y - h, w, h: Math.max(0, h - 2), fill: col, ef: 'wachsen', ori: 'unten', bind: GS.D.cellBind(r, B, s.k) }));
           const p = GS.fmt(tot[i] ? v / tot[i] * 100 : 0, 0) + GS.einheitSuffix('%');
-          if (h > sm * 1.5 && GS.textW(p, sm, 700, T) < w - 10) B.text(Object.assign({}, base, { id: 'z:' + i + ':' + s.k + ':t', x, y: y - h, w, h: h - 2, text: p, size: sm, weight: R[j].k === hebeK ? 700 : 400, color: GS.auf(col, T), align: 'center', va: 'middle', dl: 0.3 }));
+          if (v != null && h > sm * 1.5 && GS.textW(p, sm, 700, T) < w - 10) B.text(Object.assign({}, base, { id: 'z:' + i + ':' + s.k + ':t', x, y: y - h, w, h: h - 2, text: p, size: sm, weight: R[j].k === hebeK ? 700 : 400, color: GS.auf(col, T), align: 'center', va: 'middle', dl: 0.3 }));
           if (i === rows.length - 1) letzte.push({ j, y: y - h / 2, h: lab * 1.3, st });
           y -= h;
         });
@@ -476,7 +484,7 @@
   GS.modul({
     key: 'portfolio', gruppe: 'entscheidung', name: 'Portfoliomatrix 3 × 3 mit Zielbild', symbol: 'strategie',
     kurz: 'Geschäftsfelder nach Attraktivität und Stärke, Blasengröße nach Umsatz, Normstrategien als Zonen und Bewegung zum Zielbild.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'Stärke (0 bis 100)', typ: 'zahl' }, { k: 'y', label: 'Attraktivität (0 bis 100)', typ: 'zahl' }, { k: 'groesse', label: 'Größe', typ: 'zahl' }, { k: 'zielX', label: 'Ziel Stärke', typ: 'zahl' }, { k: 'zielY', label: 'Ziel Attraktivität', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'Stärke (0 bis 100)', typ: 'zahl' }, { k: 'y', label: 'Attraktivität (0 bis 100)', typ: 'zahl' }, { k: 'groesse', label: 'Größe', typ: 'zahl' }, { k: 'zielX', label: 'Ziel Stärke', typ: 'zahl' }, { k: 'zielY', label: 'Ziel Attraktivität', typ: 'zahl' }], pflicht: ['x', 'y'] },
     felder: [{ k: 'xAchse', typ: 'text', label: 'X-Achse', std: 'Wettbewerbsstärke' }, { k: 'yAchse', typ: 'text', label: 'Y-Achse', std: 'Marktattraktivität' }, { k: 'zonen', typ: 'strs', label: 'Normstrategien (; getrennt)', std: 'Investieren und wachsen;Selektiv vorgehen;Ernten oder abgeben' }, { k: 'einheit', typ: 'text', label: 'Einheit der Größe', std: '' }],
     plaene: [['std', 'Raster, Positionen, Zielbild'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -508,13 +516,17 @@
       B.circle({ id: 'lg:k', cx: lx + 15, cy: ly + 15, r: 13, fill: 'primary', st: stP, dim: false, role: 'legende' });
       const t1 = B.text({ id: 'lg:k:t', x: lx + 44, y: ly + 15, vAnchor: 'middle', w: legW - 44, text: ein ? B.t('heute; Kreisfläche: {g} in {e}', { g: gName, e: ein }) : B.t('heute; Kreisfläche: {g}', { g: gName }), size: sm, color: 'muted', maxLines: 2, st: stP, dim: false, role: 'legende' }); ly += Math.max(30, t1.h) + 16;
       if (mitZiel) { B.circle({ id: 'lg:z', cx: lx + 15, cy: ly + 15, r: 12, fill: null, stroke: 'primary', sw: 3, dash: 'dash', st: stZ, dim: false, role: 'legende' }); B.text({ id: 'lg:z:t', x: lx + 44, y: ly + 15, vAnchor: 'middle', w: legW - 44, text: B.t('Zielbild'), size: sm, color: 'muted', st: stZ, dim: false, role: 'legende' }); }
+      /* Größe ist eine Zusatzangabe: Ohne sie steht die Position trotzdem fest, der Kreis bleibt klein; gemeldet wird nur, wenn andere Zeilen eine Größe haben */
+      const ohneG = rows.filter((r) => GS.zahlLesen(r.groesse) == null).length; if (ohneG < rows.length) B.luecke(ohneG);
+      GS.D.meldeSkala(B, rows, ['x', 'y', 'zielX', 'zielY'], 0, 100);
+      GS.D.meldeNegative(B, rows.filter((r) => GS.num(r.groesse) < 0).length);
       const gmax = Math.max(1, GS.max(rows.map((r) => GS.num(r.groesse)))), rmax = Math.min(w, h) / 9;
       const P = (vx, vy) => [x0 + GS.clamp(GS.num(vx), 0, 100) / 100 * w, y0 + h - GS.clamp(GS.num(vy), 0, 100) / 100 * h];
-      const it = rows.map((r, i) => { const [px, py] = P(r.x, r.y), rr = Math.max(10, rmax * Math.sqrt(GS.num(r.groesse) / gmax)), z = r.zielX !== '' && r.zielX != null && r.zielY !== '' && r.zielY != null ? P(r.zielX, r.zielY) : null; return { r, i, px, py, rr, z, name: String(r.name) }; });
+      const it = rows.map((r, i) => { const [px, py] = P(r.x, r.y), rr = Math.max(10, rmax * Math.sqrt(Math.max(0, GS.num(r.groesse)) / gmax)), z = GS.zahlLesen(r.zielX) != null && GS.zahlLesen(r.zielY) != null ? P(r.zielX, r.zielY) : null; return { r, i, px, py, rr, z, name: String(r.name) }; });
       const belegt = []; it.forEach((x) => { belegt.push({ x: x.px - x.rr, y: x.py - x.rr, w: 2 * x.rr, h: 2 * x.rr }); if (x.z) belegt.push({ x: x.z[0] - x.rr, y: x.z[1] - x.rr, w: 2 * x.rr, h: 2 * x.rr }); });
       it.forEach((x) => {
         const { r, i, px, py, rr, z, name } = x;
-        const tip = GS.tip(name, [B.f('xAchse', 'X') + ': ' + GS.fmt(GS.num(r.x)), B.f('yAchse', 'Y') + ': ' + GS.fmt(GS.num(r.y)), B.t('Größe: {v}', { v: GS.mitEinheit(GS.fmt(GS.num(r.groesse)), ein) })]);
+        const tip = GS.tip(name, [B.f('xAchse', 'X') + ': ' + GS.fmt(GS.num(r.x)), B.f('yAchse', 'Y') + ': ' + GS.fmt(GS.num(r.y)), GS.zahlLesen(r.groesse) == null ? null : B.t('Größe: {v}', { v: GS.mitEinheit(GS.fmt(GS.num(r.groesse)), ein) })]);
         B.circle({ id: 'b:' + i, cx: px, cy: py, r: rr, fill: 'primary', stroke: 'bg', sw: 3, st: stP, ord: i, ef: 'wachsen', wvon: 0, tip, kat: name, bind: GS.D.cellBind(r, B, 'name') });
         if (z) {
           const [zx, zy] = z, dx = zx - px, dy = zy - py;

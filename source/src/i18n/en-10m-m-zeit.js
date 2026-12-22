@@ -75,7 +75,9 @@ GS.I18N.module('en', {
     "{n} Jahr voraus": "{n} year ahead",
     "{n} Jahre voraus": "{n} years ahead",
     "{n} Prognose": "{n} forecast",
-    "{n} Prognosen": "{n} forecasts"
+    "{n} Prognosen": "{n} forecasts",
+    "{k} von {n} überprüfbaren Prognosen lagen unter dem Ist. Im Mittel über alle beträgt die Abweichung {v}.": "{k} of {n} verifiable forecasts were below the actual. Across all of them, the average deviation is {v}.",
+    "{k} von {n} überprüfbaren Prognosen lagen über dem Ist. Im Mittel über alle beträgt die Abweichung {v}.": "{k} of {n} verifiable forecasts were above the actual. Across all of them, the average deviation is {v}."
   },
   takt: {
     "Wie oft etwas passiert (Takt)": "How often something happens (frequency)",

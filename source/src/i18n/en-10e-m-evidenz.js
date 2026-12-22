@@ -117,7 +117,8 @@ GS.I18N.module('en', {
     "Mittelwerte": "Means",
     "Differenzachse": "Difference axis",
     "Unsicherheit der Differenz": "Uncertainty of the difference",
-    "Aussage": "Key message"
+    "Aussage": "Key message",
+    "Die Null liegt außerhalb des Intervalls, doch die Gruppen sind klein (n = {a} und {b}): Das ist ein Hinweis, kein Beleg. Bootstrap mit {n} Wiederholungen.": "Zero lies outside the interval, but the groups are small (n = {a} and {b}): this is an indication, not proof. Bootstrap with {n} resamples."
   },
   forest: {
     "Studien im Überblick (Forest-Plot)": "Studies at a glance (forest plot)",

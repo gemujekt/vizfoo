@@ -62,6 +62,7 @@ kap('schnellstart', 'In zehn Minuten entsteht Ihre erste animierte Grafik', '''
 <li><b>Prüfen.</b> „Prüfung“ in der Kopfleiste öffnet den Reiter „Prüfung“ mit den Befunden; die Zahl am Knopf nennt, wie viele es sind.</li>
 <li><b>Ausgeben.</b> „Exportieren“, Format wählen, zum Beispiel PowerPoint oder interaktives HTML.</li>
 <li><b>Speichern.</b> „Speichern“ oder <kbd>Strg</kbd>+<kbd>S</kbd> schreibt den Stand in die Studio-Datei selbst. In Chrome und Edge fragt der Browser beim ersten Speichern nach dem Ort: Wählen Sie die geöffnete Datei, danach speichert das Studio ohne Rückfrage dorthin. Firefox und Safari legen eine neue Datei im Download-Ordner ab. Beim nächsten Öffnen ist alles wieder da.</li>
+<li><b>Automatische Sicherung.</b> Ungespeicherte Änderungen hält das Studio zusätzlich im Browser dieses Geräts fest. Nach einem Absturz oder versehentlichem Schließen bietet es sie beim nächsten Öffnen derselben Datei zum Wiederherstellen an. Beim Speichern wird die Sicherung gelöscht, spätestens nach 30 Tagen. An gemeinsam genutzten Rechnern schalten Sie sie im Menü „Weitere Funktionen“ aus. Sie ersetzt das Speichern nicht.</li>
 </ol>
 <div class="box"><b>Keine Angst vor Fehlgriffen:</b> <kbd>Strg</kbd>+<kbd>Z</kbd> nimmt jeden Schritt zurück, <kbd>Strg</kbd>+<kbd>Y</kbd> stellt ihn wieder her. Meldungen am unteren Rand bieten nach größeren Änderungen einen Knopf „Rückgängig“ an. Die wichtigsten Tastenkürzel zeigt „Kurzanleitung“ im Menü „Weitere Funktionen“.</div>
 ''')
@@ -179,7 +180,7 @@ kap('anlegen', 'Neue Grafiken entstehen aus der Modulbibliothek, aus eigenen Bau
 <tr><td><b>Leeres Projekt</b></td><td>1</td><td>eine leere Säulengrafik („Säulen gruppiert und gestapelt“); ersetzt das aktuelle Projekt sofort</td></tr>
 </tbody></table></div>
 <h3>Den Musterkatalog anlegen</h3>
-<p>„Musterkatalog anlegen“ im Menü „Weitere Funktionen“ hängt an das aktuelle Projekt für jedes Modul außer dem Lagebild eine Grafik mit Beispielinhalt an, zusammen 233 Grafiken. Das eignet sich zum Stöbern und Vergleichen, macht das Projekt aber groß. Speichern Sie Ihr Projekt vorher oder legen Sie den Katalog in einer Kopie der Datei an. Die Meldung nach dem Anlegen bietet „Rückgängig“ an.</p>
+<p>„Musterkatalog anlegen“ im Menü „Weitere Funktionen“ hängt an das aktuelle Projekt für jedes Modul außer dem Lagebild eine Grafik mit Beispielinhalt an, zusammen 255 Grafiken. Das eignet sich zum Stöbern und Vergleichen, macht das Projekt aber groß. Speichern Sie Ihr Projekt vorher oder legen Sie den Katalog in einer Kopie der Datei an. Die Meldung nach dem Anlegen bietet „Rückgängig“ an.</p>
 ''')
 
 kap('liste', 'In der Grafikliste wählen, ordnen und ändern Sie Grafiken, auch mehrere auf einmal', '''

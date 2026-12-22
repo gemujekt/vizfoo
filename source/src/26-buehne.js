@@ -349,7 +349,12 @@
       b.daten.zeilen.forEach((z, r) => z.forEach((v, c) => {
         const sb = b.daten.spalten[c], gv = (g.daten.zeilen[r] || [])[c]; if (!sb) return;
         const vd = dd && dd.zeilen && dd.zeilen[r] ? dd.zeilen[r][c] : undefined;
-        if (sb.typ === 'zahl') { zahlen++; if (gv === v) gleich++; } else if (sb.typ === 'text' && typeof v === 'string' && v.trim()) { const wo = g.daten.zeilen.findIndex((q) => gl(q[c], v, vd)); out.push({ bind: 'daten.' + (wo < 0 ? r : wo) + '.' + c, offen: wo >= 0 }); }
+        if (sb.typ === 'zahl') { zahlen++; if (gv === v) gleich++; } else if (sb.typ === 'text' && typeof v === 'string' && v.trim()) { 
+          const wo = g.daten.zeilen.findIndex((q) => gl(q[c], v, vd));
+          /* „Q1 2026“ über eigenen Zahlen ist kein stehen gebliebener Beispieltext, ein Name wie „Phishing“ schon */
+          const eigen = wo >= 0 && Z.zeitlich([v, v]) && !b.daten.spalten.some((s, i) => s.typ === 'zahl' && g.daten.zeilen[wo][i] === z[i]);
+          out.push({ bind: 'daten.' + (wo < 0 ? r : wo) + '.' + c, offen: wo >= 0 && !eigen });
+        }
       }));
       if (zahlen) out.push({ bind: '#zahlen', offen: gleich === zahlen });
     }
@@ -494,7 +499,7 @@
     return ng;
   };
   Z.taugt = async (ng) => {
-    try { const sz = await GS.resolve(ng, { theme: A.p.meta.gestaltung, projekt: A.p }); return !sz.warn.length && sz.els.length > 4 && !sz.els.some((e) => e.t === 'text' && (e.overflow || (e.size < 19.5 && !e.hit))); } catch (e) { return false; }
+    try { const sz = await GS.resolve(ng, { theme: A.p.meta.gestaltung, projekt: A.p }); return !sz.warn.some((w) => !GS.LUECKENTEXTE.has(w)) && sz.els.length > 4 && !sz.els.some((e) => e.t === 'text' && (e.overflow || (e.size < 19.5 && !e.hit))); } catch (e) { return false; }
   };
   Z._fc = new Map();
   Z.formen = async (g, tab0, max) => {
@@ -571,16 +576,16 @@
     }
     if (!rows || rows.length < 1) return null;
     const w = GS.max(rows.map((r) => r.length)); rows = rows.map((r) => { const x = r.map((v) => String(v == null ? '' : v).trim()); while (x.length < w) x.push(''); return x; });
-    const num = (v) => v !== '' && GS.isNum(v), jahr = (v) => /^(19|20)\d{2}$/.test(v);
+    const num = (v) => GS.isNum(v);
     let kopf = null;
-    if (rows.length > 1 && ((!rows[0].some(num) && rows[1].some(num)) || (!num(rows[0][0]) && rows[0].slice(1).every(jahr) && !rows[1].slice(1).every(jahr)))) kopf = rows.shift();
-    const cols = GS.range(w), zc = cols.filter((c) => rows.some((r) => r[c] !== '') && rows.every((r) => r[c] === '' || num(r[c]))), ti = cols.find((c) => !zc.includes(c));
+    if (N.hatKopf(rows) || (rows.length > 1 && !rows[0].some(num) && rows[1].some(num))) kopf = rows.shift();
+    const cols = GS.range(w), zc = cols.filter((c) => rows.some((r) => num(r[c])) && rows.every((r) => GS.fehlt(r[c]) || num(r[c]))), fm = N.formate(rows), ti = cols.find((c) => !zc.includes(c));
     if (!zc.length) return liste(rows.map((r) => r.filter(Boolean).join(' ')));
-    if (zc.every((c) => rows.every((r) => r[c] === '' || /%\s*$/.test(r[c])))) einheit = '%';
+    if (zc.every((c) => rows.every((r) => GS.fehlt(r[c]) || /%\s*$/.test(r[c])))) einheit = '%';
     const lab = (r, i) => (ti == null ? String(i + 1) : r[ti]);
-    let t = { art: 'tabelle', einheit, katLabel: (kopf && ti != null && kopf[ti]) || GS.tg('Kategorie'), reihen: zc.map((c, j) => ({ label: (kopf && kopf[c]) || (zc.length === 1 ? GS.tg('Wert') : GS.tg('Reihe {n}', { n: j + 1 })) })), zeilen: rows.map((r, i) => [lab(r, i)].concat(zc.map((c) => (num(r[c]) ? GS.num(r[c]) : '')))) };
+    let t = { art: 'tabelle', einheit, katLabel: (kopf && ti != null && kopf[ti]) || GS.tg('Kategorie'), reihen: zc.map((c, j) => ({ label: (kopf && kopf[c]) || (zc.length === 1 ? GS.tg('Wert') : GS.tg('Reihe {n}', { n: j + 1 })) })), zeilen: rows.map((r, i) => [lab(r, i)].concat(zc.map((c) => (num(r[c]) ? GS.zahlLesen(r[c], fm[c]) : '')))) };
     /* Zeit in den Spaltenköpfen: Tabelle drehen, damit die Zeit auf der Achse liegt */
-    if (kopf && zc.length >= 3 && zc.length > rows.length && Z.zeitlich(zc.map((c) => kopf[c])) && !Z.zeitlich(t.zeilen.map((z) => z[0]))) t = { art: 'tabelle', einheit, katLabel: GS.tg('Zeitpunkt'), reihen: t.zeilen.map((z) => ({ label: z[0] })), zeilen: zc.map((c, j) => [kopf[c]].concat(t.zeilen.map((z) => z[1 + j]))) };
+    if (kopf && zc.length >= 3 && (zc.length > rows.length || rows.length <= 6) && Z.zeitlich(zc.map((c) => kopf[c])) && !Z.zeitlich(t.zeilen.map((z) => z[0]))) t = { art: 'tabelle', einheit, katLabel: GS.tg('Zeitpunkt'), reihen: t.zeilen.map((z) => ({ label: z[0] })), zeilen: zc.map((c, j) => [kopf[c]].concat(t.zeilen.map((z) => z[1 + j]))) };
     return t;
   };
   Z.listeAus = (g, zeilen) => {
@@ -590,11 +595,13 @@
     ng.felder[f.k] = zeilen.map((t, i) => { const o = GS.clone(alt[i] || alt[alt.length - 1] || {}); if (i >= alt.length && sub.some((s) => s.k === 'id')) o.id = 'n' + (i + 1); o[tk] = t; return o; });
     return { g: ng, feld: f.label ? GS.tm(g.modul, f.label) : f.k };
   };
+  /* Eigene Zahlen auf einer Beispielgrafik: Titel, Quelle, Schritte und Hervorhebung gehören zum Beispiel und wandern nicht mit */
+  Z.ohneBeispieltexte = (g) => Object.assign(GS.clone(g), { titel: '', untertitel: '', quelle: '', fussnote: '', alt: '', kennzeichnung: '', schritte: [], extras: [], anpassungen: {}, felder: Object.assign({}, g.felder, g.felder && g.felder.hebe ? { hebe: '' } : null) });
   Z.einfuegen = async (txt) => {
-    const g = A.g(), t = Z.erkennen(txt);
+    const alt = A.g(), t = Z.erkennen(txt), bsp = !!(alt && alt.kennzeichnung === 'beispiel' && t && t.art === 'tabelle'), g = bsp ? Z.ohneBeispieltexte(alt) : alt;
     if (!g || !t) return A.toast(tt('In der Zwischenablage steht nichts, das sich als Tabelle oder Liste lesen lässt.'));
     const box = el('div', 'bz-einf');
-    let wahl = [], akt = 0, neuAnlegen = false;
+    let wahl = [], akt = 0, neuAnlegen = bsp;
     if (t.art === 'liste') {
       const l = Z.listeAus(g, t.zeilen);
       if (!l) return A.toast(ttn(t.zeilen.length, '1 Stichpunkt erkannt, aber diese Darstellung hat keine Liste. Wählen Sie über „Neu“ eine Darstellung mit Liste.', '{n} Stichpunkte erkannt, aber diese Darstellung hat keine Liste. Wählen Sie über „Neu“ eine Darstellung mit Liste.'));
@@ -607,22 +614,22 @@
       box.innerHTML = '<p><b>' + esc(tt('Tabelle erkannt:')) + '</b> ' + esc(tt(t.einheit ? '{z} unter „{k}“, {r} ({l}), Einheit {e}. So sähe es aus:' : '{z} unter „{k}“, {r} ({l}). So sähe es aus:', { z: ttn(t.zeilen.length, '1 Zeile', '{n} Zeilen'), k: t.katLabel, r: t.reihen.length === 1 ? tt('eine Reihe') : ttn(t.reihen.length, '1 Reihe', '{n} Reihen'), l: namen, e: t.einheit })) + '</p>';
     }
     const R = el('div', 'bz-reihe gross'); box.appendChild(R);
-    const opt = el('div', 'feld zeile', '<input type="checkbox" class="schalter" id="bz-neu"><label for="bz-neu">' + esc(tt('Als neue Grafik dahinter anlegen statt diese zu ersetzen')) + '</label>'); box.appendChild(opt);
+    const opt = el('div', 'feld zeile', '<input type="checkbox" class="schalter" id="bz-neu"' + (bsp ? ' checked' : '') + '><label for="bz-neu">' + esc(tt('Als neue Grafik dahinter anlegen statt diese zu ersetzen')) + '</label>'); box.appendChild(opt);
     const zeig = () => { R.innerHTML = wahl.map((f, i) => '<button type="button" class="bz-form' + (i === akt ? ' aktiv' : '') + '" data-i="' + i + '" aria-pressed="' + (i === akt) + '"><span class="vorschau">' + f.svg + '</span><b>' + esc(f.k === g.modul ? tt('Diese Darstellung') : mname(f.k)) + '</b></button>').join(''); $$('.bz-form', R).forEach((b) => (b.onclick = () => { akt = +b.getAttribute('data-i'); zeig(); })); };
     zeig();
     $('#bz-neu', box).onchange = (ev) => { neuAnlegen = ev.target.checked; };
     A.dialog({ titel: tk('Einfügen'), inhalt: box, breit: true, knoepfe: [[tt('Abbrechen'), null], [tt('Übernehmen'), () => {
       const ng = GS.clone(wahl[akt].g);
-      if (neuAnlegen) { ng.id = GS.uid('g'); ng.titel = Z.titelVorschlaege(ng)[0] || ''; ng.untertitel = ''; ng.alt = ''; const i = A.p.grafiken.findIndex((x) => x.id === A.cur); A.commit(() => A.p.grafiken.splice(i + 1, 0, ng), { was: 'liste' }); A.waehle(ng.id); }
-      else { A.sel = null; A.commit(() => { A.ersetzeAktuelle(ng); }, { was: 'alles' }); }
-      A.toast(tt('Eingefügt'), tt('Rückgängig'), () => A.undo());
+      if (neuAnlegen) { ng.id = GS.uid('g'); Object.assign(ng, Z.ohneBeispieltexte(ng)); ng.titel = Z.titelVorschlaege(ng)[0] || ''; const i = A.p.grafiken.findIndex((x) => x.id === A.cur); A.commit(() => A.p.grafiken.splice(i + 1, 0, ng), { was: 'liste' }); A.waehle(ng.id); }
+      else { A.sel = null; if (bsp) ng.titel = Z.titelVorschlaege(ng)[0] || ''; A.commit(() => { A.ersetzeAktuelle(ng); }, { was: 'alles' }); }
+      A.toast(neuAnlegen || bsp ? tt('Eingefügt') : tt('Eingefügt. Prüfen Sie, ob Titel und Quelle noch passen.'), tt('Rückgängig'), () => A.undo());
     }, true]] });
   };
   Z.dateiEinfuegen = async (f) => {
     const N = GS.Inspektor;
     try {
       if (/\.xls[xm]$/i.test(f.name)) { const bl = await N.xlsxLesen(await f.arrayBuffer()), b = bl.find((x) => x.zeilen.length) || bl[0]; return Z.einfuegen(N.alsTabText(b.zeilen)); }
-      if (/\.(csv|txt|tsv)$/i.test(f.name) || /^text\//.test(f.type)) return Z.einfuegen(await f.text());
+      if (/\.(csv|txt|tsv)$/i.test(f.name) || /^text\//.test(f.type)) { const txt = N.textAusBytes(await f.arrayBuffer()), r = N.parseTabelle(txt); return Z.einfuegen(r.length > 1 && r[0].length > 1 ? N.alsTabText(r) : txt); }
       A.toast(tt('Dieses Dateiformat lässt sich nicht einfügen. Möglich sind Excel, CSV und Text.'));
     } catch (e) { A.toast(tt('Datei nicht lesbar: {f}', { f: e.message })); }
   };

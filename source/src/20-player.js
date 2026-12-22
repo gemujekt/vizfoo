@@ -9,6 +9,8 @@ GS.Player = class {
     host.classList.add('gs-buehne');
     this.flaeche = document.createElement('div'); this.flaeche.className = 'gs-flaeche'; host.appendChild(this.flaeche);
     this.ansicht = new GS.Ansicht(this.flaeche);
+    this.beschreibung = document.createElement('div'); this.beschreibung.id = GS.uid('besch'); this.beschreibung.className = 'sr'; this.flaeche.appendChild(this.beschreibung);
+    this.ansicht.svg.setAttribute('role', 'group'); this.ansicht.svg.setAttribute('aria-describedby', this.beschreibung.id);
     this.tip = document.createElement('div'); this.tip.className = 'gs-tip'; this.tip.setAttribute('role', 'tooltip'); this.tip.hidden = true; document.body.appendChild(this.tip);
     this.chips = document.createElement('div'); this.chips.className = 'gs-chips'; this.flaeche.appendChild(this.chips);
     this.g = null; this.sz = null; this.zp = null; this.t = 0; this.k = 0; this.playing = false; this.modus = 'schritte';
@@ -54,7 +56,9 @@ GS.Player = class {
     this.zp = new GS.Zeitplan(sz, { tempo: this.tempo(), halten: this.halten() });
     this.byId = new Map(sz.els.map((e) => [e.id, e]));
     this.einpassen();
-    this.ansicht.svg.setAttribute('aria-label', (g.titel || GS.t('Grafik')) + (g.alt ? '. ' + g.alt : ''));
+    this.ansicht.svg.setAttribute('aria-label', g.titel || GS.t('Grafik'));
+    /* Alternativtext mit allen Werten für Vorleseprogramme (GS.altText steht in 23-pruefung.js) */
+    this.beschreibung.textContent = GS.altText ? GS.altText(g) : (g.alt || '');
     if (wechsel) this.ansicht.leeren();
     let k = o.schritt != null ? o.schritt : (wechsel ? (o.start === 'ende' ? this.zp.N - 1 : 0) : this.k);
     k = GS.clamp(k, 0, this.zp.N - 1); this.k = k;

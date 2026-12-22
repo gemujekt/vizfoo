@@ -34,7 +34,7 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), n = rows.length; if (n < 2) return B.warnung('Mindestens zwei Perioden nötig.');
-      const num = (k) => rows.map((r) => (leer(r[k]) ? null : GS.num(r[k]))), PV = num('pv'), EV = num('ev'), AC = num('ac');
+      const num = (k) => rows.map((r) => GS.zahlLesen(r[k])), PV = num('pv'), EV = num('ev'), AC = num('ac');
       let t = -1; rows.forEach((_, i) => { if (EV[i] != null && AC[i] != null) t = i; }); if (t < 0) return B.warnung('Kein Stichtag: Fertigstellungswert und Istkosten fehlen.');
       if (PV[t] == null) return B.warnung('Am Stichtag fehlt der Planwert.');
       const ein = B.f('einheit', ''), d = B.fn('dec', 1), lab = B.fs('label'), sm = B.fs('klein'), F = (v) => GS.fmt(v, d), FS = (v) => GS.fmtS(v, d);
@@ -107,9 +107,13 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), C = B.reihen(); if (!rows.length || C.length < 2) return B.warnung('Mindestens zwei Berichte nötig.');
-      const sm = B.fs('klein'), lab = B.fs('label'), m0 = B.fn('startMonat', 1) - 1, j0 = B.fn('startJahr', 2026), b0 = B.fn('berichtStart', 1), ab = Math.max(1, B.fn('abstand', 1));
+      const sm = B.fs('klein'), lab = B.fs('label'), m0 = B.fn('startMonat', 1) - 1, j0 = B.fn('startJahr', 2026), MAX = 240, b0 = GS.clamp(B.fn('berichtStart', 1), 1, MAX), abMax = Math.max(1, (MAX - b0) / (C.length - 1)), abW = Math.max(1, B.fn('abstand', 1)), ab = Math.min(abMax, abW);
+      if (abW > abMax) B.warnung('Der Berichtszeitraum ist auf {n} Monate begrenzt: Abstand der Berichte prüfen.', { n: MAX });
       const mName = (m) => { const k = m0 + Math.round(m) - 1; return B.t('{m} {j}', { m: B.t(MON[((k % 12) + 12) % 12]), j: String(j0 + Math.floor(k / 12)).slice(2) }); };
-      const bx = C.map((_, j) => b0 + j * ab), V = rows.map((r) => C.map((c) => (leer(r[c.k]) ? null : GS.num(r[c.k]))));
+      const bx = C.map((_, j) => b0 + j * ab), V = rows.map((r) => C.map((c) => GS.zahlLesen(r[c.k])));
+      /* Termine sind Monatsnummern; 202607 oder eine Jahreszahl ist ein Eingabefehler und würde das Raster sprengen */
+      let fern = 0; V.forEach((v) => v.forEach((x, j) => { if (x != null && (x > MAX || x < -MAX)) { v[j] = null; fern++; } }));
+      if (fern) B.warnung(fern === 1 ? 'Ein Termin liegt mehr als {m} Monate entfernt und ist nicht dargestellt: Gemeint ist die Nummer des Monats ab dem Start.' : '{n} Termine liegen mehr als {m} Monate entfernt und sind nicht dargestellt: Gemeint ist die Nummer des Monats ab dem Start.', { n: fern, m: MAX });
       const M = Math.ceil(Math.max(GS.max([].concat(...V).filter((v) => v != null)), bx[bx.length - 1])) + 1;
       const box = B.box, listW = Math.max(440, box.w - box.h - 160), seite = Math.min(box.h - sm * 3, box.w - listW - 120), x0 = box.x + 90, y1 = box.y + seite, xs = GS.lin(1, M, x0, x0 + seite), ys = GS.lin(1, M, y1, box.y);
       const every = Math.max(1, Math.ceil(M / 9));
@@ -275,7 +279,10 @@
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Schlüsselergebnisse.');
       const O = []; rows.forEach((r) => { const k = String(r.objective || B.t('Objective')); let o = O.find((x) => x.k === k); if (!o) { o = { k, kr: [] }; O.push(o); } o.kr.push(r); });
       const sm = B.fs('klein'), lab = B.fs('label'), txt = B.fs('text'), box = B.box, gap = 28, leit = B.f('leitziel', ''), plan = B.plan;
-      const fort = (r) => { const s = GS.num(r.start), z = GS.num(r.ziel), i = GS.num(r.ist); return z === s ? 1 : GS.clamp((i - s) / (z - s), 0, 1); };
+      /* ohne Ist oder Ziel gibt es keinen Fortschritt (null); ein fehlender Start zählt nur dann als 0, wenn kein Ergebnis einen Start hat */
+      const zl = GS.zahlLesen, mitStart = rows.some((r) => zl(r.start) != null), wt = (v) => (zl(v) == null ? '–' : GS.fmt(zl(v)));
+      B.luecke(GS.sum(rows.map((r) => ['ist', 'ziel', 'vertrauen'].concat(mitStart ? ['start'] : []).filter((q) => zl(r[q]) == null).length)));
+      const fort = (r) => { if (zl(r.ist) == null || zl(r.ziel) == null || (mitStart && zl(r.start) == null)) return null; const s = GS.num(r.start), z = GS.num(r.ziel), i = GS.num(r.ist); return z === s ? 1 : GS.clamp((i - s) / (z - s), 0, 1); };
       let y = box.y;
       if (leit) { const lh = Math.min(2, B.mass(leit, txt, 700, box.w - 48).lines) * txt * T.font.lh; B.rect({ id: 'leit:f', x: box.x, y, w: box.w, h: lh + 28, fill: 'primary', rx: 4, st: 0, dim: false }); B.text({ id: 'leit', x: box.x + 24, y: y + 14, w: box.w - 48, h: lh, text: leit, size: txt, weight: 700, color: GS.auf(T.c.primary, T), align: 'center', va: 'middle', maxLines: 2, st: 0, dim: false, bind: 'felder.leitziel' }); y += lh + 28; }
       const cw = (box.w - gap * (O.length - 1)) / O.length, yBus = y + 24, yO = y + 48;
@@ -283,24 +290,24 @@
       const oh = txt * 2.6 + sm * 1.6, maxK = GS.max(O.map((o) => o.kr.length)), kh = Math.min(170, (box.y + box.h - yO - oh - 14 - (maxK - 1) * 12) / maxK);
       O.forEach((o, j) => {
         const x = box.x + j * (cw + gap), st = plan === 'objective' ? j + 1 : 0, base = { st, grp: 'o' + j, kat: o.k }; if (plan === 'objective') B.schritt(st, o.k);
-        const mf = GS.sum(o.kr.map(fort)) / o.kr.length;
+        const fo = o.kr.map(fort).filter((v) => v != null), mf = fo.length ? GS.sum(fo) / fo.length : null, pf = (v) => (v == null ? '–' : GS.mitEinheit(GS.fmt(v * 100, 0), '%'));
         B.rect(Object.assign({}, base, { id: 'o:' + j, x, y: yO, w: cw, h: oh, fill: 'panel2', stroke: 'primary', sw: 2, rx: 4 }));
         B.text(Object.assign({}, base, { id: 'o:' + j + ':t', x: x + 16, y: yO + 12, w: cw - 120, text: o.k, size: txt, weight: 700, color: 'title', maxLines: 2 }));
-        B.text(Object.assign({}, base, { id: 'o:' + j + ':p', x: x + cw - 16, y: yO + 10, anchor: 'end', text: GS.mitEinheit(GS.fmt(mf * 100, 0), '%'), size: B.fs(36), weight: 700, color: 'title', dl: 0.1 }));
+        B.text(Object.assign({}, base, { id: 'o:' + j + ':p', x: x + cw - 16, y: yO + 10, anchor: 'end', text: pf(mf), size: B.fs(36), weight: 700, color: 'title', dl: 0.1 }));
         B.text(Object.assign({}, base, { id: 'o:' + j + ':s', x: x + 16, y: yO + oh - sm * 1.45, w: cw - 32, text: B.tn(o.kr.length, '1 Schlüsselergebnis, mittlerer Fortschritt', '{n} Schlüsselergebnisse, mittlerer Fortschritt'), size: sm, color: 'muted', maxLines: 1 }));
         o.kr.forEach((r, q) => {
-          const ky = yO + oh + 14 + q * (kh + 12), f = fort(r), v = GS.num(r.vertrauen), sv = v >= 7 ? 'gut' : v >= 4 ? 'warnung' : 'kritisch', b2 = Object.assign({}, base, { ord: 1 + q, tip: GS.tip(String(r.ergebnis), [B.t('Start {s}, Ist {i}, Ziel {z}', { s: GS.fmt(GS.num(r.start)), i: GS.fmt(GS.num(r.ist)), z: GS.fmt(GS.num(r.ziel)) }), B.t('Fortschritt {p}', { p: GS.mitEinheit(GS.fmt(f * 100, 0), '%') }), B.t('Zuversicht {v} von 10', { v: GS.fmt(v) }), r.wer ? B.t('Verantwortlich: {w}', { w: r.wer }) : null]) });
+          const ky = yO + oh + 14 + q * (kh + 12), f = fort(r), v = zl(r.vertrauen), sv = v >= 7 ? 'gut' : v >= 4 ? 'warnung' : 'kritisch', b2 = Object.assign({}, base, { ord: 1 + q, tip: GS.tip(String(r.ergebnis), [B.t('Start {s}, Ist {i}, Ziel {z}', { s: wt(r.start), i: wt(r.ist), z: wt(r.ziel) }), f == null ? null : B.t('Fortschritt {p}', { p: pf(f) }), v == null ? null : B.t('Zuversicht {v} von 10', { v: GS.fmt(v) }), r.wer ? B.t('Verantwortlich: {w}', { w: r.wer }) : null]) });
           B.rect(Object.assign({}, b2, { id: 'k:' + j + ':' + q, x: x + 14, y: ky, w: cw - 14, h: kh, fill: 'bg', stroke: 'line', sw: 1.5, rx: 3 }));
           B.line(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':v', x1: x + 4, y1: yO + oh, x2: x + 4, y2: ky + kh / 2, stroke: 'lineStrong', sw: 2, role: 'connector' }));
           B.line(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':h', x1: x + 4, y1: ky + kh / 2, x2: x + 14, y2: ky + kh / 2, stroke: 'lineStrong', sw: 2, role: 'connector' }));
           const t = B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':t', x: x + 28, y: ky + 10, w: cw - 100, text: String(r.ergebnis || ''), size: lab, weight: 700, maxLines: 2, bind: GS.D.cellBind(r, B, 'ergebnis') }));
-          GS.statusMarke(B, 'k:' + j + ':' + q + ':z', x + cw - 40, ky + 24, sv, Object.assign({}, b2, { dl: 0.3 }), 13);
-          B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':zt', x: x + cw - 40, y: ky + 42, anchor: 'middle', text: GS.fmt(v) + '/10', size: sm, weight: 700, dl: 0.3, bind: GS.D.cellBind(r, B, 'vertrauen') }));
+          if (v != null) GS.statusMarke(B, 'k:' + j + ':' + q + ':z', x + cw - 40, ky + 24, sv, Object.assign({}, b2, { dl: 0.3 }), 13);
+          B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':zt', x: x + cw - 40, y: ky + 42, anchor: 'middle', text: v == null ? '–' : GS.fmt(v) + '/10', size: sm, weight: 700, dl: 0.3, bind: GS.D.cellBind(r, B, 'vertrauen') }));
           const by = Math.min(ky + kh - sm * 2.9, t.y + t.h + 10), bw = cw - 190;
           B.rect(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':bb', x: x + 28, y: by, w: bw, h: 14, fill: 'panel2', dim: false }));
-          B.rect(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':b', x: x + 28, y: by, w: Math.max(2, bw * f), h: 14, fill: 'primary', ef: 'wachsen', ori: 'links', dl: 0.2 }));
-          B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':p', x: x + 28 + bw + 10, y: by + 7, vAnchor: 'middle', text: GS.mitEinheit(GS.fmt(f * 100, 0), '%'), size: sm, weight: 700, dl: 0.3 }));
-          B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':w', x: x + 28, y: by + 22, w: cw - 56, text: B.t('Ist {i}, Ziel {z}', { i: GS.fmt(GS.num(r.ist)), z: GS.fmt(GS.num(r.ziel)) }) + (r.wer ? '  ·  ' + r.wer : ''), size: sm, color: 'muted', maxLines: 1, dl: 0.3 }));
+          if (f != null) B.rect(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':b', x: x + 28, y: by, w: Math.max(2, bw * f), h: 14, fill: 'primary', ef: 'wachsen', ori: 'links', dl: 0.2 }));
+          B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':p', x: x + 28 + bw + 10, y: by + 7, vAnchor: 'middle', text: pf(f), size: sm, weight: 700, dl: 0.3 }));
+          B.text(Object.assign({}, b2, { id: 'k:' + j + ':' + q + ':w', x: x + 28, y: by + 22, w: cw - 56, text: B.t('Ist {i}, Ziel {z}', { i: wt(r.ist), z: wt(r.ziel) }) + (r.wer ? '  ·  ' + r.wer : ''), size: sm, color: 'muted', maxLines: 1, dl: 0.3 }));
         });
       });
     }
@@ -419,6 +426,9 @@
       /* Kennzeichen passt nicht neben den Zeithorizont (lange Wörter, etwa im Englischen): dann alle Kennzeichen eine Zeile höher, damit sie einheitlich stehen */
       const chipW = (r) => GS.textW(B.t(art(r.art)), sm, 700, T) + 16, hcAlle = rows.some((r) => 16 + 5 * 14 + 8 + GS.textW(String(r.zeit || ''), sm, 400, T) + 8 > cw - 10 - chipW(r)) ? sm * 1.6 : 0;
       const maxN = GS.max(dims.map((d) => rows.filter((r) => String(r.dimension) === d).length)), kh = Math.min(170, (box.h - kopf - legH - (maxN - 1) * 10) / Math.max(1, maxN));
+      /* ohne Bewertung bleibt der Faktor stehen, aber ohne Wirkungsskala */
+      const hatW = (r) => GS.zahlLesen(r.wirkung) != null; B.luecke(rows.filter((r) => !hatW(r)).length);
+      GS.D.meldeSkala(B, rows, ['wirkung'], 0, 5);
       dims.forEach((d, j) => {
         const x = box.x + j * (cw + gap), st = plan === 'spalte' ? j + 1 : 0, base = { st, grp: 'd' + j, kat: d }; if (plan === 'spalte') B.schritt(st, d);
         const arr = rows.filter((r) => String(r.dimension) === d).sort((a, b) => GS.num(b.wirkung) - GS.num(a.wirkung));
@@ -426,13 +436,13 @@
         B.text(Object.assign({}, base, { id: 'd:' + j + ':t', x: x + 54, y: box.y, h: 44, w: cw - 54, text: d, size: lab, weight: 700, color: 'title', va: 'middle', maxLines: 1 }));
         B.text(Object.assign({}, base, { id: 'd:' + j + ':n', x: x, y: box.y + 52, w: cw, text: B.tn(arr.length, '1 Faktor', '{n} Faktoren'), size: sm, color: 'muted' }));
         arr.forEach((r, q) => {
-          const y = box.y + kopf + q * (kh + 10), a = art(r.art), w = GS.clamp(Math.round(GS.num(r.wirkung)), 0, 5), b2 = Object.assign({}, base, { ord: q, tip: GS.tip(String(r.faktor), [B.t('Wirkung {w} von 5 ({s})', { w, s: B.t(S.STAERKE[w - 1] || '') }), B.t('Zeithorizont: {z}', { z: r.zeit || '' }), B.t(a)]) });
+          const y = box.y + kopf + q * (kh + 10), a = art(r.art), w = GS.clamp(Math.round(GS.num(r.wirkung)), 0, 5), b2 = Object.assign({}, base, { ord: q, tip: GS.tip(String(r.faktor), [!hatW(r) ? null : w ? B.t('Wirkung {w} von 5 ({s})', { w, s: B.t(S.STAERKE[w - 1]) }) : B.t('Wirkung {w} von 5', { w }), B.t('Zeithorizont: {z}', { z: r.zeit || '' }), B.t(a)]) });
           B.rect(Object.assign({}, b2, { id: 'f:' + j + ':' + q, x, y, w: cw, h: kh, fill: 'panel2', stroke: w >= 5 ? 'primary' : null, sw: w >= 5 ? 2 : 0, rx: 4 }));
           const s = 11, chip = B.t(a === 'Risiko' ? 'Risiko' : a === 'Chance' ? 'Chance' : 'beides'), cwid = GS.textW(chip, sm, 700, T) + 16;
           const hc = hcAlle;
           B.text(Object.assign({}, b2, { id: 'f:' + j + ':' + q + ':t', x: x + 16, y: y + 12, w: cw - 28, h: kh - 12 - sm * 2.6 - hc, text: String(r.faktor || ''), size: sm, weight: 700, bind: GS.D.cellBind(r, B, 'faktor') }));
           const yb = y + kh - sm * 1.9;
-          GS.range(5).forEach((i) => B.rect(Object.assign({}, b2, { id: 'f:' + j + ':' + q + ':w' + i, x: x + 16 + i * (s + 3), y: yb + 4, w: s, h: s, fill: i < w ? 'primary' : null, stroke: i < w ? null : 'lineStrong', sw: 1.2, dl: 0.1 })));
+          if (hatW(r)) GS.range(5).forEach((i) => B.rect(Object.assign({}, b2, { id: 'f:' + j + ':' + q + ':w' + i, x: x + 16 + i * (s + 3), y: yb + 4, w: s, h: s, fill: i < w ? 'primary' : null, stroke: i < w ? null : 'lineStrong', sw: 1.2, dl: 0.1 })));
           B.text(Object.assign({}, b2, { id: 'f:' + j + ':' + q + ':z', x: x + 16 + 5 * (s + 3) + 8, y: yb + 4 + s / 2, vAnchor: 'middle', text: String(r.zeit || ''), size: sm, color: 'muted', dl: 0.15, bind: GS.D.cellBind(r, B, 'zeit') }));
           B.text(Object.assign({}, b2, { id: 'f:' + j + ':' + q + ':c', x: x + cw - 10 - cwid, y: yb - hc, w: cwid, h: sm * 1.35, text: chip, size: sm, weight: 700, color: a === 'Risiko' ? '#FFFFFF' : a === 'Chance' ? '#FFFFFF' : 'text', fill: a === 'Risiko' ? 'neg' : a === 'Chance' ? 'primary' : 'bg', rx: 3, align: 'center', va: 'middle', dl: 0.2, bind: GS.D.cellBind(r, B, 'art') }));
         });

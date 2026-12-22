@@ -34,7 +34,7 @@
   A.normalize = (p) => {
     p = p && typeof p === 'object' ? p : {};
     p.format = GS.FORMAT; p.version = 1;
-    p.meta = Object.assign({ titel: 'Grafikprojekt', autor: '', klassifizierung: GS.EDITION.vorgaben.klassifizierung || 'intern', vermerk: true, gestaltung: GS.STANDARD, abkuerzungen: '', bausteine: [] }, p.meta || {});
+    p.meta = Object.assign({ titel: 'Grafikprojekt', autor: '', klassifizierung: GS.EDITION.vorgaben.klassifizierung || 'intern', vermerk: !!GS.EDITION.vorgaben.klassifizierung, gestaltung: GS.STANDARD, abkuerzungen: '', bausteine: [] }, p.meta || {});
     /* Projekte ohne Angabe sind deutsch (Stand vor der Zweisprachigkeit) */
     if (!GS.I18N.gueltig(p.meta.sprache)) p.meta.sprache = 'de';
     const norm = (g, alsTeil) => {
@@ -118,7 +118,9 @@
     if (lang && lang !== GS.sprache && GS.I18N.gueltig(lang) && A.neuZeichnen) { GS.spracheSetzen(lang, A.studio()); A.neuZeichnen(); return; }
     A.aktualisieren('alles');
   };
-  A.setDirty = (d) => { A.dirty = d; document.body.classList.toggle('ist-dirty', !!d); };
+  /* A.stand zählt jede Änderung: So erkennt das Speichern, ob während des Schreibens weitergearbeitet wurde */
+  A.stand = 0;
+  A.setDirty = (d) => { A.dirty = d; document.body.classList.toggle('ist-dirty', !!d); if (d) A.stand++; if (GS.Sicherung) { if (d) GS.Sicherung.planen(); else GS.Sicherung.erledigt(); } };
   A._t = null;
   A.aktualisieren = (was, o) => {
     o = o || {};
@@ -164,6 +166,7 @@
       '<main class="haupt' + (A.studio() ? '' : ' ohne-links ohne-rechts') + '">' +
         '<nav class="links" data-tx-aria="Grafiken"><div class="links-kopf"><span><span data-tx="Grafiken"></span> <span class="anz"></span></span><button class="btn klein flach" data-act="auswahl-modus" aria-pressed="false" data-tx-aria="Mehrere Grafiken auswählen" data-tx-title="Mehrere Grafiken auswählen (auch mit Strg+Klick und Umschalt+Klick)">' + I('checkbox') + '<span class="bt" data-tx="Auswählen"></span></button></div><div class="liste" role="listbox" aria-multiselectable="true" data-tx-aria="Grafiken"></div><div class="links-fuss"></div></nav>' +
         '<section class="mitte" id="gs-buehne" tabindex="-1" data-tx-aria="Bühne">' +
+          (A.studio() ? '<select class="sel schmal-wahl" data-act-change="wahl" data-tx-aria="Grafik wählen"></select>' : '') +
           '<div class="buehne-leiste"></div>' +
           '<div class="buehne"></div>' +
           '<div class="leiste" role="toolbar" data-tx-aria="Steuerleiste"></div>' +
@@ -195,7 +198,7 @@
     if (A.studio()) {
       tb.innerHTML = '<div class="brand">' + A.logo() + '<span>' + esc(GS.NAME) + '</span><small>' + GS.VERSION + '</small></div>' +
         '<span class="dirty" title="' + esc(tr('Ungespeicherte Änderungen')) + '"></span><input class="titel-ein" aria-label="' + esc(tr('Projekttitel')) + '" value="' + esc(A.p.meta.titel) + '" data-pfad-meta="titel">' +
-        '<div class="tb-gruppe"><button class="btn flach" data-act="neu" title="' + esc(tr('Neue Grafik aus der Modulbibliothek')) + '">' + I('plus') + esc(tr('Neu')) + '</button><button class="btn flach" data-act="copilot" title="' + esc(tr('Inhalte mit {a} erzeugen: Auftrag für Copilot oder eine andere Chat-KI kopieren, Antwort einfügen', { a: GS.ASSISTENT })) + '">' + I('chatbot') + GS.ASSISTENT_H + '</button></div>' +
+        '<div class="tb-gruppe"><button class="btn flach" data-act="neu" title="' + esc(tr('Neue Grafik aus der Modulbibliothek')) + '">' + I('plus') + esc(tr('Neu')) + '</button><button class="btn flach" data-act="copilot" title="' + esc(tr('Inhalte mit {a} erzeugen: Auftrag für Copilot oder eine andere Chat-KI kopieren, Antwort einfügen', { a: GS.ASSISTENT })) + '">' + I('chatbot') + esc(tr('KI-Assistent')) + '</button></div>' +
         '<div class="tb-gruppe"><button class="btn flach nur-ic" data-act="undo" title="' + esc(A.mac(tr('Rückgängig (Strg+Z)'))) + '" aria-label="' + esc(tr('Rückgängig')) + '">' + I('undo') + '</button><button class="btn flach nur-ic" data-act="redo" title="' + esc(A.mac(tr('Wiederholen (Strg+Y)'))) + '" aria-label="' + esc(tr('Wiederholen')) + '"><span style="display:inline-flex;transform:scaleX(-1)">' + I('undo') + '</span></button></div>' +
         '<div class="tb-gruppe"><button class="btn flach" data-act="ansicht" title="' + esc(tr('Bereiche ein- oder ausblenden')) + '" aria-haspopup="menu">' + I('layers') + esc(tr('Ansicht')) + '</button>' + GS.Design.knopf() + '</div>' +
         '<div class="tb-luecke"></div>' +
@@ -244,15 +247,17 @@
 
   /* ================================================================ Liste */
   A._lseq = 0;
+  /* Auswahl der Grafik in schmalen Fenstern, dort ist die Liste ausgeblendet */
+  A.schmalWahl = () => { const s = $('.schmal-wahl'); if (s) s.innerHTML = A.p.grafiken.map((g, i) => '<option value="' + g.id + '"' + (g.id === A.cur ? ' selected' : '') + '>' + (i + 1) + '  ' + esc(g.titel || A.modulName(g.modul)) + '</option>').join(''); };
   A.listeRendern = async () => {
     const l = $('.liste'); if (!l || !A.studio()) return;
     const seq = ++A._lseq;
-    $('.links-kopf .anz').textContent = A.p.grafiken.length;
+    $('.links-kopf .anz').textContent = A.p.grafiken.length; A.schmalWahl();
     [...A.auswahl].forEach((id) => { if (!A.p.grafiken.some((g) => g.id === id)) A.auswahl.delete(id); });
     A.auswahlZeigen(true);
     l.innerHTML = A.p.grafiken.map((g, i) => {
       const an = A.auswahl.has(g.id);
-      return '<div class="karte-g' + (g.id === A.cur ? ' aktiv' : '') + (an ? ' markiert' : '') + '" data-id="' + g.id + '" tabindex="0" role="option" aria-selected="' + an + '" aria-label="' + esc(tr('Grafik {n}: {t}', { n: i + 1, t: g.titel || A.modulName(g.modul) })) + '">' +
+      return '<div class="karte-g' + (g.id === A.cur ? ' aktiv' : '') + (an ? ' markiert' : '') + '" data-id="' + g.id + '" tabindex="' + (g.id === A.cur || (i === 0 && !A.p.grafiken.some((x) => x.id === A.cur)) ? 0 : -1) + '" role="option" aria-selected="' + an + '" aria-label="' + esc(tr('Grafik {n}: {t}', { n: i + 1, t: g.titel || A.modulName(g.modul) })) + '">' +
         '<div class="vorschau"></div><span class="nr">' + (i + 1) + '</span><input type="checkbox" class="wahl" tabindex="-1" aria-hidden="true"' + (an ? ' checked' : '') + '>' +
         '<div class="akt"><button data-act="g-hoch" title="' + esc(tr('Nach oben')) + '" aria-label="' + esc(tr('Nach oben')) + '">' + I('chevron-small-top') + '</button><button data-act="g-runter" title="' + esc(tr('Nach unten')) + '" aria-label="' + esc(tr('Nach unten')) + '">' + I('chevron-small-bottom') + '</button><button data-act="g-dupl" title="' + esc(tr('Duplizieren')) + '" aria-label="' + esc(tr('Duplizieren')) + '">' + I('duplicate') + '</button><button data-act="g-loeschen" title="' + esc(tr('Löschen')) + '" aria-label="' + esc(tr('Löschen')) + '">' + I('trash') + '</button></div>' +
         '<div class="t">' + esc(g.titel || tr('(ohne Titel)')) + '</div><div class="m">' + esc(A.modulName(g.modul)) + '</div>' + (A.teileHtml ? A.teileHtml(g) : '') + '</div>';
@@ -665,6 +670,12 @@
       if (A.grafikenVerschieben(ids, ziel)) setTimeout(() => { const c = document.querySelector('.karte-g[data-id="' + id + '"]'); if (c) c.focus(); }, 60);
       return;
     }
+    /* Pfeiltasten, Pos1 und Ende bewegen den Fokus in der Liste, Enter wählt */
+    if (k && ev.target === k && !ev.altKey && !ev.ctrlKey && !ev.metaKey && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) {
+      ev.preventDefault(); ev.stopPropagation(); const l = $$('.liste .karte-g'), i = l.indexOf(k), z = l[ev.key === 'Home' ? 0 : ev.key === 'End' ? l.length - 1 : GS.clamp(i + (ev.key === 'ArrowDown' ? 1 : -1), 0, l.length - 1)];
+      if (z) { l.forEach((x) => { x.tabIndex = x === z ? 0 : -1; }); z.focus(); z.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
     if (k && ev.target === k && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (ev.key === ' ' && (A.auswahlModus || A.auswahl.size || ev.ctrlKey || ev.metaKey)) A.auswahlUmschalten(k.getAttribute('data-id')); else A.waehle(k.getAttribute('data-id')); return; }
     if (ev.target.closest && ev.target.closest('.liste') && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); A.auswahlAlle(); return; }
     if (ev.key === 'Escape' && A.auswahl.size && !imFeld(ev.target) && !document.querySelector('.dlg-hg, .menu, .praes')) A.auswahlLeeren();
@@ -812,6 +823,7 @@
     [tr('Projekt oder Grafik aus JSON laden'), tr('ersetzt oder ergänzt Grafiken'), () => A.jsonLaden()],
     [tr('Aus anderer Studio-Datei übernehmen'), tr('Projekt einer älteren oder anderen {n}-Datei', { n: GS.NAME }), () => A.dateiUebernehmen()],
     [tr('Speichern unter …'), tr('neue Datei anlegen'), () => A.speichern(true)],
+    [GS.Sicherung.an() ? tr('Automatische Sicherung ausschalten') : tr('Automatische Sicherung einschalten'), tr('Ungespeicherte Änderungen in diesem Browser aufheben'), () => { const an = !GS.Sicherung.an(); GS.Sicherung.schalten(an); A.toast(an ? tr('Automatische Sicherung eingeschaltet') : tr('Automatische Sicherung ausgeschaltet, vorhandene Sicherungen gelöscht')); }],
     '-',
     [tr('Musterkatalog anlegen'), tr('alle Module mit Beispiel in diesem Projekt'), () => A.musterkatalog()],
     [tr('Kurzanleitung'), tr('Bedienung und Tastenkürzel'), () => A.hilfe()]
@@ -1437,8 +1449,10 @@
     if (o && GS.formatBekannt(o.format) && Array.isArray(o.grafiken)) {
       const ohneSprache = !(o.meta && GS.I18N.gueltig(o.meta.sprache));
       const n = A.normalize(GS.clone(o)), ng = n.grafiken.length;
+      const fremd = o.grafiken.filter((g) => g && typeof g === 'object' && !GS.MODULE[g.modul]).map((g) => String(g.titel || g.modul || '?'));
+      const fehlt = fremd.length ? '<p>' + esc(tn(fremd.length, 'Eine Grafik kennt diese Fassung nicht, sie bleibt weg: {l}', '{n} Grafiken kennt diese Fassung nicht, sie bleiben weg: {l}', { l: fremd.slice(0, 5).join('; ') + (fremd.length > 5 ? ' …' : '') })) + '</p>' : '';
       if (!ng) return A.toast(tr('Die Datei enthält keine Grafiken, die diese Fassung lesen kann.'));
-      A.dialog({ titel: tr('Projekt laden'), schmal: true, inhalt: '<p>' + esc(tn(ng, 'Die Datei enthält 1 Grafik.', 'Die Datei enthält {n} Grafiken.')) + '</p>', knoepfe: [[tr('Abbrechen'), null],
+      A.dialog({ titel: tr('Projekt laden'), schmal: true, inhalt: '<p>' + esc(tn(ng, 'Die Datei enthält 1 Grafik.', 'Die Datei enthält {n} Grafiken.')) + '</p>' + fehlt, knoepfe: [[tr('Abbrechen'), null],
         [tr('Grafiken ergänzen'), () => { A.commit(() => { A.inProjektsprache(A.neueKennungen(n.grafiken), ohneSprache ? null : o.meta.sprache).forEach((g) => A.p.grafiken.push(g)); }, { was: 'alles' }); A.toast(tn(ng, '1 Grafik ergänzt', '{n} Grafiken ergänzt'), tr('Rückgängig'), () => A.undo()); }],
         /* neues Projekt ohne Sprachangabe: Sprache der Oberfläche */
         [tr('Projekt ersetzen'), () => { A.commit(() => { A.p.meta = n.meta; if (ohneSprache) A.p.meta.sprache = GS.sprache; A.p.grafiken = n.grafiken; A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' }); A.toast(tr('Projekt übernommen'), tr('Rückgängig'), () => A.undo()); }, true]] });
@@ -1460,7 +1474,7 @@
     A.p.meta.stand = A.zeitpunkt();
     const html = A.serialisieren(), name = A.dateiname(A.studio() ? '' : tr('bearbeitet'), '.html');
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const fertig = (msg) => { A.setDirty(false); A.toast(msg); };
+    const stand = A.stand, fertig = (msg) => { if (A.stand === stand) A.setDirty(false); A.toast(msg); };
     if (window.showSaveFilePicker && (saveAs || !A.handle)) {
       window.showSaveFilePicker({ suggestedName: name, types: [{ description: GS.NAME + ' (HTML)', accept: { 'text/html': ['.html'] } }] })
         .then((h) => { A.handle = h; return h.createWritable(); }).then((w) => w.write(blob).then(() => w.close()))
@@ -1555,8 +1569,8 @@
     const kl = document.documentElement.cloneNode(true); kl.querySelectorAll('[data-z]').forEach((n) => n.remove());
     A.pristine = kl.outerHTML;
     GS.loadIcons();
-    let raw = (document.getElementById('app-state') || {}).textContent || '', st = null;
-    try { st = raw.trim() ? JSON.parse(raw) : null; } catch (e) { console.warn('Gespeicherter Stand nicht lesbar', e); }
+    let raw = (document.getElementById('app-state') || {}).textContent || '', st = null, kaputt = false;
+    try { st = raw.trim() ? JSON.parse(raw) : null; } catch (e) { kaputt = true; console.warn('Gespeicherter Stand nicht lesbar', e); }
     A.cfg = Object.assign({ modus: 'studio' }, (st && st.cfg) || {});
     A.p = st && st.projekt ? A.normalize(st.projekt) : A.beispielProjekt();
     /* Empfängerfassung: Oberfläche in der Sprache des Projekts (nicht gemerkt); im Studio die Wahl im Browser. Ist im Browser nichts
@@ -1575,7 +1589,10 @@
     await A.ladeGrafik({ neu: true, morph: false });
     if (!A.studio()) { A.player.zuSchritt(0, false); if (A.cfg.start === 'auto') A.player.abspielen({ schleife: true }); else A.player.zuSchritt(0, true); }
     A.titelSetzen();
-    if (A.studio()) { A.einstieg(); window.addEventListener('hashchange', () => A.einstieg()); }
+    if (A.studio()) {
+      A.einstieg(); window.addEventListener('hashchange', () => A.einstieg());
+      if (kaputt) GS.Sicherung.unlesbar(raw); else GS.Sicherung.start();
+    }
     window.__gsBereit = true;
   };
   /* Einstiegslinks (README, Website, Galerie): #module=<schluessel> legt die Form mit Beispielinhalt an, #example=<id> öffnet ein

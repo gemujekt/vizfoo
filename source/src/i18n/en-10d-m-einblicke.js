@@ -75,7 +75,8 @@ GS.I18N.module('en', {
     "Aussage": "Key message",
     "{v} pro Jahr": "{v} per year",
     "Umrandet: Haltedauer {n} Jahr": "Outlined: holding period of {n} year",
-    "Umrandet: Haltedauer {n} Jahre": "Outlined: holding period of {n} years"
+    "Umrandet: Haltedauer {n} Jahre": "Outlined: holding period of {n} years",
+    "Kauf Anfang {a}, Verkauf Ende {b}: Für diesen Zeitraum fehlt eine Jahresrendite.": "Bought at the start of {a}, sold at the end of {b}: an annual return is missing for this period."
   },
   upset: {
     "Schnittmengen vieler Gruppen (UpSet)": "Intersections of many groups (UpSet)",
@@ -143,7 +144,10 @@ GS.I18N.module('en', {
     "{v} gehen verloren": "{v} drop out",
     "{p} weiter": "{p} continue",
     "{v} größter Verlust": "{v} largest loss",
-    "Mindestens zwei Stufen nötig.": "At least two stages required."
+    "Mindestens zwei Stufen nötig.": "At least two stages required.",
+    "{p} der Vorstufe": "{p} of previous step",
+    "{v} kommen hinzu": "{v} added",
+    "Stufe „{s}“ ist größer als die vorige: In einem Trichter bleiben von Stufe zu Stufe höchstens gleich viele übrig.": "Step “{s}” is larger than the previous one: in a funnel, the count can only stay the same or fall from step to step."
   },
   bilanz: {
     "Bilanzstruktur (Vermögen und Kapital)": "Balance sheet structure (assets and capital)",

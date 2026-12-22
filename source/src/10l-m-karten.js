@@ -121,7 +121,7 @@
   GS.modul({
     key: 'stroeme', gruppe: 'anteile', name: 'Ströme zwischen Orten (Pfeilkarte)', symbol: 'netz', schraegErlaubt: true,
     kurz: 'Mengen, die von Ort zu Ort fließen, als gebogene Pfeile auf einem Gradnetz: Breite nach Menge, Orte an ihrer geografischen Lage (eingebaute Tabelle für Bundesländer, Staaten und Städte oder eigene Koordinaten). Gegenläufige Ströme bleiben getrennt oder werden verrechnet; je Ort Zufluss, Abfluss und Saldo, dazu der Anteil der größten Ströme.',
-    daten: { spalten: [{ k: 'von', label: 'Von (Ort)', typ: 'text' }, { k: 'nach', label: 'Nach (Ort)', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'von', label: 'Von (Ort)', typ: 'text' }, { k: 'nach', label: 'Nach (Ort)', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec,
       { k: 'karte', typ: 'auswahl', label: 'Kartenausschnitt', std: 'auto', opt: [['auto', 'Automatisch nach den Orten'], ['de', 'Deutschland'], ['europa', 'Europa'], ['welt', 'Welt']] },
       { k: 'richtung', typ: 'auswahl', label: 'Gegenläufige Ströme', std: 'beide', opt: [['beide', 'Beide Richtungen zeigen'], ['netto', 'Verrechnen (nur der Überschuss)']] },
@@ -142,7 +142,7 @@
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), ein = D.einheit(B), plan = B.plan;
-      const rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
+      const rows = D.ohneNegative(B, B.zeilen(), 'wert'); if (!rows.length) return B.warnung('Keine Daten.');
       const finde = finder(B.liste('orte'), rows.map((r) => r.von).concat(rows.map((r) => r.nach)));
       const knoten = new Map(), fehlt = new Set();
       const kn = (n) => { const o = finde(n); if (!o) { if (!leer(n)) fehlt.add(String(n)); return null; } const k = norm(n); if (!knoten.has(k)) knoten.set(k, { id: 'o' + knoten.size, name: String(n).trim(), o, ein: 0, aus: 0 }); return knoten.get(k); };
@@ -464,7 +464,9 @@
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan, K = KACHELN[B.f('karte', 'de')] || KACHELN.de;
       const finde = (s) => { const n = norm(s), c = String(s || '').trim().toUpperCase(); return K.k.find((k) => k[0] === c) || K.k.find((k) => { const o = (B.f('karte', 'de') === 'de' ? KUERZEL.bl : KUERZEL.st).get(k[0]); return o && (norm(o[2]) === n || norm(o[3]) === n); }); };
       const R = [], fremd = [];
-      B.zeilen().forEach((r) => { const k = finde(r.region); if (k && GS.isNum(r.a) && GS.isNum(r.b)) R.push({ k, r, a: GS.num(r.a), b: GS.num(r.b) }); else if (!leer(r.region) && !k) fremd.push(String(r.region)); });
+      let offen = 0;
+      B.zeilen().forEach((r) => { const k = finde(r.region); if (k && (D.fehlt(r.a) || D.fehlt(r.b))) offen++; if (k && GS.isNum(r.a) && GS.isNum(r.b)) R.push({ k, r, a: GS.num(r.a), b: GS.num(r.b) }); else if (!leer(r.region) && !k) fremd.push(String(r.region)); });
+      B.luecke(offen); /* die Kachel bleibt als „kein Wert“ stehen */
       if (fremd.length) B.warnung('Nicht erkannt und nicht gezeigt: {r}.', { r: fremd.slice(0, 5).join(', ') });
       if (R.length < 3) return B.warnung('Mindestens drei Regionen mit beiden Werten nötig.');
       const voll = (k) => { const o = (B.f('karte', 'de') === 'de' ? KUERZEL.bl : KUERZEL.st).get(k[0]); return o ? ortName(o) : k[0]; };
@@ -565,7 +567,7 @@
   GS.modul({
     key: 'hoehenvergleich', gruppe: 'vergleich', name: 'Höhen und Tiefen neben bekannten Bauwerken (Größenvergleich)', symbol: 'kennzahl',
     kurz: 'Werte als Silhouetten auf einer gemeinsamen Grundlinie neben bekannten Höhen wie Kölner Dom, Fernsehturm oder Zugspitze (Tiefen unter der Grundlinie, etwa Bodensee oder Titanic). Mengen lassen sich in Meter umrechnen (Blatt Papier, Münzen), die Grafik wählt passende Vergleiche selbst und nennt den Faktor: „so hoch wie 2,2 Fernsehtürme“.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'hoehe', label: 'Höhe (Wert)', typ: 'zahl' }, { k: 'form', label: 'Form (stapel, saeule, turm …)', typ: 'text' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'hoehe', label: 'Höhe (Wert)', typ: 'zahl' }, { k: 'form', label: 'Form (stapel, saeule, turm …)', typ: 'text' }], pflicht: ['hoehe'] },
     felder: [{ k: 'umrechnung', typ: 'zahl', label: 'Meter je Einheit des Werts', std: 1, hilfe: 'zum Beispiel 100 bei Mio. Blatt Papier (0,1 mm je Blatt)' },
       { k: 'werteinheit', typ: 'text', label: 'Einheit des Werts (für die Beschriftung)', std: '', hilfe: 'leer = Meter' }, F.dec,
       { k: 'bezug', typ: 'bool', label: 'Bekannte Höhen zum Vergleich', std: true },
@@ -675,12 +677,18 @@
   };
   const breiteBei = (teile, yy) => { const xs = []; teile.forEach((pts) => { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] - yy) * (b[1] - yy) < 0 || (a[1] === yy && b[1] !== yy)) xs.push(a[0] + (b[0] - a[0]) * (yy - a[1]) / ((b[1] - a[1]) || 1e-9)); } }); return xs.length >= 2 ? [GS.min(xs), GS.max(xs)] : null; };
   const formBox = (teile) => { const p = teile.flat(); return { x0: GS.min(p.map((q) => q[0])), x1: GS.max(p.map((q) => q[0])), y0: GS.min(p.map((q) => q[1])), y1: GS.max(p.map((q) => q[1])) }; };
+  /* Höhe, unter der der Anteil f der Fläche liegt: eine Füllung zeigt ihren Anteil als Fläche, nicht als Höhe */
+  const pegelBei = (teile, bb, f) => {
+    if (f <= 0) return bb.y1; if (f >= 1) return bb.y0;
+    const unter = (y) => GS.sum(teile.map((t) => { const p = band(t, y, bb.y1 + 1); return p ? Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2 : 0; }));
+    const ziel = f * unter(bb.y0 - 1); let a = bb.y0, b = bb.y1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (unter(m) > ziel) a = m; else b = m; } return (a + b) / 2;
+  };
   /* Schild: oben gerade Schultern, unten zur Spitze gerundet */
   FORM.schild.teile = (x, y, w, h) => { const o = [[x + w / 2, y], [x + w, y + h * 0.13], [x + w, y + h * 0.5]]; GS.range(14).forEach((i) => { const t = (i + 1) / 14; o.push([x + w - (w / 2) * Math.sin(t * Math.PI / 2), y + h * 0.5 + h * 0.5 * (1 - Math.cos(t * Math.PI / 2)) ** 0.7]); }); GS.range(13).forEach((i) => { const t = 1 - (i + 1) / 14; o.push([x + (w / 2) * Math.sin(t * Math.PI / 2), y + h * 0.5 + h * 0.5 * (1 - Math.cos(t * Math.PI / 2)) ** 0.7]); }); o.push([x, y + h * 0.5], [x, y + h * 0.13]); return [o]; };
   GS.modul({
     key: 'fuellform', gruppe: 'anteile', name: 'Anteile oder Füllstand in einer Silhouette (Füllform)', symbol: 'daten',
     kurz: 'Eine bekannte Form, etwa Münze, Glas, Akku, Schild, Server oder Datenbank, füllt sich von unten: als Zusammensetzung („wohin jeder Euro geht“) mit Schichten nach Anteil und Beschriftung an der Seite, oder als Füllstand mehrerer Formen nebeneinander mit Zielmarke und Warnschwelle.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'modus', typ: 'auswahl', label: 'Darstellung', std: 'anteile', opt: [['anteile', 'Zusammensetzung in einer Form'], ['pegel', 'Füllstand je Zeile, Formen nebeneinander']] },
       { k: 'form', typ: 'auswahl', label: 'Form', std: 'muenze', opt: [['muenze', 'Münze'], ['glas', 'Glas'], ['flasche', 'Flasche'], ['akku', 'Akku'], ['tropfen', 'Tropfen'], ['haus', 'Haus'], ['person', 'Person'], ['schild', 'Schild'], ['server', 'Server'], ['zylinder', 'Datenbank (Zylinder)']] },
       F.einheit, F.dec, { k: 'maximum', typ: 'zahl', label: 'Voll bei (Füllstand)', std: 100, hilfe: 'Wert für eine ganz gefüllte Form' },
@@ -697,7 +705,7 @@
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan, ein = D.einheit(B), modus = B.f('modus', 'anteile'), fd = FORM[B.f('form', 'muenze')] || FORM.muenze;
-      const rows = B.zeilen().map((r) => ({ r, name: String(r.name || ''), v: GS.num(r.wert) })).filter((x) => isFinite(x.v) && x.v >= 0);
+      const rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, name: String(r.name || ''), v: GS.num(r.wert) }));
       if (!rows.length) return B.warnung('Keine Daten.');
       const dec = D.dec(B, rows.map((x) => x.v)), hebe = D.hebeTreffer(B, B.f('hebe', ''), rows.map((x) => x.name)), st0 = plan === 'alles' ? 0 : 1;
       const umriss = (teile, id, st) => teile.forEach((pts, q) => B.poly({ id: id + ':u' + q, pts, closed: true, fill: null, stroke: T.dark ? T.c.text : T.c.title, sw: 4, st, ord: 0, dim: false, ef: 'zeichnen' }));
@@ -711,7 +719,7 @@
         const kritIds = [];
         rows.forEach((x, i) => {
           const xs = box.x + slot * (i + 0.5) - wS / 2, teile = fd.teile(xs, y, wS, hS), bb = formBox(teile), f = GS.clamp(x.v / max, 0, 1), krit = warn != null && x.v >= warn, hl = hebe === x.name;
-          const col = krit ? T.status.kritisch : hl ? T.c.accent : T.c.primary, yL = bb.y1 - f * (bb.y1 - bb.y0);
+          const col = krit ? T.status.kritisch : hl ? T.c.accent : T.c.primary, yL = pegelBei(teile, bb, f);
           const tip = GS.tip(x.name, [fz(x.v, dec, ein), B.t('Füllstand: {p}', { p: D.pz(x.v / max * 100, 0) }), krit ? B.t('über der Warnschwelle {w}', { w: fz(warn, dec, ein) }) : null]);
           const base = { st: plan === 'alles' ? 0 : 2, ord: i, kat: x.name, grp: 'p' + i, tip, bind: D.cellBind(x.r, B, 'wert') };
           deko(xs, y, wS, hS, 'pu:' + i, st0);
@@ -720,7 +728,7 @@
           const vt = (krit ? '! ' : '') + fz(x.v, dec, ein), vw = GS.textW(vt, lab, 700, T) + 8;
           B.text(Object.assign({ id: 'pv:' + i, x: box.x + slot * (i + 0.5) - Math.max(vw, slot - 8) / 2, y: y - lab * 1.5, w: Math.max(vw, slot - 8), text: vt, size: lab, weight: 700, color: krit ? 'negText' : hl ? 'accentText' : 'title', align: 'center', maxLines: 1, ef: 'zaehlen', zahl: D.zahl(x.v, dec, ein) }, base, { zahl: krit ? undefined : D.zahl(x.v, dec, ein), ef: krit ? 'einblenden' : 'zaehlen' }));
           B.text({ id: 'pn:' + i, x: box.x + slot * i + 4, y: bb.y1 + 12, w: slot - 8, text: x.name, size: sm, weight: hl ? 700 : 400, color: 'text', align: 'center', maxLines: 2, st: st0, ord: i, kat: x.name, ef: 'einblenden' });
-          if (ziel != null) { const yz = bb.y1 - GS.clamp(ziel / max, 0, 1) * (bb.y1 - bb.y0), br = breiteBei(teile, yz) || [bb.x0, bb.x1]; B.line({ id: 'pz:' + i, x1: br[0] - 10, y1: yz, x2: br[1] + 10, y2: yz, stroke: 'text', sw: 3, dash: 'dash', st: st0, ord: 2, dim: false, ef: 'zeichnen', tip: GS.tip(B.t('Zielmarke'), [fz(ziel, dec, ein)]) }); }
+          if (ziel != null) { const yz = pegelBei(teile, bb, ziel / max), br = breiteBei(teile, yz) || [bb.x0, bb.x1]; B.line({ id: 'pz:' + i, x1: br[0] - 10, y1: yz, x2: br[1] + 10, y2: yz, stroke: 'text', sw: 3, dash: 'dash', st: st0, ord: 2, dim: false, ef: 'zeichnen', tip: GS.tip(B.t('Zielmarke'), [fz(ziel, dec, ein)]) }); }
           if (krit) kritIds.push('pf:' + i + ':0', 'pf:' + i + ':1', 'pv:' + i, 'pn:' + i);
         });
         const nK = kritIds.filter((id) => /^pv:/.test(id)).length;
@@ -732,12 +740,12 @@
       /* Zusammensetzung: Schichten von unten nach oben in Reihenfolge der Daten */
       const summe = GS.sum(rows.map((x) => x.v)); if (!(summe > 0)) return B.warnung('Summe der Werte ist null.');
       const labW = Math.min(560, box.w * 0.42), hS = Math.min(box.h - 16, (box.w - labW - 120) / fd.asp), wS = hS * fd.asp, xs = box.x + (box.w - labW - 120 - wS) / 2 + 20, y = box.y + (box.h - hS) / 2;
-      const teile = fd.teile(xs, y, wS, hS), bb = formBox(teile), H = bb.y1 - bb.y0;
+      const teile = fd.teile(xs, y, wS, hS), bb = formBox(teile);
       if (plan !== 'alles') { B.schritt(1, B.t('Form')); rows.forEach((x, i) => B.schritt(2 + i, x.name)); }
       deko(xs, y, wS, hS, 'fu', st0);
       let acc = 0; const labels = [];
       rows.forEach((x, i) => {
-        const yA = bb.y1 - acc / summe * H, yB = bb.y1 - (acc + x.v) / summe * H; acc += x.v;
+        const yA = pegelBei(teile, bb, acc / summe), yB = pegelBei(teile, bb, i === rows.length - 1 ? 1 : (acc + x.v) / summe); acc += x.v;
         const hl = hebe ? hebe === x.name : false, col = hl ? T.c.accent : (hebe ? stufe([GS.mix(T.c.primary, T.c.bg, 0.7), T.c.primary], 1 - i / Math.max(1, rows.length - 1)) : stufe(T.seq.slice(1).reverse(), i / Math.max(1, rows.length - 1)));
         const st = plan === 'alles' ? 0 : 2 + i, p = x.v / summe * 100;
         const tip = GS.tip(x.name, [fz(x.v, dec, ein), B.t('Anteil: {p}', { p: D.pz(p, 1) })]), base = { st, ord: 0, kat: x.name, grp: 's' + i, tip, bind: D.cellBind(x.r, B, 'wert') };

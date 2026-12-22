@@ -50,7 +50,7 @@ def minifiziere(code, name):
 D3 = ['d3-array/dist/d3-array.min.js', 'd3-path/dist/d3-path.min.js', 'd3-shape/dist/d3-shape.min.js', 'd3-hierarchy/dist/d3-hierarchy.min.js',
       'd3-dispatch/dist/d3-dispatch.min.js', 'd3-quadtree/dist/d3-quadtree.min.js', 'd3-timer/dist/d3-timer.min.js', 'd3-force/dist/d3-force.min.js', 'd3-sankey/dist/d3-sankey.min.js']
 KERN = ['00-core.js', '00b-sprache.js', '01-szene.js', '02-render.js', '03-anim.js', '04-rahmen.js', '10-m-daten.js', '11-m-schaubild.js', '12-m-erklaer.js', '13-m-lage.js', '15-m-strategie.js', '15b-m-strategie.js', '16-m-sonderformen.js','17-m-analyse.js','18-m-steuerung.js','18b-m-steuerung.js','19-m-vorlagen.js','19b-m-vorlagen.js','10b-m-verlaeufe.js','10c-m-anteile.js','17b-m-topo.js','19c-m-vorlagen.js','10d-m-einblicke.js','19d-m-einblicke.js', '10e-m-evidenz.js', '10f-m-modelle.js', '10g-m-erklaeren.js', '10h-m-produkt.js', '10i-m-wachstum.js', '19e-m-entscheiden.js', '19f-m-entscheiden.js', '19g-m-abwaegen.js', '19h-m-beschliessen.js', '19i-m-folie.js', '10j-m-maerkte.js', '10k-m-zeitraffer.js', '17c-m-muster.js', '19j-m-netze.js', '19k-m-steuern.js', '10l-m-karten.js', '10m-m-zeit.js',
-        '14-szene-frei.js', '20-player.js', '21-app.js', '21b-sprache.js', '22-inspektor.js', '23-pruefung.js', '24-sammel.js', '25-design.js', '26-buehne.js', '27-beispiele.js', '28-folien.js', '28b-sperre.js', '30-export.js']
+        '14-szene-frei.js', '20-player.js', '21-app.js', '21b-sprache.js', '21c-sicherung.js', '22-inspektor.js', '23-pruefung.js', '24-sammel.js', '25-design.js', '26-buehne.js', '27-beispiele.js', '28-folien.js', '28b-sperre.js', '30-export.js']
 # Beispielprojekte (src/examples/*.js): melden sich bei GS.Beispiele an (27-beispiele.js)
 # VP_BEISPIELE=id,id baut nur diese Beispielprojekte ein (zum Entwickeln einzelner Projekte nebeneinander)
 NUR_BSP = [x for x in os.environ.get('VP_BEISPIELE', '').split(',') if x]
@@ -154,6 +154,11 @@ fav = open(pfad(EDI.get('favicon') or EDI['logo']), encoding='utf-8').read().str
 vers = re.search(r"GS\.VERSION = '([^']+)'", open(P('src', '00-core.js'), encoding='utf-8').read()).group(1)
 gz = ''.join(f'<script type="application/x-gs-gzip" data-ziel="{i}" data-art="{art}">{z(t)}</script>\n' for (i, art, t) in TEILE)
 
+# Linkvorschau der veröffentlichten Fassung (edition.json „vorschau“: url, titel, text, bild, bildtext); ohne Angabe entfällt sie
+VO = EDI.get('vorschau') or {}
+OG = [('og:type', 'website' if VO else None), ('og:site_name', NAME if VO else None), ('og:url', VO.get('url')), ('og:title', VO.get('titel')), ('og:description', VO.get('text')),
+      ('og:image', VO.get('bild')), ('og:image:width', VO.get('breite')), ('og:image:height', VO.get('hoehe')), ('og:image:alt', VO.get('bildtext'))]
+vorschau = ''.join(f'\n<meta property="{k}" content="{esc(str(v))}">' for k, v in OG if v) + ('\n<meta name="twitter:card" content="summary_large_image">' if VO.get('bild') else '')
 html = f'''<!doctype html>
 <html lang="{esc(EDI.get('vorgaben', {}).get('sprache', 'de'))}">
 <head>
@@ -161,7 +166,7 @@ html = f'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
 <meta name="description" content="{esc(EDI.get('beschreibung', ''))}">
-<meta name="generator" content="{esc(NAME)} {vers}">
+<meta name="generator" content="{esc(NAME)} {vers}">{vorschau}
 <title>{esc(NAME)}</title>
 <link rel="icon" href="data:image/svg+xml,{urllib.parse.quote(fav)}">
 <style id="gs-fonts">{fonts}</style>

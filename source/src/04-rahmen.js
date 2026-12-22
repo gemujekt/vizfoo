@@ -116,8 +116,16 @@ GS.band = (n, r0, r1, padIn, padOut) => {
   const bw = step * (1 - padIn);
   return { bw, step, pos: (i) => r0 + step * padOut + i * step, mitte: (i) => r0 + step * padOut + i * step + bw / 2 };
 };
-/* Dezimalstellen für eine Reihe von Werten */
-GS.decFor = (vals) => (vals.some((v) => Math.abs(v % 1) > 1e-9) ? 1 : 0);
+/* Dezimalstellen für eine Reihe von Werten: ganze Zahlen ohne, sonst eine. Kleine Werte (unter 10) behalten bis zu zwei eingetragene Stellen,
+   Werte unter 1 so viele, dass der größte zwei geltende Ziffern zeigt: 0,125 darf nicht als 0,1 erscheinen */
+GS.decFor = (vals) => {
+  const v = vals.map((x) => Math.abs(+x || 0)), stellen = (x) => { for (let d = 0; d <= 3; d++) if (Math.abs(x - GS.round(x, d)) < 1e-9) return d; return 9; };
+  const noetig = GS.max(v.map(stellen)), m = GS.max(v);
+  if (noetig <= 1) return noetig;
+  if (m >= 10) return 1;
+  if (m >= 1) return noetig <= 3 ? 2 : 1;
+  return noetig <= 3 ? noetig : GS.clamp(1 - Math.floor(Math.log10(m)), 2, 6);
+};
 
 /* Beschriftungen entzerren: items [{y, h}] (Mittelpunkte), min Abstand */
 GS.entzerren = (items, lo, hi) => {

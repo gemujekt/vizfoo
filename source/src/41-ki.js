@@ -49,7 +49,7 @@
     return out;
   };
   KI.FORMATE = () => Object.keys(GS.FORMATE).map((k) => Object.assign({ format: k, breite: GS.FORMATE[k].w, hoehe: GS.FORMATE[k].h }, GS.FORMATE[k].folie ? { folienanteil: true, platz: GS.FORMATE[k].platz } : {}));
-  const FOLIE = 'Slide parts: set "format" to halb, zweidrittel, drittel, halb-quer or viertel when a graphic should fill only part of a 16:9 slide and leave room for other content; "platz" chooses the position (links, rechts, mitte, oben, unten, oben-links …), "massstab" (1, 0.85, 0.75, 0.6, 0.5) scales the content down so that more fits. PowerPoint export places the graphic at that position on a full slide.';
+  const FOLIE = 'Slide parts: set "format" to halb, zweidrittel, drittel, halb-quer or viertel when a graphic should fill only part of a 16:9 slide and leave room for other content; "platz" chooses the position (links, rechts, mitte, oben, unten, oben-links …), "massstab" (1, 0.85, 0.75, 0.6, 0.5) scales the content down so that more fits. PowerPoint and PDF exports place the graphic at that position on a full slide.';
 
   /* ---------------------------------------------------------------- Werkzeuge */
   /* Ergebnis eines Werkzeugs: { daten } (als JSON an die KI), { text }, { bild: { mime, base64 } } oder { datei: { name, mime, base64 } } */
@@ -99,10 +99,20 @@
   /* Suche: Wörter ohne Umlaute und Endungen vergleichen; Treffer nach Zahl der gefundenen Wörter, Schlüssel und Name zählen doppelt */
   KI.norm = (t) => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\u00ad/g, '');
   KI.stamm = (w) => (w.length > 5 ? w.replace(/(ungen|ung|en|er|es|e|n|s)$/, '') : w);
-  werkzeug('vizfoo_katalog', 'Find modules (chart, diagram and slide types). Returns key, name, group and purpose. "suche" takes words in German or English describing content or form (for example "massnahmen verantwortlich termin", "anteil", "zeitverlauf", "entscheidung"); results are ranked by how many words match in key, name, purpose, field names and example. Without "suche" all modules are listed.', { suche: { type: 'string', description: 'search words; more words widen the search, best matches first' }, limit: { type: 'integer', minimum: 1, maximum: 40, description: 'number of search results, default 8' } }, [], async (a) => {
+  werkzeug('vizfoo_katalog', 'Find modules (chart, diagram and slide types). Returns key, name, group and purpose. "suche" takes words in German or English describing content or form (for example "massnahmen verantwortlich termin", "anteil", "zeitverlauf", "entscheidung"); results are ranked by how many words match in key, name, purpose, field names and example. "gruppe" lists all modules of one group with their purpose. Without arguments: a short overview, only key and name of every module by group.', { suche: { type: 'string', description: 'search words; more words widen the search, best matches first' }, gruppe: { type: 'string', description: 'group from the overview (its key or name); alone or to narrow a search' }, limit: { type: 'integer', minimum: 1, maximum: 40, description: 'number of search results, default 8' } }, [], async (a) => {
     const w = [...new Set(KI.norm(a.suche).split(/[^a-z0-9]+/).filter((x) => x.length > 1).map(KI.stamm))];
     const gruppe = (k) => { const gr = GS.GRUPPEN.find((x) => x[0] === GS.MODULE[k].gruppe); return gr ? GS.tg(gr[1]) : ''; };
-    const alle = GS.MODUL_ORDER.map((k) => ({ modul: k, name: GS.tmg(k, GS.MODULE[k].name), gruppe: gruppe(k), zweck: GS.tmg(k, GS.MODULE[k].kurz) }));
+    let nur = null;
+    if (a.gruppe != null && a.gruppe !== '') {
+      const s = KI.norm(a.gruppe), namen = (x) => [x[0], x[1], GS.tg(x[1])].map(KI.norm);
+      nur = GS.GRUPPEN.find((x) => namen(x).includes(s)) || GS.GRUPPEN.find((x) => namen(x).some((n) => n.includes(s)));
+      if (!nur) throw fehler('Unknown gruppe "' + a.gruppe + '". One of: ' + GS.GRUPPEN.map((x) => x[0]).join(', '));
+    }
+    const alle = GS.MODUL_ORDER.filter((k) => !nur || GS.MODULE[k].gruppe === nur[0]).map((k) => ({ modul: k, name: GS.tmg(k, GS.MODULE[k].name), gruppe: gruppe(k), zweck: GS.tmg(k, GS.MODULE[k].kurz) }));
+    /* ohne Suche und Gruppe nur Schlüssel und Namen: Alle Beschreibungen zusammen füllten den Kontext der KI, ohne zu helfen. Der
+       Fachbegriff in Klammern („Mengenflüsse (Sankey)“) steht schon im Schlüssel. */
+    if (!w.length && !nur) return { daten: { anzahl: alle.length, hinweis: 'Overview: key = name. For purpose and best matches call again with "suche" (words for content or form) or "gruppe"; fields and example with vizfoo_modul.',
+      gruppen: GS.GRUPPEN.map((x) => ({ gruppe: x[0], name: GS.tg(x[1]), module: alle.filter((m) => GS.MODULE[m.modul].gruppe === x[0]).map((m) => m.modul + ' = ' + m.name.replace(/ \([^)]*\)/g, '')).join('; ') })).filter((x) => x.module) } };
     if (!w.length) return { daten: { anzahl: alle.length, module: alle } };
     const treffer = alle.map((m) => {
       const kopf = KI.norm(m.modul + ' ' + m.name), rest = KI.norm(m.zweck + ' ' + m.gruppe + ' ' + CP.signatur(m.modul) + ' ' + GS.MODULE[m.modul].name + ' ' + GS.MODULE[m.modul].kurz + ' ' + ((GS.beispielVon(m.modul, GS.inhalt) || {}).titel || ''));
@@ -138,6 +148,10 @@
       { schrittfolge: sz.steps.map((st, i) => ({ nr: i + 1, titel: st.titel || '', text: st.text || '' })) }) };
   }, { liest: true });
 
+  /* Meldung des Lesens in der Sprache der Oberfläche: Jeder Eintrag wird einzeln gelesen, die Nummer der Grafik ist deshalb die des
+     Eintrags; bei Teilen einer Folie steht das Feld davor. Eigene Meldungen der Werkzeuge sind durchgehend englisch; so mischt
+     keine Meldung zwei Sprachen. */
+  KI.meldung = (x, nr, feld) => { const text = x.v && /\bGrafik \{n\}/.test(x.v) && !/^Gleicher Titel/.test(x.v) ? tr(x.v, Object.assign({}, x.p, { n: nr })) : x.msg; return { stufe: x.sev, text: feld ? tr('Teil in Feld {n}: {t}', { n: feld, t: text }) : text }; };
   werkzeug('vizfoo_schreiben', 'Create or replace graphics. Each entry follows the format from vizfoo_anleitung (modul, titel, untertitel, quelle, fussnote, alt, kennzeichnung, felder, daten, schritte, format, platz, massstab, rahmen, schrittplan). A slide with several parts is an entry with modul "folie", "aufteilung" and "teile" (see vizfoo_modul folie); an entry with "folie" (ref of a slide) and "feld" puts a new part into that slide; "story" (number) links the entry to a planned slide of vizfoo_storyline. An entry with "ref" of an existing graphic replaces that graphic (a replaced slide gets new refs for its parts; give only titel/untertitel/quelle/fussnote/schritte to change just the texts); entries without ref are added. Returns refs, what was corrected or could not be read while taking over the entry ("meldungen"; for parts with the field number), errors and warnings of the built-in check ("befunde") and the number of further hints; look at the result with vizfoo_bild.', {
     grafiken: { type: 'array', items: { type: 'object' }, description: 'graphics in the project format' },
     modus: { type: 'string', enum: ['anhaengen', 'neues_projekt'], description: 'anhaengen (default): add new graphics after the existing ones; neues_projekt: the new graphics replace all graphics of the open project (one undo step)' },
@@ -171,7 +185,7 @@
       catch (e) { bericht.push({ eintrag: i + 1, uebernommen: false, meldungen: [{ stufe: 'fehler', text: e.message }] }); return; }
       /* Teile tragen eine kurze Zwischenüberschrift statt eines Aussage-Titels; die Quelle darf auf der Folie stehen */
       const teilFo = ziel ? GS.grafikVon(A.p, ziel.folie) : (alt ? GS.folieVon(A.p, alt.id) : null);
-      const it = r.list[0], meld = (r.allg || []).concat(it ? it.issues : [].concat(...r.bericht.map((b) => b.issues))).filter((x) => (!teilFo || KI.teilMeldung(x, teilFo.quelle)) && !(teileRoh && x.v === 'Die Folie nennt keine lesbaren Teile; Felder im Studio füllen')).map((x) => ({ stufe: x.sev, text: x.msg }));
+      const it = r.list[0], meld = (r.allg || []).concat(it ? it.issues : [].concat(...r.bericht.map((b) => b.issues))).filter((x) => (!teilFo || KI.teilMeldung(x, teilFo.quelle)) && !(teileRoh && x.v === 'Die Folie nennt keine lesbaren Teile; Felder im Studio füllen')).map((x) => KI.meldung(x, i + 1));
       if (!it) { bericht.push({ eintrag: i + 1, uebernommen: false, meldungen: meld }); return; }
       /* Teile einer Folie: jeder Teil wird wie eine Grafik gelesen */
       let teile = null;
@@ -183,9 +197,9 @@
           if (q.modul === 'folie' || q.modul === 'lagebild') { meld.push({ stufe: 'fehler', text: wo + 'a ' + q.modul + ' cannot be part of a slide.' }); return; }
           if (feld >= n) { meld.push({ stufe: 'fehler', text: wo + 'feld ' + (feld + 1) + ' does not exist; aufteilung ' + ((it.g.felder || {}).aufteilung || '1-1') + ' has ' + n + ' fields.' }); return; }
           if (teile.some((t) => t.feld === feld)) { meld.push({ stufe: 'fehler', text: wo + 'feld ' + (feld + 1) + ' is already taken by another part.' }); return; }
-          let tr0 = null; try { tr0 = lese(q); } catch (e) { meld.push({ stufe: 'fehler', text: wo + e.message }); return; }
+          let tr0 = null; try { tr0 = lese(q); } catch (e) { meld.push(KI.meldung({ sev: 'fehler', msg: e.message }, i + 1, feld + 1)); return; }
           const tit = tr0.list[0];
-          (tr0.allg || []).concat(tit ? tit.issues : [].concat(...tr0.bericht.map((b) => b.issues))).forEach((x) => { if (x.sev !== 'hinweis' && KI.teilMeldung(x, it.g.quelle)) meld.push({ stufe: x.sev, text: wo + x.msg }); });
+          (tr0.allg || []).concat(tit ? tit.issues : [].concat(...tr0.bericht.map((b) => b.issues))).forEach((x) => { if (x.sev !== 'hinweis' && KI.teilMeldung(x, it.g.quelle)) meld.push(KI.meldung(x, i + 1, feld + 1)); });
           if (!tit) return;
           const tg = GS.clone(tit.g); tg.id = GS.uid('g'); tg.feld = feld; if (GS.MASSSTAB.includes(+to.massstab)) tg.massstab = +to.massstab;
           teile.push(tg);
@@ -357,10 +371,10 @@
 
   KI.EXPORTE = { pptx: 'PowerPoint with native shapes and animation', pdf: 'PDF, vector', png: 'PNG image(s)', svg: 'SVG image(s)', html: 'interactive HTML file', drawio: 'draw.io file', json: 'project file to reopen in the studio', xlsx: 'Excel workbook with the data of one graphic', csv: 'CSV with the data of one graphic' };
   werkzeug('vizfoo_exportieren', 'Export the project or one graphic as a file: ' + Object.keys(KI.EXPORTE).map((k) => k + ' (' + KI.EXPORTE[k] + ')').join(', ') + '. Through the MCP server the file is written to the export folder and its path returned; in the browser it is downloaded.', {
-    format: { type: 'string', enum: Object.keys(KI.EXPORTE) }, umfang: { type: 'string', enum: ['alle', 'aktuell'], description: 'alle (default): all graphics of the project; aktuell: only the graphic given by ref or the current one' }, ref: REF
+    format: { type: 'string', enum: Object.keys(KI.EXPORTE) }, umfang: { type: 'string', enum: ['alle', 'aktuell'], description: 'alle: all graphics of the project (default without ref); aktuell: only the graphic given by ref or the current one (default with ref)' }, ref: { type: 'string', description: 'ref or number of the graphic to export from vizfoo_projekt; exports only this graphic (a part of a slide: its slide)' }
   }, ['format'], async (a, o) => {
     if (!KI.EXPORTE[a.format]) throw fehler('Unknown format. One of: ' + Object.keys(KI.EXPORTE).join(', '));
-    const einzeln = a.umfang === 'aktuell' || a.format === 'xlsx' || a.format === 'csv';
+    const einzeln = a.umfang === 'aktuell' || (a.umfang !== 'alle' && a.ref != null && a.ref !== '') || a.format === 'xlsx' || a.format === 'csv';
     if (einzeln && a.ref != null) { const g = KI.grafik(a.ref); if (g.id !== A.cur) A.waehle(g.id); }
     const welche = einzeln ? 'aktuell' : 'alle', opt = { welche, zustand: 'ende', scale: 2, transparent: false, schritte: true, morph: true, ablauf: 'anim', pstart: 'klick', perioden: true, stufe: 'texte', start: 'klick', modus: 'schritte' };
     const lauf = { pptx: () => E.pptx(opt), pdf: () => E.pdf(opt), png: () => E.png(opt), svg: () => E.svg(opt), html: () => E.html(opt), drawio: () => E.drawio(opt), json: () => E.json(einzeln ? 'aktuell' : true), xlsx: () => E.excel(), csv: () => E.csv() }[a.format];
@@ -492,7 +506,10 @@
   /* Der Server setzt <meta name="vizfoo-bruecke" content="/bruecke/<schlüssel>"> in die ausgelieferte Seite. Die Seite holt Aufträge
      per Langabfrage ab und sendet das Ergebnis mit der nächsten Abfrage zurück. Ohne dieses Meta-Element (Datei direkt geöffnet)
      gibt es keine Netzverbindung; die Sicherheitsrichtlinie der Datei lässt dann auch keine zu. */
-  KI.bruecke = { pfad: null, verbunden: false, seit: null };
+  /* grenze: größte Sendung an den Server in Byte, etwas unter dessen Obergrenze (mcp/vizfoo-mcp.js, MAX_SENDUNG) */
+  KI.bruecke = { pfad: null, verbunden: false, seit: null, grenze: 90 * 1024 * 1024 };
+  const bytes = (t) => new Blob([t]).size;
+  KI.zuGross = (n) => ({ fehler: 'The result is too large for the connection (' + Math.round(n / 1048576) + ' MB, limit ' + Math.round(KI.bruecke.grenze / 1048576) + ' MB). Export fewer graphics at a time (umfang aktuell with ref), choose another format, or ask the user to export it in the studio.' });
   KI.brueckeStarten = () => {
     const m = document.querySelector('meta[name="vizfoo-bruecke"]'), pfad = m && m.getAttribute('content');
     if (!pfad || !/^\/bruecke\/[A-Za-z0-9_-]{16,}$/.test(pfad) || !/^https?:$/.test(location.protocol)) return;
@@ -504,7 +521,10 @@
     const stand = () => JSON.stringify({ cfg: A.cfg, projekt: A.p, ansicht: { cur: A.cur } });
     window.addEventListener('pagehide', () => {
       if (!KI.bruecke.verbunden) return;
-      try { const s = stand(); if (s !== gemeldet) navigator.sendBeacon(pfad + '/stand', new Blob([JSON.stringify({ seite, stand: s })], { type: 'application/json' })); } catch (e) { /* ohne Meldung */ }
+      /* Stand und Ende getrennt: Der Browser nimmt beim Verlassen nur kleine Sendungen an, das Ende soll immer ankommen */
+      const melde = (o) => { try { navigator.sendBeacon(pfad + '/stand', new Blob([JSON.stringify(Object.assign({ seite }, o))], { type: 'application/json' })); } catch (e) { /* ohne Meldung */ } };
+      const s = stand(); if (s !== gemeldet) melde({ stand: s });
+      melde({ ende: true });
     });
     /* Änderungen von Hand melden, sobald sie geschehen sind (die Langabfrage kann bis zu 25 s offen sein): geprüft wird alle 2 s
        eine billige Marke aus Rückgängig-Stapel und aktueller Grafik, verglichen und gesendet wird nur bei neuer Marke */
@@ -512,15 +532,20 @@
     let letzteMarke = marke(), sendet = false;
     setInterval(async () => {
       const m = marke(); if (m === letzteMarke || sendet || !KI.bruecke.verbunden) return;
-      const s = stand(); letzteMarke = m; if (s === gemeldet) return;
+      const s = stand(); letzteMarke = m; if (s === gemeldet || bytes(s) > KI.bruecke.grenze) return;
       sendet = true;
       try { const res = await fetch(pfad + '/stand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seite, stand: s }) }); if (res.ok) { gemeldet = s; KI.bruecke.gemeldet = Date.now(); } } catch (e) { letzteMarke = ''; }
       sendet = false;
     }, 2000);
     const runde = async () => {
       try {
-        const s = stand(), neu = s !== gemeldet;
-        const res = await fetch(pfad + '/abholen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seite, produkt: GS.NAME, version: GS.VERSION, titel: A.p.meta.titel, antwort, stand: neu ? s : undefined }) });
+        /* Größe vor dem Senden prüfen: Eine zu große Antwort wird zur klaren Fehlermeldung, ein zu großer Stand bleibt weg */
+        if (antwort) { const n = bytes(JSON.stringify(antwort)); if (n > KI.bruecke.grenze) antwort = { id: antwort.id, ergebnis: KI.zuGross(n) }; }
+        const s = stand(), kopf = { seite, produkt: GS.NAME, version: GS.VERSION, titel: A.p.meta.titel, antwort };
+        let neu = s !== gemeldet, body = JSON.stringify(Object.assign({}, kopf, { stand: neu ? s : undefined }));
+        if (neu && bytes(body) > KI.bruecke.grenze) { neu = false; body = JSON.stringify(kopf); }
+        const res = await fetch(pfad + '/abholen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        if (res.status === 413 && antwort) { antwort = { id: antwort.id, ergebnis: KI.zuGross(bytes(body)) }; throw new Error('HTTP 413'); }
         if (res.status === 409) { KI.bruecke.verbunden = false; KI.bruecke.abgeloest = true; if (KI.anzeigen) KI.anzeigen(); return; }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         if (neu) { gemeldet = s; KI.bruecke.gemeldet = Date.now(); }
@@ -532,7 +557,8 @@
         if (KI.bruecke.verbunden) { KI.bruecke.verbunden = false; if (KI.anzeigen) KI.anzeigen(); }
         pause = Math.min(8000, (pause || 500) * 2);
       }
-      setTimeout(runde, pause);
+      /* ohne Pause gleich weiter: Zeitgeber drosselt der Browser in Fenstern im Hintergrund auf bis zu eine Minute */
+      if (pause) setTimeout(runde, pause); else runde();
     };
     runde();
   };

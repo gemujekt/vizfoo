@@ -37,7 +37,7 @@
   GS.modul({
     key: 'kachelkarte', gruppe: 'struktur', name: 'Werte je Region als Kachelkarte', symbol: 'netz',
     kurz: 'Gleich große Kacheln in geografischer Anordnung für die Bundesländer oder die Länder der Europäischen Union. Kleine Regionen gehen nicht unter, die Karte braucht keine Geodaten und funktioniert ohne Netz. Daneben die höchsten und niedrigsten Werte.',
-    daten: { spalten: [{ k: 'region', label: 'Region (Kürzel oder Name)', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'region', label: 'Region (Kürzel oder Name)', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'karte', typ: 'auswahl', label: 'Karte', std: 'de', opt: [['de', 'Deutschland: Bundesländer'], ['eu', 'Europäische Union: Länder']] }, F.einheit, F.dec, { k: 'hebe', typ: 'text', label: 'Region hervorheben', std: '' }, { k: 'rangliste', typ: 'bool', label: 'Höchste und niedrigste Werte auflisten', std: true }],
     plaene: [['std', 'Karte, höchste Werte, niedrigste Werte'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -144,24 +144,27 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen().filter((r) => !leer(r.schritt)), n = rows.length, ein = B.f('einheit', B.t('Tage')), box = B.box, lab = B.fs('label'), sm = B.fs('klein'); if (n < 2) return B.warnung('Mindestens zwei Schritte nötig.');
+      /* die Liegezeit nach dem letzten Schritt gibt es nicht; jede andere leere Zeit ist eine Lücke, zählt in keiner Summe mit und erscheint als Strich */
+      const zP = rows.map((r) => GS.zahlLesen(r.bearbeitung)), zW = rows.map((r, i) => (i === n - 1 ? 0 : GS.zahlLesen(r.warten))), zAll = zP.concat(zW), hatP = zP.map((v) => v != null && v >= 0), hatW = zW.map((v) => v != null && v >= 0);
+      B.luecke(zAll.filter((v) => v == null).length); D.meldeNegative(B, zAll.filter((v) => v < 0).length);
       const P = rows.map((r) => Math.max(0, GS.num(r.bearbeitung))), Wt = rows.map((r, i) => (i === n - 1 ? 0 : Math.max(0, GS.num(r.warten)))), sumP = GS.sum(P), sumW = GS.sum(Wt), tot = sumP + sumW || 1, dec = D.dec(B, P.concat(Wt));
       const wi = B.fb('engpass', true) && sumW > 0 ? Wt.indexOf(GS.max(Wt)) : -1, plan = B.plan === 'schritt', stB = plan ? n + 1 : 0;
       const sw = Math.min(390, box.w * 0.24), fw = box.w - sw - 36, cell = fw / n, bw = Math.min(cell * 0.7, 250), bxh = Math.min(190, box.h * 0.29), by = box.y + 6, barH = 44, barY = box.y + box.h - barH - sm * 1.7, tL = Math.min(by + bxh + (barY - by - bxh) * 0.52, barY - sm * 4.6), tH = tL - 50;
       const fv = (v) => dauer(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : dec, ein), fvD = (v) => dauerDativ(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : dec, ein);
       const xc = (i) => box.x + cell * (i + 0.5), pts = [];
       rows.forEach((r, i) => {
-        const st = plan ? i + 1 : 0, x = xc(i) - bw / 2, nm = String(r.schritt), base = { st, ord: 0, kat: nm, tip: GS.tip(nm, [B.t('Bearbeitung: {v}', { v: fv(P[i]) })].concat(i < n - 1 ? [B.t('Liegezeit danach: {v}', { v: fv(Wt[i]) })] : [])) }; if (plan) B.schritt(i + 1, nm);
+        const st = plan ? i + 1 : 0, x = xc(i) - bw / 2, nm = String(r.schritt), base = { st, ord: 0, kat: nm, tip: GS.tip(nm, [B.t('Bearbeitung: {v}', { v: hatP[i] ? fv(P[i]) : '–' })].concat(i < n - 1 ? [B.t('Liegezeit danach: {v}', { v: hatW[i] ? fv(Wt[i]) : '–' })] : [])) }; if (plan) B.schritt(i + 1, nm);
         B.rect(Object.assign({ id: 'b:' + i, x, y: by, w: bw, h: bxh, rx: 4, fill: 'panel2', stroke: 'primary', sw: 2, ef: 'einblenden' }, base));
         B.text(Object.assign({ id: 'bn:' + i, x: x + 10, y: by + 8, w: bw - 20, h: bxh - 16, text: nm, size: lab, weight: 700, color: 'title', align: 'center', va: 'middle', ef: 'einblenden', maxLines: 3, bind: D.cellBind(r, B, 'schritt') }, base));
         /* Zeitleiste: Bearbeitung unten, Liegezeit oben */
         B.line(Object.assign({ id: 'tp:' + i, x1: x, y1: tL, x2: x + bw, y2: tL, stroke: 'primary', sw: 5, ef: 'aufdecken', ori: 'links', dl: 0.2 }, base));
-        B.text(Object.assign({ id: 'tpv:' + i, x: xc(i), y: tL + 10, anchor: 'middle', text: fv(P[i]), size: sm, weight: 700, color: GS.textFarbe(T.c.primary, T), ef: 'einblenden', dl: 0.3, bind: D.cellBind(r, B, 'bearbeitung') }, base));
+        B.text(Object.assign({ id: 'tpv:' + i, x: xc(i), y: tL + 10, anchor: 'middle', text: hatP[i] ? fv(P[i]) : '–', size: sm, weight: 700, color: GS.textFarbe(T.c.primary, T), ef: 'einblenden', dl: 0.3, bind: D.cellBind(r, B, 'bearbeitung') }, base));
         if (i < n - 1) {
           const eng = i === wi, gx0 = x + bw, gx1 = xc(i + 1) - bw / 2, gm = (gx0 + gx1) / 2, b2 = Object.assign({}, base, { ord: 1, dl: 0.35 });
           B.poly(Object.assign({ id: 'pf:' + i, pts: [[gx0 + 6, by + bxh / 2], [gx1 - 6, by + bxh / 2]], stroke: 'lineStrong', sw: 3, arrow: 'end', ef: 'zeichnen', role: 'connector' }, b2));
           B.poly(Object.assign({ id: 'lg:' + i, pts: [[gm, by + bxh / 2 - 44], [gm + 16, by + bxh / 2 - 14], [gm - 16, by + bxh / 2 - 14]], fill: eng ? T.c.neg : T.c.compare, stroke: null, ef: 'einblenden' }, b2));
           B.poly(Object.assign({ id: 'tv:' + i, pts: [[x + bw, tL], [x + bw, tH], [gx1, tH], [gx1, tL]], stroke: eng ? T.c.neg : 'lineStrong', sw: eng ? 5 : 3, ef: 'zeichnen' }, b2));
-          B.text(Object.assign({ id: 'twv:' + i, x: gm, y: tH - sm * 1.5, anchor: 'middle', text: fv(Wt[i]), size: sm, weight: eng ? 700 : 400, color: eng ? 'negText' : 'muted', ef: 'einblenden', dl: 0.45, bind: D.cellBind(r, B, 'warten') }, b2));
+          B.text(Object.assign({ id: 'twv:' + i, x: gm, y: tH - sm * 1.5, anchor: 'middle', text: hatW[i] ? fv(Wt[i]) : '–', size: sm, weight: eng ? 700 : 400, color: eng ? 'negText' : 'muted', ef: 'einblenden', dl: 0.45, bind: D.cellBind(r, B, 'warten') }, b2));
           if (eng) B.text(Object.assign({ id: 'eng', x: gm, y: tH - sm * 2.9, anchor: 'middle', text: B.t('Engpass'), size: sm, weight: 700, color: 'negText', ef: 'einblenden', dl: 0.5 }, b2));
           void pts;
         }
@@ -187,7 +190,7 @@
   GS.modul({
     key: 'durchlaufzeit', gruppe: 'plan', name: 'Durchlaufzeiten einzelner Vorgänge (Punktwolke)', symbol: 'frist',
     kurz: 'Jeder abgeschlossene Vorgang als Punkt nach Abschlusszeitraum und Dauer. Die Linien bei 50, 85 und 95 Prozent ergeben belastbare Zusagen („85 % sind in 12 Tagen fertig“), benannte Vorgänge über der zweithöchsten Linie werden als Ausreißer beschriftet.',
-    daten: { spalten: [{ k: 'zeitraum', label: 'Abschluss (Zeitraum)', typ: 'text' }, { k: 'dauer', label: 'Dauer', typ: 'zahl' }, { k: 'name', label: 'Bezeichnung (optional)', typ: 'text' }] },
+    daten: { spalten: [{ k: 'zeitraum', label: 'Abschluss (Zeitraum)', typ: 'text' }, { k: 'dauer', label: 'Dauer', typ: 'zahl' }, { k: 'name', label: 'Bezeichnung (optional)', typ: 'text' }], pflicht: ['dauer'] },
     felder: [{ k: 'einheit', typ: 'text', label: 'Einheit der Dauer', std: 'Tage' }, { k: 'perzentile', typ: 'text', label: 'Linien bei Prozent', std: '50;85;95' }, { k: 'ausreisser', typ: 'bool', label: 'Ausreißer beschriften', std: true }],
     plaene: [['std', 'Vorgänge, Zusagen, Ausreißer'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -200,7 +203,7 @@
           ['Woche 42', 3, ''], ['Woche 42', 5, ''], ['Woche 42', 8, ''], ['Woche 42', 4, ''], ['Woche 42', 11, ''], ['Woche 42', 6, '']] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().filter((r) => !leer(r.dauer)), n = rows.length, ein = B.f('einheit', B.t('Tage')), box = B.box, lab = B.fs('label'), sm = B.fs('klein'); if (n < 3) return B.warnung('Mindestens drei Vorgänge nötig.');
+      const T = B.T, rows = B.zeilen(), n = rows.length, ein = B.f('einheit', B.t('Tage')), box = B.box, lab = B.fs('label'), sm = B.fs('klein'); if (n < 3) return B.warnung('Mindestens drei Vorgänge nötig.');
       const V = rows.map((r) => GS.num(r.dauer)), sortiert = V.slice().sort((a, b) => a - b), per = (p) => sortiert[GS.clamp(Math.ceil(p / 100 * n) - 1, 0, n - 1)];
       const PZ = GS.nums(B.f('perzentile', '50;85;95')).filter((p) => p > 0 && p < 100).sort((a, b) => a - b).slice(0, 4), grenz = PZ.map(per), pMax = PZ.length ? grenz[grenz.length - 1] : Infinity, p85 = PZ.length > 1 ? grenz[grenz.length - 2] : pMax;
       const kats = []; rows.forEach((r) => { const k = String(r.zeitraum == null ? '' : r.zeitraum); if (!kats.includes(k)) kats.push(k); });

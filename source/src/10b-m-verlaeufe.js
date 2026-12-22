@@ -52,28 +52,29 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B), ein = D.einheit(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       const xs = rows.map((r) => String(r.x)), n = xs.length, nB = GS.clamp(Math.round(B.fn('baender', 3)), 2, 5), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
-      const V = R.map((s) => rows.map((r) => GS.num(r[s.k]))), dec = D.dec(B, [].concat(...V));
-      const labW = Math.min(box.w * 0.22, GS.max(R.map((s) => GS.textW(s.label, lab, 700, T))) + 24), valW = GS.max([].concat(...V).map((v) => GS.textW(fz(v, dec, ein), lab, 700, T))) + 28;
+      const V = R.map((s) => rows.map((r) => GS.zahlLesen(r[s.k]))), da = (v) => v.filter((x) => x != null), alle = da([].concat(...V)), dec = D.dec(B, alle); B.luecke(D.zellen(rows, R.map((s) => s.k)));
+      const labW = Math.min(box.w * 0.22, GS.max(R.map((s) => GS.textW(s.label, lab, 700, T))) + 24), valW = GS.max(alle.map((v) => GS.textW(fz(v, dec, ein), lab, 700, T))) + 28;
       const x0 = box.x + labW, x1 = box.x + box.w - valW, bodenH = lab * 1.9, rowH = Math.min(120, (box.h - bodenH) / R.length), bandH = rowH * 0.86;
       const xp = (i) => (n === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (n - 1));
-      const amaxAll = GS.max([].concat(...V).map(Math.abs)) || 1;
+      const amaxAll = GS.max(alle.map(Math.abs)) || 1;
       const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((x1 - x0) / (GS.max(xs.map((x) => GS.textW(x, sm, 400, T))) + 20)))));
       const yb0 = box.y + R.length * rowH;
       xs.forEach((x, i) => { if (i % every === 0 || i === n - 1) B.text({ id: 'xl:' + i, role: 'achse', x: xp(i), y: yb0 + 10, anchor: 'middle', text: x, size: sm, color: 'muted', st: 0, dim: false, ef: 'einblenden' }); });
       R.forEach((s, j) => {
         const st = B.plan === 'reihe' ? j + 1 : 0; if (B.plan === 'reihe') B.schritt(j + 1, s.label);
-        const yb = box.y + (j + 1) * rowH - (rowH - bandH) / 2, amax = B.fb('gemeinsam') ? amaxAll : (GS.max(V[j].map(Math.abs)) || 1), bandV = amax / nB;
-        const base = { st, ord: j, grp: s.k, kat: s.label, tip: GS.tip(s.label, [B.t('Maximum {v}', { v: fz(GS.max(V[j]), dec, ein) }), B.t('eine Stufe = {v}', { v: fz(bandV, dec, ein) })]) };
+        const yb = box.y + (j + 1) * rowH - (rowH - bandH) / 2, amax = B.fb('gemeinsam') ? amaxAll : (GS.max(da(V[j]).map(Math.abs)) || 1), bandV = amax / nB;
+        const base = { st, ord: j, grp: s.k, kat: s.label, tip: GS.tip(s.label, [B.t('Maximum {v}', { v: fz(GS.max(da(V[j])), dec, ein) }), B.t('eine Stufe = {v}', { v: fz(bandV, dec, ein) })]) };
         B.line(Object.assign({ id: 'h:' + s.k + ':b', x1: x0, y1: yb, x2: x1, y2: yb, stroke: 'line', sw: 1, role: 'raster', dim: false }, base));
         [1, -1].forEach((sg) => GS.range(nB).forEach((b) => {
-          const top = V[j].map((v, i) => [xp(i), yb - GS.clamp((Math.max(0, sg * v) - b * bandV) / bandV, 0, 1) * bandH]);
+          D.abschnitte(V[j]).forEach((t, q) => {
+          const st0 = D.stuetzen(t, xp, n), top = st0.map(([i, x]) => [x, yb - GS.clamp((Math.max(0, sg * V[j][i]) - b * bandV) / bandV, 0, 1) * bandH]);
           if (!top.some((p) => p[1] < yb - 0.5)) return;
           const col = sg > 0 ? stufe(T.seq.slice(2), b / Math.max(1, nB - 1)) : GS.mix(T.c.neg, T.c.bg, 0.6 - 0.45 * b / Math.max(1, nB - 1));
-          B.poly(Object.assign({ id: 'h:' + s.k + ':' + (sg > 0 ? 'p' : 'n') + b, pts: [[x0, yb]].concat(top, [[x1, yb]]), closed: true, fill: col, stroke: null, ef: 'aufdecken', ori: 'links', dl: 0.15 * b }, base));
+          B.poly(Object.assign({ id: 'h:' + s.k + ':' + (sg > 0 ? 'p' : 'n') + b + (q ? '~' + (q + 1) : ''), pts: [[t[0] ? top[0][0] : x0, yb]].concat(top, [[t[1] < n - 1 ? top[top.length - 1][0] : x1, yb]]), closed: true, fill: col, stroke: null, ef: 'aufdecken', ori: 'links', dl: 0.15 * b }, base)); });
         }));
-        V[j].forEach((v, i) => B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: xp(i), cy: yb - bandH / 2, r: Math.min(18, (x1 - x0) / n / 2), hit: true, tip: GS.tip(xs[i], [s.label + ': ' + fz(v, dec, ein)]), bind: D.cellBind(rows[i], B, s.k) }, base)));
+        V[j].forEach((v, i) => v != null && B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: xp(i), cy: yb - bandH / 2, r: Math.min(18, (x1 - x0) / n / 2), hit: true, tip: GS.tip(xs[i], [s.label + ': ' + fz(v, dec, ein)]), bind: D.cellBind(rows[i], B, s.k) }, base)));
         B.text(Object.assign({ id: 'h:' + s.k + ':l', x: box.x, y: yb - bandH / 2, vAnchor: 'middle', w: labW - 16, text: s.label, size: lab, weight: 700, align: 'right', maxLines: 2, ef: 'einblenden' }, base));
-        const last = V[j][n - 1];
+        const last = da(V[j]).pop(); if (last == null) return;
         B.text(Object.assign({ id: 'h:' + s.k + ':v', x: x1 + 12, y: yb - bandH / 2, vAnchor: 'middle', text: fz(last, dec, ein), size: lab, weight: 700, color: 'text', ef: 'zaehlen', zahl: D.zahl(last, dec, ein), dl: 0.5 }, base));
       });
       B.text({ id: 'hinweis', x: x0, y: yb0 + 10 + sm * 1.4, w: x1 - x0, text: B.fb('gemeinsam') ? B.t('{n} Stufen je Band, gemeinsame Skala bis {v}; rechts der letzte Wert.', { n: nB, v: fz(amaxAll, dec, ein) }) : B.t('{n} Stufen je Band, Skala je Reihe bis zu ihrem Maximum; rechts der letzte Wert.', { n: nB }), size: sm, color: 'muted', st: 0, dim: false, maxLines: 1 });
@@ -96,7 +97,7 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B), ein = D.einheit(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       D.legendeReihen(B, R, 'linie');
-      const xs = rows.map((r) => String(r.x)), n = xs.length, V = R.map((s) => rows.map((r) => GS.num(r[s.k]))), all = [].concat(...V), dec = D.dec(B, all);
+      const xs = rows.map((r) => String(r.x)), n = xs.length, V = R.map((s) => rows.map((r) => GS.zahlLesen(r[s.k]))), da = (v) => v.filter((x) => x != null), all = da([].concat(...V)), dec = D.dec(B, all);
       const [lo, hi] = GS.nice(Math.min(0, GS.min(all)), GS.max(all), 4), ticks = GS.ticks(lo, hi, 4), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       const cx = box.x + box.w / 2, cy = box.y + box.h / 2, Rm = Math.min(box.w, box.h) / 2 - lab * 2.4, r0 = Rm * 0.2, rs = GS.lin(lo, hi, r0, Rm);
       const ang = (i) => (i / n) * 2 * Math.PI, pt = (i, r) => [cx + r * Math.sin(ang(i)), cy - r * Math.cos(ang(i))];
@@ -106,15 +107,17 @@
         B.line({ id: 'sp:' + i, x1: cx + r0 * sa, y1: cy - r0 * ca, x2: p[0], y2: p[1], stroke: 'line', sw: 1.5, st: 0, dim: false, role: 'raster', ef: 'einblenden' });
         B.text({ id: 'kat:' + i, x: q[0], y: q[1], anchor: Math.abs(sa) < 0.15 ? 'middle' : sa > 0 ? 'start' : 'end', vAnchor: 'middle', text: x, size: lab, color: 'muted', st: 0, dim: false, role: 'achse', kat: x, bind: D.cellBind(rows[i], B, 'x') });
       });
+      B.luecke(D.zellen(rows, R.map((s) => s.k)));
       R.forEach((s, j) => {
         const st = B.plan === 'reihe' ? j + 1 : 0; if (B.plan === 'reihe') B.schritt(j + 1, s.label);
-        const pts = V[j].map((v, i) => pt(i, rs(v))), base = { st, ord: j, grp: s.k, kat: s.label };
-        if (j === 0 && B.fb('flaeche')) B.poly(Object.assign({ id: 'fl:' + s.k, pts, closed: true, fill: GS.mix(s.color, T.c.bg, 0.75), stroke: null, ef: 'einblenden' }, base));
-        B.poly(Object.assign({ id: 'li:' + s.k, pts: pts.concat([pts[0]]), stroke: s.color, sw: j === R.length - 1 ? 5 : 3.5, fill: null, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, [B.t('Maximum {v} ({x})', { v: fz(GS.max(V[j]), dec, ein), x: xs[V[j].indexOf(GS.max(V[j]))] }), B.t('Minimum {v} ({x})', { v: fz(GS.min(V[j]), dec, ein), x: xs[V[j].indexOf(GS.min(V[j]))] })]) }, base));
-        V[j].forEach((v, i) => { const p = pts[i], tip = GS.tip(xs[i], [s.label + ': ' + fz(v, dec, ein)]);
+        const W = da(V[j]); if (!W.length) return; const voll = W.length === n, vmax = GS.max(W), vmin = GS.min(W);
+        const pts = V[j].map((v, i) => (v == null ? null : pt(i, rs(v)))), base = { st, ord: j, grp: s.k, kat: s.label };
+        if (j === 0 && voll && B.fb('flaeche')) B.poly(Object.assign({ id: 'fl:' + s.k, pts, closed: true, fill: GS.mix(s.color, T.c.bg, 0.75), stroke: null, ef: 'einblenden' }, base));
+        D.linienzug(B, Object.assign({ id: 'li:' + s.k, stroke: s.color, sw: j === R.length - 1 ? 5 : 3.5, fill: null, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, [B.t('Maximum {v} ({x})', { v: fz(vmax, dec, ein), x: xs[V[j].indexOf(vmax)] }), B.t('Minimum {v} ({x})', { v: fz(vmin, dec, ein), x: xs[V[j].indexOf(vmin)] })]) }, base), pts.concat([pts[0]]));
+        V[j].forEach((v, i) => { if (v == null) return; const p = pts[i], tip = GS.tip(xs[i], [s.label + ': ' + fz(v, dec, ein)]);
           if (B.fb('punkte', true)) B.circle(Object.assign({ id: 'pt:' + s.k + ':' + i, cx: p[0], cy: p[1], r: 6, fill: 'bg', stroke: s.color, sw: 2.5, ef: 'wachsen', wvon: 0, dl: 0.5 + i * 0.04, tip }, base));
           B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: p[0], cy: p[1], r: 16, hit: true, tip, bind: D.cellBind(rows[i], B, s.k) }, base)); });
-        const im = V[j].indexOf(GS.max(V[j])), pm = pt(im, rs(V[j][im]) - 22);
+        const im = V[j].indexOf(vmax), pm = pt(im, rs(V[j][im]) - 22);
         if (j === R.length - 1) B.text(Object.assign({ id: 'max:' + s.k, x: pm[0], y: pm[1], anchor: 'middle', vAnchor: 'middle', text: fz(V[j][im], dec, ein), size: sm, weight: 700, color: GS.textFarbe(s.color, T), fill: T.c.bg, rx: 2, ef: 'einblenden', dl: 0.9 }, base));
       });
       B.text({ id: 'mitte', x: cx - r0, y: cy - sm * 0.7, w: 2 * r0, text: fz(lo, GS.decFor(ticks), ''), size: sm, color: 'muted', align: 'center', st: 0, dim: false, role: 'achse' });
@@ -136,17 +139,20 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.alleReihen(B).slice(0, 2), ein = D.einheit(B); if (!rows.length || R.length < 2) return B.warnung('Zwei Zahlenspalten nötig.');
-      const xs = rows.map((r) => String(r.x)), n = xs.length, A = rows.map((r) => GS.num(r[R[0].k])), Bv = rows.map((r) => GS.num(r[R[1].k])), dec = D.dec(B, A.concat(Bv));
-      let lo = GS.min(A.concat(Bv)), hi = GS.max(A.concat(Bv)); if (B.fb('null', true)) lo = Math.min(0, lo); [lo, hi] = GS.nice(lo, hi, 5);
+      const xs = rows.map((r) => String(r.x)), n = xs.length, A = rows.map((r) => GS.zahlLesen(r[R[0].k])), Bv = rows.map((r) => GS.zahlLesen(r[R[1].k])), alle = A.concat(Bv).filter((v) => v != null), dec = D.dec(B, alle);
+      if (A.every((v) => v == null) || Bv.every((v) => v == null)) return B.warnung('Zwei Zahlenspalten nötig.'); B.luecke(D.zellen(rows, [R[0].k, R[1].k]));
+      const paar = (i) => A[i] != null && Bv[i] != null;
+      let lo = GS.min(alle), hi = GS.max(alle); if (B.fb('null', true)) lo = Math.min(0, lo); [lo, hi] = GS.nice(lo, hi, 5);
       const lab = B.fs('label'), sm = B.fs('klein'), endW = Math.min(B.box.w * 0.28, GS.max(R.map((s) => GS.textW(s.label, sm, 400, T))) + 60);
       const Z = zeitRahmen(B, xs, lo, hi, { endW });
-      const pa = A.map((v, i) => [Z.xp(i), Z.ysk(v)]), pb = Bv.map((v, i) => [Z.xp(i), Z.ysk(v)]);
+      const punkte = (W) => W.map((v, i) => (v == null ? null : [Z.xp(i), Z.ysk(v)])), pa = punkte(A), pb = punkte(Bv);
       const plan = B.plan === 'std'; if (plan) { B.schritt(1, R[0].label); B.schritt(2, R[1].label); B.schritt(3, B.t('Differenz')); }
       const posT = B.f('posText', B.t('Überschuss')), negT = B.f('negText', B.t('Rückstand'));
       /* Flächen zwischen den Linien, an Schnittpunkten geteilt */
       const pos = [], neg = []; let cur = [], curSg = 0;
       const flush = () => { if (cur.length >= 2) { const poly = cur.map((q) => q[0]).concat(cur.slice().reverse().map((q) => q[1])); (curSg > 0 ? pos : neg).push(poly); } cur = []; };
       for (let i = 0; i < n; i++) {
+        if (!paar(i)) { flush(); curSg = 0; continue; } /* ohne einen der beiden Werte gibt es keine Differenz */
         const d = A[i] - Bv[i], sg = d > 0 ? 1 : d < 0 ? -1 : curSg;
         if (cur.length && sg !== curSg && sg !== 0) { /* Schnittpunkt zwischen i-1 und i */
           const d0 = A[i - 1] - Bv[i - 1], t = d0 / (d0 - d), xm = Z.xp(i - 1) + t * (Z.xp(i) - Z.xp(i - 1)), ym = Z.ysk(A[i - 1] + t * (A[i] - A[i - 1]));
@@ -156,15 +162,16 @@
       }
       flush();
       const segsVon = (polys) => { const out = []; polys.forEach((p) => { p.forEach((q, i) => out.push([i ? 'L' : 'M', q[0], q[1]])); out.push(['Z']); }); return out; };
-      const sumPos = GS.sum(A.map((v, i) => Math.max(0, v - Bv[i]))), sumNeg = GS.sum(A.map((v, i) => Math.max(0, Bv[i] - v)));
+      const sumPos = GS.sum(A.map((v, i) => (paar(i) ? Math.max(0, v - Bv[i]) : 0))), sumNeg = GS.sum(A.map((v, i) => (paar(i) ? Math.max(0, Bv[i] - v) : 0)));
       if (pos.length) B.path({ id: 'diff:pos', segs: segsVon(pos), fill: GS.mix(T.c.pos, T.c.bg, 0.55), st: plan ? 3 : 0, ord: 0, kat: posT, ef: 'einblenden', tip: GS.tip(posT, [B.t('{a} über {b}', { a: R[0].label, b: R[1].label }), B.t('Summe {v}', { v: fz(sumPos, dec, ein) })]) });
       if (neg.length) B.path({ id: 'diff:neg', segs: segsVon(neg), fill: GS.mix(T.c.neg, T.c.bg, 0.6), st: plan ? 3 : 0, ord: 0, kat: negT, ef: 'einblenden', tip: GS.tip(negT, [B.t('{a} unter {b}', { a: R[0].label, b: R[1].label }), B.t('Summe {v}', { v: fz(sumNeg, dec, ein) })]) });
       [[R[0], pa, A, 1, 'primary', 5], [R[1], pb, Bv, 2, 'muted', 3.5]].forEach(([s, p, v, stp, col, sw]) => {
         const st = plan ? stp : 0, base = { st, ord: 1, grp: s.k, kat: s.label };
-        B.poly(Object.assign({ id: 'li:' + s.k, pts: p, stroke: col, sw, dash: stp === 2 ? 'dash' : null, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, []) }, base));
-        v.forEach((val, i) => B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: p[i][0], cy: p[i][1], r: 16, hit: true, tip: GS.tip(xs[i], [R[0].label + ': ' + fz(A[i], dec, ein), R[1].label + ': ' + fz(Bv[i], dec, ein), B.t('Differenz {v}', { v: GS.mitEinheit(GS.fmtS(A[i] - Bv[i], dec), ein) })]), bind: D.cellBind(rows[i], B, s.k) }, base)));
+        D.linienzug(B, Object.assign({ id: 'li:' + s.k, stroke: col, sw, dash: stp === 2 ? 'dash' : null, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, []) }, base), p);
+        v.forEach((val, i) => val != null && B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: p[i][0], cy: p[i][1], r: 16, hit: true, tip: GS.tip(xs[i], !paar(i) ? [s.label + ': ' + fz(val, dec, ein)] : [R[0].label + ': ' + fz(A[i], dec, ein), R[1].label + ': ' + fz(Bv[i], dec, ein), B.t('Differenz {v}', { v: GS.mitEinheit(GS.fmtS(A[i] - Bv[i], dec), ein) })]), bind: D.cellBind(rows[i], B, s.k) }, base)));
       });
-      const ends = [{ k: R[0].k, label: R[0].label, v: A[n - 1], x: pa[n - 1][0], cy: pa[n - 1][1], y: pa[n - 1][1], h: lab * 2.5, st: plan ? 1 : 0, color: T.c.primary }, { k: R[1].k, label: R[1].label, v: Bv[n - 1], x: pb[n - 1][0], cy: pb[n - 1][1], y: pb[n - 1][1], h: lab * 2.5, st: plan ? 2 : 0, color: T.c.muted }];
+      const ende = (s, W, p, st, color) => { const i = n - 1 - W.slice().reverse().findIndex((v) => v != null); return { k: s.k, label: s.label, v: W[i], x: p[i][0], cy: p[i][1], y: p[i][1], h: lab * 2.5, st: plan ? st : 0, color }; };
+      const ends = [ende(R[0], A, pa, 1, T.c.primary), ende(R[1], Bv, pb, 2, T.c.muted)];
       endBeschriftung(B, ends, Z.top, Z.bot, dec, ein, { endW });
       /* Legende der Flächen unten rechts im Zeichenbereich */
       const lx = Z.x0 + 8, ly = Z.top + 4; let xx = lx;
@@ -190,10 +197,14 @@
         zeilen: [['2024', 4300, 12400, 1100], ['Q2 2025', 4320, 14100, 1900], ['2025', 4300, 16200, 3800], ['Q2 2026', 4350, 18100, 6200], ['2026', 4400, 19800, 8600]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(), R = D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = B.zeilen(); let R = D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       const xs = rows.map((r) => String(r.x)), n = xs.length, bi = GS.clamp(Math.round(B.fn('basis', 1)) - 1, 0, n - 1), bw = B.fn('basiswert', 100) || 100;
       const hebe = B.f('hebe', '');
-      const V = R.map((s) => { const b = GS.num(rows[bi][s.k]) || 1; return rows.map((r) => GS.num(r[s.k]) / b * bw); }), all = [].concat(...V);
+      /* ohne Wert über null in der Basisperiode gibt es keinen Index: Reihe auslassen und nennen */
+      R = R.filter((s) => { const gut = GS.num(rows[bi][s.k]) > 0; if (!gut) B.warnung('„{s}“ ist ausgelassen: In der Basisperiode {x} steht kein Wert über null.', { s: s.label, x: xs[bi] }); return gut; }); if (!R.length) return;
+      const V = R.map((s) => { const b = GS.num(rows[bi][s.k]); return rows.map((r) => { const v = GS.zahlLesen(r[s.k]); return v == null ? null : v / b * bw; }); }), all = [].concat(...V).filter((v) => v != null);
+      /* davor und danach leer: Die Reihe beginnt später oder endet früher; nur Lücken dazwischen werden gemeldet */
+      B.luecke(GS.sum(V.map(D.innen)));
       const [lo, hi] = GS.nice(Math.min(bw * 0.9, GS.min(all)), GS.max(all), 5), lab = B.fs('label'), sm = B.fs('klein');
       const endW = Math.min(B.box.w * 0.3, GS.max(R.map((s) => GS.textW(s.label, sm, 400, T))) + 70);
       const Z = zeitRahmen(B, xs, lo, hi, { endW, basisY: null });
@@ -202,10 +213,10 @@
       const ends = [];
       R.forEach((s, j) => {
         const st = B.plan === 'reihe' ? j + 1 : 0; if (B.plan === 'reihe') B.schritt(j + 1, s.label);
-        const hl = hebe ? hebe === s.label : true, col = hl ? s.color : D.hell(B, s.color, 0.55), pts = V[j].map((v, i) => [Z.xp(i), Z.ysk(v)]), base = { st, ord: j, grp: s.k, kat: s.label };
-        B.poly(Object.assign({ id: 'li:' + s.k, pts, stroke: col, sw: hl && hebe ? 6 : 4, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, [B.t('Index {v} am Ende', { v: GS.fmt(V[j][n - 1], 0) })]) }, base));
-        V[j].forEach((v, i) => B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: pts[i][0], cy: pts[i][1], r: 16, hit: true, tip: GS.tip(xs[i], [B.t('{s}: Index {v} ({w})', { s: s.label, v: GS.fmt(v, 0), w: GS.fmt(GS.num(rows[i][s.k])) }), B.t('Veränderung {p} zur Basis', { p: D.pz(v - bw, 0, true) })]), bind: D.cellBind(rows[i], B, s.k) }, base)));
-        ends.push({ k: s.k, label: s.label + ' (' + D.pz((V[j][n - 1] / bw - 1) * 100, 0, true) + ')', v: V[j][n - 1], text: GS.fmt(V[j][n - 1], 0), x: pts[n - 1][0], cy: pts[n - 1][1], y: pts[n - 1][1], h: lab * 3.7, st, color: col });
+        const hl = hebe ? hebe === s.label : true, col = hl ? s.color : D.hell(B, s.color, 0.55), pts = V[j].map((v, i) => (v == null ? null : [Z.xp(i), Z.ysk(v)])), li = n - 1 - V[j].slice().reverse().findIndex((v) => v != null), base = { st, ord: j, grp: s.k, kat: s.label };
+        D.linienzug(B, Object.assign({ id: 'li:' + s.k, stroke: col, sw: hl && hebe ? 6 : 4, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, [B.t('Index {v} am Ende', { v: GS.fmt(V[j][li], 0) })]) }, base), pts);
+        V[j].forEach((v, i) => v != null && B.circle(Object.assign({ id: 'hit:' + s.k + ':' + i, cx: pts[i][0], cy: pts[i][1], r: 16, hit: true, tip: GS.tip(xs[i], [B.t('{s}: Index {v} ({w})', { s: s.label, v: GS.fmt(v, 0), w: GS.fmt(GS.num(rows[i][s.k])) }), B.t('Veränderung {p} zur Basis', { p: D.pz((v / bw - 1) * 100, 0, true) })]), bind: D.cellBind(rows[i], B, s.k) }, base)));
+        ends.push({ k: s.k, label: s.label + ' (' + D.pz((V[j][li] / bw - 1) * 100, 0, true) + ')', v: V[j][li], text: GS.fmt(V[j][li], 0), x: pts[li][0], cy: pts[li][1], y: pts[li][1], h: lab * 3.7, st, color: col });
       });
       endBeschriftung(B, ends, Z.top, Z.bot, 0, '', { endW });
     }
@@ -227,34 +238,37 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B), ein = D.einheit(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       D.legendeReihen(B, R, 'linie');
-      const xs = rows.map((r) => String(r.x)), n = xs.length, V = R.map((s) => rows.map((r) => GS.num(r[s.k]))), all = [].concat(...V), dec = D.dec(B, all);
+      const xs = rows.map((r) => String(r.x)), n = xs.length, V = R.map((s) => rows.map((r) => GS.zahlLesen(r[s.k]))), all = [].concat(...V).filter((v) => v != null), dec = D.dec(B, all);
+      /* leer heißt nicht „unverändert“: Die Treppe ist dort unterbrochen */
+      B.luecke(D.zellen(rows, R.map((s) => s.k)));
       let lo = GS.min(all), hi = GS.max(all); if (B.fb('null', true)) lo = Math.min(0, lo); [lo, hi] = GS.nice(lo, hi * 1.08, 5);
       const lab = B.fs('label'), sm = B.fs('klein'), endW = Math.min(B.box.w * 0.26, GS.max(R.map((s) => GS.textW(s.label, sm, 400, T))) + 60);
       const Z = zeitRahmen(B, xs, lo, hi, { endW }), stepW = n > 1 ? (Z.x1 - Z.x0) / (n - 1) : Z.x1 - Z.x0;
       const ends = [];
       R.forEach((s, j) => {
-        const base0 = { grp: s.k, kat: s.label }; let stufeNr = 0;
-        const pts = []; V[j].forEach((v, i) => { const x = Z.xp(i) - (n > 1 ? stepW / 2 : 0), xe = Z.xp(i) + (n > 1 ? stepW / 2 : 0); if (i === 0) pts.push([Math.max(Z.x0, x), Z.ysk(v)]); else pts.push([x, Z.ysk(V[j][i - 1])], [x, Z.ysk(v)]); if (i === n - 1) pts.push([Math.min(Z.x1, xe), Z.ysk(v)]); });
+        const base0 = { grp: s.k, kat: s.label }, li = n - 1 - V[j].slice().reverse().findIndex((v) => v != null); let stufeNr = 0; if (li >= n) return;
+        const zuege = D.abschnitte(V[j]).map(([a, b]) => { const pts = []; for (let i = a; i <= b; i++) { const v = V[j][i], x = Z.xp(i) - (n > 1 ? stepW / 2 : 0), xe = Z.xp(i) + (n > 1 ? stepW / 2 : 0); if (i === a) pts.push([Math.max(Z.x0, x), Z.ysk(v)]); else pts.push([x, Z.ysk(V[j][i - 1])], [x, Z.ysk(v)]); if (i === b) pts.push([Math.min(Z.x1, xe), Z.ysk(v)]); } return pts; });
         if (B.plan === 'reihe') { B.schritt(j + 1, s.label); }
         if (B.plan === 'stufe' && j === 0) {
           /* jede Stufe ein eigener Abschnitt */
           let start = 0;
-          for (let i = 1; i <= n; i++) if (i === n || V[j][i] !== V[j][i - 1]) { stufeNr++; const st = stufeNr; B.schritt(st, xs[start] + ': ' + fz(V[j][start], dec, ein));
+          for (let i = 1; i <= n; i++) if (i === n || V[j][i] !== V[j][i - 1]) { if (V[j][start] == null) { start = i; continue; } stufeNr++; const st = stufeNr; B.schritt(st, xs[start] + ': ' + fz(V[j][start], dec, ein));
             const xa = Math.max(Z.x0, Z.xp(start) - stepW / 2), xb = Math.min(Z.x1, Z.xp(i - 1) + stepW / 2), y = Z.ysk(V[j][start]);
             B.line(Object.assign({ id: 'st:' + s.k + ':' + st, x1: xa, y1: y, x2: xb, y2: y, stroke: s.color, sw: 5, cap: 'round', st, ord: st, ef: 'aufdecken', ori: 'links', tip: GS.tip(i - 1 > start ? B.t('{a} bis {b}', { a: xs[start], b: xs[i - 1] }) : xs[start], [s.label + ': ' + fz(V[j][start], dec, ein)]) }, base0));
-            if (start > 0) B.line(Object.assign({ id: 'sv:' + s.k + ':' + st, x1: xa, y1: Z.ysk(V[j][start - 1]), x2: xa, y2: y, stroke: s.color, sw: 2.5, dash: 'fein', st, ord: st, ef: 'zeichnen' }, base0));
+            if (start > 0 && V[j][start - 1] != null) B.line(Object.assign({ id: 'sv:' + s.k + ':' + st, x1: xa, y1: Z.ysk(V[j][start - 1]), x2: xa, y2: y, stroke: s.color, sw: 2.5, dash: 'fein', st, ord: st, ef: 'zeichnen' }, base0));
             start = i; }
         } else {
           const st = B.plan === 'reihe' ? j + 1 : 0;
-          B.poly(Object.assign({ id: 'li:' + s.k, pts, stroke: s.color, sw: j === 0 ? 5 : 3.5, st, ord: j, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, []) }, base0));
+          zuege.forEach((pts, q) => B.poly(Object.assign({ id: 'li:' + s.k + (q ? '~' + (q + 1) : ''), pts, stroke: s.color, sw: j === 0 ? 5 : 3.5, st, ord: j, ef: 'zeichnen', cap: 'round', tip: GS.tip(s.label, []) }, base0)));
         }
         const stAll = B.plan === 'reihe' ? j + 1 : 0;
         V[j].forEach((v, i) => {
-          const chg = i === 0 || v !== V[j][i - 1], st = B.plan === 'stufe' && j === 0 ? (V[j].slice(0, i + 1).filter((q, k) => k === 0 || q !== V[j][k - 1]).length) : stAll;
+          if (v == null) return;
+          const chg = i === 0 || v !== V[j][i - 1], st = B.plan === 'stufe' && j === 0 ? (V[j].slice(0, i + 1).filter((q, k) => q != null && (k === 0 || q !== V[j][k - 1])).length) : stAll;
           B.rect(Object.assign({ id: 'hit:' + s.k + ':' + i, x: Z.xp(i) - stepW / 2, y: Z.top, w: stepW, h: Z.bot - Z.top, hit: true, st, tip: GS.tip(xs[i], [s.label + ': ' + fz(v, dec, ein)]), bind: D.cellBind(rows[i], B, s.k) }, base0));
-          if (chg && B.fb('aenderungen', true) && (i > 0 || R.length === 1)) B.text(Object.assign({ id: 'chg:' + s.k + ':' + i, x: Z.xp(i) - (n > 1 ? stepW / 2 : 0) + 6, y: Z.ysk(v) - lab * 1.35, text: (i > 0 ? GS.fmtS(v - V[j][i - 1], dec) + ' → ' : '') + fz(v, dec, ein), size: sm, weight: 700, color: GS.textFarbe(s.color, T), st, ord: j, ef: 'einblenden', dl: 0.5 }, base0));
+          if (chg && B.fb('aenderungen', true) && (i > 0 || R.length === 1)) B.text(Object.assign({ id: 'chg:' + s.k + ':' + i, x: Z.xp(i) - (n > 1 ? stepW / 2 : 0) + 6, y: Z.ysk(v) - lab * 1.35, text: (i > 0 && V[j][i - 1] != null ? GS.fmtS(v - V[j][i - 1], dec) + ' → ' : '') + fz(v, dec, ein), size: sm, weight: 700, color: GS.textFarbe(s.color, T), st, ord: j, ef: 'einblenden', dl: 0.5 }, base0));
         });
-        ends.push({ k: s.k, label: s.label, v: V[j][n - 1], x: Z.x1, cy: Z.ysk(V[j][n - 1]), y: Z.ysk(V[j][n - 1]), h: lab * 2.5, st: B.plan === 'stufe' && j === 0 ? stufeNr : stAll, color: s.color });
+        ends.push({ k: s.k, label: s.label, v: V[j][li], x: li === n - 1 ? Z.x1 : Z.xp(li) + stepW / 2, cy: Z.ysk(V[j][li]), y: Z.ysk(V[j][li]), h: lab * 2.5, st: B.plan === 'stufe' && j === 0 ? stufeNr : stAll, color: s.color });
       });
       endBeschriftung(B, ends, Z.top, Z.bot, dec, ein, { endW });
     }
@@ -275,29 +289,30 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), ein = D.einheit(B); if (!rows.length) return B.warnung('Keine Daten.');
-      const xs = rows.map((r) => String(r.x)), n = xs.length, mn = rows.map((r) => GS.num(r.min)), mx = rows.map((r) => GS.num(r.max)), mi = rows.map((r) => (leer(r.mitte) ? (GS.num(r.min) + GS.num(r.max)) / 2 : GS.num(r.mitte))), ist = rows.map((r) => (leer(r.ist) ? null : GS.num(r.ist)));
-      const all = mn.concat(mx, mi, ist.filter((v) => v != null)), dec = D.dec(B, all);
+      const xs = rows.map((r) => String(r.x)), n = xs.length, z = (k) => rows.map((r) => GS.zahlLesen(r[k])), mn = z('min'), mx = z('max'), mi = z('mitte').map((v, i) => (v != null ? v : mn[i] == null || mx[i] == null ? null : (mn[i] + mx[i]) / 2)), ist = z('ist');
+      /* Mittel leer: Mitte der Spanne. Ist leer: noch kein Wert, etwa künftige Monate. Ohne Minimum oder Maximum ist das Band unterbrochen */
+      const spanne = (i) => mn[i] != null && mx[i] != null; B.luecke(D.zellen(rows, ['min', 'max']) + D.innen(ist));
+      const all = mn.concat(mx, mi, ist).filter((v) => v != null), dec = D.dec(B, all), letzt = (a) => n - 1 - a.slice().reverse().findIndex((v) => v != null); if (!all.length) return B.warnung('Keine Daten.');
       let lo = GS.min(all), hi = GS.max(all); if (B.fb('null', true)) lo = Math.min(0, lo); [lo, hi] = GS.nice(lo, hi, 5);
       const lab = B.fs('label'), sm = B.fs('klein'), endW = Math.min(B.box.w * 0.28, GS.max([B.f('istText', B.t('Ist')), B.f('mitteText', B.t('Mittel')), B.t('Maximum')].map((s) => GS.textW(s, sm, 400, T))) + 60);
       const spT = B.f('spanneText', B.t('Spanne')), miT = B.f('mitteText', B.t('Mittel')), isT = B.f('istText', B.t('Ist')), bis = (a, b) => B.t('{a} bis {b}', { a, b });
       B.legende([{ name: spT, color: GS.mix(T.c.primary, T.c.bg, 0.72), grp: 'spanne' }, { name: miT, color: T.c.primary, grp: 'mitte', marker: 'linie' }].concat(ist.some((v) => v != null) ? [{ name: isT, color: T.c.accent, grp: 'ist', marker: 'kreis' }] : []));
       const Z = zeitRahmen(B, xs, lo, hi, { endW });
       const plan = B.plan === 'std'; if (plan) { B.schritt(1, spT); B.schritt(2, miT); if (ist.some((v) => v != null)) B.schritt(3, isT); }
-      const band = mx.map((v, i) => [Z.xp(i), Z.ysk(v)]).concat(mn.map((v, i) => [Z.xp(i), Z.ysk(v)]).reverse());
-      B.poly({ id: 'band', pts: band, closed: true, fill: GS.mix(T.c.primary, T.c.bg, 0.72), stroke: null, st: plan ? 1 : 0, grp: 'spanne', kat: spT, ef: 'einblenden', tip: GS.tip(spT, [B.t('Minimum bis Maximum je Zeitpunkt')]) });
-      const pm = mi.map((v, i) => [Z.xp(i), Z.ysk(v)]);
-      B.poly({ id: 'mitte', pts: pm, stroke: 'primary', sw: 3.5, st: plan ? 2 : 0, grp: 'mitte', kat: miT, ef: 'zeichnen', cap: 'round', tip: GS.tip(miT, []) });
-      const pi = ist.map((v, i) => (v == null ? null : [Z.xp(i), Z.ysk(v)])).filter(Boolean);
-      if (pi.length > 1) B.poly({ id: 'ist', pts: pi, stroke: 'accent', sw: 5, st: plan ? 3 : 0, grp: 'ist', kat: isT, ef: 'zeichnen', cap: 'round', tip: GS.tip(isT, []) });
-      ist.forEach((v, i) => { if (v == null) return; const aus = v > mx[i] || v < mn[i];
-        B.circle({ id: 'istp:' + i, cx: Z.xp(i), cy: Z.ysk(v), r: aus ? 9 : 6, fill: aus ? T.c.accent : T.c.bg, stroke: 'accent', sw: 3, st: plan ? 3 : 0, ord: i, grp: 'ist', kat: aus ? B.t('außerhalb der Spanne') : B.t('innerhalb'), ef: 'wachsen', wvon: 0, dl: 0.4 + i * 0.05, tip: GS.tip(xs[i], [isT + ': ' + fz(v, dec, ein), miT + ': ' + fz(mi[i], dec, ein), spT + ': ' + bis(fz(mn[i], dec, ein), fz(mx[i], dec, ein)), aus ? (v > mx[i] ? B.t('über dem Maximum') : B.t('unter dem Minimum')) : B.t('innerhalb der Spanne')]), bind: D.cellBind(rows[i], B, 'ist') }); });
-      rows.forEach((r, i) => B.rect({ id: 'hit:' + i, x: Z.xp(i) - (Z.x1 - Z.x0) / Math.max(1, n - 1) / 2, y: Z.top, w: (Z.x1 - Z.x0) / Math.max(1, n - 1), h: Z.bot - Z.top, hit: true, st: 0, tip: GS.tip(xs[i], [spT + ': ' + bis(fz(mn[i], dec, ein), fz(mx[i], dec, ein)), miT + ': ' + fz(mi[i], dec, ein), ist[i] != null ? isT + ': ' + fz(ist[i], dec, ein) : null]) }));
+      D.abschnitte(mx.map((v, i) => (spanne(i) ? v : null))).forEach((t, q) => { const p = D.stuetzen(t, Z.xp, n), band = p.map(([i, x]) => [x, Z.ysk(mx[i])]).concat(p.map(([i, x]) => [x, Z.ysk(mn[i])]).reverse());
+      B.poly({ id: 'band' + (q ? '~' + (q + 1) : ''), pts: band, closed: true, fill: GS.mix(T.c.primary, T.c.bg, 0.72), stroke: null, st: plan ? 1 : 0, grp: 'spanne', kat: spT, ef: 'einblenden', tip: GS.tip(spT, [B.t('Minimum bis Maximum je Zeitpunkt')]) }); });
+      const punkte = (W) => W.map((v, i) => (v == null ? null : [Z.xp(i), Z.ysk(v)]));
+      D.linienzug(B, { id: 'mitte', stroke: 'primary', sw: 3.5, st: plan ? 2 : 0, grp: 'mitte', kat: miT, ef: 'zeichnen', cap: 'round', tip: GS.tip(miT, []) }, punkte(mi));
+      if (ist.filter((v) => v != null).length > 1) D.linienzug(B, { id: 'ist', stroke: 'accent', sw: 5, st: plan ? 3 : 0, grp: 'ist', kat: isT, ef: 'zeichnen', cap: 'round', tip: GS.tip(isT, []) }, punkte(ist));
+      ist.forEach((v, i) => { if (v == null) return; const sp = spanne(i), aus = sp && (v > mx[i] || v < mn[i]);
+        B.circle({ id: 'istp:' + i, cx: Z.xp(i), cy: Z.ysk(v), r: aus ? 9 : 6, fill: aus ? T.c.accent : T.c.bg, stroke: 'accent', sw: 3, st: plan ? 3 : 0, ord: i, grp: 'ist', kat: aus ? B.t('außerhalb der Spanne') : sp ? B.t('innerhalb') : isT, ef: 'wachsen', wvon: 0, dl: 0.4 + i * 0.05, tip: GS.tip(xs[i], [isT + ': ' + fz(v, dec, ein), mi[i] == null ? null : miT + ': ' + fz(mi[i], dec, ein), !sp ? null : spT + ': ' + bis(fz(mn[i], dec, ein), fz(mx[i], dec, ein)), !sp ? null : aus ? (v > mx[i] ? B.t('über dem Maximum') : B.t('unter dem Minimum')) : B.t('innerhalb der Spanne')]), bind: D.cellBind(rows[i], B, 'ist') }); });
+      rows.forEach((r, i) => B.rect({ id: 'hit:' + i, x: Z.xp(i) - (Z.x1 - Z.x0) / Math.max(1, n - 1) / 2, y: Z.top, w: (Z.x1 - Z.x0) / Math.max(1, n - 1), h: Z.bot - Z.top, hit: true, st: 0, tip: GS.tip(xs[i], [!spanne(i) ? null : spT + ': ' + bis(fz(mn[i], dec, ein), fz(mx[i], dec, ein)), mi[i] == null ? null : miT + ': ' + fz(mi[i], dec, ein), ist[i] != null ? isT + ': ' + fz(ist[i], dec, ein) : null]) }));
       const li = ist.map((v, i) => [v, i]).filter((p) => p[0] != null).pop();
-      const ends = [{ k: 'mitte', label: miT, v: mi[n - 1], x: Z.xp(n - 1), cy: Z.ysk(mi[n - 1]), y: Z.ysk(mi[n - 1]), h: lab * 2.5, st: plan ? 2 : 0, color: T.c.primary }, { k: 'max', label: B.t('Maximum'), v: mx[n - 1], x: Z.xp(n - 1), cy: Z.ysk(mx[n - 1]), y: Z.ysk(mx[n - 1]), h: lab * 2.5, st: plan ? 1 : 0, color: GS.mix(T.c.primary, T.c.text, 0.3) }];
+      const ends = [['mitte', miT, mi, 2, T.c.primary], ['max', B.t('Maximum'), mx, 1, GS.mix(T.c.primary, T.c.text, 0.3)]].filter((e) => e[2].some((v) => v != null)).map(([k, label, W, st, color]) => { const i = letzt(W); return { k, label, v: W[i], x: Z.xp(i), cy: Z.ysk(W[i]), y: Z.ysk(W[i]), h: lab * 2.5, st: plan ? st : 0, color }; });
       if (li) ends.push({ k: 'ist', label: isT + ' (' + xs[li[1]] + ')', v: li[0], x: Z.xp(li[1]), cy: Z.ysk(li[0]), y: Z.ysk(li[0]), h: lab * 2.5, st: plan ? 3 : 0, color: T.c.accent });
       endBeschriftung(B, ends, Z.top, Z.bot, dec, ein, { endW });
-      const aus = ist.filter((v, i) => v != null && (v > mx[i] || v < mn[i])).length;
-      if (ist.some((v) => v != null)) B.text({ id: 'fazit', x: Z.x0, y: Z.top - 2, w: Z.x1 - Z.x0, text: aus ? B.tn(aus, '{n} von {m} Ist-Werten liegt außerhalb der Spanne.', '{n} von {m} Ist-Werten liegen außerhalb der Spanne.', { m: ist.filter((v) => v != null).length }) : B.t('Alle Ist-Werte liegen innerhalb der Spanne.'), size: sm, color: 'muted', st: plan ? 3 : 0, dim: false, maxLines: 1 });
+      const verglichen = ist.filter((v, i) => v != null && spanne(i)).length, aus = ist.filter((v, i) => v != null && spanne(i) && (v > mx[i] || v < mn[i])).length;
+      if (verglichen) B.text({ id: 'fazit', x: Z.x0, y: Z.top - 2, w: Z.x1 - Z.x0, text: aus ? B.tn(aus, '{n} von {m} Ist-Werten liegt außerhalb der Spanne.', '{n} von {m} Ist-Werten liegen außerhalb der Spanne.', { m: verglichen }) : B.t('Alle Ist-Werte liegen innerhalb der Spanne.'), size: sm, color: 'muted', st: plan ? 3 : 0, dim: false, maxLines: 1 });
     }
   });
 
@@ -307,7 +322,7 @@
   GS.modul({
     key: 'zeitprofil', gruppe: 'zahlen', name: 'Tages- und Wochenprofil (Stunde × Wochentag)', symbol: 'frist',
     kurz: 'Wochentage als Zeilen, Stunden als Spalten, Werte als Farbstufen mit Zahl in dichten Feldern; rechts die Summe je Tag. Zeigt wiederkehrende Muster wie Lastspitzen oder Nachtaktivität.',
-    daten: { spalten: [{ k: 'tag', label: 'Wochentag', typ: 'text' }, { k: 'stunde', label: 'Stunde (0 bis 23)', typ: 'zahl' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'tag', label: 'Wochentag', typ: 'text' }, { k: 'stunde', label: 'Stunde (0 bis 23)', typ: 'zahl' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['stunde', 'wert'] },
     felder: [F.einheit, F.dec, { k: 'zahlen', typ: 'bool', label: 'Zahlen in den Feldern', std: true }, { k: 'schwelle', typ: 'zahl', label: 'Zahlen ab Wert', std: '' }],
     plaene: [['tag', 'Tag für Tag'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -430,7 +445,7 @@
       const nameW = B.fb('beschriften', true) ? Math.min(box.w * 0.2, GS.max(rows.map((r) => GS.textW(String(r.name || ''), sm, 700, T))) + 30) : 10;
       const x0 = box.x + GS.textW('0.000', sm, 400, T) + 12, x1 = box.x + box.w - nameW, top = box.y + lab * 3.2, bot = box.y + box.h - sm * 1.6;
       const ax = (j) => x0 + j * (x1 - x0) / (k - 1);
-      const SK = R.map((s, j) => { const v = rows.map((r) => GS.num(r[s.k])); const [lo, hi] = GS.nice(GS.min(v), GS.max(v), 4); const inv = umk.includes(s.k); return { lo, hi, inv, y: GS.lin(inv ? hi : lo, inv ? lo : hi, bot, top) }; });
+      const SK = R.map((s, j) => { const v = rows.map((r) => GS.zahlLesen(r[s.k])).filter((q) => q != null); const [lo, hi] = GS.nice(GS.min(v), GS.max(v), 4); const inv = umk.includes(s.k); return { lo, hi, inv, y: GS.lin(inv ? hi : lo, inv ? lo : hi, bot, top) }; });
       R.forEach((s, j) => {
         const x = ax(j), base = { st: 0, dim: false, role: 'achse' };
         B.line(Object.assign({ id: 'ax:' + j, x1: x, y1: top, x2: x, y2: bot, stroke: 'achse', sw: 2, ef: 'zeichnen' }, base));
@@ -439,18 +454,19 @@
         B.text(Object.assign({ id: 'ax:' + j + ':lo', x: x - 8, anchor: 'end', y: bot - sm * 1.1, text: GS.fmt(SK[j].inv ? SK[j].hi : SK[j].lo), size: sm, color: 'muted' }, base));
       });
       if (B.plan === 'std') { B.schritt(1, B.t('Alle Optionen')); if (hebe) B.schritt(2, hebe); }
-      const ends = [];
+      const ends = []; B.luecke(D.zellen(rows, R.map((s) => s.k)));
       rows.forEach((r, i) => {
         const name = String(r.name || ''), hl = hebe ? hebe === name : true, st = B.plan === 'einzeln' ? i + 1 : (B.plan === 'std' ? 1 : 0); if (B.plan === 'einzeln') B.schritt(i + 1, name);
-        const pts = R.map((s, j) => [ax(j), SK[j].y(GS.num(r[s.k]))]), col = hl ? (hebe ? T.c.accent : B.ser(i)) : GS.mix(T.c.primary, T.c.bg, 0.5);
-        const base = { st, ord: hl ? 50 + i : i, grp: 'o' + i, kat: name, tip: GS.tip(name, R.map((s) => s.label + ': ' + GS.fmt(GS.num(r[s.k])))), bind: D.cellBind(r, B, 'name') };
-        B.poly(Object.assign({ id: 'li:' + name, pts, stroke: col, sw: hl && hebe ? 6 : 3.5, ef: 'zeichnen', cap: 'round' }, base));
-        pts.forEach((p, j) => B.circle(Object.assign({ id: 'pt:' + name + ':' + j, cx: p[0], cy: p[1], r: hl && hebe ? 8 : 5, fill: col, stroke: 'bg', sw: 1.5, ef: 'wachsen', wvon: 0, dl: 0.3 + j * 0.08, tip: GS.tip(name, [R[j].label + ': ' + GS.fmt(GS.num(r[R[j].k]))]) }, base, { bind: D.cellBind(r, B, R[j].k) })));
-        if (B.fb('beschriften', true)) ends.push({ name, y: pts[k - 1][1], h: sm * 1.3, col, st, hl });
+        const pts = R.map((s, j) => (D.fehlt(r[s.k]) ? null : [ax(j), SK[j].y(GS.num(r[s.k]))])), jl = k - 1 - pts.slice().reverse().findIndex(Boolean), col = hl ? (hebe ? T.c.accent : B.ser(i)) : GS.mix(T.c.primary, T.c.bg, 0.5);
+        const base = { st, ord: hl ? 50 + i : i, grp: 'o' + i, kat: name, tip: GS.tip(name, R.map((s) => (D.fehlt(r[s.k]) ? null : s.label + ': ' + GS.fmt(GS.num(r[s.k]))))), bind: D.cellBind(r, B, 'name') };
+        D.linienzug(B, Object.assign({ id: 'li:' + name, stroke: col, sw: hl && hebe ? 6 : 3.5, ef: 'zeichnen', cap: 'round' }, base), pts);
+        pts.forEach((p, j) => p && B.circle(Object.assign({ id: 'pt:' + name + ':' + j, cx: p[0], cy: p[1], r: hl && hebe ? 8 : 5, fill: col, stroke: 'bg', sw: 1.5, ef: 'wachsen', wvon: 0, dl: 0.3 + j * 0.08, tip: GS.tip(name, [R[j].label + ': ' + GS.fmt(GS.num(r[R[j].k]))]) }, base, { bind: D.cellBind(r, B, R[j].k) })));
+        /* endet die Linie vor der letzten Achse, steht der Name dort */
+        if (B.fb('beschriften', true) && jl < k) ends.push({ name, jl, y: pts[jl][1], h: sm * 1.3, col, st, hl });
         if (hebe && hl && B.plan === 'std') B.hebe(2, ['li:' + name].concat(pts.map((p, j) => 'pt:' + name + ':' + j)));
       });
-      GS.entzerren(ends, top, bot);
-      ends.forEach((e) => B.text({ id: 'nm:' + e.name, x: x1 + 14, y: e.y, vAnchor: 'middle', w: nameW - 20, text: e.name, size: sm, weight: e.hl && hebe ? 700 : 400, color: e.hl ? GS.textFarbe(e.col, T) : 'muted', st: e.st, grp: 'o' + e.name, maxLines: 1, ef: 'einblenden', dl: 0.6 }));
+      GS.entzerren(ends.filter((e) => e.jl === k - 1), top, bot);
+      ends.forEach((e) => B.text({ id: 'nm:' + e.name, x: ax(e.jl) + 14, y: e.y, vAnchor: 'middle', w: nameW - 20, text: e.name, size: sm, weight: e.hl && hebe ? 700 : 400, color: e.hl ? GS.textFarbe(e.col, T) : 'muted', st: e.st, grp: 'o' + e.name, maxLines: 1, ef: 'einblenden', dl: 0.6 }));
       if (umk.length) B.text({ id: 'hinweis', x: box.x, y: box.y + box.h - sm * 1.3, w: box.w, text: B.t('Achsen mit ↓ sind umgekehrt: niedriger ist besser, oben liegt der beste Wert.'), size: sm, color: 'muted', st: 0, dim: false, maxLines: 1 });
     }
   });
@@ -471,7 +487,7 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
       const k = R.length, n = rows.length, sm = B.fs('klein'), lab = B.fs('label'), box = B.box, hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), rows.map((r) => String(r.zeile || '')));
-      const V = R.map((s) => rows.map((r) => GS.num(r[s.k]))), decJ = R.map((s, j) => (leer(B.f('dec', '')) ? GS.decFor(V[j]) : B.fn('dec', 0))), gesamt = B.f('bezug', 'spalte') === 'gesamt', gmax = GS.max([].concat(...V).map(Math.abs)) || 1;
+      const V = R.map((s) => rows.map((r) => (D.fehlt(r[s.k]) ? null : GS.num(r[s.k])))), da = (v) => v.filter((x) => x != null), decJ = R.map((s, j) => (leer(B.f('dec', '')) ? GS.decFor(da(V[j])) : B.fn('dec', 0))), gesamt = B.f('bezug', 'spalte') === 'gesamt', gmax = GS.max(da([].concat(...V)).map(Math.abs)) || 1; B.luecke(D.zellen(rows, R.map((s) => s.k)));
       const labW = Math.min(box.w * 0.24, GS.max(rows.map((r) => GS.textW(String(r.zeile || ''), lab, 700, T))) + 24), headH = lab * 2.8;
       const x0 = box.x + labW, cw = (box.w - labW) / k, ch = (box.h - headH) / n, rmax = Math.min(cw, ch) * 0.46;
       R.forEach((s, j) => { const st = B.plan === 'spalte' ? j + 1 : 0; if (B.plan === 'spalte') B.schritt(j + 1, s.label);
@@ -482,7 +498,7 @@
         if (i % 2 === 1) B.rect({ id: 'zb:' + i, x: box.x, y, w: box.w, h: ch, fill: 'panel3', st: 0, dim: false, role: 'raster' });
         B.text({ id: 'z:' + i, x: box.x, y: y + ch / 2, vAnchor: 'middle', w: labW - 16, text: name, size: lab, weight: hl && hebe ? 700 : 400, color: hl ? 'text' : 'muted', align: 'right', maxLines: 2, st: stZ, grp: 'r' + i, kat: name, bind: D.cellBind(r, B, 'zeile') });
         R.forEach((s, j) => {
-          const v = V[j][i], mx = gesamt ? gmax : (GS.max(V[j].map(Math.abs)) || 1), rr = Math.max(4, Math.sqrt(Math.abs(v) / mx) * rmax), cx = x0 + j * cw + cw / 2, cy = y + ch / 2;
+          const v = V[j][i]; if (v == null) return; const mx = gesamt ? gmax : (GS.max(da(V[j]).map(Math.abs)) || 1), rr = Math.max(4, Math.sqrt(Math.abs(v) / mx) * rmax), cx = x0 + j * cw + cw / 2, cy = y + ch / 2;
           const dec = decJ[j], st = B.plan === 'spalte' ? j + 1 : stZ, col = hl ? s.color : GS.mix(s.color, T.c.bg, 0.6), txtIn = rr >= sm * 1.05 && GS.textW(GS.fmt(v, dec), sm, 700, T) <= rr * 1.7;
           const base = { st, ord: i * k + j, grp: 'r' + i, kat: name, tip: GS.tip(name, [s.label + ': ' + GS.fmt(v, dec), B.t(gesamt ? '{p} des Maximums' : '{p} des Maximums der Spalte', { p: D.pz(Math.abs(v) / mx * 100, 0) })]), bind: D.cellBind(r, B, s.k) };
           B.circle(Object.assign({ id: 'p:' + i + ':' + j, cx, cy, r: rr, fill: col, ef: 'wachsen', wvon: 0, dl: j * 0.05 }, base));
@@ -496,7 +512,7 @@
   GS.modul({
     key: 'radialbalken', gruppe: 'vergleich', name: 'Rangfolge als Radialbalken', symbol: 'kennzahl',
     kurz: 'Konzentrische Bögen, außen der größte Wert; Bogenlänge proportional zum Wert, Beschriftung am Anfang, Zahl am Ende. Kompakte Rangfolge mit Blickfang.',
-    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'sortieren', typ: 'bool', label: 'Absteigend sortieren', std: true }, { k: 'winkel', typ: 'zahl', label: 'Größter Bogen in Grad', std: 270 }, { k: 'maxWert', typ: 'zahl', label: 'Bezugswert für den vollen Bogen (leer = Maximum)', std: '' }, F.hebe],
     plaene: [['einzeln', 'Ein Bogen je Schritt'], ['std', 'Gemeinsamer Aufbau'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -506,7 +522,7 @@
         zeilen: [['Identität und Zugriff', 8.4], ['SOC und Erkennung', 6.9], ['Cloud-Sicherheit', 5.2], ['Anwendungssicherheit', 3.1], ['Lieferkette', 1.8], ['Awareness', 1.2]] }
     },
     build(g, B) {
-      const T = B.T, ein = D.einheit(B); let rows = B.zeilen().map((r) => ({ r, k: String(r.kategorie || ''), v: Math.max(0, GS.num(r.wert)) })); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, ein = D.einheit(B); let rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, k: String(r.kategorie || ''), v: Math.max(0, GS.num(r.wert)) })); if (!rows.length) return B.warnung('Keine Daten.');
       if (B.fb('sortieren', true)) rows.sort((a, b) => b.v - a.v);
       const n = rows.length, dec = D.dec(B, rows.map((x) => x.v)), hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), rows.map((x) => x.k)), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       const maxW = GS.clamp(B.fn('winkel', 270), 90, 350), bezug = leer(B.f('maxWert', '')) ? GS.max(rows.map((x) => x.v)) || 1 : B.fn('maxWert', 1);

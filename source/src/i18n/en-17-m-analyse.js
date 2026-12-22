@@ -40,7 +40,9 @@ GS.I18N.module('en', {
     "Durchschnitt: {v}": "Average: {v}",
     "Durchschnitt": "Average",
     "Verlauf je Kohorte": "Trend by cohort",
-    "Mittel": "Average"
+    "Mittel": "Average",
+    "Gewichtetes Mittel: {v}": "Weighted average: {v}",
+    "Gewichtetes Mittel": "Weighted average"
   },
   pareto: {
     "Pareto-Analyse mit ABC-Klassen": "Pareto analysis with ABC classes",
@@ -161,7 +163,8 @@ GS.I18N.module('en', {
     "außerhalb der Eingriffsgrenzen": "outside the action limits",
     "{n} Werte in Folge auf einer Seite": "{n} consecutive values on one side",
     "{n} außerhalb": "{n} outside",
-    "{n} im Lauf ab {l}": "{n} in runs of {l}+"
+    "{n} im Lauf ab {l}": "{n} in runs of {l}+",
+    "leer = mittlere gleitende Spannweite geteilt durch 1,128": "empty = average moving range divided by 1.128"
   },
   korrelation: {
     "Korrelationsmatrix der Kennzahlen": "Correlation matrix of metrics",
@@ -219,6 +222,7 @@ GS.I18N.module('en', {
     "gegenläufig, mittel": "negative, moderate",
     "gegenläufig, stark": "negative, strong",
     "{q}. {a} und {b}: r = {r}": "{q}. {a} and {b}: r = {r}",
+    "Je Paar {a} bis {b} Zeitpunkte. Korrelation zeigt Zusammenhang, keine Ursache.": "{a} to {b} points in time per pair. Correlation shows association, not causation.",
     "{n} Zeitpunkte. Korrelation zeigt Zusammenhang, keine Ursache.": "{n} points in time. Correlation shows association, not causation."
   },
   konfidenz: {
@@ -262,8 +266,10 @@ GS.I18N.module('en', {
     "nicht eindeutig": "inconclusive",
     "{m}  ({a} bis {b})": "{m}  ({a} to {b})",
     "Gesamt": "Overall",
-    "Gesamt nach Stichprobe gewichtet, Quadratgröße nach Stichprobe. Rot: Intervall liegt ganz über dem Bezug; grau: nicht eindeutig; blau: ganz darunter.": "Overall weighted by sample, square size by sample. Red: interval entirely above the reference; gray: inconclusive; blue: entirely below.",
-    "Keine Daten.": "No data."
+    "Keine Daten.": "No data.",
+    "Gesamt nach Stichprobe gewichtet, Intervall aus den Gruppenintervallen; Quadratgröße nach Stichprobe.": "Overall weighted by sample, interval derived from the group intervals; square size by sample.",
+    "Gesamt ungewichtet, Intervall aus den Gruppenintervallen.": "Overall unweighted, interval derived from the group intervals.",
+    "Rot: ganz über dem Bezug; grau: nicht eindeutig; blau: ganz darunter.": "Red: entirely above the reference; gray: inconclusive; blue: entirely below."
   },
   effizienz: {
     "Effizienzgrenze aus Kosten und Nutzen": "Efficient frontier of cost and benefit",
@@ -482,6 +488,8 @@ GS.I18N.module('en', {
     "1 Engpassmonat, zusammen {v} Überlast": "1 bottleneck month, {v} overload in total",
     "{n} Engpassmonate, zusammen {v} Überlast": "{n} bottleneck months, {v} overload in total",
     "Keine Überlast": "No overload",
-    "Keine Daten.": "No data."
+    "Keine Daten.": "No data.",
+    "1 Engpass, zusammen {v} Überlast": "1 bottleneck, {v} overload in total",
+    "{n} Engpässe, zusammen {v} Überlast": "{n} bottlenecks, {v} overload in total"
   }
 });

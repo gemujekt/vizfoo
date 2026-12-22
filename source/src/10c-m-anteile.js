@@ -21,7 +21,7 @@
   GS.modul({
     key: 'donut', gruppe: 'anteile', name: 'Anteile als Ring mit Kennzahl (Donut)', symbol: 'kennzahl',
     kurz: 'Ring mit Anteilen, in der Mitte Summe oder eigene Kennzahl, Beschriftung außen mit Wert und Prozent; wahlweise Halbring. Ein Segment hervorheben, kleine Anteile bündeln.',
-    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'mitteText', typ: 'text', label: 'Text in der Mitte (leer = Summe)', std: '' }, { k: 'mitteWert', typ: 'text', label: 'Zahl in der Mitte (leer = Summe)', std: '' }, { k: 'halb', typ: 'bool', label: 'Halbring', std: false }, { k: 'sonstigeAb', typ: 'zahl', label: 'Kleine Anteile bündeln unter %', std: 3 }, F.hebe],
     plaene: [['einzeln', 'Ein Segment je Schritt'], ['std', 'Ring, dann Hervorhebung'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -31,7 +31,7 @@
         zeilen: [['Phishing', 148], ['Gestohlene Zugangsdaten', 96], ['Ungepatchte Schwachstelle', 71], ['Fehlkonfiguration Cloud', 54], ['Dienstleister', 38], ['Innentäter', 12], ['Verlorene Geräte', 6]] }
     },
     build(g, B) {
-      const T = B.T, ein = D.einheit(B); let rows = B.zeilen().map((r) => ({ r, k: String(r.kategorie || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, ein = D.einheit(B); let rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, k: String(r.kategorie || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0); if (!rows.length) return B.warnung('Keine Daten.');
       const tot0 = GS.sum(rows.map((x) => x.v)), ab = B.fn('sonstigeAb', 3) / 100, klein = rows.filter((x) => x.v / tot0 < ab);
       if (klein.length > 1) { rows = rows.filter((x) => x.v / tot0 >= ab); rows.push({ k: B.t('Sonstige ({n})', { n: klein.length }), v: GS.sum(klein.map((x) => x.v)), sonst: klein.map((x) => x.k + ' ' + GS.fmt(x.v)) }); }
       const tot = GS.sum(rows.map((x) => x.v)), dec = D.dec(B, rows.map((x) => x.v)), hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), rows.map((x) => x.k)), halb = B.fb('halb');
@@ -69,7 +69,7 @@
   GS.modul({
     key: 'alluvial', gruppe: 'anteile', name: 'Wanderung zwischen Gruppen (Alluvial)', symbol: 'prozess',
     kurz: 'Mehrere Stufen mit gestapelten Gruppen, dazwischen Bänder, die zeigen, wie viel von einer Gruppe in welche nächste wandert; Farbe folgt der Gruppe. Für Status-, Segment- und Klassenwechsel über die Zeit.',
-    daten: { spalten: [{ k: 'schritt', label: 'Übergang (1 = erste zur zweiten Stufe)', typ: 'zahl' }, { k: 'von', label: 'Von Gruppe', typ: 'text' }, { k: 'nach', label: 'Nach Gruppe', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'schritt', label: 'Übergang (1 = erste zur zweiten Stufe)', typ: 'zahl' }, { k: 'von', label: 'Von Gruppe', typ: 'text' }, { k: 'nach', label: 'Nach Gruppe', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'stufen', typ: 'strs', label: 'Namen der Stufen (durch ; getrennt)', std: '' }, F.einheit, { k: 'hebe', typ: 'text', label: 'Gruppe hervorheben', std: '' }],
     plaene: [['stufe', 'Übergang für Übergang'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -80,7 +80,7 @@
           [2, 'offen', 'offen', 9], [2, 'offen', 'in Arbeit', 21], [2, 'offen', 'geschlossen', 12], [2, 'offen', 'akzeptiert', 6], [2, 'in Arbeit', 'geschlossen', 49], [2, 'in Arbeit', 'akzeptiert', 6], [2, 'in Arbeit', 'in Arbeit', 6], [2, 'geschlossen', 'geschlossen', 51], [2, 'akzeptiert', 'akzeptiert', 6]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().map((r) => ({ r, s: Math.max(1, Math.round(GS.num(r.schritt) || 1)), von: String(r.von || ''), nach: String(r.nach || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, s: Math.max(1, Math.round(GS.num(r.schritt) || 1)), von: String(r.von || ''), nach: String(r.nach || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0); if (!rows.length) return B.warnung('Keine Daten.');
       const nS = GS.max(rows.map((x) => x.s)) + 1, namen = GS.strs(B.f('stufen', '')), ein = B.f('einheit', ''), hebe = B.f('hebe', ''), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       const gruppen = []; rows.forEach((x) => { [x.von, x.nach].forEach((k) => { if (!gruppen.includes(k)) gruppen.push(k); }); });
       const farbe = (k) => B.ser(gruppen.indexOf(k)), sn = (i) => namen[i] || B.t('Stufe {n}', { n: i + 1 });
@@ -144,7 +144,9 @@
         zeilen: [['Kernbank / Wertpapier / Depotverwaltung', 9.8], ['Kernbank / Wertpapier / Handelssystem', 5.1], ['Kernbank / Zahlungsverkehr / Zahlungssystem', 6.2], ['Kernbank / Zahlungsverkehr / Clearing', 2.4], ['Kernbank / Kredit / Kreditsystem', 4.0], ['Vertrieb / Kundenportal', 4.6], ['Vertrieb / CRM', 2.1], ['Vertrieb / Kampagnen', 0.9], ['Zentrale Dienste / Personal', 1.3], ['Zentrale Dienste / Finanzen', 1.7], ['Zentrale Dienste / Arbeitsplatz / E-Mail', 1.4], ['Zentrale Dienste / Arbeitsplatz / Kollaboration', 1.9], ['Daten / Datenplattform', 3.2], ['Daten / Berichtswesen', 1.1]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, alle = B.zeilen(), teile = (r) => String(r.pfad || '').split('/').map((s) => s.trim()).filter(Boolean).join('/'), P = alle.map(teile);
+      /* leer darf nur eine Zwischenebene sein: Ihr Wert ergibt sich aus den Zeilen darunter */
+      const rows = D.ohneNegative(B, alle.filter((r, i) => !D.fehlt(r.wert) || P.some((p) => p.startsWith(P[i] + '/'))), 'wert'); B.luecke(alle.filter((r, i) => D.fehlt(r.wert) && !P.some((p) => p.startsWith(P[i] + '/'))).length); if (!rows.length) return B.warnung('Keine Daten.');
       if (!window.d3 || !d3.hierarchy) return B.warnung('Hierarchie-Layout nicht verfügbar.');
       const ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       const root = baumAusPfaden(rows, '/', (nm) => B.t('{n} (direkt)', { n: nm })); root.name = B.f('wurzel', B.t('Gesamt'));
@@ -173,7 +175,7 @@
   GS.modul({
     key: 'kreispackung', gruppe: 'anteile', name: 'Gruppen als Kreispackung', symbol: 'gruppe',
     kurz: 'Kreise in Kreisen: Jede Gruppe ein Ring, darin die Einheiten mit Fläche nach Wert. Zeigt Größenverhältnisse innerhalb und zwischen Gruppen ohne Achsen.',
-    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, F.hebe, { k: 'beschriften', typ: 'bool', label: 'Einheiten beschriften', std: true }],
     plaene: [['gruppe', 'Je Gruppe ein Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -183,7 +185,7 @@
         zeilen: [['Großrechner', 'Depotverwaltung', 310], ['Großrechner', 'Zahlungsverkehr', 190], ['Großrechner', 'Kreditsystem', 120], ['Cloud', 'Kundenportal', 260], ['Cloud', 'Datenplattform', 140], ['Cloud', 'CRM', 90], ['Cloud', 'Kollaboration', 70], ['Cloud', 'Kampagnen', 20], ['Rechenzentrum', 'Handelssystem', 150], ['Rechenzentrum', 'Personalsystem', 60], ['Rechenzentrum', 'Finanzen', 80], ['Rechenzentrum', 'Archiv', 25], ['Rechenzentrum', 'Intranet', 40]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = D.ohneNegative(B, B.zeilen(), 'wert'); if (!rows.some((r) => GS.num(r.wert) > 0)) return B.warnung('Keine Daten.');
       if (!window.d3 || !d3.pack) return B.warnung('Pack-Layout nicht verfügbar.');
       const ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), box = B.box, hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), rows.map((r) => String(r.name || '')));
       const grp = []; rows.forEach((r) => { const k = String(r.gruppe || ''); if (!grp.includes(k)) grp.push(k); });
@@ -294,7 +296,7 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), ein = D.einheit(B); if (!rows.length) return B.warnung('Keine Daten.');
-      const xs = rows.map((r) => String(r.x)), n = xs.length, rest = rows.map((r) => (leer(r.rest) ? null : GS.num(r.rest))), umf = rows.map((r) => (leer(r.umfang) ? null : GS.num(r.umfang)));
+      const xs = rows.map((r) => String(r.x)), n = xs.length, rest = rows.map((r) => GS.zahlLesen(r.rest)), umf = rows.map((r) => GS.zahlLesen(r.umfang)); B.luecke(D.innen(rest)); /* am Ende leer: Zukunft */
       const bekannt = rest.map((v, i) => [v, i]).filter((p) => p[0] != null); if (!bekannt.length) return B.warnung('Keine Restwerte.');
       const start = leer(B.f('start', '')) ? bekannt[0][0] : B.fn('start', 0), dec = D.dec(B, bekannt.map((p) => p[0]));
       const all = bekannt.map((p) => p[0]).concat([start], umf.filter((v) => v != null)), [lo, hi] = GS.nice(0, GS.max(all), 5), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
@@ -318,7 +320,7 @@
       B.text({ id: 'ideal:t', x: xp(n - 1) + 10, y: ys(0) - sm * 1.4, text: B.t('Ideal: fertig in {x}', { x: xs[n - 1] }), size: sm, color: 'muted', st: plan ? 1 : 0, grp: 'ideal' });
       /* Ist */
       const pi = bekannt.map((p) => [xp(p[1]), ys(p[0])]);
-      B.poly({ id: 'ist', pts: pi, stroke: 'primary', sw: 5, st: plan ? 2 : 0, grp: 'ist', kat: B.t('Ist'), ef: 'zeichnen', cap: 'round', tip: GS.tip(B.t('Restaufwand'), []) });
+      D.linienzug(B, { id: 'ist', stroke: 'primary', sw: 5, st: plan ? 2 : 0, grp: 'ist', kat: B.t('Ist'), ef: 'zeichnen', cap: 'round', tip: GS.tip(B.t('Restaufwand'), []) }, rest.map((v, i) => (v == null ? null : [xp(i), ys(v)])));
       bekannt.forEach((p, j) => { const ideal = start * (1 - p[1] / Math.max(1, n - 1)), d = p[0] - ideal;
         B.circle({ id: 'pt:' + p[1], cx: xp(p[1]), cy: ys(p[0]), r: 7, fill: d > 0 ? T.c.bg : T.c.primary, stroke: 'primary', sw: 3, st: plan ? 2 : 0, ord: j, grp: 'ist', kat: d > 0 ? B.t('hinter Plan') : B.t('vor Plan'), ef: 'wachsen', wvon: 0, dl: 0.4 + j * 0.05, tip: GS.tip(xs[p[1]], [B.t('Rest {v}', { v: fz(p[0], dec, ein) }), B.t('Ideal {v}', { v: fz(ideal, dec, ein) }), B.t(d > 0 ? 'Rückstand {v}' : 'Vorsprung {v}', { v: fz(Math.abs(d), dec, ein) })]), bind: D.cellBind(rows[p[1]], B, 'rest') }); });
       const off = D.zahlIn(B, '{v} offen', li[0], dec, ein);
@@ -349,8 +351,10 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.alleReihen(B), ein = D.einheit(B); if (!rows.length || R.length < 2) return B.warnung('Mindestens zwei Zustandsspalten nötig.');
-      const xs = rows.map((r) => String(r.x)), n = xs.length, V = R.map((s) => rows.map((r) => Math.max(0, GS.num(r[s.k])))), kum = rows.map((_, i) => { let a = 0; return V.map((v) => (a += v[i])); });
-      const hi = GS.nice(0, GS.max(kum.map((k) => k[k.length - 1])), 5)[1], lab = B.fs('label'), sm = B.fs('klein');
+      const xs = rows.map((r) => String(r.x)), n = xs.length, V = D.mengen(B, rows, R.map((s) => s.k)), kum = rows.map((_, i) => { let a = 0; return V.some((v) => v[i] == null) ? null : V.map((v) => (a += v[i])); });
+      /* fehlt ein Zustand, ist die Summe dort unbekannt: der ganze Stapel ist an diesem Zeitpunkt unterbrochen */
+      const teile = D.abschnitte(kum); if (!teile.length) return B.warnung('Mindestens zwei Zustandsspalten nötig.');
+      const hi = GS.nice(0, GS.max(kum.filter(Boolean).map((k) => k[k.length - 1])), 5)[1], lab = B.fs('label'), sm = B.fs('klein');
       B.legende(R.map((s, j) => ({ name: s.label, color: GS.mix(T.c.primary, T.c.bg, 0.15 + 0.6 * (j / Math.max(1, R.length - 1))), grp: s.k })).reverse());
       const box = B.box;
       const endW = Math.min(B.box.w * 0.26, 320), ticks = GS.ticks(0, hi, 5), tickW = GS.max(ticks.map((t) => GS.textW(GS.fmt(t), sm, 400, T))) + 24;
@@ -360,16 +364,17 @@
       xs.forEach((x, i) => { if (i % every === 0 || i === n - 1) B.text({ id: 'xl:' + i, role: 'achse', x: xp(i), y: bot + 12, anchor: 'middle', text: x, size: lab, color: 'muted', st: 0, dim: false }); });
       R.forEach((s, j) => {
         const st = B.plan === 'reihe' ? j + 1 : 0; if (B.plan === 'reihe') B.schritt(j + 1, s.label);
-        const oben = kum.map((k, i) => [xp(i), ys(k[j])]), unten = kum.map((k, i) => [xp(i), ys(j ? k[j - 1] : 0)]).reverse(), col = GS.mix(T.c.primary, T.c.bg, 0.15 + 0.6 * (j / Math.max(1, R.length - 1)));
-        B.poly({ id: 'fl:' + s.k, pts: oben.concat(unten), closed: true, fill: col, stroke: T.c.bg, sw: 1.5, st, ord: j, grp: s.k, kat: s.label, ef: 'aufdecken', ori: 'links', tip: GS.tip(s.label, [B.t('zuletzt {v}', { v: fz(V[j][n - 1], 0, ein) })]) });
-        rows.forEach((r, i) => B.circle({ id: 'hit:' + s.k + ':' + i, cx: xp(i), cy: (ys(kum[i][j]) + ys(j ? kum[i][j - 1] : 0)) / 2, r: 14, hit: true, st, grp: s.k, tip: GS.tip(xs[i], R.map((q, jj) => q.label + ': ' + fz(V[jj][i], 0, ein))), bind: D.cellBind(r, B, s.k) }));
+        const col = GS.mix(T.c.primary, T.c.bg, 0.15 + 0.6 * (j / Math.max(1, R.length - 1)));
+        teile.forEach((t, q) => { const p = D.stuetzen(t, xp, n), oben = p.map(([i, x]) => [x, ys(kum[i][j])]), unten = p.map(([i, x]) => [x, ys(j ? kum[i][j - 1] : 0)]).reverse();
+        B.poly({ id: 'fl:' + s.k + (q ? '~' + (q + 1) : ''), pts: oben.concat(unten), closed: true, fill: col, stroke: T.c.bg, sw: 1.5, st, ord: j, grp: s.k, kat: s.label, ef: 'aufdecken', ori: 'links', tip: GS.tip(s.label, [B.t('zuletzt {v}', { v: fz(V[j].filter((v) => v != null).pop(), 0, ein) })]) }); });
+        rows.forEach((r, i) => kum[i] && B.circle({ id: 'hit:' + s.k + ':' + i, cx: xp(i), cy: (ys(kum[i][j]) + ys(j ? kum[i][j - 1] : 0)) / 2, r: 14, hit: true, st, grp: s.k, tip: GS.tip(xs[i], R.map((q, jj) => q.label + ': ' + fz(V[jj][i], 0, ein))), bind: D.cellBind(r, B, s.k) }));
       });
       /* Stichtag: Bestand in Arbeit (Zustände zwischen fertig und offen) und Durchlaufzeit */
-      const si = leer(B.f('stichtag', '')) ? n - 1 : GS.clamp(Math.round(B.fn('stichtag', n)) - 1, 0, n - 1), stF = B.plan === 'reihe' ? R.length : 0;
+      const wunsch = leer(B.f('stichtag', '')) ? n - 1 : GS.clamp(Math.round(B.fn('stichtag', n)) - 1, 0, n - 1), vorS = kum.slice(0, wunsch + 1), si = vorS.some(Boolean) ? vorS.length - 1 - vorS.slice().reverse().findIndex(Boolean) : teile[0][0], stF = B.plan === 'reihe' ? R.length : 0;
       const fertig = kum[si][0], inArbeit = kum[si][R.length - 2] - fertig, eingang = kum[si][R.length - 2];
-      let dlz = null; for (let i = si; i >= 0; i--) { if (kum[i][0] <= 0 && i === 0) break; if (kum[si][R.length - 2] <= kum[i][0] + 1e-9) { /* nie */ } }
+      let dlz = null;
       /* Durchlaufzeit: wie viele Zeitpunkte zurück war der Eingang gleich dem heutigen Fertigbestand? */
-      for (let i = si; i >= 0; i--) { if (kum[i][R.length - 2] <= fertig + 1e-9) { dlz = si - i; break; } }
+      for (let i = si; i >= 0; i--) { if (kum[i] && kum[i][R.length - 2] <= fertig + 1e-9) { dlz = si - i; break; } }
       if (dlz == null) dlz = si;
       const yF = ys(fertig), yE = ys(eingang), xS = xp(si), xD = xp(Math.max(0, si - dlz));
       B.line({ id: 'wip', x1: xS, y1: yF, x2: xS, y2: yE, stroke: 'text', sw: 4, st: stF, dim: false, role: 'referenz', ef: 'zeichnen', tip: GS.tip(B.t('Bestand in Arbeit'), [B.t('{v} am {x}', { v: fz(inArbeit, 0, ein), x: xs[si] })]) });

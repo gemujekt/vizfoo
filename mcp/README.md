@@ -92,13 +92,13 @@ Claude Code: `claude mcp add vizfoo -- node /path/to/mcp/vizfoo-mcp.js`
 
 Then ask for what you want, for example: "Make three slides from this table in vizfoo, the second one as half a slide on the right, and export them to PowerPoint." On the first call the server opens the studio at `http://127.0.0.1:4747/` in your default browser. Keep that tab open; the AI application works in it.
 
-The work appears only in that tab, not in a copy of the file you opened yourself and not under another port. The server tells the AI application the address (in its instructions and with the first result), so you can ask it where the studio is. If a tab from an earlier session is still open, it reconnects and no new window comes to the front; the first result says so. If you open the address a second time or reload the tab, the new tab takes over and shows the same project: the connected tab reports the state of the project to the server, which hands it to the next tab. The server keeps that state in memory only, so save or export what you want to keep. After an update, reload the tab (export the project first): as long as the page and the tool list have different versions, every result carries a warning and names the application file.
+The work appears only in that tab, not in a copy of the file you opened yourself and not under another port. The server tells the AI application the address (in its instructions and with the first result), so you can ask it where the studio is. If a tab from an earlier session is still open, it reconnects and no new window comes to the front; the first result says so. If you open the address a second time or reload the tab, the new tab takes over and shows the same project: the connected tab reports the state of the project to the server, which hands it to the next tab. If you close the tab, the next call opens it again with the same project; a call that was running gets an answer at once that says its result is lost. With `--kein-browser` the server names the address instead of opening it. The server keeps that state in memory only, so save or export what you want to keep. After an update, reload the tab (export the project first): as long as the page and the tool list have different versions, every result carries a warning and names the application file.
 
 | Option | Environment variable | Meaning |
 |---|---|---|
 | `--app <file.html>` | `VIZFOO_APP` | application file; default: the `vizfoo.html` that comes with the npm package or extension, in a clone `../dist/vizfoo.html`, then `vizfoo.html` next to or above this folder. Any edition works. |
 | `--port <n>` | `VIZFOO_PORT` | preferred port, default 4747; if taken, the next free port is used |
-| `--ordner <folder>` | `VIZFOO_EXPORT` | folder for exported files, default `~/vizfoo-Export` |
+| `--ordner <folder>` | `VIZFOO_EXPORT` | folder for exported files, default `~/vizfoo-Export`; `~` at the start stands for your home folder |
 | `--kein-browser` | | do not open the browser; the address is named in the error text and in the log |
 | `--help`, `--version` | | show the options or the version and exit |
 
@@ -114,7 +114,7 @@ The work appears only in that tab, not in a copy of the file you opened yourself
 | `vizfoo_aendern` | single properties: texts, format, position and scale of slide parts, frame, fields |
 | `vizfoo_ordnen`, `vizfoo_einstellen`, `vizfoo_rueckgaengig` | order, delete, select, put a graphic into a slide field or detach a part; title and design; undo |
 | `vizfoo_pruefen`, `vizfoo_bild` | built-in check; the graphic as a PNG the model can look at |
-| `vizfoo_exportieren` | PowerPoint, PDF, PNG, SVG, HTML, draw.io, JSON, Excel, CSV; written to the export folder |
+| `vizfoo_exportieren` | PowerPoint, PDF, PNG, SVG, HTML, draw.io, JSON, Excel, CSV; written to the export folder. With `ref` only that graphic, otherwise the whole project |
 
 ### How it works, and what it does not do
 
@@ -156,7 +156,7 @@ The release workflow builds `vizfoo-mcp-<version>.tgz` and `vizfoo-mcp-<version>
 
 Drei Wege führen zu denselben 14 Werkzeugen; die Arbeit geschieht immer sichtbar im geöffneten Studio und lässt sich rückgängig machen.
 
-1. **MCP-Server**: ab vizfoo 2.7.0 genügt eine Zeile, etwa `claude mcp add vizfoo -- npx -y vizfoo-mcp`; für andere Anwendungen den passenden Eintrag oben übernehmen (Befehl `npx`, Argumente `-y vizfoo-mcp`, Node.js ab 18). Für Claude Desktop gibt es die Erweiterung `vizfoo-mcp-<version>.mcpb` im Release. Aus einem Klon oder dem Release-ZIP geht es weiter mit Pfad: `node /pfad/zu/mcp/vizfoo-mcp.js`. Beim ersten Aufruf öffnet der Server das Studio unter `http://127.0.0.1:4747/`; die Arbeit erscheint nur in diesem Fenster. Die KI-Anwendung erfährt die Adresse mit der Anmeldung und dem ersten Ergebnis. Ein noch geöffnetes Fenster verbindet sich wieder, ohne nach vorn zu kommen. Ein neu geöffnetes oder neu geladenes Fenster übernimmt die Verbindung und zeigt dasselbe Projekt; der Server hält dessen Stand nur im Speicher. Weicht der Stand der Seite von dem der Werkzeugliste ab (Fenster vor einer Aktualisierung geöffnet, veraltete Anwendungsdatei), steht das in jedem Ergebnis. Exporte landen in `~/vizfoo-Export` (Option `--ordner`).
+1. **MCP-Server**: ab vizfoo 2.7.0 genügt eine Zeile, etwa `claude mcp add vizfoo -- npx -y vizfoo-mcp`; für andere Anwendungen den passenden Eintrag oben übernehmen (Befehl `npx`, Argumente `-y vizfoo-mcp`, Node.js ab 18). Für Claude Desktop gibt es die Erweiterung `vizfoo-mcp-<version>.mcpb` im Release. Aus einem Klon oder dem Release-ZIP geht es weiter mit Pfad: `node /pfad/zu/mcp/vizfoo-mcp.js`. Beim ersten Aufruf öffnet der Server das Studio unter `http://127.0.0.1:4747/`; die Arbeit erscheint nur in diesem Fenster. Die KI-Anwendung erfährt die Adresse mit der Anmeldung und dem ersten Ergebnis. Ein noch geöffnetes Fenster verbindet sich wieder, ohne nach vorn zu kommen. Ein neu geöffnetes oder neu geladenes Fenster übernimmt die Verbindung und zeigt dasselbe Projekt; ein geschlossenes Fenster öffnet der nächste Aufruf neu. Der Server hält dessen Stand nur im Speicher. Weicht der Stand der Seite von dem der Werkzeugliste ab (Fenster vor einer Aktualisierung geöffnet, veraltete Anwendungsdatei), steht das in jedem Ergebnis. Exporte landen in `~/vizfoo-Export` (Option `--ordner`).
 2. **Browser-Agenten**: `window.vizfoo.werkzeuge()` und `await window.vizfoo.aufruf(name, argumente)`; dazu WebMCP, wo der Browser es anbietet.
 3. **Aufruf als Text**: „Weitere Funktionen → KI-Anbindung …“, Aufruf einfügen, „Ausführen“.
 

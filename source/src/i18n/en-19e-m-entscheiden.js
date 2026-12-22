@@ -353,6 +353,7 @@ GS.I18N.module('en', {
     "Die Kurve des Stichtags reicht von {a} bis {b}.": "The curve for the reference date ranges from {a} to {b}.",
     "Steilheit {b}.": "Steepness {b}.",
     "{p}: Steilheit {b}, {w}.": "{p}: steepness {b}, {w}.",
-    "Für die Steilheit fehlen Renditen bei {a} oder {b}.": "Yields at {a} or {b} are missing for the steepness."
+    "Für die Steilheit fehlen Renditen bei {a} oder {b}.": "Yields at {a} or {b} are missing for the steepness.",
+    "Der Verlauf lässt Stichtage aus, bei denen das kurze oder das lange Ende fehlt.": "The sequence skips dates where the short or long end is missing."
   }
 });

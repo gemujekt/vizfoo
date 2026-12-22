@@ -27,27 +27,32 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 
 const argv = process.argv.slice(2);
 const opt = (n, env, std) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : process.env[env] || std; };
+/* „~“ am Anfang eines Pfads: Die KI-Anwendung startet den Server ohne Shell, die es sonst auflöst */
+const heim = (p) => String(p).replace(/^~(?=$|[\\/])/, () => os.homedir());
 const log = (...a) => process.stderr.write('[vizfoo-mcp] ' + a.join(' ') + '\n');
 
 const APP = (() => {
-  const w = opt('--app', 'VIZFOO_APP', '');
+  const w = heim(opt('--app', 'VIZFOO_APP', ''));
   /* als npm-Paket installiert (npx -y vizfoo-mcp): zuerst die mitgelieferte Datei, nie eine fremde aus node_modules/dist */
   const paket = __dirname.split(path.sep).includes('node_modules');
   const kandidaten = w ? [path.resolve(w)] : paket ? [path.join(__dirname, 'vizfoo.html')] : [path.join(__dirname, '..', 'dist', 'vizfoo.html'), path.join(__dirname, 'vizfoo.html'), path.join(__dirname, '..', 'vizfoo.html')];
   return kandidaten.find((p) => fs.existsSync(p)) || kandidaten[0];
 })();
 const PORT0 = +opt('--port', 'VIZFOO_PORT', 4747) || 4747;
-const ORDNER = path.resolve(opt('--ordner', 'VIZFOO_EXPORT', path.join(os.homedir(), 'vizfoo-Export')));
+const ORDNER = path.resolve(heim(opt('--ordner', 'VIZFOO_EXPORT', path.join(os.homedir(), 'vizfoo-Export'))));
 const BROWSER = !argv.includes('--kein-browser');
 const WERKZEUGE = JSON.parse(fs.readFileSync(path.join(__dirname, 'werkzeuge.json'), 'utf8'));
 const VERSION = WERKZEUGE.version || '0';
-const WARTEN_SEITE = 45000, WARTEN_AUFRUF = 180000, ABFRAGE = 25000;
+/* WARTEN_NEU: so lange darf ein geschlossenes Fenster neu laden, bevor der Server den Browser wieder öffnet; WARTEN_ZU: Wartezeit auf ein
+   geschlossenes Fenster, wenn der Server keinen Browser öffnen darf; WARTEN_HOLEN: So schnell holt eine offene Seite einen Auftrag ab */
+const WARTEN_SEITE = 45000, WARTEN_AUFRUF = 180000, ABFRAGE = 25000, WARTEN_NEU = 3000, WARTEN_ZU = 8000, WARTEN_HOLEN = 10000;
+const MAX_SENDUNG = 96 * 1024 * 1024;   /* größte Sendung der Seite; die Seite prüft vorher (41-ki.js, KI.bruecke.grenze) */
 
 let port = PORT0, schluessel = '';
 const adresse = () => 'http://127.0.0.1:' + port + '/';
 
 /* ---------------------------------------------------------------- Brücke zur Seite */
-const B = { seite: null, zuletzt: 0, wartend: null, schlange: [], offen: new Map(), lfd: 0, info: null, geoeffnet: 0, aufVerbindung: [], abgeloest: new Set(), stand: '', mitgegeben: false };
+const B = { seite: null, zuletzt: 0, wartend: null, schlange: [], offen: new Map(), lfd: 0, info: null, geoeffnet: 0, getrennt: 0, aufVerbindung: [], abgeloest: new Set(), stand: '', mitgegeben: false };
 /* Stand des Projekts, wie ihn das verbundene Fenster meldet (cfg, projekt, ansicht): Ein neu geöffnetes oder neu geladenes Fenster
    bekommt ihn mit der Seite und zeigt dieselbe Arbeit. Er liegt nur im Speicher dieses Servers. */
 const standMerken = (s) => {
@@ -55,7 +60,17 @@ const standMerken = (s) => {
   try { const o = JSON.parse(s); if (!o || !o.projekt || !Array.isArray(o.projekt.grafiken) || !o.projekt.grafiken.length) return false; } catch (e) { return false; }
   B.stand = s; return true;
 };
-const verbunden = () => B.seite && Date.now() - B.zuletzt < ABFRAGE + 15000;
+const verbunden = () => B.seite && !B.getrennt && Date.now() - B.zuletzt < ABFRAGE + 15000;
+/* Die Seite ist weg (Fenster geschlossen, neu geladen, abgestürzt): nicht bis zum Ende der Wartezeit an ihr hängen bleiben. Ein Auftrag,
+   den sie schon hatte, bekommt gleich Antwort, denn sein Ergebnis kommt nicht mehr. Aufträge in der Schlange gehen an das nächste
+   Fenster. */
+const trennen = (grund) => {
+  if (B.getrennt) return;
+  B.getrennt = Date.now(); B.geoeffnet = 0; log('Seite getrennt:', grund);
+  const wartet = new Set(B.schlange.map((a) => a.id));
+  B.offen.forEach((o, id) => { if (wartet.has(id)) return; clearTimeout(o.zeit); B.offen.delete(id); o.resolve({ fehler: 'The studio tab was closed or reloaded while this call was running, so its result is lost. The change may or may not have been made: check with vizfoo_projekt before you repeat it. The next call opens the studio again with the last reported state of the project.' }); });
+  if (B.schlange.length) seiteHolen().catch((e) => B.schlange.splice(0).forEach((a) => { const o = B.offen.get(a.id); if (o) { clearTimeout(o.zeit); B.offen.delete(a.id); o.resolve({ fehler: e.message }); } }));
+};
 /* einer Seite den nächsten Auftrag geben; ohne Auftrag bleibt die Abfrage bis zu 25 s offen */
 const zustellen = () => {
   if (!B.wartend || !B.schlange.length) return;
@@ -71,6 +86,8 @@ const aufruf = async (werkzeug, argumente) => {
     B.offen.set(id, { resolve, zeit });
     B.schlange.push({ id, werkzeug, argumente });
     zustellen();
+    /* Holt niemand den Auftrag ab, obwohl die Seite nichts anderes zu tun hat, ist sie nicht mehr da (etwa abgestürzt) */
+    setTimeout(() => { if (B.schlange.some((x) => x.id === id) && B.offen.size === B.schlange.length) trennen('holt keine Aufträge mehr ab'); }, WARTEN_HOLEN).unref();
   });
 };
 /* Wo das Studio läuft und welchen Stand es hat: Die KI-Anwendung erfährt es mit dem ersten Ergebnis, nach einem Wechsel des
@@ -89,8 +106,11 @@ const studioHinweis = () => {
 };
 /* Browser öffnen (einmal je 60 s) und auf die Verbindung der Seite warten */
 const seiteHolen = () => new Promise((resolve, reject) => {
-  if (BROWSER && Date.now() - B.geoeffnet > 60000) { B.geoeffnet = Date.now(); browserOeffnen(adresse()); }
-  const zeit = setTimeout(() => { B.aufVerbindung = B.aufVerbindung.filter((f) => f !== fertig); reject(new Error('The studio is not open in a browser. Ask the user to open ' + adresse() + ' and keep the tab open, then try again.')); }, WARTEN_SEITE);
+  const oeffnen = () => { if (BROWSER && !verbunden() && Date.now() - B.geoeffnet > 60000) { B.geoeffnet = Date.now(); browserOeffnen(adresse()); } };
+  /* eben getrennt: Vielleicht lädt der Anwender die Seite nur neu */
+  const rest = B.getrennt ? B.getrennt + WARTEN_NEU - Date.now() : 0;
+  if (rest > 0) setTimeout(oeffnen, rest); else oeffnen();
+  const zeit = setTimeout(() => { B.aufVerbindung = B.aufVerbindung.filter((f) => f !== fertig); reject(new Error((B.getrennt ? 'The studio tab was closed.' : 'The studio is not open in a browser.') + ' Ask the user to open ' + adresse() + ' and keep the tab open, then try again.' + (B.getrennt && B.stand ? ' The project is still there: the server hands its last reported state to the new tab.' : ''))); }, !BROWSER && B.getrennt ? WARTEN_ZU : WARTEN_SEITE);
   const fertig = () => { clearTimeout(zeit); resolve(); };
   B.aufVerbindung.push(fertig);
 });
@@ -113,8 +133,9 @@ const seiteHtml = () => {
 };
 const lies = (req, max) => new Promise((resolve, reject) => {
   const teile = []; let n = 0;
-  req.on('data', (c) => { n += c.length; if (n > max) { reject(new Error('zu groß')); req.destroy(); } else teile.push(c); });
-  req.on('end', () => resolve(Buffer.concat(teile).toString('utf8'))); req.on('error', reject);
+  /* zu groß: den Rest verwerfen, aber zu Ende lesen, sonst sähe die Seite nur eine abgebrochene Verbindung statt der Antwort 413 */
+  req.on('data', (c) => { n += c.length; if (n > max) teile.length = 0; else teile.push(c); });
+  req.on('end', () => (n > max ? reject(Object.assign(new Error('Sendung zu groß: ' + n + ' Byte'), { status: 413 })) : resolve(Buffer.concat(teile).toString('utf8')))); req.on('error', reject);
 });
 const server = http.createServer(async (req, res) => {
   try {
@@ -129,34 +150,35 @@ const server = http.createServer(async (req, res) => {
       return res.end(h);
     }
     if (req.method === 'POST' && url === '/bruecke/' + schluessel + '/abholen') {
-      const body = JSON.parse((await lies(req, 96 * 1024 * 1024)) || '{}');
+      const body = JSON.parse((await lies(req, MAX_SENDUNG)) || '{}');
       const seite = String(body.seite || '').slice(0, 40); if (!seite) return json(res, 400, { fehler: 'seite fehlt' });
       /* die zuletzt geöffnete Seite gilt; eine ältere erfährt es mit 409 */
       if (B.abgeloest.has(seite)) return json(res, 409, { fehler: 'abgelöst' });
       if (B.seite !== seite) {
         if (B.seite) { B.abgeloest.add(B.seite); if (B.wartend) { clearTimeout(B.wartend.zeit); json(B.wartend.res, 409, { fehler: 'abgelöst' }); B.wartend = null; } }
-        B.seite = seite; standMerken(body.stand); B.info = { produkt: body.produkt, version: body.version, titel: body.titel }; B.selbstGeoeffnet = B.geoeffnet > 0 && Date.now() - B.geoeffnet < WARTEN_SEITE + 5000;
+        B.seite = seite; B.getrennt = 0; standMerken(body.stand); B.info = { produkt: body.produkt, version: body.version, titel: body.titel }; B.selbstGeoeffnet = B.geoeffnet > 0 && Date.now() - B.geoeffnet < WARTEN_SEITE + 5000;
         log('Seite verbunden:', body.produkt || '', body.version || '', '·', body.titel || '');
         /* die erste Abfrage einer Seite sofort beantworten: so zeigt sie die Verbindung gleich an */
         B.zuletzt = Date.now(); B.aufVerbindung.splice(0).forEach((f) => f());
         return json(res, 204);
       }
-      B.zuletzt = Date.now(); B.info = { produkt: body.produkt, version: body.version, titel: body.titel }; standMerken(body.stand);
+      B.zuletzt = Date.now(); B.getrennt = 0; B.info = { produkt: body.produkt, version: body.version, titel: body.titel }; standMerken(body.stand);
       B.aufVerbindung.splice(0).forEach((f) => f());
       if (body.antwort && body.antwort.id != null) { const o = B.offen.get(body.antwort.id); if (o) { clearTimeout(o.zeit); B.offen.delete(body.antwort.id); o.resolve(body.antwort.ergebnis || { fehler: 'Empty answer from the studio.' }); } }
       if (B.wartend) { clearTimeout(B.wartend.zeit); json(B.wartend.res, 204); }
       B.wartend = { res, zeit: setTimeout(() => { if (B.wartend && B.wartend.res === res) { B.wartend = null; B.zuletzt = Date.now(); json(res, 204); } }, ABFRAGE) };
-      req.on('close', () => { if (B.wartend && B.wartend.res === res && !res.writableEnded) { clearTimeout(B.wartend.zeit); B.wartend = null; } });
+      /* res, nicht req: „close“ der Anfrage kommt schon, wenn ihr Inhalt gelesen ist, und meldet das Schließen des Fensters nie */
+      res.on('close', () => { if (B.wartend && B.wartend.res === res) { clearTimeout(B.wartend.zeit); B.wartend = null; trennen('Verbindung geschlossen'); } });
       return zustellen();
     }
     /* letzte Meldung eines Fensters, das geschlossen oder neu geladen wird */
     if (req.method === 'POST' && url === '/bruecke/' + schluessel + '/stand') {
-      const body = JSON.parse((await lies(req, 96 * 1024 * 1024)) || '{}');
-      if (String(body.seite || '') === B.seite) standMerken(body.stand);
+      const body = JSON.parse((await lies(req, MAX_SENDUNG)) || '{}');
+      if (String(body.seite || '') === B.seite) { standMerken(body.stand); if (body.ende) trennen('Fenster verlassen'); }
       return json(res, 204);
     }
     res.writeHead(404); res.end('Not found');
-  } catch (e) { log('HTTP-Fehler:', e.message); if (!res.headersSent) res.writeHead(500); res.end('Error'); }
+  } catch (e) { log('HTTP-Fehler:', e.message); if (!res.headersSent) res.writeHead(e.status || 500); res.end('Error'); }
 });
 const lauschen = (versuch) => new Promise((resolve, reject) => {
   const fehler = (e) => { if (e.code === 'EADDRINUSE' && versuch < 20) { port++; resolve(lauschen(versuch + 1)); } else reject(e); };
@@ -248,4 +270,4 @@ if (require.main === module) {
   if (argv.includes('--version') || argv.includes('-v')) { process.stdout.write(VERSION + '\n'); process.exit(0); }
   start().catch((e) => { log(e.message); process.exit(1); });
 }
-module.exports = { ablegen, inhalt, studioHinweis, standMerken, seiteHtml, B, S };
+module.exports = { heim, ablegen, inhalt, studioHinweis, standMerken, seiteHtml, B, S };

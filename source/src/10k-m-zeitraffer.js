@@ -76,7 +76,7 @@
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B), lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text'), plan = B.plan, alles = plan === 'alles';
-      const P = B.reihen(), rows = B.zeilen().filter((r) => !leer(r.name) && String(r.name).trim());
+      const rows = B.zeilen().filter((r) => !leer(r.name) && String(r.name).trim()), P = B.reihen().filter((p) => !rows.length || rows.some((r) => GS.isNum(r[p.k]))); /* Zeitpunkte ganz ohne Werte entfallen */
       if (P.length < 2) return B.warnung('Mindestens zwei Zeitpunkte nötig: je Zeitpunkt eine Zahlenspalte.');
       if (!rows.length) return B.warnung('Keine Daten.');
       /* Namen zusammenführen, Werte lesen (leer = zu diesem Zeitpunkt nicht dabei) */
@@ -85,7 +85,7 @@
       rows.forEach((r) => {
         const nm = String(r.name).trim(); let x = map.get(nm);
         if (!x) { x = { nm, r, raw: P.map(() => null) }; map.set(nm, x); L.push(x); } else if (!doppelt) doppelt = nm;
-        P.forEach((p, j) => { if (leer(r[p.k]) || !String(r[p.k]).trim()) return; if (!GS.isNum(r[p.k])) { keineZahl++; return; } let v = GS.num(r[p.k]); if (v < 0) { negativ++; v = 0; } x.raw[j] = (x.raw[j] || 0) + v; });
+        P.forEach((p, j) => { if (GS.fehlt(r[p.k])) return; if (!GS.isNum(r[p.k])) { keineZahl++; return; } let v = GS.num(r[p.k]); if (v < 0) { negativ++; v = 0; } x.raw[j] = (x.raw[j] || 0) + v; });
       });
       if (keineZahl) B.warnung(keineZahl === 1 ? 'Ein Wert ist keine Zahl und bleibt leer.' : '{n} Werte sind keine Zahlen und bleiben leer.', { n: keineZahl });
       if (doppelt) B.warnung('Name „{n}“ kommt mehrfach vor; die Werte werden zusammengezählt.', { n: doppelt });

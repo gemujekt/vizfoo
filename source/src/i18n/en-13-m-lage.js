@@ -105,7 +105,10 @@ GS.I18N.module('en', {
     "Ist: {v}": "Actual: {v}",
     "Ziel: {v}": "Target: {v}",
     "{p} erreicht": "{p} achieved",
-    "{a} von {b}": "{a} of {b}"
+    "{a} von {b}": "{a} of {b}",
+    "Niedriger ist besser": "Lower is better",
+    "Ziel: höchstens {v}": "Target: at most {v}",
+    "{a}, höchstens {b}": "{a}, at most {b}"
   },
   rangliste: {
     "Rangliste Top N": "Top N ranking",
@@ -119,7 +122,6 @@ GS.I18N.module('en', {
     "Name": "Name",
     "Wert": "Value",
     "Wert vorher": "Previous value",
-    "Drei Anwendungen vereinen zwei Drittel aller offenen kritischen Schwachstellen": "Three applications account for two thirds of all open critical vulnerabilities",
     "Offene kritische Schwachstellen je Anwendung, Top 8": "Open critical vulnerabilities per application, top 8",
     "Schwachstellenscanner, Beispieldaten": "Vulnerability scanner, sample data",
     "Anwendung": "Application",
@@ -141,7 +143,8 @@ GS.I18N.module('en', {
     "(+{r} Pl.)": "(rank ↑{r})",
     "({r} Pl.)": "(rank ↓{a})",
     "Platz": "Rank",
-    "Veränderung": "Change"
+    "Veränderung": "Change",
+    "Drei Anwendungen vereinen drei Viertel aller offenen kritischen Schwachstellen": "Three applications account for three quarters of all open critical vulnerabilities"
   },
   risikomatrix: {
     "Risiko-Heatmap 5×5": "Risk heat map 5×5",

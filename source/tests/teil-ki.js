@@ -116,6 +116,26 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   ok('Ändern: Feld leeren, unbekanntes Feld gemeldet, keine fremden Meldungen; Katalog begrenzt', wz.nachLeeren === '' && wz.leeren.geaendert.join() === 'felder.einheit' && !wz.leeren.meldungen.length && /no such field/.test(wz.feldFalsch.fehler || '') && wz.kat.module.length <= 8, JSON.stringify([wz.leeren, wz.nachLeeren, wz.feldFalsch, wz.kat.module.length]).slice(0, 400));
   ok('Fehler kommen als Text zurück', eOk, [wz.unbekannt.fehler, wz.fehlt.fehler, wz.refFalsch.fehler].map((x) => String(x).slice(0, 40)).join(' | '));
 
+  /* Katalog ohne Suche kurz, Export mit ref nur diese Grafik, Meldungen mit richtiger Nummer und in einer Sprache */
+  const kz = await p.evaluate(async () => {
+    const V = window.vizfoo, A = GS.App, vor = JSON.stringify(A.p), out = {}, laenge = async () => JSON.stringify((await V.aufruf('vizfoo_katalog', {})).daten).length;
+    const k = (await V.aufruf('vizfoo_katalog', {})).daten; out.laenge = [await laenge()]; out.alle = GS.MODUL_ORDER.every((m) => k.gruppen.some((g) => ('; ' + g.module).includes('; ' + m + ' = '))); out.hinweis = /suche/.test(k.hinweis);
+    GS.inhaltFest('en'); try { out.laenge.push(await laenge()); } finally { GS.inhaltFest(null); }
+    const gr = (await V.aufruf('vizfoo_katalog', { gruppe: 'anteile' })).daten; out.gruppe = gr.module.length > 3 && gr.module.every((m) => m.zweck && GS.MODULE[m.modul].gruppe === 'anteile'); out.falsch = (await V.aufruf('vizfoo_katalog', { gruppe: 'xyz' })).fehler;
+    const ref = A.p.grafiken[1].id, exp = async (o) => { const alt = A.download; let blob = null; A.download = (b) => { blob = b; }; try { await V.aufruf('vizfoo_exportieren', Object.assign({ format: 'json' }, o)); } finally { A.download = alt; } return JSON.parse(await blob.text()).grafiken.map((g) => g.id).join(); };
+    out.export = [await exp({ ref }) === ref, (await exp({ ref, umfang: 'alle' })).split(',').length === A.p.grafiken.length, (await exp({})).split(',').length === A.p.grafiken.length, await exp({ ref: 3 }) === A.p.grafiken[2].id];
+    const gut = { modul: 'textblock', titel: 'Ein Satz mit klarer Aussage' }, balken = { modul: 'balken', titel: 'Werte', daten: { spalten: [{ k: 'kategorie', label: 'K', typ: 'text' }, { k: 'wert', label: 'W', typ: 'zahl' }], zeilen: [['A', 1], ['B', 2]] } };
+    const m = async () => (await V.aufruf('vizfoo_schreiben', { grafiken: [gut, gut, gut, { modul: 'gibtesnicht_xyz' }, { modul: 'folie', titel: 'Zwei Teile zeigen dieselbe Entwicklung', aufteilung: '1-1', teile: [balken, Object.assign({ feld: 5 }, balken)] }] })).daten.grafiken;
+    const de = await m(); out.nummer = de[3].meldungen.map((x) => x.text).join(' '); out.teil = de[4].meldungen.map((x) => x.text);
+    GS.spracheSetzen('en', false); try { const en = await m(); out.en = en[3].meldungen.concat(en[4].meldungen).map((x) => x.text); } finally { GS.spracheSetzen('de', false); }
+    A.p = A.normalize(JSON.parse(vor)); A.cur = A.p.grafiken[0].id; A.aktualisieren('alles');
+    return out;
+  });
+  ok('Katalog ohne Suche unter 12.000 Zeichen mit allen Formen; Einzelheiten je Gruppe', kz.laenge.every((n) => n < 12000) && kz.alle && kz.hinweis && kz.gruppe && /Unknown gruppe/.test(kz.falsch || ''), JSON.stringify([kz.laenge, kz.alle, kz.gruppe, kz.falsch]));
+  ok('Export mit ref liefert nur diese Grafik, sonst das Projekt', kz.export.every(Boolean), JSON.stringify(kz.export));
+  const mOk = /Grafik 4 /.test(kz.nummer) && kz.teil.some((t) => /^Teil in Feld 1: /.test(t)) && kz.teil.some((t) => /^Part in field 5: feld 5 does not exist/.test(t)) && kz.teil.every((t) => !/^Part/.test(t) || !/[äöüß]|\b(fehlt|nicht|die)\b/.test(t)) && kz.en.some((t) => /^Part in field 1: /.test(t)) && !/[äöüß]|\b(fehlt|nicht|Teil|wurde)\b/.test(kz.en.join(' '));
+  ok('Meldungen beim Schreiben: Nummer des Eintrags, eine Sprache', mOk, JSON.stringify([kz.nummer, kz.teil, kz.en]).slice(0, 700));
+
   /* ---------------------------------------------------------------- Dialog */
   const dl = await p.evaluate(async () => {
     const out = {}, deutsch = (el) => [...el.querySelectorAll('h2, h3, p, label, button, small')].map((x) => x.textContent.trim()).filter((t) => /\b(und|der|die|das|Sie|für|nicht|mit|Werkzeuge|Aufruf|Ergebnis|Ausführen|Eintrag)\b/.test(t));

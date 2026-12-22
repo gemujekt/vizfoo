@@ -106,7 +106,10 @@ GS.I18N.module('en', {
     "Gefüllte Marke: erreicht.": "Filled marker: reached.",
     "Okt": "Oct",
     "Nov": "Nov",
-    "Dez": "Dec"
+    "Dez": "Dec",
+    "Der Berichtszeitraum ist auf {n} Monate begrenzt: Abstand der Berichte prüfen.": "The reporting period is limited to {n} months: check the interval between reports.",
+    "Ein Termin liegt mehr als {m} Monate entfernt und ist nicht dargestellt: Gemeint ist die Nummer des Monats ab dem Start.": "One date is more than {m} months away and not shown: enter the number of the month counted from the start.",
+    "{n} Termine liegen mehr als {m} Monate entfernt und sind nicht dargestellt: Gemeint ist die Nummer des Monats ab dem Start.": "{n} dates are more than {m} months away and not shown: enter the number of the month counted from the start."
   },
   netzplan: {
     "Netzplan mit kritischem Pfad": "Network diagram with critical path",
@@ -391,6 +394,7 @@ GS.I18N.module('en', {
     "gering": "low",
     "hoch": "high",
     "sehr hoch": "very high",
-    "Wirkung von 1 bis 5, Zeithorizont kurz, mittel oder lang. Farbige Kante: Wirkung 5.": "Impact from 1 to 5, time horizon short, medium or long. Colored edge: impact 5."
+    "Wirkung von 1 bis 5, Zeithorizont kurz, mittel oder lang. Farbige Kante: Wirkung 5.": "Impact from 1 to 5, time horizon short, medium or long. Colored edge: impact 5.",
+    "Wirkung {w} von 5": "Impact {w} of 5"
   }
 });

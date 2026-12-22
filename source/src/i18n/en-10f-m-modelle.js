@@ -181,7 +181,8 @@ GS.I18N.module('en', {
     "Grundrate {g}, Sensitivität {s}, Spezifität {p}": "Base rate {g}, sensitivity {s}, specificity {p}",
     "Die Bezugsgröße wurde auf {n} begrenzt.": "The base was limited to {n}.",
     "Die Tabelle enthält keine verwertbaren Zahlen; es gelten Grundrate, Sensitivität und Spezifität.": "The table contains no usable numbers; base rate, sensitivity and specificity apply.",
-    "Zu wenig Platz für das Symbolfeld: Bezugsgröße verkleinern.": "Not enough space for the icon array: reduce the base."
+    "Zu wenig Platz für das Symbolfeld: Bezugsgröße verkleinern.": "Not enough space for the icon array: reduce the base.",
+    "In der Tabelle fehlt mindestens eine der vier Zahlen; es gelten Grundrate, Sensitivität und Spezifität.": "At least one of the four numbers is missing from the table; base rate, sensitivity and specificity apply."
   },
   aehnlichkeit: {
     "Ähnlichkeitskarte (Multidimensionale Skalierung)": "Similarity map (multidimensional scaling)",
@@ -241,7 +242,8 @@ GS.I18N.module('en', {
     "Mindestens drei Objekte und eine Zahlenspalte nötig.": "At least three objects and one number column are needed.",
     "Fehlende Werte wurden durch das Mittel der Spalte ersetzt.": "Missing values were replaced by the column mean.",
     "Die Objekte unterscheiden sich in keinem Merkmal; eine Karte ist nicht möglich.": "The objects do not differ in any attribute; a map is not possible.",
-    "Die Karte gibt nur {p} der Unterschiede wieder; Abstände sind mit Vorsicht zu lesen.": "The map shows only {p} of the differences; read distances with caution."
+    "Die Karte gibt nur {p} der Unterschiede wieder; Abstände sind mit Vorsicht zu lesen.": "The map shows only {p} of the differences; read distances with caution.",
+    "Fehlende Abstände wurden durch den mittleren Abstand ersetzt.": "Missing distances were replaced by the mean distance."
   },
   randverteilung: {
     "Streuung mit Randverteilungen": "Scatter plot with marginal distributions",

@@ -335,7 +335,9 @@ GS.I18N.module('en', {
     "Erwartungswerte": "Expected values",
     "Empfehlung": "Recommendation",
     "Erwartungswert: {v}": "Expected value: {v}",
-    "EW {v}": "EV {v}"
+    "EW {v}": "EV {v}",
+    "Bei „{k}“ ergeben die Wahrscheinlichkeiten {p} statt 100 %: Erwartungswert und Empfehlung bleiben offen.": "The probabilities at “{k}” add up to {p} instead of 100%: expected value and recommendation stay open.",
+    "EW offen": "EV open"
   },
   ereignisbaum: {
     "Ereignisbaum": "Event tree",

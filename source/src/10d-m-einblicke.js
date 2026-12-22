@@ -83,37 +83,43 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B), ein = D.einheit(B); if (rows.length < 2 || !R.length) return B.warnung('Mindestens zwei Zeitpunkte und eine Reihe nötig.');
       D.legendeReihen(B, R);
-      const xs = rows.map((r) => String(r.x)), n = xs.length, V = R.map((s) => rows.map((r) => Math.max(0, GS.num(r[s.k])))), dec = D.dec(B, [].concat(...V));
+      const xs = rows.map((r) => String(r.x)), n = xs.length, V = D.mengen(B, rows, R.map((s) => s.k)), dec = D.dec(B, [].concat(...V).filter((v) => v != null));
       const hebe = D.hebeTreffer(B, B.f('hebe', ''), R.map((s) => s.label)), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
-      const tot = GS.range(n).map((i) => GS.sum(V.map((v) => v[i]))), tmax = GS.max(tot) || 1, mitSum = B.fb('summen', true);
+      /* fehlt ein Thema, ist die Summe dort unbekannt: der Fluss ist an diesem Zeitpunkt unterbrochen */
+      const tot = GS.range(n).map((i) => (V.some((v) => v[i] == null) ? null : GS.sum(V.map((v) => v[i])))), teile = D.abschnitte(tot); if (!teile.length) return B.warnung('Mindestens zwei Zeitpunkte und eine Reihe nötig.');
+      const tmax = GS.max(tot.filter((v) => v != null)) || 1, mitSum = B.fb('summen', true);
       const x0 = box.x + 6, x1 = box.x + box.w - 6, top = box.y + (mitSum ? sm * 1.7 : 6), bot = box.y + box.h - lab * 1.9, mid = (top + bot) / 2, sc = (bot - top) / tmax, xp = (i) => x0 + i * (x1 - x0) / (n - 1);
       /* größte Themen in die Mitte: ruhigere Ränder */
       const folge = []; R.map((s, j) => ({ j, sum: GS.sum(V[j]) })).sort((a, b) => b.sum - a.sum).forEach((o, i) => { if (i % 2) folge.push(o.j); else folge.unshift(o.j); });
       const y0 = folge.map(() => []), y1 = folge.map(() => []);
-      for (let i = 0; i < n; i++) { let y = mid - tot[i] * sc / 2; folge.forEach((j, k) => { y0[k][i] = y; y += V[j][i] * sc; y1[k][i] = y; }); }
+      for (let i = 0; i < n; i++) { if (tot[i] == null) continue; let y = mid - tot[i] * sc / 2; folge.forEach((j, k) => { y0[k][i] = y; y += V[j][i] * sc; y1[k][i] = y; }); }
       xs.forEach((x, i) => B.line({ id: 'vr:' + i, role: 'achse', x1: xp(i), y1: top, x2: xp(i), y2: bot + 6, stroke: 'line', sw: 1, st: 0, dim: false, ef: 'einblenden' }));
       zeitLabels(B, xs, xp, bot + 12, x1 - x0);
       if (B.plan === 'std') { B.schritt(1, B.t('Alle Themen')); if (hebe) B.schritt(2, hebe); }
       folge.forEach((j, k) => {
         const s = R[j], hl = !hebe || hebe === s.label, col = hl ? s.color : GS.mix(s.color, T.c.bg, 0.68), st = B.plan === 'reihe' ? k + 1 : (B.plan === 'std' ? 1 : 0); if (B.plan === 'reihe') B.schritt(k + 1, s.label);
-        const segs = [['M', xp(0), y0[k][0]]];
-        for (let i = 1; i < n; i++) { const xm = (xp(i - 1) + xp(i)) / 2; segs.push(['C', xm, y0[k][i - 1], xm, y0[k][i], xp(i), y0[k][i]]); }
-        segs.push(['L', xp(n - 1), y1[k][n - 1]]);
-        for (let i = n - 2; i >= 0; i--) { const xm = (xp(i + 1) + xp(i)) / 2; segs.push(['C', xm, y1[k][i + 1], xm, y1[k][i], xp(i), y1[k][i]]); }
-        segs.push(['Z']);
+        const segs = [];
+        teile.forEach((t) => {
+          const p = D.stuetzen(t, xp, n), m = p.length;
+          segs.push(['M', p[0][1], y0[k][p[0][0]]]);
+          for (let i = 1; i < m; i++) { const xm = (p[i - 1][1] + p[i][1]) / 2; segs.push(['C', xm, y0[k][p[i - 1][0]], xm, y0[k][p[i][0]], p[i][1], y0[k][p[i][0]]]); }
+          segs.push(['L', p[m - 1][1], y1[k][p[m - 1][0]]]);
+          for (let i = m - 2; i >= 0; i--) { const xm = (p[i + 1][1] + p[i][1]) / 2; segs.push(['C', xm, y1[k][p[i + 1][0]], xm, y1[k][p[i][0]], p[i][1], y1[k][p[i][0]]]); }
+          segs.push(['Z']);
+        });
         const base = { st, ord: k, grp: s.k, kat: s.label };
-        B.path(Object.assign({ id: 'fl:' + s.k, segs, fill: col, stroke: T.c.bg, sw: 1.5, ef: 'einblenden', dl: 0.06 * k, tip: GS.tip(s.label, [xs[0] + ': ' + fz(V[j][0], dec, ein), xs[n - 1] + ': ' + fz(V[j][n - 1], dec, ein), B.t('Veränderung: {v}', { v: GS.fmtS(V[j][n - 1] - V[j][0], dec) })]) }, base));
+        B.path(Object.assign({ id: 'fl:' + s.k, segs, fill: col, stroke: T.c.bg, sw: 1.5, ef: 'einblenden', dl: 0.06 * k, tip: GS.tip(s.label, [0, n - 1].map((i) => (V[j][i] == null ? null : xs[i] + ': ' + fz(V[j][i], dec, ein))).concat(V[j][0] == null || V[j][n - 1] == null ? [] : [B.t('Veränderung: {v}', { v: GS.fmtS(V[j][n - 1] - V[j][0], dec) })])) }, base));
         if (hebe === s.label && B.plan === 'std') B.hebe(2, ['fl:' + s.k, 'fn:' + s.k]);
         /* Beschriftung im breitesten Abschnitt, bevorzugt nicht am Rand */
-        let bi = -1, bd = 0; for (let i = 0; i < n; i++) { const d = V[j][i] * sc * (i === 0 || i === n - 1 ? 0.6 : 1); if (d > bd) { bd = d; bi = i; } }
+        let bi = -1, bd = 0; for (let i = 0; i < n; i++) { if (tot[i] == null) continue; const d = V[j][i] * sc * (i === 0 || i === n - 1 ? 0.6 : 1); if (d > bd) { bd = d; bi = i; } }
         const tw = GS.textW(s.label, lab, 700, T);
         if (bi >= 0 && V[j][bi] * sc >= lab * 1.35 && tw < (x1 - x0) * 0.5) {
           const cx = GS.clamp(xp(bi), x0 + tw / 2 + 10, x1 - tw / 2 - 10);
           B.text(Object.assign({ id: 'fn:' + s.k, x: cx, y: (y0[k][bi] + y1[k][bi]) / 2, anchor: 'middle', vAnchor: 'middle', text: s.label, size: lab, weight: 700, color: GS.auf(col, T), ef: 'einblenden', dl: 0.3 + 0.06 * k, maxLines: 1 }, base));
         }
       });
-      if (mitSum) [0, n - 1].forEach((i) => B.text({ id: 'sum:' + i, x: xp(i), y: box.y, anchor: i ? 'end' : 'start', text: B.t('{x} gesamt {v}', { x: xs[i], v: fz(tot[i], dec, ein) }), size: sm, color: 'muted', st: 0, dim: false, ef: 'einblenden' }));
-      xs.forEach((x, i) => { const w = (x1 - x0) / (n - 1); B.rect({ id: 'hit:' + i, x: xp(i) - w / 2, y: top, w, h: bot - top, hit: true, st: 0, tip: GS.tip(x, R.map((s, j) => s.label + ': ' + fz(V[j][i], dec, ein)).concat([B.t('Gesamt: {v}', { v: fz(tot[i], dec, ein) })])) }); });
+      if (mitSum) [0, n - 1].forEach((i) => tot[i] != null && B.text({ id: 'sum:' + i, x: xp(i), y: box.y, anchor: i ? 'end' : 'start', text: B.t('{x} gesamt {v}', { x: xs[i], v: fz(tot[i], dec, ein) }), size: sm, color: 'muted', st: 0, dim: false, ef: 'einblenden' }));
+      xs.forEach((x, i) => { const w = (x1 - x0) / (n - 1); B.rect({ id: 'hit:' + i, x: xp(i) - w / 2, y: top, w, h: bot - top, hit: true, st: 0, tip: GS.tip(x, R.map((s, j) => (V[j][i] == null ? null : s.label + ': ' + fz(V[j][i], dec, ein))).concat([tot[i] == null ? null : B.t('Gesamt: {v}', { v: fz(tot[i], dec, ein) })])) }); });
     }
   });
 
@@ -132,12 +138,14 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen().filter((r) => !leer(r.jahr)), n = rows.length; if (n < 2) return B.warnung('Mindestens zwei Jahre nötig.');
-      const J = rows.map((r) => String(r.jahr)), r1 = rows.map((r) => 1 + GS.num(r.rendite) / 100), sm = B.fs('klein'), lab = B.fs('label'), box = B.box;
-      const ann = (i, j) => { let p = 1; for (let k = i; k <= j; k++) p *= Math.max(0.0001, r1[k]); return (Math.pow(p, 1 / (j - i + 1)) - 1) * 100; };
+      const J = rows.map((r) => String(r.jahr)), r1 = rows.map((r) => (D.fehlt(r.rendite) ? null : 1 + GS.num(r.rendite) / 100)), sm = B.fs('klein'), lab = B.fs('label'), box = B.box;
+      /* fehlt eine Jahresrendite, ist kein Zeitraum berechenbar, der dieses Jahr enthält: diese Felder bleiben frei */
+      B.luecke(r1.filter((v) => v == null).length); if (r1.every((v) => v == null)) return;
+      const ann = (i, j) => { let p = 1; for (let k = i; k <= j; k++) if (r1[k] == null) return null; else p *= Math.max(0.0001, r1[k]); return (Math.pow(p, 1 / (j - i + 1)) - 1) * 100; };
       const lw = GS.max(J.map((x) => GS.textW(x, sm, 400, T))) + 16, th = sm * 1.7, bh = sm * 3.1;
       const cw = Math.min(124, (box.w - lw) / n), ch = Math.min(cw, (box.h - th - bh) / n), gx = box.x + lw, gy = box.y + th;
       const alle = []; for (let j = 0; j < n; j++) for (let i = 0; i <= j; i++) alle.push(ann(i, j));
-      const m = Math.max(1, GS.max(alle.map(Math.abs))), dec = leer(B.f('dec', '')) ? (cw >= 68 ? 1 : 0) : B.fn('dec', 1), zeigen = ch >= sm * 1.25 && cw >= GS.textW(GS.fmt(-m, dec), sm, 400, T) + 6;
+      const m = Math.max(1, GS.max(alle.filter((v) => v != null).map(Math.abs))), dec = leer(B.f('dec', '')) ? (cw >= 68 ? 1 : 0) : B.fn('dec', 1), zeigen = ch >= sm * 1.25 && cw >= GS.textW(GS.fmt(-m, dec), sm, 400, T) + 6;
       let ki = J.indexOf(String(B.f('kauf', ''))), vi = J.indexOf(String(B.f('verkauf', ''))); if (ki < 0) ki = 0; if (vi < 0 || vi < ki) vi = n - 1;
       const hd = B.fn('haltedauer', 0), plan = B.plan === 'std';
       if (plan) ['Einzelne Jahre', 'Alle Zeiträume', 'Aussage'].forEach((t, i) => B.schritt(i + 1, B.t(t)));
@@ -145,7 +153,7 @@
       for (let j = 0; j < n; j++) {
         if (ch >= sm * 1.05 || j % 2 === 0 || j === n - 1) B.text({ id: 'vj:' + j, role: 'achse', x: gx - 10, y: gy + j * ch + ch / 2, anchor: 'end', vAnchor: 'middle', text: J[j], size: sm, color: j === vi ? 'text' : 'muted', weight: j === vi ? 700 : 400, st: 0, dim: false, ef: 'einblenden' });
         for (let i = 0; i <= j; i++) {
-          const v = ann(i, j), fill = stufe(T.div, 0.5 + v / (2 * m)), st = plan ? (i === j ? 1 : 2) : 0, sel = i === ki && j === vi, umr = hd > 0 && j - i + 1 === hd;
+          const v = ann(i, j); if (v == null) continue; const fill = stufe(T.div, 0.5 + v / (2 * m)), st = plan ? (i === j ? 1 : 2) : 0, sel = i === ki && j === vi, umr = hd > 0 && j - i + 1 === hd;
           const base = { st, ord: j - i, tip: GS.tip(B.t('Kauf Anfang {a}, Verkauf Ende {b}', { a: J[i], b: J[j] }), [B.t('{p} pro Jahr', { p: GS.mitEinheit(GS.fmtS(v, 1), '%') }), B.tn(j - i + 1, 'Haltedauer: {n} Jahr', 'Haltedauer: {n} Jahre')]) };
           B.rect(Object.assign({ id: 'z:' + i + ':' + j, x: gx + i * cw + 1, y: gy + j * ch + 1, w: cw - 2, h: ch - 2, fill, stroke: umr ? 'text' : null, sw: umr ? 2 : 0, ef: 'einblenden', dl: 0.02 * (j - i), bind: i === j ? D.cellBind(rows[i], B, 'rendite') : undefined }, base));
           if (zeigen) B.text(Object.assign({ id: 'zt:' + i + ':' + j, x: gx + i * cw, y: gy + j * ch, w: cw, h: ch, text: GS.fmt(v, dec), size: sm, weight: sel ? 700 : 400, color: GS.auf(fill, T), align: 'center', va: 'middle', ef: 'einblenden', dl: 0.02 * (j - i) + 0.05, maxLines: 1 }, base));
@@ -159,12 +167,13 @@
       const st3 = plan ? 3 : 0, wahl = ann(ki, vi), big = B.fs(GS.FS.zahl), blockH = big * 1.25 + lab * 3.2 + sm * 4.4;
       const xMin = gx + Math.min(n, Math.ceil(blockH / ch) + 1) * cw + 28, xR = box.x + box.w, aw = xR - xMin;
       B.rect({ id: 'wahl', x: gx + ki * cw - 1, y: gy + vi * ch - 1, w: cw + 2, h: ch + 2, fill: null, stroke: 'text', sw: 4, st: st3, ord: 0, ef: 'einblenden', dim: false });
-      if (aw >= 300) {
+      if (aw >= 300 && wahl == null) B.text({ id: 'aus:t', x: xMin, y: gy, w: aw, text: B.t('Kauf Anfang {a}, Verkauf Ende {b}: Für diesen Zeitraum fehlt eine Jahresrendite.', { a: J[ki], b: J[vi] }), size: lab, color: 'text', st: st3, ord: 2, dim: false, ef: 'einblenden', maxLines: 3 });
+      else if (aw >= 300) {
         let y = gy;
         const pj = D.zahlIn(B, '{v} pro Jahr', wahl, 1, '%', true);
         const t1 = B.text({ id: 'aus:v', x: xMin, y, w: aw, text: pj.text, size: big, weight: 700, color: wahl >= 0 ? 'title' : 'negText', st: st3, ord: 1, dim: false, ef: 'zaehlen', zahl: pj.zahl, maxLines: 1, min: 36 }); y = t1.y + t1.h + 6;
         const t2 = B.text({ id: 'aus:t', x: xMin, y, w: aw, text: B.tn(vi - ki + 1, 'Kauf Anfang {a}, Verkauf Ende {b} ({n} Jahr)', 'Kauf Anfang {a}, Verkauf Ende {b} ({n} Jahre)', { a: J[ki], b: J[vi] }), size: lab, color: 'text', st: st3, ord: 2, dim: false, ef: 'einblenden', maxLines: 2 }); y = t2.y + t2.h + 14;
-        let hMin = 0; for (let h = 1; h <= n; h++) { let ok = true; for (let i = 0; i + h - 1 < n && ok; i++) for (let j = i + h - 1; j < n; j++) if (ann(i, j) <= 0) { ok = false; break; } if (ok) { hMin = h; break; } }
+        let hMin = 0; for (let h = 1; h <= n; h++) { let ok = true, belegt = false; for (let i = 0; i + h - 1 < n && ok; i++) for (let j = i + h - 1; j < n; j++) { const a = ann(i, j); if (a == null) continue; if (j === i + h - 1) belegt = true; if (a <= 0) { ok = false; break; } } if (ok && belegt) { hMin = h; break; } }
         const satz = hMin === 1 ? B.t('Jedes einzelne Jahr lag im Plus.') : hMin ? B.t('Ab {n} Jahren Haltedauer lag jeder Zeitraum im Plus.', { n: hMin }) : B.t('Auch die längsten Zeiträume lagen teils im Minus.');
         const t3 = B.text({ id: 'aus:h', x: xMin, y, w: aw, text: satz, size: sm, color: 'muted', st: st3, ord: 3, dim: false, ef: 'einblenden', maxLines: 2 }); y = t3.y + t3.h + 18;
         /* Farbskala */
@@ -180,7 +189,7 @@
   GS.modul({
     key: 'upset', gruppe: 'anteile', name: 'Schnittmengen vieler Gruppen (UpSet)', symbol: 'gruppe',
     kurz: 'Überschneidungen von drei und mehr Mengen: unten eine Punktmatrix der Kombinationen, darüber Balken mit ihrer Größe, links die Gesamtgröße je Menge. Ersetzt das Venn-Diagramm, sobald es unübersichtlich wird.',
-    daten: { spalten: [{ k: 'kombination', label: 'Kombination (Mengen mit + verbunden)', typ: 'text' }, { k: 'wert', label: 'Anzahl', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'kombination', label: 'Kombination (Mengen mit + verbunden)', typ: 'text' }, { k: 'wert', label: 'Anzahl', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'maxK', typ: 'zahl', label: 'Höchstens so viele Kombinationen', std: 10 }, { k: 'hebe', typ: 'text', label: 'Menge hervorheben', std: '' }],
     plaene: [['std', 'Mengen, Kombinationen, größte Schnittmenge'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -191,7 +200,7 @@
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B), box = B.box, lab = B.fs('label'), sm = B.fs('klein');
-      let K = B.zeilen().map((r) => ({ r, sets: String(r.kombination || '').split(/\s*[+&,]\s*/).map((x) => x.trim()).filter(Boolean), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.sets.length && x.v > 0); if (!K.length) return B.warnung('Keine Daten.');
+      let K = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, sets: String(r.kombination || '').split(/\s*[+&,]\s*/).map((x) => x.trim()).filter(Boolean), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.sets.length && x.v > 0); if (!K.length) return B.warnung('Keine Daten.');
       const tot = GS.sum(K.map((x) => x.v)), namen = []; K.forEach((x) => x.sets.forEach((s) => { if (!namen.includes(s)) namen.push(s); }));
       const groesse = {}; namen.forEach((s) => { groesse[s] = GS.sum(K.filter((x) => x.sets.includes(s)).map((x) => x.v)); }); namen.sort((a, b) => groesse[b] - groesse[a]);
       K.sort((a, b) => b.v - a.v); const maxK = Math.max(2, B.fn('maxK', 10)), rest = K.slice(maxK); K = K.slice(0, maxK);
@@ -240,29 +249,32 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B).slice(0, 3), ein = D.einheit(B), n = rows.length; if (n < 2 || !R.length) return B.warnung('Mindestens zwei Stufen nötig.');
-      const V = R.map((s) => rows.map((r) => Math.max(0, GS.num(r[s.k])))), dec = D.dec(B, [].concat(...V)), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
+      const V = D.mengen(B, rows, R.map((s) => s.k)), alleV = [].concat(...V).filter((v) => v != null), dec = D.dec(B, alleV), lab = B.fs('label'), sm = B.fs('klein'), box = B.box;
       const lw = Math.min(box.w * 0.2, GS.max(rows.map((r) => GS.textW(String(r.stufe), lab, 700, T))) + 24), kopfH = R.length > 1 ? lab * 1.9 : 0, rh = (box.h - kopfH) / n, bh = Math.min(rh * 0.56, 76);
       const vomStart = (p) => B.t('{p} vom Start', { p }), vs100 = vomStart(pz(1));
-      const cwid = (box.w - lw) / R.length, valW = Math.min(cwid * 0.36, GS.max([].concat(...V).map((v) => GS.textW(fz(v, dec, ein), lab, 700, T))) + 20 + GS.textW(vs100, sm, 400, T) * 0), vmax = GS.max(R.map((s, j) => V[j][0])) || 1;
-      const txtW = Math.max(GS.textW(vs100, sm, 400, T), GS.max([].concat(...V).map((v) => GS.textW(fz(v, dec, ein), lab, 700, T)))) + 12, bwMax = Math.max(120, cwid - txtW - 40); void valW;
+      const cwid = (box.w - lw) / R.length, valW = Math.min(cwid * 0.36, GS.max(alleV.map((v) => GS.textW(fz(v, dec, ein), lab, 700, T))) + 20 + GS.textW(vs100, sm, 400, T) * 0), vmax = GS.max(alleV) || 1;
+      const hoch = rows.findIndex((r, i) => i && V.some((v) => v[i - 1] != null && v[i] > v[i - 1])); if (hoch > 0) B.warnung('Stufe „{s}“ ist größer als die vorige: In einem Trichter bleiben von Stufe zu Stufe höchstens gleich viele übrig.', { s: String(rows[hoch].stufe) });
+      const txtW = Math.max(GS.textW(vs100, sm, 400, T), GS.max(alleV.map((v) => GS.textW(fz(v, dec, ein), lab, 700, T)))) + 12, bwMax = Math.max(120, cwid - txtW - 40); void valW;
       const mark = B.fb('markiere', true), plan = B.plan === 'stufe';
       rows.forEach((r, i) => { const st = plan ? i + 1 : 0; if (plan) B.schritt(i + 1, String(r.stufe));
         B.text({ id: 'sn:' + i, x: box.x, y: box.y + kopfH + i * rh + bh / 2, vAnchor: 'middle', w: lw - 16, text: String(r.stufe), size: lab, weight: 700, color: 'text', st, ord: i, ef: 'einblenden', maxLines: 2, bind: D.cellBind(r, B, 'stufe') }); });
       R.forEach((s, j) => {
         const xL = box.x + lw + j * cwid, cx = xL + bwMax / 2, tx = xL + bwMax + 18, v = V[j], bw = (i) => Math.max(4, bwMax * v[i] / vmax);
         if (R.length > 1) B.text({ id: 'kopf:' + s.k, x: cx, y: box.y, anchor: 'middle', text: s.label, size: lab, weight: 700, color: GS.textFarbe(s.color, T), st: 0, dim: false, ef: 'einblenden', grp: s.k });
-        let wi = -1, wq = 2; for (let i = 1; i < n; i++) { const q = v[i - 1] ? v[i] / v[i - 1] : 1; if (q < wq) { wq = q; wi = i; } }
+        /* größter Verlust: nur, wo tatsächlich weniger übrig bleiben */
+        let wi = -1, wq = 1; for (let i = 1; i < n; i++) { const q = v[i - 1] && v[i] != null ? v[i] / v[i - 1] : 1; if (q < wq) { wq = q; wi = i; } }
         rows.forEach((r, i) => {
           const y = box.y + kopfH + i * rh, st = plan ? i + 1 : 0, base = { st, ord: i, grp: s.k, kat: String(r.stufe) };
-          if (i > 0) {
-            const y0 = y - rh + bh, q = v[i - 1] ? v[i] / v[i - 1] : 0, schlimm = mark && i === wi, f = schlimm ? GS.mix(T.c.neg, T.c.bg, 0.72) : GS.mix(s.color, T.c.bg, 0.8);
-            B.poly(Object.assign({ id: 'tr:' + s.k + ':' + i, pts: [[cx - bw(i - 1) / 2, y0], [cx + bw(i - 1) / 2, y0], [cx + bw(i) / 2, y], [cx - bw(i) / 2, y]], fill: f, stroke: null, ef: 'einblenden', tip: GS.tip(String(rows[i - 1].stufe) + ' → ' + String(r.stufe), [B.t('{p} gehen weiter', { p: pz(q) }), B.t('{v} gehen verloren', { v: fz(v[i - 1] - v[i], dec, ein) })]) }, base));
-            B.text(Object.assign({ id: 'tq:' + s.k + ':' + i, x: cx, y: (y0 + y) / 2, anchor: 'middle', vAnchor: 'middle', text: B.t('{p} weiter', { p: pz(q) }), size: sm, weight: schlimm ? 700 : 400, color: schlimm ? 'negText' : 'muted', ef: 'einblenden', dl: 0.2 }, base));
+          if (v[i] == null) return;
+          if (i > 0 && v[i - 1] != null) {
+            const y0 = y - rh + bh, q = v[i - 1] ? v[i] / v[i - 1] : 0, mehr = v[i] > v[i - 1], qt = mehr ? (v[i - 1] ? B.t('{p} der Vorstufe', { p: pz(q) }) : '') : '', schlimm = mark && i === wi, f = schlimm ? GS.mix(T.c.neg, T.c.bg, 0.72) : GS.mix(s.color, T.c.bg, 0.8);
+            B.poly(Object.assign({ id: 'tr:' + s.k + ':' + i, pts: [[cx - bw(i - 1) / 2, y0], [cx + bw(i - 1) / 2, y0], [cx + bw(i) / 2, y], [cx - bw(i) / 2, y]], fill: f, stroke: null, ef: 'einblenden', tip: GS.tip(String(rows[i - 1].stufe) + ' → ' + String(r.stufe), mehr ? [qt, B.t('{v} kommen hinzu', { v: fz(v[i] - v[i - 1], dec, ein) })] : [B.t('{p} gehen weiter', { p: pz(q) }), B.t('{v} gehen verloren', { v: fz(v[i - 1] - v[i], dec, ein) })]) }, base));
+            B.text(Object.assign({ id: 'tq:' + s.k + ':' + i, x: cx, y: (y0 + y) / 2, anchor: 'middle', vAnchor: 'middle', text: mehr ? qt : B.t('{p} weiter', { p: pz(q) }), size: sm, weight: schlimm ? 700 : 400, color: schlimm ? 'negText' : 'muted', ef: 'einblenden', dl: 0.2 }, base));
             if (schlimm) B.text(Object.assign({ id: 'tv:' + s.k, x: tx, y: (y0 + y) / 2, vAnchor: 'middle', w: cwid - bwMax - 30, text: B.t('{v} größter Verlust', { v: '−' + GS.fmt(v[i - 1] - v[i], dec) }), size: sm, weight: 700, color: 'negText', ef: 'einblenden', dl: 0.3, maxLines: 2 }, base));
           }
-          B.rect(Object.assign({ id: 'b:' + s.k + ':' + i, x: cx - bw(i) / 2, y, w: bw(i), h: bh, fill: s.color, rx: 2, ef: 'wachsen', ori: 'mitte', bind: D.cellBind(r, B, s.k), tip: GS.tip(String(r.stufe), [s.label + ': ' + fz(v[i], dec, ein), vomStart(pz(v[0] ? v[i] / v[0] : 0))]) }, base));
+          B.rect(Object.assign({ id: 'b:' + s.k + ':' + i, x: cx - bw(i) / 2, y, w: bw(i), h: bh, fill: s.color, rx: 2, ef: 'wachsen', ori: 'mitte', bind: D.cellBind(r, B, s.k), tip: GS.tip(String(r.stufe), [s.label + ': ' + fz(v[i], dec, ein), v[0] == null ? null : vomStart(pz(v[0] ? v[i] / v[0] : 0))]) }, base));
           B.text(Object.assign({ id: 'v:' + s.k + ':' + i, x: tx, y: y + bh / 2 - (i ? lab * 0.62 : 0), vAnchor: 'middle', text: fz(v[i], dec, ein), size: lab, weight: 700, color: 'text', ef: 'zaehlen', zahl: D.zahl(v[i], dec, ein), dl: 0.15 }, base));
-          if (i) B.text(Object.assign({ id: 'p:' + s.k + ':' + i, x: tx, y: y + bh / 2 + lab * 0.62, vAnchor: 'middle', text: vomStart(pz(v[0] ? v[i] / v[0] : 0)), size: sm, color: 'muted', ef: 'einblenden', dl: 0.2 }, base));
+          if (i && v[0] != null) B.text(Object.assign({ id: 'p:' + s.k + ':' + i, x: tx, y: y + bh / 2 + lab * 0.62, vAnchor: 'middle', text: vomStart(pz(v[0] ? v[i] / v[0] : 0)), size: sm, color: 'muted', ef: 'einblenden', dl: 0.2 }, base));
         });
       });
     }
@@ -291,19 +303,19 @@
       B.legende(arten.map((a) => ({ name: ART[a][0], color: ART[a][1], grp: a })));
       const box = B.box, lab = B.fs('label'), sm = B.fs('klein'), np = P.length, mitK = B.fb('kennzahlen', true), plan = B.plan === 'std';
       if (plan) ['Aktiva', 'Passiva'].concat(mitK ? ['Kennzahlen'] : []).forEach((t, i) => B.schritt(i + 1, B.t(t)));
-      const all = [].concat(...P.map((p) => rows.map((r) => GS.num(r[p.k])))), dec = D.dec(B, all);
+      const all = [].concat(...P.map((p) => rows.map((r) => GS.num(r[p.k])))), dec = D.dec(B, all), lueck = (p) => D.zellen(rows, [p.k]) > 0; B.luecke(D.zellen(rows, P.map((p) => p.k))); D.meldeNegative(B, all.filter((v) => v < 0).length);
       const sum = (p, f) => GS.sum(rows.filter(f).map((r) => Math.max(0, GS.num(r[p.k])))), tmax = GS.max(P.map((p) => Math.max(sum(p, istA), sum(p, (r) => !istA(r))))) || 1;
       const kopfH = lab * 1.7 * (np > 1 ? 2 : 1), kH = mitK ? sm * 3.2 : 0, H = box.h - kopfH - kH - 8, sc = H / tmax, w = box.w / np, colW = Math.min(200, w * 0.2), top = box.y + kopfH;
       P.forEach((p, pi) => {
         const x0 = box.x + pi * w, xa = x0 + w / 2 - colW - 6, xp = x0 + w / 2 + 6, labW = w / 2 - colW - 6 - 44;
         if (np > 1) B.text({ id: 'per:' + pi, x: x0 + w / 2, y: box.y, anchor: 'middle', text: p.label, size: lab, weight: 700, color: 'title', st: 0, dim: false, ef: 'einblenden' });
         [[true, xa, 'Aktiva', 1], [false, xp, 'Passiva', 2]].forEach(([aktiv, x, name, stN]) => {
-          const L = rows.filter((r) => istA(r) === aktiv && GS.num(r[p.k]) > 0), tot = GS.sum(L.map((r) => GS.num(r[p.k]))), st = plan ? stN : 0, zaehler = {}, labs = [];
+          const L = rows.filter((r) => istA(r) === aktiv && GS.num(r[p.k]) > 0), tot = GS.sum(L.map((r) => GS.num(r[p.k]))), st = plan ? stN : 0, zaehler = {}, labs = [], ganz = !rows.some((r) => istA(r) === aktiv && D.fehlt(r[p.k])); /* Anteile nur, wenn die Seite vollständig ist */
           B.text({ id: 'kopf:' + pi + ':' + name, x: x + colW / 2, y: top - lab * 1.5, anchor: 'middle', text: B.t(name), size: lab, weight: 700, color: 'text', st, ord: 0, ef: 'einblenden' });
           let y = top + (tmax - tot) * sc;
           L.forEach((r, i) => {
             const v = GS.num(r[p.k]), a = artVon(r), k = zaehler[a] = (zaehler[a] || 0) + 1, col = GS.mix(ART[a][1], T.c.bg, Math.min(0.6, (k - 1) * 0.22)), h = v * sc, nm = String(r.position);
-            const base = { st, ord: i + 1, grp: a, kat: nm, tip: GS.tip(nm + ' (' + p.label + ')', [fz(v, dec, ein), B.t(aktiv ? '{p} der Aktiva' : '{p} der Passiva', { p: pz(v / tot) }), ART[a][0]]) };
+            const base = { st, ord: i + 1, grp: a, kat: nm, tip: GS.tip(nm + ' (' + p.label + ')', [fz(v, dec, ein), ganz ? B.t(aktiv ? '{p} der Aktiva' : '{p} der Passiva', { p: pz(v / tot) }) : null, ART[a][0]]) };
             B.rect(Object.assign({ id: 's:' + pi + ':' + name + ':' + i, x, y, w: colW, h: Math.max(1, h - 2), fill: col, ef: 'wachsen', ori: 'oben', dl: 0.06 * i, bind: D.cellBind(r, B, p.k) }, base));
             if (h >= sm * 1.4) B.text(Object.assign({ id: 'sv:' + pi + ':' + name + ':' + i, x, y, w: colW, h: h - 2, text: GS.fmt(v, dec), size: sm, weight: 700, color: GS.auf(col, T), align: 'center', va: 'middle', ef: 'einblenden', dl: 0.06 * i + 0.15, maxLines: 1 }, base));
             labs.push({ nm, v, y: y + h / 2, cy: y + h / 2, h: lab * 1.25 + sm * 1.3 + 8, base, i });
@@ -314,10 +326,11 @@
             const tx = aktiv ? x - 30 : x + colW + 30, anchor = aktiv ? 'end' : 'start';
             B.line(Object.assign({ id: 'sl:' + pi + ':' + name + ':' + e.i, x1: aktiv ? x - 4 : x + colW + 4, y1: e.cy, x2: aktiv ? x - 24 : x + colW + 24, y2: e.y, stroke: 'line', sw: 1.5, role: 'connector', ef: 'einblenden', dl: 0.2 }, e.base));
             B.text(Object.assign({ id: 'sn:' + pi + ':' + name + ':' + e.i, x: tx, y: e.y - lab * 1.2, anchor, maxW: labW, text: e.nm, size: lab, color: 'text', ef: 'einblenden', dl: 0.2, maxLines: 1 }, e.base));
-            B.text(Object.assign({ id: 'sp:' + pi + ':' + name + ':' + e.i, x: tx, y: e.y + 2, anchor, text: pz(e.v / tot), size: sm, color: 'muted', ef: 'einblenden', dl: 0.25 }, e.base));
+            if (ganz) B.text(Object.assign({ id: 'sp:' + pi + ':' + name + ':' + e.i, x: tx, y: e.y + 2, anchor, text: pz(e.v / tot), size: sm, color: 'muted', ef: 'einblenden', dl: 0.25 }, e.base));
           });
         });
-        if (mitK) {
+        /* mit einer Lücke wären Bilanzsumme und Kennzahlen falsch: dann entfallen sie für diesen Stichtag */
+        if (mitK && !lueck(p)) {
           const eig = sum(p, (r) => !istA(r) && artVon(r) === 'eigen'), pas = sum(p, (r) => !istA(r)), langP = sum(p, (r) => !istA(r) && artVon(r) === 'lang'), anl = sum(p, (r) => istA(r) && artVon(r) === 'lang'), uml = sum(p, (r) => istA(r) && artVon(r) === 'kurz'), kurzP = sum(p, (r) => !istA(r) && artVon(r) === 'kurz');
           const teile = [pas ? B.t('Eigenkapitalquote {p}', { p: pz(eig / pas, 0) }) : '', anl ? B.t('Anlagendeckung {p}', { p: pz((eig + langP) / anl, 0) }) : '', kurzP ? B.t('Liquidität dritten Grades {p}', { p: pz(uml / kurzP, 0) }) : ''].filter(Boolean);
           B.text({ id: 'kz:' + pi, x: x0 + 20, y: top + H + 14, w: w - 40, text: teile.join('  ·  '), size: sm, weight: 700, color: 'title', align: 'center', st: plan ? 3 : 0, ord: 0, ef: 'einblenden', maxLines: 2, tip: GS.tip(B.t('Kennzahlen {p}', { p: p.label }), [B.t('Bilanzsumme: {v}', { v: fz(pas, dec, ein) }), B.t('Anlagendeckung: Eigenkapital und langfristiges Fremdkapital im Verhältnis zum Anlagevermögen'), B.t('Liquidität dritten Grades: Umlaufvermögen im Verhältnis zu kurzfristigen Schulden')]) });
@@ -341,7 +354,7 @@
       daten: { spalten: [{ k: 'wert', label: 'Eigene Werte (optional)', typ: 'zahl' }], zeilen: [] }
     },
     build(g, B) {
-      const T = B.T, ein = D.einheit(B), n = +B.f('anzahl', '20') || 20, eig = B.zeilen().map((r) => r.wert).filter((v) => !leer(v)).map(GS.num).sort((a, b) => a - b), box = B.box, lab = B.fs('label'), sm = B.fs('klein');
+      const T = B.T, ein = D.einheit(B), n = +B.f('anzahl', '20') || 20, eig = B.zeilen({ pflicht: ['wert'] }).map((r) => GS.num(r.wert)).sort((a, b) => a - b), box = B.box, lab = B.fs('label'), sm = B.fs('klein');
       const mu = B.fn('mittel', 100), sd = Math.max(1e-9, Math.abs(B.fn('streuung', 15)));
       const Q = GS.range(n).map((i) => { const p = (i + 0.5) / n; if (eig.length >= 5) { const pos = p * (eig.length - 1), a = Math.floor(pos); return eig[a] + (eig[Math.min(eig.length - 1, a + 1)] - eig[a]) * (pos - a); } return mu + sd * normInv(p); });
       const hatZiel = !leer(B.f('ziel', '')), ziel = B.fn('ziel', 0), unter = B.f('richtung', 'unter') !== 'ueber', krit = (q) => hatZiel && (unter ? q < ziel : q > ziel), nk = Q.filter(krit).length, dec = D.dec(B, [mu, hatZiel ? ziel : mu].concat(eig.length >= 5 ? eig : []));
@@ -387,19 +400,23 @@
           ['Ohne Beratung', 3, 52, 0], ['Ohne Beratung', 6, 61, 8], ['Ohne Beratung', 12, 74, 14], ['Ohne Beratung', 18, 48, 16], ['Ohne Beratung', 24, 35, 20], ['Ohne Beratung', 30, 20, 18], ['Ohne Beratung', 36, 12, 22]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().filter((r) => !leer(r.zeit)), lab = B.fs('label'), sm = B.fs('klein'); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, alleZ = B.zeilen(), rows = alleZ.filter((r) => !D.fehlt(r.zeit) && !(D.fehlt(r.abgaenge) && D.fehlt(r.laufend))), lab = B.fs('label'), sm = B.fs('klein'); if (!rows.length) return B.warnung('Keine Daten.');
+      /* Abgänge oder Laufende allein dürfen leer bleiben (niemand); ohne Zeit oder ohne beides sagt die Zeile nichts */
+      B.luecke(alleZ.length - rows.length);
       const alle = B.t('Alle'), namen = []; rows.forEach((r) => { const k = String(r.gruppe || alle); if (!namen.includes(k)) namen.push(k); });
       const G = namen.map((nm, j) => {
-        const L = rows.filter((r) => String(r.gruppe || alle) === nm).map((r) => ({ t: GS.num(r.zeit), d: Math.max(0, GS.num(r.abgaenge)), c: Math.max(0, GS.num(r.laufend)), r })).sort((a, b) => a.t - b.t);
+        const L = rows.filter((r) => String(r.gruppe || alle) === nm).map((r) => ({ t: GS.num(r.zeit), d: Math.max(0, GS.num(r.abgaenge)), c: Math.max(0, GS.num(r.laufend)), r })).sort((a, b) => a.t - b.t)
+          /* gleicher Zeitpunkt: ein gemeinsamer Schritt, alle zählen noch als beobachtet, Abgänge vor Ausgeschiedenen */
+          .reduce((o, x) => { const l = o[o.length - 1]; if (l && l.t === x.t) { l.d += x.d; l.c += x.c; } else o.push(x); return o; }, []);
         const n0 = GS.sum(L.map((x) => x.d + x.c)); let n = n0, s = 1; const P = [];
         L.forEach((x) => { const vor = s; if (n > 0 && x.d > 0) s *= 1 - x.d / n; P.push({ t: x.t, vor, s, n, d: x.d, c: x.c, r: x.r }); n -= x.d + x.c; });
         const m = P.find((p) => p.s <= 0.5);
         return { nm, j, color: B.ser(j), P, n0, med: m ? m.t : null, risiko: (t) => n0 - GS.sum(L.filter((x) => x.t < t).map((x) => x.d + x.c)) };
       });
       if (G.length > 1) B.legende(G.map((q) => ({ name: q.nm, color: q.color, grp: q.nm, marker: 'linie' })));
-      const tmax = GS.max(rows.map((r) => GS.num(r.zeit))), [, hi] = GS.nice(0, tmax, 6), ze = B.f('zeitEinheit', B.t('Monate')), mitTab = B.fb('tabelle', true), tabH = mitTab ? sm * 1.5 * (G.length + 1) + 6 : 0;
+      const tmax = GS.max(rows.map((r) => GS.num(r.zeit))), [, hi] = GS.nice(0, tmax, 6), ze = String(B.f('zeitEinheit', B.t('Monate'))), zeD = GS.inhalt === 'de' && /e$/.test(ze) ? ze + 'n' : ze, mitTab = B.fb('tabelle', true), tabH = mitTab ? sm * 1.5 * (G.length + 1) + 6 : 0;
       const endW = Math.min(B.box.w * 0.2, GS.max(G.map((q) => GS.textW(q.nm, sm, 400, T))) + 40);
-      const Z = xyRahmen(B, 0, hi, 0, 100, { yTitel: B.t('Anteil noch dabei in %'), xTitel: B.t('Zeit in {e}', { e: ze }), rechts: endW, unten: tabH }), plan = B.plan === 'reihe', ends = [];
+      const Z = xyRahmen(B, 0, hi, 0, 100, { yTitel: B.t('Anteil noch dabei in %'), xTitel: B.t('Zeit in {e}', { e: zeD }), rechts: endW, unten: tabH }), plan = B.plan === 'reihe', ends = [];
       G.forEach((q, j) => {
         const st = plan ? j + 1 : 0, base = { st, ord: j, grp: q.nm, kat: q.nm }; if (plan) B.schritt(j + 1, q.nm);
         const pts = [[Z.xsk(0), Z.ysk(100)]]; q.P.forEach((p) => { pts.push([Z.xsk(p.t), Z.ysk(p.vor * 100)], [Z.xsk(p.t), Z.ysk(p.s * 100)]); });
@@ -407,7 +424,7 @@
         B.poly(Object.assign({ id: 'k:' + j, pts, stroke: q.color, sw: 5, ef: 'zeichnen', cap: 'round', tip: GS.tip(q.nm, [B.t('{n} beobachtet', { n: GS.fmt(q.n0) }), q.med != null ? B.t('Median: {v} {e}', { v: GS.fmt(q.med), e: ze }) : B.t('Median nicht erreicht')]) }, base));
         q.P.forEach((p, i) => {
           if (p.c > 0) B.line(Object.assign({ id: 'c:' + j + ':' + i, x1: Z.xsk(p.t), y1: Z.ysk(p.s * 100) - 11, x2: Z.xsk(p.t), y2: Z.ysk(p.s * 100) + 11, stroke: q.color, sw: 2.5, ef: 'einblenden', dl: 0.6 }, base));
-          B.circle(Object.assign({ id: 'h:' + j + ':' + i, cx: Z.xsk(p.t), cy: Z.ysk(p.s * 100), r: 16, hit: true, bind: D.cellBind(p.r, B, 'abgaenge'), tip: GS.tip(B.t('{g} nach {t} {e}', { g: q.nm, t: GS.fmt(p.t), e: ze }), [B.t('{p} noch dabei', { p: pz(p.s) }), B.t('{d} Abgänge bei {n} Beobachteten', { d: GS.fmt(p.d), n: GS.fmt(p.n) })].concat(p.c ? [B.t('{c} noch laufend ausgeschieden', { c: GS.fmt(p.c) })] : [])) }, base));
+          B.circle(Object.assign({ id: 'h:' + j + ':' + i, cx: Z.xsk(p.t), cy: Z.ysk(p.s * 100), r: 16, hit: true, bind: D.cellBind(p.r, B, 'abgaenge'), tip: GS.tip(B.t('{g} nach {t} {e}', { g: q.nm, t: GS.fmt(p.t), e: zeD }), [B.t('{p} noch dabei', { p: pz(p.s) }), B.t('{d} Abgänge bei {n} Beobachteten', { d: GS.fmt(p.d), n: GS.fmt(p.n) })].concat(p.c ? [B.t('{c} noch laufend ausgeschieden', { c: GS.fmt(p.c) })] : [])) }, base));
         });
         if (B.fb('median', true) && q.med != null) {
           const mx = Z.xsk(q.med), my = Z.ysk(50);
@@ -436,7 +453,7 @@
   GS.modul({
     key: 'pfadstreuung', gruppe: 'verteilung', name: 'Weg zweier Kennzahlen durch die Zeit (verbundene Streuung)', symbol: 'kennzahl',
     kurz: 'Zwei Kennzahlen als Punkt je Zeitpunkt, in zeitlicher Folge verbunden: zeigt Schleifen, Umkehrungen und Phasen, die zwei getrennte Linien verbergen. Richtungspfeile, Wendepunkte beschriftet, baut sich Punkt für Punkt auf.',
-    daten: { spalten: [{ k: 'label', label: 'Zeitpunkt', typ: 'text' }, { k: 'x', label: 'Kennzahl waagerecht', typ: 'zahl' }, { k: 'y', label: 'Kennzahl senkrecht', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'label', label: 'Zeitpunkt', typ: 'text' }, { k: 'x', label: 'Kennzahl waagerecht', typ: 'zahl' }, { k: 'y', label: 'Kennzahl senkrecht', typ: 'zahl' }], pflicht: ['x', 'y'] },
     felder: [{ k: 'xTitel', typ: 'text', label: 'Titel der waagerechten Achse', std: '' }, { k: 'yTitel', typ: 'text', label: 'Titel der senkrechten Achse', std: '' }, { k: 'beschriftung', typ: 'auswahl', label: 'Beschriften', std: 'wende', opt: [['wende', 'Anfang, Ende und Wendepunkte'], ['alle', 'Alle Punkte'], ['enden', 'Nur Anfang und Ende']] }, { k: 'null', typ: 'bool', label: 'Achsen bei null beginnen', std: false }],
     plaene: [['punkt', 'Punkt für Punkt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -446,7 +463,7 @@
         zeilen: [['2018', 41, 62], ['2019', 44, 66], ['2020', 49, 64], ['2021', 55, 58], ['2022', 60, 49], ['2023', 61, 37], ['2024', 57, 28], ['2025', 52, 21], ['2026', 48, 17]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().filter((r) => !leer(r.x) && !leer(r.y)), n = rows.length, lab = B.fs('label'), sm = B.fs('klein'); if (n < 2) return B.warnung('Mindestens zwei Punkte nötig.');
+      const T = B.T, rows = B.zeilen(), n = rows.length, lab = B.fs('label'), sm = B.fs('klein'); if (n < 2) return B.warnung('Mindestens zwei Punkte nötig.');
       const X = rows.map((r) => GS.num(r.x)), Y = rows.map((r) => GS.num(r.y)), L = rows.map((r) => String(r.label == null ? '' : r.label)), nul = B.fb('null', false);
       const rand = (a) => { const lo = GS.min(a), hi = GS.max(a), p = (hi - lo || 1) * 0.1; return GS.nice(nul ? Math.min(0, lo) : lo - p, hi + p, 6); };
       const [xl, xh] = rand(X), [yl, yh] = rand(Y), Z = xyRahmen(B, xl, xh, yl, yh, { xTitel: B.f('xTitel', ''), yTitel: B.f('yTitel', ''), rechts: 30 }), plan = B.plan === 'punkt';
@@ -483,9 +500,11 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B), nr = rows.length, nc = R.length, ein = D.einheit(B); if (nr < 3 || nc < 2) return B.warnung('Mindestens drei Zeilen und zwei Zahlenspalten nötig.');
-      const M = rows.map((r) => R.map((s) => GS.num(r[s.k]))), dec = D.dec(B, [].concat(...M)), norm = B.fb('normiere', true), sm = B.fs('klein'), lab = B.fs('label');
-      const sp = R.map((s, c) => { const v = M.map((m) => m[c]), mu = GS.sum(v) / nr, sd = Math.sqrt(GS.sum(v.map((x) => (x - mu) * (x - mu))) / nr) || 1; return { mu, sd, lo: GS.min(v), hi: GS.max(v) }; });
-      const gl = GS.min([].concat(...M)), gh = GS.max([].concat(...M)), Zm = M.map((m) => m.map((v, c) => (norm ? (v - sp[c].mu) / sp[c].sd : (gh > gl ? (v - gl) / (gh - gl) * 4 - 2 : 0))));
+      const M = rows.map((r) => R.map((s) => GS.zahlLesen(r[s.k]))), alleM = [].concat(...M).filter((v) => v != null), dec = D.dec(B, alleM), norm = B.fb('normiere', true), sm = B.fs('klein'), lab = B.fs('label');
+      /* leere Zelle: das Feld bleibt frei; für die Ähnlichkeit gilt dort der Durchschnitt der Spalte */
+      B.luecke(nr * nc - alleM.length); if (!alleM.length) return;
+      const sp = R.map((s, c) => { const v = M.map((m) => m[c]).filter((x) => x != null), mu = v.length ? GS.sum(v) / v.length : 0, sd = Math.sqrt(GS.sum(v.map((x) => (x - mu) * (x - mu))) / (v.length || 1)) || 1; return { mu, sd, lo: GS.min(v), hi: GS.max(v) }; });
+      const gl = GS.min(alleM), gh = GS.max(alleM), Zm = M.map((m) => m.map((w, c) => [w == null ? sp[c].mu : w, c]).map(([v, c]) => (norm ? (v - sp[c].mu) / sp[c].sd : (gh > gl ? (v - gl) / (gh - gl) * 4 - 2 : 0))));
       const baumZ = gruppiere(Zm), ordZ = blaetter(baumZ), mitSp = B.fb('spaltenbaum', true) && nc > 2, baumS = mitSp ? gruppiere(R.map((s, c) => Zm.map((z) => z[c]))) : null, ordS = baumS ? blaetter(baumS) : GS.range(nc);
       const k = GS.clamp(Math.round(B.fn('gruppen', 3)), 1, Math.min(8, nr)), gruppen = schneide(baumZ, k), gVon = {}; gruppen.forEach((n, gi) => blaetter(n).forEach((i) => { gVon[i] = gi; }));
       if (k > 1) B.legende(gruppen.map((n, gi) => ({ name: B.t('Gruppe {n} ({m})', { n: gi + 1, m: blaetter(n).length }), color: B.ser(gi), grp: 'g' + gi })));
@@ -494,10 +513,10 @@
       const katH = GS.max(R.map((s) => B.mass(s.label, sm, 400, Math.max(60, (box.w - dw - nameW - 16) / nc - 8)).h)) + 12, skH = sm * 1.9;
       const hx = box.x + dw + 16, hy = box.y + dh, hw = box.w - dw - 16 - nameW, hh = box.h - dh - katH - skH, cw = hw / nc, ch = (hh - gap * (k - 1)) / nr;
       const yPos = {}; let y = hy, vg = gVon[ordZ[0]]; ordZ.forEach((i) => { if (gVon[i] !== vg) { y += gap; vg = gVon[i]; } yPos[i] = y; y += ch; });
-      const zeigen = ch >= sm * 1.2 && cw >= GS.max([].concat(...M).map((v) => GS.textW(GS.fmt(v, dec), sm, 400, T))) + 8;
+      const zeigen = ch >= sm * 1.2 && cw >= GS.max(alleM.map((v) => GS.textW(GS.fmt(v, dec), sm, 400, T))) + 8;
       ordZ.forEach((i, oi) => {
         const r = rows[i], gi = gVon[i], nm = String(r.zeile);
-        ordS.forEach((c, oc) => { const f = GS.clamp((Zm[i][c] + 2) / 4, 0, 1), fill = stufe(T.seq, f), base = { st: plan ? 1 : 0, ord: oi + oc * 0.1, kat: nm, tip: GS.tip(nm, [R[c].label + ': ' + fz(M[i][c], dec, ein), norm ? B.t(Zm[i][c] >= 0 ? 'über dem Durchschnitt der Spalte ({v})' : 'unter dem Durchschnitt der Spalte ({v})', { v: GS.fmt(sp[c].mu, dec) }) : '', k > 1 ? B.t('Gruppe {n}', { n: gi + 1 }) : '']) };
+        ordS.forEach((c, oc) => { if (M[i][c] == null) return; const f = GS.clamp((Zm[i][c] + 2) / 4, 0, 1), fill = stufe(T.seq, f), base = { st: plan ? 1 : 0, ord: oi + oc * 0.1, kat: nm, tip: GS.tip(nm, [R[c].label + ': ' + fz(M[i][c], dec, ein), norm ? B.t(Zm[i][c] >= 0 ? 'über dem Durchschnitt der Spalte ({v})' : 'unter dem Durchschnitt der Spalte ({v})', { v: GS.fmt(sp[c].mu, dec) }) : '', k > 1 ? B.t('Gruppe {n}', { n: gi + 1 }) : '']) };
           B.rect(Object.assign({ id: 'z:' + i + ':' + c, x: hx + oc * cw + 1, y: yPos[i] + 1, w: cw - 2, h: ch - 2, fill, ef: 'einblenden', dl: 0.015 * (oi + oc), bind: D.cellBind(r, B, R[c].k) }, base));
           if (zeigen) B.text(Object.assign({ id: 'zt:' + i + ':' + c, x: hx + oc * cw, y: yPos[i], w: cw, h: ch, text: GS.fmt(M[i][c], dec), size: sm, color: GS.auf(fill, T), align: 'center', va: 'middle', ef: 'einblenden', dl: 0.015 * (oi + oc) + 0.05, maxLines: 1 }, base)); });
         B.text({ id: 'zn:' + i, x: hx + hw + 12, y: yPos[i] + ch / 2, vAnchor: 'middle', maxW: nameW - 12, text: nm, size: sm, color: 'text', st: plan ? 1 : 0, ord: oi, kat: nm, ef: 'einblenden', maxLines: 1, bind: D.cellBind(r, B, 'zeile') });

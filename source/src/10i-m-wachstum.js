@@ -76,15 +76,19 @@
       const rows = B.zeilen().filter((r) => !leer(r.kohorte) && !leer(r.zeitpunkt));
       const zp = []; rows.forEach((r) => { const z = String(r.zeitpunkt); if (!zp.includes(z)) zp.push(z); });
       if (zp.every((z) => GS.isNum(z))) zp.sort((a, b) => GS.num(a) - GS.num(b));
-      const n = zp.length; if (n < 2) return B.warnung('Mindestens zwei Zeitpunkte nötig.');
+      let n = zp.length; if (n < 2) return B.warnung('Mindestens zwei Zeitpunkte nötig.');
       const namen = [], map = {};
-      rows.forEach((r) => { const k = String(r.kohorte), i = zp.indexOf(String(r.zeitpunkt)); if (!map[k]) { map[k] = { k, v: zp.map(() => 0), r: zp.map(() => null) }; namen.push(k); } map[k].v[i] += Math.max(0, GS.num(r.umsatz)); if (!map[k].r[i]) map[k].r[i] = r; });
-      const K = namen.map((k, o) => Object.assign(map[k], { o, s: map[k].v.findIndex((v) => v > 0) })).filter((c) => c.s >= 0).sort((a, b) => a.s - b.s || a.o - b.o), nk = K.length;
+      /* leere Zelle: Die Schicht und damit die Summe sind an diesem Zeitpunkt unbekannt, der Stapel ist dort unterbrochen; am Ende endet er früher.
+         Eine Kombination ohne Zeile heißt dagegen: Den Jahrgang gab es da noch nicht oder nicht mehr */
+      const offen = zp.map(() => false); D.mengen(B, rows, ['umsatz']);
+      rows.forEach((r) => { const k = String(r.kohorte), i = zp.indexOf(String(r.zeitpunkt)); if (!map[k]) { map[k] = { k, v: zp.map(() => 0), r: zp.map(() => null), f: zp.map(() => false) }; namen.push(k); } if (D.fehlt(r.umsatz) || GS.num(r.umsatz) < 0) { offen[i] = map[k].f[i] = true; return; } map[k].v[i] += GS.num(r.umsatz); if (!map[k].r[i]) map[k].r[i] = r; });
+      while (n && offen[n - 1]) n--; zp.length = n; if (n < 2) return B.warnung('Mindestens zwei Zeitpunkte nötig.');
+      const K = namen.map((k, o) => Object.assign(map[k], { o, s: map[k].v.findIndex((v, i) => v > 0 || map[k].f[i]) })).filter((c) => c.s >= 0 && c.s < n).sort((a, b) => a.s - b.s || a.o - b.o), nk = K.length;
       if (!nk) return B.warnung('Keine Umsätze.');
-      const a = Math.max(1, Math.round(B.fn('abstand', 1))), dec = D.dec(B, [].concat(...K.map((c) => c.v)));
-      K.forEach((c) => { c.nrr = c.s + a < n && c.v[c.s] > 0 ? c.v[c.s + a] / c.v[c.s] : null; });
+      const a = Math.max(1, Math.round(B.fn('abstand', 1))), dec = D.dec(B, [].concat(...K.map((c) => c.v.slice(0, n))));
+      K.forEach((c) => { c.nrr = c.s + a < n && c.v[c.s] > 0 && !c.f[c.s + a] ? c.v[c.s + a] / c.v[c.s] : null; });
       const mitN = K.filter((c) => c.nrr != null), nrrW = mitN.length ? GS.sum(mitN.map((c) => c.v[c.s + a])) / GS.sum(mitN.map((c) => c.v[c.s])) : null;
-      const tot = zp.map((z, i) => GS.sum(K.map((c) => c.v[i]))), neuL = GS.sum(K.filter((c) => c.s === n - 1).map((c) => c.v[n - 1])), anteil = tot[n - 1] > 0 ? 1 - neuL / tot[n - 1] : 0;
+      const tot = zp.map((z, i) => (offen[i] ? 0 : GS.sum(K.map((c) => c.v[i])))), neuL = GS.sum(K.filter((c) => c.s === n - 1).map((c) => c.v[n - 1])), anteil = tot[n - 1] > 0 ? 1 - neuL / tot[n - 1] : 0;
       const neuAlle = K.filter((c) => c.s === n - 1), neu = neuAlle.length === 1 ? neuAlle[0] : null, st = (k) => (plan ? k : 0);
       if (plan) ['Jahrgänge von unten nach oben', 'Bindung nach einem Jahr', 'Anteil der Bestandskunden'].forEach((t, i) => B.schritt(i + 1, B.t(t)));
       kopf(B, { zahlText: pz(anteil), zahl: { wert: anteil * 100, dec: 0, suffix: GS.einheitSuffix('%') }, st: st(3),
@@ -105,14 +109,17 @@
       const fills = K.map((c, k) => stufe(T.seq, nk > 1 ? 0.97 - 0.62 * k / (nk - 1) : 0.85));
       K.forEach((c, k) => {
         const i0 = Math.max(0, c.s - 1), segs = [];
-        for (let i = i0; i < n; i++) segs.push([i === i0 ? 'M' : 'L', xp(i), ysk(Y1[k][i])]);
-        for (let i = n - 1; i >= i0; i--) segs.push(['L', xp(i), ysk(Y0[k][i])]);
-        segs.push(['Z']);
+        D.abschnitte(zp.map((z, i) => (i < i0 || offen[i] ? null : i))).forEach((t) => {
+          const p = D.stuetzen(t, xp, n);
+          p.forEach(([i, x], q) => segs.push([q ? 'L' : 'M', x, ysk(Y1[k][i])]));
+          p.slice().reverse().forEach(([i, x]) => segs.push(['L', x, ysk(Y0[k][i])]));
+          segs.push(['Z']);
+        });
         const istNeu = c.s === n - 1, fill = istNeu && !plan ? T.c.accent : fills[k];
         B.path({ id: 'sch:' + k, segs, fill, stroke: 'bg', sw: 2, st: st(1), ord: k, ef: 'aufdecken', ori: 'unten', dl: 0.12 * k, grp: c.k, kat: c.k, zv: istNeu && plan ? { 3: { fill: T.c.accent } } : undefined,
-          tip: GS.tip(spLabel(B, 'kohorte', B.t('Jahrgang')) + ' ' + c.k, [zp[c.s] + ': ' + fz(c.v[c.s], dec, ein), zp[n - 1] + ': ' + fz(c.v[n - 1], dec, ein), c.nrr != null ? B.t('Bindung nach einem Jahr: {p}', { p: pz(c.nrr) }) : null]) });
+          tip: GS.tip(spLabel(B, 'kohorte', B.t('Jahrgang')) + ' ' + c.k, [c.f[c.s] ? null : zp[c.s] + ': ' + fz(c.v[c.s], dec, ein), zp[n - 1] + ': ' + fz(c.v[n - 1], dec, ein), c.nrr != null ? B.t('Bindung nach einem Jahr: {p}', { p: pz(c.nrr) }) : null]) });
         /* Trefferflächen je Zelle */
-        for (let i = c.s; i < n; i++) if (c.v[i] > 0) {
+        for (let i = c.s; i < n; i++) if (c.v[i] > 0 && !offen[i]) {
           const dx = (x1 - x0) / (n - 1), xa = Math.max(x0, xp(i) - dx / 2), xb = Math.min(x1, xp(i) + dx / 2);
           B.rect({ id: 'hit:' + k + ':' + i, x: xa, y: ysk(Y1[k][i]), w: xb - xa, h: Math.max(4, ysk(Y0[k][i]) - ysk(Y1[k][i])), hit: true, st: st(1), grp: c.k, bind: c.r[i] ? D.cellBind(c.r[i], B, 'umsatz') : undefined,
             tip: GS.tip(spLabel(B, 'kohorte', B.t('Jahrgang')) + ' ' + c.k + ', ' + zp[i], [fz(c.v[i], dec, ein), B.t('{p} des Umsatzes', { p: pz(tot[i] ? c.v[i] / tot[i] : 0, 1) }), i > c.s && c.v[c.s] > 0 ? B.t('{p} des Startumsatzes', { p: pz(c.v[i] / c.v[c.s]) }) : null]) });
@@ -141,7 +148,7 @@
   GS.modul({
     key: 'wachstumsbilanz', gruppe: 'zahlen', name: 'Wachstumsbilanz (neu, Ausbau, Rückgang, Abgang)', symbol: 'kennzahl',
     kurz: 'Je Zeitraum Zugewinne aus Neukunden und Ausbau über der Nulllinie, Verluste aus Rückgang und Abgang darunter, dazu die Nettoveränderung als Linie. Die Quick Ratio (Zugewinne geteilt durch Verluste) wird je Zeitraum berechnet und am Ziel gemessen.',
-    daten: { spalten: [{ k: 'zeitraum', label: 'Zeitraum', typ: 'text' }, { k: 'neu', label: 'Neu', typ: 'zahl' }, { k: 'ausbau', label: 'Ausbau', typ: 'zahl' }, { k: 'rueckgang', label: 'Rückgang', typ: 'zahl' }, { k: 'abgang', label: 'Abgang', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'zeitraum', label: 'Zeitraum', typ: 'text' }, { k: 'neu', label: 'Neu', typ: 'zahl' }, { k: 'ausbau', label: 'Ausbau', typ: 'zahl' }, { k: 'rueckgang', label: 'Rückgang', typ: 'zahl' }, { k: 'abgang', label: 'Abgang', typ: 'zahl' }], pflicht: ['neu', 'ausbau', 'rueckgang', 'abgang'] },
     felder: [F.einheit, F.dec, { k: 'ziel', typ: 'zahl', label: 'Ziel für die Quick Ratio', std: 4, hilfe: 'leer = ohne Ziel' }, { k: 'netto', typ: 'bool', label: 'Nettolinie zeigen', std: true }],
     plaene: [['std', 'Zugewinne, Verluste, Netto, Quick Ratio'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -232,7 +239,7 @@
   GS.modul({
     key: 'blasenzeit', gruppe: 'verteilung', name: 'Bewegte Blasen über die Zeit', symbol: 'kennzahl',
     kurz: 'Blasen nach zwei Merkmalen und Größe, die mit dem Zeitregler von Periode zu Periode wandern (nach Rosling). Große Jahreszahl im Hintergrund, ein Objekt hinterlässt seine Spur über alle bisherigen Perioden, die Veränderung seit der ersten Periode wird berechnet.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'periode', label: 'Jahr', typ: 'periode' }, { k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }, { k: 'groesse', label: 'Größe', typ: 'zahl' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'periode', label: 'Jahr', typ: 'periode' }, { k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }, { k: 'groesse', label: 'Größe', typ: 'zahl' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }], pflicht: ['x', 'y'] },
     felder: [{ k: 'xTitel', typ: 'text', label: 'Titel der waagerechten Achse', std: '' }, { k: 'yTitel', typ: 'text', label: 'Titel der senkrechten Achse', std: '' }, { k: 'xEinheit', typ: 'text', label: 'Einheit X', std: '' }, { k: 'yEinheit', typ: 'text', label: 'Einheit Y', std: '' },
       { k: 'xLog', typ: 'bool', label: 'Waagerechte Achse logarithmisch', std: false }, { k: 'hebe', typ: 'text', label: 'Objekt mit Spur', std: '', hilfe: 'leer = Objekt mit dem weitesten Weg' }, { k: 'jahr', typ: 'bool', label: 'Periode groß im Hintergrund', std: true }],
     plaene: [['std', 'Blasen, dann Spur'], ['alles', 'Alles auf einmal']],
@@ -244,14 +251,16 @@
     },
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', st = (k) => (plan ? k : 0);
-      const all = B.zeilen({ alle: true, ungefiltert: true }).filter((r) => !leer(r.name) && !leer(r.x) && !leer(r.y)); if (!all.length) return B.warnung('Keine Daten.');
+      const all = B.zeilen({ alle: true, ungefiltert: true }).filter((r) => !leer(r.name)); if (!all.length) return B.warnung('Keine Daten.');
       const pk = B.periodenSpalte(), P = pk ? GS.perioden(g) : [''], cur = pk ? (B.ctx.periode != null ? String(B.ctx.periode) : P[P.length - 1]) : '', pi = Math.max(0, P.indexOf(cur));
       const perVon = (r) => (pk ? String(r[pk]) : '');
-      const rows = B.zeilen().filter((r) => !leer(r.name) && !leer(r.x) && !leer(r.y));
+      const rows = B.zeilen().filter((r) => !leer(r.name));
       const grp = []; all.forEach((r) => { const q = String(r.gruppe || ''); if (q && !grp.includes(q)) grp.push(q); });
       const gcol = (q) => (grp.length ? B.ser(Math.max(0, grp.indexOf(q))) : T.c.primary);
       const namen = []; all.forEach((r) => { const nm = String(r.name); if (!namen.includes(nm)) namen.push(nm); });
       const X = all.map((r) => GS.num(r.x)), Y = all.map((r) => GS.num(r.y)), Sz = all.map((r) => Math.max(0, GS.num(r.groesse))), smax = GS.max(Sz) || 0;
+      /* Größe ist freigestellt; ist sie nur bei einzelnen Objekten leer, stehen diese als Ring ohne Größe */
+      const ohneS = (r) => smax > 0 && D.fehlt(r.groesse); B.luecke(rows.filter(ohneS).length);
       const xLog = B.fb('xLog', false) && GS.min(X) > 0, xe = B.f('xEinheit', ''), ye = B.f('yEinheit', ''), xK = spLabel(B, 'x', 'X'), yK = spLabel(B, 'y', 'Y');
       const dX = D.dec(B, X) || (GS.max(X.map(Math.abs)) < 100 ? 1 : 0), dY = GS.max(Y.map(Math.abs)) < 100 ? 1 : 0;
       /* Objekt mit Spur: Feld oder weitester Weg (relativ zur Achsspanne) */
@@ -288,6 +297,7 @@
       /* Jahreszahl im Hintergrund: feste Kennung, damit sie beim Periodenwechsel hinter den Blasen bleibt */
       if (pk && B.fb('jahr', true)) { const js = Math.round(Math.min((bot - top) * 0.62, 340)); B.text({ id: 'jahr', x: (x0 + x1) / 2, y: (top + bot) / 2, anchor: 'middle', vAnchor: 'middle', text: cur, size: js, weight: 700, color: GS.mix(T.c.text, T.c.bg, T.dark ? 0.84 : 0.9), st: 0, dim: false, ef: 'einblenden', role: 'referenz' }); }
       const rmax = Math.min(x1 - x0, bot - top) * 0.085, rad = (v) => (smax > 0 ? Math.max(7, Math.sqrt(Math.max(0, v) / smax) * rmax) : 14);
+      const radR = (r) => (ohneS(r) ? 14 : rad(GS.num(r.groesse)));
       const P2 = (r) => [xs(GS.num(r.x)), ys(GS.num(r.y))];
       let spur = null;
       /* Spur: immer so viele Punkte wie Perioden, künftige liegen auf dem aktuellen Punkt (sauberer Übergang) */
@@ -301,15 +311,15 @@
       }
       /* Blasen, große zuerst (liegen unten) */
       const ordn = rows.slice().sort((a, b) => GS.num(b.groesse) - GS.num(a.groesse)), belegt = [], bereich = { x: x0, y: top, w: x1 - x0, h: bot - top };
-      ordn.forEach((r) => { const q = P2(r), rr = rad(GS.num(r.groesse)); belegt.push({ x: q[0] - rr, y: q[1] - rr, w: 2 * rr, h: 2 * rr }); });
+      ordn.forEach((r) => { const q = P2(r), rr = radR(r); belegt.push({ x: q[0] - rr, y: q[1] - rr, w: 2 * rr, h: 2 * rr }); });
       const spurBelegt = []; if (spur) for (let j = 1; j < spur.length; j++) { const a = spur[j - 1], b = spur[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(L / 10)); for (let u = 0; u <= m; u++) { const x = GS.lerp(a[0], b[0], u / m), y = GS.lerp(a[1], b[1], u / m); spurBelegt.push({ x: x - 5, y: y - 5, w: 10, h: 10 }); } }
       ordn.forEach((r, i) => {
-        const nm = String(r.name), q = P2(r), rr = rad(GS.num(r.groesse)), gq = String(r.gruppe || ''), hl = nm === hebe;
-        B.circle({ id: 'b:' + nm, cx: q[0], cy: q[1], r: rr, fill: gcol(gq), op: hl ? 0.95 : 0.78, stroke: hl ? 'text' : 'bg', sw: hl ? 3 : 2, st: st(1), ord: 0, dl: 0.04 * i, ef: 'wachsen', wvon: 0, grp: gq, kat: gq, filt: gq ? { feld: 'gruppe', wert: gq } : null, bind: D.cellBind(r, B, 'x'),
-          tip: GS.tip(nm + (cur ? ' ' + cur : ''), [xK + ': ' + GS.mitEinheit(GS.fmt(GS.num(r.x), dX), xe), yK + ': ' + GS.mitEinheit(GS.fmt(GS.num(r.y), dY), ye), smax > 0 ? spLabel(B, 'groesse', B.t('Größe')) + ': ' + GS.fmt(GS.num(r.groesse)) : null, gq || null]) });
+        const nm = String(r.name), q = P2(r), rr = radR(r), gq = String(r.gruppe || ''), hl = nm === hebe;
+        B.circle({ id: 'b:' + nm, cx: q[0], cy: q[1], r: rr, fill: ohneS(r) ? 'bg' : gcol(gq), op: hl ? 0.95 : 0.78, stroke: ohneS(r) ? gcol(gq) : hl ? 'text' : 'bg', sw: hl || ohneS(r) ? 3 : 2, st: st(1), ord: 0, dl: 0.04 * i, ef: 'wachsen', wvon: 0, grp: gq, kat: gq, filt: gq ? { feld: 'gruppe', wert: gq } : null, bind: D.cellBind(r, B, 'x'),
+          tip: GS.tip(nm + (cur ? ' ' + cur : ''), [xK + ': ' + GS.mitEinheit(GS.fmt(GS.num(r.x), dX), xe), yK + ': ' + GS.mitEinheit(GS.fmt(GS.num(r.y), dY), ye), smax > 0 && !ohneS(r) ? spLabel(B, 'groesse', B.t('Größe')) + ': ' + GS.fmt(GS.num(r.groesse)) : null, gq || null]) });
       });
       ordn.slice().sort((a, b) => (String(b.name) === hebe) - (String(a.name) === hebe) || GS.num(b.groesse) - GS.num(a.groesse)).forEach((r) => {
-        const nm = String(r.name), q = P2(r), rr = rad(GS.num(r.groesse)), hl = nm === hebe, tw = GS.textW(nm, lab, hl ? 700 : 400, T) + 4, th = lab * 1.2;
+        const nm = String(r.name), q = P2(r), rr = radR(r), hl = nm === hebe, tw = GS.textW(nm, lab, hl ? 700 : 400, T) + 4, th = lab * 1.2;
         const ich = belegt.find((b) => Math.abs(b.x + b.w / 2 - q[0]) < 0.01 && Math.abs(b.y + b.h / 2 - q[1]) < 0.01), andere = belegt.filter((b) => b !== ich).concat(spurBelegt);
         const kand = S.umMarke(q[0], q[1], rr, tw, th, ['r', 'l', 'o', 'u', 'ro', 'lo', 'ru', 'lu']).filter((b) => b.x >= x0 && b.y >= top && b.x + b.w <= x1 && b.y + b.h <= bot);
         let k = kand.find((b) => S.frei(andere, b)), fuehr = null;
@@ -359,7 +369,10 @@
     },
     build(g, B) {
       const T = B.T, ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', st = (k) => (plan ? k : 0), ze = String(B.f('zeitEinheit', B.t('Monate')) || B.t('Zeitpunkte'));
-      const rows = B.zeilen().filter((r) => !leer(r.wert) && GS.num(r.wert) > 0), n = rows.length; if (n < 3) return B.warnung('Mindestens drei Werte nötig.');
+      const alle = B.zeilen(), rows = alle.filter((r) => GS.num(r.wert) > 0), n = rows.length, offen = alle.filter((r) => D.fehlt(r.wert)).length, weg = alle.length - n - offen; B.luecke(offen);
+      if (weg) B.warnung('Werte bis null sind ausgelassen: Ein Abstand zum Höchststand braucht Werte über null.');
+      /* Lage auf der Zeitachse: Ein ausgelassener Zeitpunkt behält seinen Platz und zählt bei der Dauer mit */
+      const Z0 = rows.map((r) => alle.indexOf(r)), Zp = Z0.map((z) => z - Z0[0]); if (n < 3) return B.warnung('Mindestens drei Werte nötig.');
       const W = rows.map((r) => GS.num(r.wert)), L = rows.map((r) => String(r.datum == null ? '' : r.datum)), dec = D.dec(B, W);
       const M = [], DD = [], pkI = []; let m = -Infinity, mi = 0;
       W.forEach((w, i) => { if (w >= m) { m = w; mi = i; } M.push(m); pkI.push(mi); DD.push(w / m - 1); });
@@ -368,12 +381,12 @@
       /* Phasen unter dem Höchststand: vom Höchststand bis zum ersten neuen Höchststand */
       const phasen = []; let a = -1;
       for (let i = 0; i <= n; i++) { const unter = i < n && DD[i] < 0; if (unter && a < 0) a = i; if (!unter && a >= 0) { phasen.push({ a: a - 1, b: i < n ? i : n - 1, offen: i >= n }); a = -1; } }
-      phasen.forEach((q) => { q.L = q.b - q.a; });
+      phasen.forEach((q) => { q.L = Zp[q.b] - Zp[q.a]; });
       const lang = phasen.slice().sort((x, y) => y.L - x.L)[0], gross = phasen.find((q) => q.a <= t && q.b >= t), eins = lang && gross && lang.a === gross.a;
       if (plan) ['Verlauf und Abstand zum Höchststand', 'Größter Verlust', 'Dauer bis zur Erholung'].forEach((x, i) => B.schritt(i + 1, B.t(x)));
       const mdd = DD[t] * 100;
       if (DD[t] < 0) {
-        const erh = rec >= 0 ? B.t('{d} nach dem Tiefpunkt war der alte Höchststand im {m} wieder erreicht', { d: einheitZahl(rec - t, ze), m: L[rec] }) : B.t('Der alte Höchststand ist noch nicht wieder erreicht');
+        const erh = rec >= 0 ? B.t('{d} nach dem Tiefpunkt war der alte Höchststand im {m} wieder erreicht', { d: einheitZahl(Zp[rec] - Zp[t], ze), m: L[rec] }) : B.t('Der alte Höchststand ist noch nicht wieder erreicht');
         const lg = lang && !eins ? B.t(lang.offen ? '; die längste Phase darunter dauerte {d} und hält an' : '; die längste Phase darunter dauerte {d}', { d: einheitZahl(lang.L, ze) }) : '';
         kopf(B, { zahlText: GS.mitEinheit(GS.fmt(mdd, 1), '%'), zahl: { wert: mdd, dec: 1, suffix: GS.einheitSuffix('%') }, st: st(2), farbe: 'negText', text: B.t('größter Verlust vom Höchststand ({a} bis {b}).', { a: L[p], b: L[t] }) + ' ' + erh + lg + '.' });
       } else kopf(B, { zahlText: GS.mitEinheit('0', '%'), st: st(2), text: B.t('Der Wert lag nie unter einem früheren Höchststand.') });
@@ -383,7 +396,7 @@
       const tickW = Math.max(GS.max(yt1.map((v) => GS.textW(f1(v), sm, 400, T))), GS.max(yt2.map((v) => GS.textW(f2(v), sm, 400, T)))) + 24;
       const rightW = Math.max(GS.textW(B.t('Höchststand'), sm, 700, T), GS.textW(B.t('Wert'), sm, 700, T)) + 24;
       const zeilen = lang && !eins ? 2 : (lang ? 1 : 0), rowH = sm * 1.3 + 22, stripH = zeilen * rowH + 6;
-      const x0 = box.x + tickW, x1 = box.x + box.w - rightW, xp = (i) => x0 + i * (x1 - x0) / (n - 1);
+      const x0 = box.x + tickW, x1 = box.x + box.w - rightW, xp = (i) => x0 + Zp[i] * (x1 - x0) / Zp[n - 1];
       const avail = box.h - sm * 1.7 - sm * 1.9 * 2 - stripH - 16, hU = avail * 0.56, hL = avail - hU;
       const uTop = box.y + sm * 1.9, uBot = uTop + hU, sTop = uBot + 12, lTitel = sTop + stripH, lTop = lTitel + sm * 1.9, lBot = lTop + hL;
       const uy = GS.lin(u0, u1, uBot, uTop), ly = GS.lin(d0, 0, lBot, lTop);
@@ -448,7 +461,7 @@
   GS.modul({
     key: 'eventstudie', gruppe: 'zahlen', name: 'Wirkung eines Ereignisses (Ereignisstudie)', symbol: 'kennzahl',
     kurz: 'Tagesrenditen eines Titels und des Markts relativ zu einem Ereignis. Die erwartete Rendite kommt aus einer Regression im Schätzfenster (Marktmodell), daraus folgen abnormale und kumulierte abnormale Renditen im Ereignisfenster samt t-Wert.',
-    daten: { spalten: [{ k: 'tag', label: 'Tag relativ zum Ereignis', typ: 'zahl' }, { k: 'rendite', label: 'Rendite des Titels in %', typ: 'zahl' }, { k: 'markt', label: 'Rendite des Markts in %', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'tag', label: 'Tag relativ zum Ereignis', typ: 'zahl' }, { k: 'rendite', label: 'Rendite des Titels in %', typ: 'zahl' }, { k: 'markt', label: 'Rendite des Markts in %', typ: 'zahl' }], pflicht: ['tag', 'rendite', 'markt'] },
     felder: [{ k: 'ereignis', typ: 'text', label: 'Ereignis', std: 'Ereignis' }, { k: 'schaetzVon', typ: 'zahl', label: 'Schätzfenster ab Tag', std: '', hilfe: 'leer = erster Tag' }, { k: 'schaetzBis', typ: 'zahl', label: 'Schätzfenster bis Tag', std: -11 },
       { k: 'fensterVon', typ: 'zahl', label: 'Ereignisfenster ab Tag', std: -5 }, { k: 'fensterBis', typ: 'zahl', label: 'Ereignisfenster bis Tag', std: 5 }],
     plaene: [['std', 'Schätzfenster, Ereignisfenster, Kurve, Signifikanz'], ['alles', 'Alles auf einmal']],
@@ -459,7 +472,7 @@
     },
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', st = (k) => (plan ? k : 0);
-      const rows = B.zeilen().filter((r) => !leer(r.tag) && !leer(r.rendite) && !leer(r.markt)).map((r) => ({ r, d: GS.num(r.tag), R: GS.num(r.rendite), m: GS.num(r.markt) })).sort((a, b) => a.d - b.d);
+      const rows = B.zeilen().map((r) => ({ r, d: GS.num(r.tag), R: GS.num(r.rendite), m: GS.num(r.markt) })).sort((a, b) => a.d - b.d);
       const sv = leer(B.f('schaetzVon', '')) ? -Infinity : B.fn('schaetzVon', 0), sb = B.fn('schaetzBis', -11), fv = B.fn('fensterVon', -5), fb = B.fn('fensterBis', 5), ereig = String(B.f('ereignis', B.t('Ereignis')) || B.t('Ereignis'));
       if (sb >= fv) B.warnung('Das Schätzfenster sollte vor dem Ereignisfenster enden (bis Tag {t}).', { t: GS.fmt(fv - 1) });
       const est = rows.filter((x) => x.d >= sv && x.d <= sb); if (est.length < 10) return B.warnung('Im Schätzfenster sind mindestens zehn Tage nötig.');

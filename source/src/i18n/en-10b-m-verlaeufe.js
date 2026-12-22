@@ -137,7 +137,8 @@ GS.I18N.module('en', {
     "Basis {x} = {v}": "Base {x} = {v}",
     "Index {v} am Ende": "Index {v} at the end",
     "{s}: Index {v} ({w})": "{s}: index {v} ({w})",
-    "Veränderung {p} zur Basis": "Change {p} vs. base"
+    "Veränderung {p} zur Basis": "Change {p} vs. base",
+    "„{s}“ ist ausgelassen: In der Basisperiode {x} steht kein Wert über null.": "“{s}” is left out: there is no value above zero in the base period {x}."
   },
   stufen: {
     "Stufenverlauf (Treppe)": "Step chart",

@@ -6,7 +6,7 @@ Security fixes are made for the latest release only. Please update to the newest
 
 | Version | Supported |
 |---|---|
-| 2.6.x | yes |
+| 2.7.x | yes |
 | older | no |
 
 ## Reporting a vulnerability
@@ -26,7 +26,7 @@ vizfoo is a single HTML file that runs entirely in the browser. Relevant reports
 
 - script injection through project files, imported data (CSV, Excel, JSON), PowerPoint templates or AI assistant (p&c) answers
 - weaknesses in the Content Security Policy of the app or of exported recipient HTML files
-- any network access by the app (by design there is none)
+- any network access by the app (by design there is none; unsaved changes are kept in the browser's own storage on the device until you save, and you can turn this off)
 - tampered or unexpected content in the bundled third-party libraries under `source/vendor/`
 
 ## Verifying a download
