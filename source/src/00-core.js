@@ -3,7 +3,7 @@
 'use strict';
 
 const GS = window.GS = window.GS || {};
-GS.VERSION = '2.7.1';
+GS.VERSION = '2.7.2';
 
 /* ---------------------------------------------------------------- Hilfen */
 GS.uid = (p) => (p || 'g') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
@@ -27,25 +27,55 @@ GS.dateiname = (s, ext) => {
 /* deterministischer Zufall (für Streuung, Kraftlayout, Ausbreitung) */
 GS.rng = (seed) => { let s = (typeof seed === 'number' ? seed : parseInt(GS.hash(seed), 36)) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return (s % 1e9) / 1e9; }; };
 
-/* deutsche Zahlen */
-GS.num = (v) => {
-  if (typeof v === 'number') return isFinite(v) ? v : 0;
-  if (v == null || v === '') return 0;
-  let s = String(v).trim().replace(/\s| /g, '').replace(/−|–/g, '-').replace(/%$/, '').replace(/[€$]/g, '');
-  /* Zahl am Anfang mit nachgestellter Einheit oder Wort („3,2Mio.“, „18min“, „1.234,5EUR“): nur den Zahlteil lesen */
-  const kopf = /^[+-]?\d[\d.,]*/.exec(s); if (kopf && kopf[0].length < s.length && /^[^\d]/.test(s.slice(kopf[0].length))) s = kopf[0].replace(/[.,]$/, '');
-  /* englische Inhalte: 1,234.5 und 1.5 haben Vorrang vor der deutschen Lesart */
-  if (GS.inhalt === 'en' && (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^-?\d+\.\d+$/.test(s))) { const n0 = parseFloat(s.replace(/,/g, '')); return isFinite(n0) ? n0 : 0; }
-  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
-  else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');
-  else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
-  const n = parseFloat(s);
-  return isFinite(n) ? n : 0;
+/* ---------------------------------------------------------------- Zahlen und fehlende Werte
+   GS.fehlt(v)            leere Zelle oder ein übliches Zeichen dafür (–, n/a, k. A., #NV)
+   GS.zahlLesen(v, fmt)   Zahl oder null, wenn der Text keine eindeutige Zahl ist (Datum, Uhrzeit, Bereich, Wort); fmt 'de' oder 'en' sagt, wie
+                          mehrdeutige Schreibweisen gelesen werden (1.234 und 1,234), ohne Angabe gilt die Sprache der Grafiken
+   GS.zahlFormat(werte, sonst)  Schreibweise einer Spalte: Ein eindeutiger Wert (0.125) klärt die mehrdeutigen (1.250); sonst gilt „sonst“
+   GS.num(v)              Zahl; nicht Lesbares ergibt 0. Wo eine Lücke etwas anderes bedeutet als 0, vorher GS.fehlt oder GS.zahlLesen fragen. */
+GS.FEHLT = /^(?:[-−–—]+|n\/?a|n\.\s?a\.?|k\.?\s?a\.?|#nv|#n\/a|#wert!|#value!|null|nan|leer)$/i;
+GS.fehlt = (v) => v == null || (typeof v === 'number' ? !isFinite(v) : typeof v === 'string' && (v.trim() === '' || GS.FEHLT.test(v.trim())));
+/* Zahltext in Vorzeichen, Ziffernblock, Exponent und Rest zerlegen; null, wenn er nicht mit einer Zahl beginnt */
+GS._zahlTeile = (v) => {
+  let s = String(v).trim().replace(/[\s\u00a0\u2009\u202f]+/g, ' ').replace(/[−–]/g, '-'), neg = false;
+  const kl = /^\((.+)\)$/.exec(s); if (kl) { neg = true; s = kl[1].trim(); }
+  s = s.replace(/^([+-]?)\s*(?:€|\$|£|EUR|USD|GBP|CHF)\s*(?=[+-]?[\d.,])/i, '$1').replace(/^([+-])\s+(?=\d)/, '$1');
+  const m = /^([+-]?)((?:\d+(?:[ '’]\d{3})+(?!\d)|\d+)?(?:[.,]\d+)*)([.,]?)(?:[eE]([+-]?\d+))?(.*)$/.exec(s);
+  if (!m || !/\d/.test(m[2])) return null;
+  if (m[1] === '-') neg = !neg;
+  return { neg, ziffern: m[2].replace(/[ '’]/g, ''), ende: m[3], exp: m[4] ? +m[4] : 0, rest: m[5].trim() };
 };
-GS.isNum = (v) => typeof v === 'number' ? isFinite(v) : (v != null && /^\s*[−–+-]?\s*[\d.,]+\s*%?\s*$/.test(String(v)) && /\d/.test(String(v)));
+/* Dezimalzeichen eines Ziffernblocks: '.', ',', '' (keins), 'x' (ungültig) oder '?' (1.234 oder 1,234: hängt von der Sprache ab) */
+GS._dezimal = (z) => {
+  const p = (z.match(/\./g) || []).length, k = (z.match(/,/g) || []).length; if (!p && !k) return '';
+  const gruppen = (t, c) => new RegExp('^\\d{1,3}(?:\\' + c + '\\d{3})+$').test(t);
+  if (p && k) { const d = z.lastIndexOf('.') > z.lastIndexOf(',') ? '.' : ',', t = d === '.' ? ',' : '.', i = z.lastIndexOf(d); return z.indexOf(d) === i && gruppen(z.slice(0, i), t) ? d : 'x'; }
+  const c = p ? '.' : ','; if (p + k > 1) return gruppen(z, c) ? (c === '.' ? ',' : '.') : 'x';
+  return /^[1-9]\d{0,2}[.,]\d{3}$/.test(z) ? '?' : c;
+};
+GS.zahlLesen = (v, fmt) => {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (GS.fehlt(v) || typeof v !== 'string') return null;
+  const t = GS._zahlTeile(v); if (!t) return null;
+  /* hinter der Zahl nur eine Einheit oder ein Wort: „12.03.2024“, „12:30“, „10-20“ und „2024-03-12“ sind keine Zahl */
+  if (t.rest ? !/^[%‰€$£°µ²³/A-Za-zÄÖÜäöüß]/.test(t.rest) || /^\/\s*\d/.test(t.rest) : t.ende) return null;
+  let d = GS._dezimal(t.ziffern); if (d === 'x') return null;
+  if (d === '?') d = (fmt || GS.inhalt) === 'en' ? '.' : ',';
+  const n = parseFloat((d === ',' ? t.ziffern.replace(/\./g, '').replace(',', '.') : t.ziffern.replace(/,/g, '')) + 'e' + t.exp);
+  return isFinite(n) ? (t.neg && n ? -n : n) : null;
+};
+GS.zahlFormat = (werte, sonst) => {
+  let punkt = 0, komma = 0;
+  (werte || []).forEach((v) => { if (typeof v !== 'string' || GS.zahlLesen(v) == null) return; const d = GS._dezimal(GS._zahlTeile(v).ziffern); if (d === '.') punkt++; else if (d === ',') komma++; });
+  return punkt && !komma ? 'en' : komma && !punkt ? 'de' : sonst || (GS.inhalt === 'en' ? 'en' : 'de');
+};
+GS.LUECKENTEXTE = new Set();
+GS.num = (v) => { const n = GS.zahlLesen(v); return n == null ? 0 : n; };
+/* gültige Zahl ohne Einheit oder Wort dahinter (Prozent und Währung sind erlaubt) */
+GS.isNum = (v) => { if (typeof v === 'number') return isFinite(v); if (GS.zahlLesen(v) == null) return false; return /^(?:[%€$£]|EUR|USD|GBP|CHF)?$/i.test(GS._zahlTeile(v).rest); };
 GS.fmt = (n, dec) => {
   n = +n || 0;
-  if (dec == null) dec = Math.abs(n % 1) > 1e-9 ? (Math.abs(n) < 10 ? 1 : (Math.abs(n % 1) > 0.05 ? 1 : 0)) : 0;
+  if (dec == null) dec = Math.abs(n % 1) > 1e-9 ? (Math.abs(n) < 10 ? GS.decFor([n]) : (Math.abs(n % 1) > 0.05 ? 1 : 0)) : 0;
   const neg = n < 0 && Math.abs(n) >= Math.pow(10, -dec) / 2; n = Math.abs(n);
   const s = n.toFixed(dec).split('.'), en = GS.inhalt === 'en';
   s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, en ? ',' : '.');

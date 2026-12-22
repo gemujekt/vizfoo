@@ -1,5 +1,36 @@
 # Versionshinweise
 
+## 2.7.2 (22. Dezember 2026)
+
+Diese Version sorgt dafür, dass die Grafik genau das zeigt, was Ihre Zahlen sagen.
+
+### Behoben
+
+- **Zahlen richtig gelesen:** „0.125“ bleibt beim Einfügen ein Achtel, „+5.000“ behält seinen Wert, Datumsangaben und Uhrzeiten gelten nicht mehr als Zahlen. Zeigt ein Wert der Tabelle das Dezimalzeichen eindeutig, liest vizfoo die mehrdeutigen ebenso.
+- **Eine leere Zelle ist ein fehlender Wert, keine Null:** Diagramme lassen die Lücke offen, Auswertungen rechnen ohne sie, und die Prüfung nennt die Zahl der fehlenden Werte. „n/a“, „k. A.“, „–“ und „#NV“ gelten als leer.
+- **Berichtigte Auswertungen:** Konfidenzintervall des Gesamtwerts, Grenzen der Regelkarte, Amortisation im Business Case, Überlebenskurve bei gleichen Zeitpunkten, Median und Klassen des Histogramms, Kipppunkte bei null, Entscheidungsbäume mit unvollständigen Wahrscheinlichkeiten, Richtung von Prognosefehlern, Kohortenmittel, Gini-Koeffizient bei wenigen Einheiten, Plan-Ist mit negativem Plan, Index ohne Basiswert, zweiseitige Heatmaps um null und flächentreue Füllformen. Balken zeigen jetzt auch negative Werte.
+- **PDF mit allen Buchstaben:** Mittel- und osteuropäische, türkische, vietnamesische, griechische und kyrillische Zeichen erscheinen im PDF. Zeichen, die keine eingebaute Schrift kennt, stehen als Bild an ihrer Stelle und verschwinden nicht mehr.
+- **Eigene Zahlen ohne fremden Titel:** Wer Zahlen auf eine Beispielgrafik einfügt, übernimmt nicht mehr Titel, Quelle und Schritte des Beispiels.
+- **HTML für Empfänger enthält nur, was sie brauchen:** Storyline, Zielgruppe und Aussagen anderer Folien bleiben bei Ihnen.
+- **ZIP-Exporte behalten alle Dateien,** auch wenn Grafiken gleich heißen.
+- **PowerPoint und Video:** Grafiken verschiedener Formate werden auf die Folie eingepasst, MP4 funktioniert in 1440p, und Hochformatvideos haben die angegebene Auflösung.
+- **MCP-Server:** Er reagiert sofort, wenn der Tab des Studios geschlossen wurde, exportiert nur die genannte Grafik und beantwortet die Frage nach dem Katalog viel kürzer.
+- **CSV und Excel:** Umlaute aus CSV-Dateien im Windows-Format stimmen, Prozentwerte und Uhrzeiten kommen so an, wie Excel sie zeigt.
+
+### Neu
+
+- **Automatische Sicherung:** vizfoo hält ungespeicherte Änderungen in Ihrem Browser fest und bietet sie nach einem Absturz zum Wiederherstellen an. Beim Speichern wird die Sicherung gelöscht, sie lässt sich ausschalten.
+- **Barrierefreiheit:** PowerPoint-Folien haben einen echten Titel und Alternativtext. Im Studio erhalten Vorleseprogramme alle Werte einer Grafik, und die Pfeiltasten bewegen durch die Grafikliste.
+- **Tablet und Telefon:** Die Grafik lässt sich wechseln, und alle Knöpfe sind erreichbar.
+- **Neue Schalter:** „Mehr ist besser“ im Wasserfall und „Niedriger ist besser“ bei Zielwerten.
+- **Linkvorschau:** Geteilte Links auf die Anwendung zeigen Bild und Beschreibung.
+
+### Geändert
+
+- **„p&c“ heißt in der Kopfleiste jetzt „KI-Assistent“.**
+- **Neue Projekte tragen in der Fußzeile keine „Klassifizierung: intern“ mehr.** In den Projekt-Einstellungen lässt sie sich einschalten; vorhandene Projekte behalten ihre Einstellung.
+- **Gründlichere Tests:** Die Testsuite prüft Rechenergebnisse, Zahlenformate, den Text exportierter Dateien sowie Texte und Lagen aller Beispielgrafiken.
+
 ## 2.7.1 (12. Dezember 2026)
 
 ### Geändert

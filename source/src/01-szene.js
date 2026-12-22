@@ -152,7 +152,26 @@ GS.B = class {
     if (this.ctx.filter && this.ctx.filter.feld && !(opt && opt.ungefiltert)) {
       const f = this.ctx.filter; if (sp.some((s) => s.k === f.feld)) rows = rows.filter((r) => String(r[f.feld]) === String(f.wert));
     }
-    return rows.filter((r) => sp.some((s) => r[s.k] !== '' && r[s.k] != null));
+    rows = rows.filter((r) => sp.some((s) => r[s.k] !== '' && r[s.k] != null));
+    /* Pflichtspalten (daten.pflicht im Modul oder opt.pflicht): eine Zeile ohne diesen Wert ist eine Lücke, keine 0 */
+    const m = GS.MODULE[this.g.modul], pf = (opt && opt.pflicht) || (m && m.daten && m.daten.pflicht);
+    return pf && pf.length ? this.ohneLuecken(rows, pf) : rows;
+  }
+  /* Zeilen mit Lücken in den genannten Spalten auslassen und einmal je Grafik melden */
+  ohneLuecken(rows, spalten) {
+    const gut = rows.filter((r) => spalten.every((k) => GS.zahlLesen(r[k]) != null));
+    this.luecke(rows.length - gut.length);
+    return gut;
+  }
+  /* Lücken melden (GS.LUECKENTEXTE: Wortlaut der Meldungen, sie sprechen nicht gegen eine Darstellung): eine Meldung je Grafik mit der größten genannten Zahl (Module lesen ihre Zeilen oft mehrmals) */
+  luecke(n) {
+    if (!(n > 0)) return;
+    const id = this.prefix || '', w = this.root._luecken || (this.root._luecken = {}), alt = w[id];
+    if (alt && alt.n >= n) return;
+    const text = GS.tm(this.g && this.g.modul, n === 1 ? 'Ein Wert fehlt und ist nicht dargestellt.' : '{n} Werte fehlen und sind nicht dargestellt.', { n: GS.fmt(n, 0) });
+    GS.LUECKENTEXTE.add(text);
+    if (alt) this.root.warn[alt.i] = text; else this.root.warn.push(text);
+    w[id] = { n, i: alt ? alt.i : this.root.warn.length - 1 };
   }
   spalten() { return ((this.g.daten || {}).spalten || []); }
   periodenSpalte() { const sp = this.spalten(); const p = sp.find((s) => s.typ === 'periode' || s.k === 'periode'); return p ? p.k : null; }

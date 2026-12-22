@@ -24,7 +24,18 @@
     if (art === 'aktuell' && A.player && A.player.g && A.player.g.id === sz.gid && !A.player.pp) return [z.bei(z.endeVon(A.player.k) + 0.001)];
     return [z.bei(z.dauer + 1)];
   };
+  /* Dateinamen eindeutig machen, ohne die Reihenfolge zu ändern: Der zweite „Titel.png“ heißt „Titel (2).png“. Verglichen wird ohne
+     Groß- und Kleinschreibung, weil Windows und macOS solche Namen beim Entpacken zusammenlegen. */
+  E.eindeutig = (dateien) => {
+    const da = new Set(dateien.map((d) => d.name.toLowerCase())), belegt = new Set();
+    return dateien.map((d) => {
+      const m = /^(.*?)(\.[^.]*)?$/.exec(d.name); let n = d.name;
+      for (let i = 2; belegt.has(n.toLowerCase()) || (n !== d.name && da.has(n.toLowerCase())); i++) n = m[1] + ' (' + i + ')' + (m[2] || '');
+      belegt.add(n.toLowerCase()); return Object.assign({}, d, { name: n });
+    });
+  };
   E.zip = async (dateien, name) => {
+    dateien = E.eindeutig(dateien);
     if (!(await E.warte(() => window.JSZip, 8000))) { dateien.forEach((d) => A.download(d.blob, d.name)); return; }
     const z = new JSZip(); dateien.forEach((d) => z.file(d.name, d.blob));
     A.download(await z.generateAsync({ type: 'blob', compression: 'DEFLATE' }), name);
@@ -87,32 +98,97 @@
   };
 
   /* ---------------------------------------------------------------- PDF (Vektor) */
+  /* Texte im PDF: Kein Zeichen darf still verschwinden. jsPDF lässt Zeichen weg, die der Schrift fehlen; deshalb wird jede Zeile
+     vorher in Läufe zerlegt. Ein Wort steht in der Schrift der Gestaltung, sonst als Ganzes in einer Ausweichschrift (Inter), und was
+     keine Schrift hat (東京, Emoji, Arabisch), als Bild in der Schrift des Bildschirms an derselben Stelle. */
+  E.PDF_GLEICH = { '\u2007': '\u00A0', '\u2009': '\u00A0', '\u200A': '\u00A0', '\u202F': '\u00A0', '\u2011': '-' };
+  E.PDF_STANDARD = { '\u2212': '-' };   /* nur bei den Standardschriften des PDF (Helvetica, Times) */
+  E.PDF_RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+  E.pdfSchriften = () => { const el = document.getElementById('data-pdf-fonts'); try { return (el && JSON.parse(el.textContent)) || {}; } catch (e) { return {}; } };
+  E.pdfSatz = (doc, Th, fonts) => {
+    const eigen = Th.font.pdfEingebettet, haupt = eigen && fonts[eigen] && fonts[eigen].normal ? eigen : null, geladen = {};
+    /* Schrift erst einbetten, wenn sie gebraucht wird */
+    const lade = (f) => {
+      if (!geladen[f]) {
+        ['normal', 'bold'].forEach((s) => { const d = f + '-' + s + '.ttf'; doc.addFileToVFS(d, fonts[f][s] || fonts[f].normal); doc.addFont(d, f, s); });
+        doc.setFont(f, 'normal'); geladen[f] = doc.getFont().metadata;
+      }
+      return geladen[f];
+    };
+    const standard = haupt ? null : Th.font.pdf, reihe = [haupt || standard].concat(['Inter'].concat(Object.keys(fonts)).filter((f, i, l) => f !== haupt && fonts[f] && fonts[f].normal && l.indexOf(f) === i));
+    const hat = (f, z) => (f === standard ? GS.pdfText(z) === z : z.length === 1 && lade(f).characterToGlyph(z.charCodeAt(0)) > 0);
+    const kann = (f, wort) => Array.from(wort).every((z) => hat(f, z));
+    const zeichen = (w) => (window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(w), (s) => s.segment) : w.match(/\P{M}[\p{M}\u200D\uFE0F]*/gu) || []);
+    const ersatz = new Set();
+    /* Zeile in Läufe { schrift (null = Bild), text } */
+    const laeufe = (zeile) => {
+      const roh = zeile.normalize('NFC').replace(/[\u0000-\u001F]/g, ' ');
+      if (E.PDF_RTL.test(roh)) { Array.from(roh).filter((z) => E.PDF_RTL.test(z)).forEach((z) => ersatz.add(z)); return [{ schrift: null, text: roh.trim() }]; }
+      const out = [], an = (schrift, text) => { const l = out[out.length - 1]; if (l && l.schrift === schrift) l.text += text; else out.push({ schrift, text }); };
+      const gleich = (s, map) => Array.from(s).map((z) => (map[z] != null && !hat(reihe[0], z) ? map[z] : z)).join('');
+      gleich(roh.replace(/[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, ''), standard ? Object.assign({}, E.PDF_GLEICH, E.PDF_STANDARD) : E.PDF_GLEICH).split(/([ \u00A0]+)/).filter(Boolean).forEach((wort) => {
+        const f = reihe.find((x) => kann(x, wort));
+        if (f) return an(f, wort);
+        zeichen(wort).forEach((z) => { const f1 = reihe.find((x) => kann(x, z)) || null; if (!f1) ersatz.add(z); an(f1, z); });
+      });
+      /* Zwischenraum zwischen zwei Bildern gehört zum Bild */
+      for (let i = out.length - 2; i > 0; i--) if (!out[i - 1].schrift && !out[i + 1].schrift && !out[i].text.trim()) out.splice(i - 1, 3, { schrift: null, text: out[i - 1].text + out[i].text + out[i + 1].text });
+      return out;
+    };
+    /* Lauf ohne Schrift als Bild, vierfach aufgelöst; Oberkante 1,2 Schriftgrade über der Grundlinie */
+    const bild = (text, size, fett, farbe) => {
+      const c = document.createElement('canvas'), k = Math.min(4, 600 / size), rand = size * 0.2, cx0 = c.getContext('2d'); cx0.font = GS.fontCss(Th, fett ? 700 : 400, size * k);
+      const w = cx0.measureText(text).width / k;
+      c.width = Math.max(1, Math.ceil((w + 2 * rand) * k)); c.height = Math.ceil(size * 1.7 * k);
+      const cx = c.getContext('2d'); cx.font = GS.fontCss(Th, fett ? 700 : 400, size * k); cx.fillStyle = farbe; cx.textBaseline = 'alphabetic'; cx.fillText(text, rand * k, size * 1.2 * k);
+      return { w, rand, breite: c.width / k, hoehe: c.height / k, uri: c.toDataURL('image/png') };
+    };
+    const breite = (l, size, fett) => { doc.setFont(l.schrift, fett ? 'bold' : 'normal'); return doc.getStringUnitWidth(l.text) * size; };
+    /* alle Texte eines SVG durch Läufe mit fester Lage ersetzen */
+    const setze = (svg) => Array.from(svg.querySelectorAll('text')).forEach((t) => {
+      const size = +t.getAttribute('font-size'), fett = t.getAttribute('font-weight') === 'bold', anker = t.getAttribute('text-anchor'), farbe = t.getAttribute('fill') || '#000000';
+      const neu = (name, attr, text) => { const e = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', name); Object.keys(attr).forEach((k) => e.setAttribute(k, attr[k])); if (text != null) e.textContent = text; t.parentNode.insertBefore(e, t); };
+      Array.from(t.querySelectorAll('tspan')).forEach((z) => {
+        const ls = laeufe(z.textContent.replace(/^ +| +$/g, '')); ls.forEach((l) => { if (l.schrift) l.w = breite(l, size, fett); else { l.b = bild(l.text, size, fett, farbe); l.w = l.b.w; } });
+        const ganz = ls.reduce((s, l) => s + l.w, 0), y = +z.getAttribute('y'); let x = +z.getAttribute('x') - (anker === 'middle' ? ganz / 2 : anker === 'end' ? ganz : 0);
+        ls.forEach((l) => {
+          /* svg2pdf schneidet Leerzeichen am Rand ab: vorn als Versatz übernehmen */
+          if (l.schrift) { const text = l.text.replace(/^ +/, ''), vor = l.text.length - text.length; if (text.trim()) neu('text', { x: x + (vor ? breite({ schrift: l.schrift, text: ' '.repeat(vor) }, size, fett) : 0), y, 'font-family': l.schrift, 'font-size': size, 'font-weight': fett ? 'bold' : 'normal', fill: farbe }, text); }
+          else neu('image', { href: l.b.uri, x: x - l.b.rand, y: y - size * 1.2, width: l.b.breite, height: l.b.hoehe, preserveAspectRatio: 'none' });
+          x += l.w;
+        });
+      });
+      t.remove();
+    });
+    return { setze, ersatz };
+  };
   E.pdf = async (o) => {
     if (!(await E.warte(() => window.jspdf && (window.svg2pdf || (window.jspdf.jsPDF && window.jspdf.jsPDF.API.svg))))) return A.toast(ui('Die PDF-Bibliothek ist nicht verfügbar. Laden Sie die Seite neu und exportieren Sie erneut.'));
-    const Th = T(); let doc = null, pdfFont = null;
-    const fonts = (() => { const el = document.getElementById('data-pdf-fonts'); try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; } })();
+    const Th = T(), fonts = E.pdfSchriften(); let doc = null, satz = null;
     for (const g of E.ausgewaehlt(o.welche)) {
-      const sz = await E.szene(g), frs = E.frames(sz, o.zustand);
+      const sz = await E.szene(g), frs = E.frames(sz, o.zustand), fp = GS.folienPlatz(g);
       for (const fr of frs) {
-        const W = fr.W, H = fr.H;
+        /* Seite: die Grafik; ein Folienanteil (halbe Folie …) steht wie in PowerPoint an seinem Platz auf der ganzen Folie */
+        const L = fp || { W: fr.W, H: fr.H, x: 0, y: 0, w: fr.W, h: fr.H }, W = L.W, H = L.H;
         if (!doc) {
-          doc = new jspdf.jsPDF({ orientation: W >= H ? 'landscape' : 'portrait', unit: 'px', format: [W, H], hotfixes: ['px_scaling'], compress: true });
-          /* Schrift der Gestaltung einbetten, wenn die Edition sie als PDF-Schrift mitliefert (sonst Ersatzschrift) */
-          const pf = Th.font.pdfEingebettet, pd = fonts && pf && fonts[pf];
-          if (pd && pd.normal) { doc.addFileToVFS(pf + '-normal.ttf', pd.normal); doc.addFont(pf + '-normal.ttf', pf, 'normal'); doc.addFileToVFS(pf + '-bold.ttf', pd.bold || pd.normal); doc.addFont(pf + '-bold.ttf', pf, 'bold'); pdfFont = pf; }
-          doc.setProperties({ title: A.p.meta.titel || g.titel || tg('Grafik'), subject: GS.altText(g), author: A.p.meta.autor || '', creator: GS.NAME + ' ' + GS.VERSION, keywords: tg('Klassifizierung: {k}', { k: tg(String(A.p.meta.klassifizierung || '')) }) });
+          doc = new jspdf.jsPDF({ orientation: W >= H ? 'landscape' : 'portrait', unit: 'px', format: [W, H], hotfixes: ['px_scaling'], compress: true, putOnlyUsedFonts: true });
+          satz = E.pdfSatz(doc, Th, fonts);
+          doc.setProperties({ title: A.p.meta.titel || g.titel || tg('Grafik'), subject: GS.altText(g), author: A.p.meta.autor || '', creator: GS.NAME + ' ' + GS.VERSION, keywords: A.p.meta.vermerk && A.p.meta.klassifizierung ? tg('Klassifizierung: {k}', { k: tg(String(A.p.meta.klassifizierung)) }) : '' });
           doc.setLanguage && doc.setLanguage(E.lang());
         } else doc.addPage([W, H], W >= H ? 'landscape' : 'portrait');
-        const svgTxt = GS.SVG.string(fr, Th, { pdf: true, pdfFont, titel: g.titel, alt: GS.altText(g) });
-        const el = new DOMParser().parseFromString(svgTxt, 'image/svg+xml').documentElement;
+        if (fp) { doc.setFillColor('#' + E.hex(fr.bg)); doc.rect(0, 0, W, H, 'F'); }
+        const svgTxt = GS.SVG.string(fr, Th, { pdf: true, pdfFont: Th.font.pdf, titel: g.titel, alt: GS.altText(g) });
+        const el = new DOMParser().parseFromString(svgTxt, 'image/svg+xml').documentElement; satz.setze(el);
         const holder = document.createElement('div'); holder.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + W + 'px;height:' + H + 'px'; holder.appendChild(document.importNode(el, true)); document.body.appendChild(holder);
-        try { if (window.svg2pdf && svg2pdf.svg2pdf) await svg2pdf.svg2pdf(holder.firstChild, doc, { x: 0, y: 0, width: W, height: H }); else await doc.svg(holder.firstChild, { x: 0, y: 0, width: W, height: H }); }
+        const lage = { x: L.x, y: L.y, width: L.w, height: L.h };
+        try { if (window.svg2pdf && svg2pdf.svg2pdf) await svg2pdf.svg2pdf(holder.firstChild, doc, lage); else await doc.svg(holder.firstChild, lage); }
         finally { holder.remove(); }
       }
     }
     if (!doc) return A.toast(ui('Keine Grafik zum Exportieren.'));
     A.download(doc.output('blob'), o.welche !== 'aktuell' ? E.pname('', '.pdf') : E.gname(A.g(), '', '.pdf'));
-    A.toast(ui('PDF exportiert'));
+    const z = Array.from(satz.ersatz);
+    A.toast(z.length ? ui('PDF exportiert. Als Bild gesetzt, weil die PDF-Schriften sie nicht enthalten: {z}', { z: z.slice(0, 20).join(' ') + (z.length > 20 ? ' …' : '') }) : ui('PDF exportiert'));
   };
 
   /* ---------------------------------------------------------------- Video und GIF */
@@ -139,11 +215,20 @@
     const d = A.dialog({ titel, inhalt: box, schmal: true, knoepfe: [[ui('Abbrechen'), () => { abbruch = true; }]], zu: () => { abbruch = true; } });
     return { setze: (f, txt) => { const p = Math.round(GS.clamp(f, 0, 1) * 100); $('.fortschritt > div', box).style.width = p + '%'; $('.fortschritt', box).setAttribute('aria-valuenow', p); if (txt) $('.fs-t', box).textContent = txt; }, abgebrochen: () => abbruch, zu: () => { const a = abbruch; d.zu(); abbruch = a; } };
   };
+  /* Bildgröße eines Videos: Die Auflösung (720, 1080 …) misst die kurze Kante, damit Hochformat nicht schmaler wird als Querformat.
+     Die lange Kante bleibt höchstens 16:9 dazu. H.264 verlangt gerade Maße. */
+  E.videoGr = (b, h, aufl) => { const sc = Math.min(aufl / Math.min(b, h), aufl * 16 / 9 / Math.max(b, h)), g = (v) => Math.round(v * sc / 2) * 2; return { w: g(b), h: g(h), sc }; };
+  /* Kleinster H.264-Level für Bildgröße und Bildrate: [Level × 10, Makroblöcke je Sekunde, Makroblöcke je Bild] (ITU-T H.264, Tabelle A-1) */
+  E.AVC_LEVEL = [[31, 108000, 3600], [32, 216000, 5120], [40, 245760, 8192], [42, 522240, 8704], [50, 589824, 22080], [51, 983040, 36864], [52, 2073600, 36864], [60, 4177920, 139264], [61, 8355840, 139264], [62, 16711680, 139264]];
+  E.avcCodecs = (w, h, fps) => {
+    const mb = Math.ceil(w / 16) * Math.ceil(h / 16), i = E.AVC_LEVEL.findIndex((l) => mb * fps <= l[1] && mb <= l[2]), ab = E.AVC_LEVEL.slice(i < 0 ? E.AVC_LEVEL.length - 1 : i), hx = (l) => l[0].toString(16).padStart(2, '0').toUpperCase();
+    return [].concat(...ab.slice(0, 3).map((l) => ['avc1.6400' + hx(l), 'avc1.4D00' + hx(l), 'avc1.42E0' + hx(l)]));
+  };
   E.video = async (o) => {
     const g = A.g(), fmt = o.format || 'mp4';
     await E.warte(() => (fmt === 'mp4' ? window.Mp4Muxer : window.WebMMuxer), 8000);
     const { plan, sz } = await E.plan(g, o);
-    const H0 = o.hoehe || 1080, sc = H0 / sz.H, W = Math.round(sz.W * sc / 2) * 2, H = Math.round(sz.H * sc / 2) * 2, fps = o.fps || 30;
+    const { w: W, h: H, sc } = E.videoGr(sz.W, sz.H, o.hoehe || 1080), fps = o.fps || 30;
     const dauer = plan.dauer + (o.nachlauf != null ? o.nachlauf : 1.5), n = Math.ceil(dauer * fps);
     const c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d', { alpha: false });
     const allIcons = await GS.iconBilder([GS.endFrame(sz)].concat(plan.frames || []), T(), sc), bilder = await GS.bildBilder([GS.endFrame(sz)]);
@@ -152,7 +237,7 @@
     try {
       if (window.VideoEncoder && (fmt === 'mp4' ? window.Mp4Muxer : window.WebMMuxer)) {
         const br = Math.round(W * H * fps * 0.12);
-        const cands = fmt === 'mp4' ? [H > 1440 ? 'avc1.640033' : 'avc1.640028', 'avc1.4D0028', 'avc1.42E028', 'avc1.42001f'] : ['vp09.00.40.08', 'vp8'];
+        const cands = fmt === 'mp4' ? E.avcCodecs(W, H, fps) : ['vp09.00.40.08', 'vp8'];
         let cfg = null; for (const codec of cands) { const c2 = { codec, width: W, height: H, bitrate: br, framerate: fps }; try { const s = await VideoEncoder.isConfigSupported(c2); if (s.supported) { cfg = c2; break; } } catch (e) { /* weiter */ } }
         if (!cfg) throw new Error(fmt === 'mp4' ? ui('Dieser Browser kann kein MP4 (H.264) erzeugen. Bitte WebM wählen oder Chrome bzw. Edge verwenden.') : ui('Dieser Browser kann kein WebM erzeugen.'));
         const muxer = fmt === 'mp4' ? new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' }) : new WebMMuxer.Muxer({ target: new WebMMuxer.ArrayBufferTarget(), video: { codec: cfg.codec.indexOf('vp09') === 0 ? 'V_VP9' : 'V_VP8', width: W, height: H, frameRate: fps } });
@@ -230,8 +315,43 @@
   /* ---------------------------------------------------------------- PPTX (native Formen, Schritte als Folien mit Morph) */
   E.IN = (px) => Math.round(px / 144 * 10000) / 10000;
   E.hex = (c) => String(c || '#000000').replace('#', '').toUpperCase().slice(0, 6);
+  /* Name eines Symbols in der Sprache der Grafiken: Begriff der Edition („Cloud“), sonst Name aus dem Symbolsatz */
+  E.symbolName = (ref) => {
+    const s = String(ref || ''), i = s.indexOf(':'), set = i > 0 ? s.slice(0, i) : null, key = s.slice(i + 1), begr = GS.EDITION.symbole.begriffe || {};
+    const b = begr[key] && !set ? key : (set ? [set] : GS.SATZ_ORDER).map((x) => GS.begriffVon(x, key)).find((x) => x != null);
+    if (b != null && begr[b]) return tg(begr[b]);
+    const x = (set ? [set] : GS.SATZ_ORDER).map((id) => ((GS.icons[id] || {}).meta || {})[key]).find(Boolean);
+    return (x && x[0]) || key;
+  };
+  /* Rollen, die nur den Rahmen einer Darstellung bilden: Sie tragen den Alternativtext nicht */
+  E.NEBEN_ROLLEN = { achse: 1, raster: 1, legende: 1, referenz: 1 };
+  /* Angaben für Screenreader, je Form der Folie in ihrer Reihenfolge: Aussage-Titel, Alternativtext der Grafik (an der ersten Form der
+     Darstellung), Symbole und Bilder mit Namen; alle übrigen Formen gelten als dekorativ, Texte liest PowerPoint selbst vor. */
+  E.pptxLesbar = (barr, g) => {
+    const frei = (x) => x.art === 'form' && !E.RAHMEN_ROLLEN[x.role], ti = barr.findIndex((x) => x.art === 'text' && (x.role === 'titel' || x.titel));
+    let ha = barr.findIndex((x) => frei(x) && !E.NEBEN_ROLLEN[x.role]); if (ha < 0) ha = barr.findIndex(frei);
+    return barr.map((x, i) => (i === ti ? { titel: true } : i === ha ? { descr: GS.altText(g) } : x.art === 'form' ? { deko: true } : x.art === 'text' ? null : { descr: x.name, name: x.name }));
+  };
+  E.DEKO = '<a:extLst><a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext></a:extLst>';
+  /* Angaben in die Folie eintragen; PptxGenJS vergibt die Kennungen fortlaufend ab 2 */
+  E.pptxLesbarXml = (x, lesbar, namen) => x.replace(/<p:cNvPr id="(\d+)" name="([^"]*)"(?: descr="[^"]*")?(?:\/>|>\s*<\/p:cNvPr>)(\s*<p:cNvSpPr txBox="1"\/><p:nvPr><\/p:nvPr>)?/g, (m, id, name, rest) => {
+    const l = lesbar[+id - 2]; if (+id < 2 || !l) return m;
+    const kopf = (n) => '<p:cNvPr id="' + id + '" name="' + n + '"';
+    if (l.titel) return rest ? kopf(name) + '/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr>' : m;
+    if (l.deko) return kopf(name) + '>' + E.DEKO + '</p:cNvPr>' + (rest || '');
+    return kopf(namen && l.name ? esc(l.name.slice(0, 60)) + ' ' + id : name) + ' descr="' + esc(l.descr) + '"/>' + (rest || '');
+  });
+  /* Titelplatzhalter für Master und Layout, damit der Titel der Folien dort ein Gegenstück hat */
+  E.pptxTitelfeld = (x, dim, layout) => x.replace('</p:spTree>', () => {
+    const e = (v) => Math.round(E.IN(v) * 914400);
+    return '<p:sp><p:nvSpPr><p:cNvPr id="2" name="' + esc(tg('Titel')) + ' 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr>' +
+      (layout ? '' : '<a:xfrm><a:off x="' + e(dim.w * 0.05) + '" y="' + e(64) + '"/><a:ext cx="' + e(dim.w * 0.9) + '" cy="' + e(128) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>') +
+      '</p:spPr><p:txBody><a:bodyPr' + (layout ? '/>' : ' lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr>') + '<a:lstStyle>' + (layout ? '' : '<a:lvl1pPr algn="l"><a:defRPr sz="2600"/></a:lvl1pPr>') +
+      '</a:lstStyle><a:p><a:r><a:rPr lang="' + E.lang() + '"/><a:t>' + esc(tg('Titel')) + '</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>';
+  });
+  /* Zeichnet die Formen einer Folie und liefert je Form { art, role, name } für E.pptxLesbar */
   E.pptxFolie = (pptx, slide, fr, Th, opt) => {
-    const S = pptx.ShapeType, IN = E.IN, hex = E.hex, lang = E.lang(), symbol = tg('Symbol');
+    const S = pptx.ShapeType, IN = E.IN, hex = E.hex, lang = E.lang(), symbol = tg('Symbol'), barr = [];
     /* opt.dx, opt.dy, opt.s: Versatz und Maßstab eines Folienanteils auf der Folie (GS.folienPlatz) */
     const cam = fr.kamera, k = (cam ? fr.W / cam.w : 1) * ((opt && opt.s) || 1), ox = cam ? cam.x : 0, oy = cam ? cam.y : 0;
     const dx = (opt && opt.dx) || 0, dy = (opt && opt.dy) || 0;
@@ -246,6 +366,8 @@
       const nm = e._pname || ('!!' + e.id.replace(/[^A-Za-z0-9:_\-/]/g, '_').slice(0, 60));
       const line = (col, sw, dash) => (col && sw ? { color: hex(col), width: Math.max(0.25, sw * k / 2), dashType: dash === 'dot' ? 'sysDot' : (dash ? 'dash' : 'solid'), transparency: tr || undefined } : { type: 'none' });
       const fill = (col) => (col ? { color: hex(col), transparency: tr || undefined } : { type: 'none' });
+      const merke = (art, name) => barr.push({ art, role: e0.role, name });
+      if (['rect', 'circle', 'ellipse', 'line', 'poly', 'path'].includes(e.t)) merke('form');
       switch (e.t) {
         case 'rect': slide.addShape(e.rx ? S.roundRect : S.rect, { x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(Math.max(0.5, e.w * k)), h: IN(Math.max(0.5, e.h * k)), fill: fill(e.fill), line: line(e.stroke, e.sw, e.dash), rectRadius: e.rx ? Math.min(0.5, e.rx / Math.max(1, Math.min(e.w, e.h))) : undefined, objectName: nm }); break;
         case 'circle': slide.addShape(S.ellipse, { x: IN(X(e.cx - e.r)), y: IN(Y(e.cy - e.r)), w: IN(2 * e.r * k), h: IN(2 * e.r * k), fill: fill(e.fill), line: line(e.stroke, e.sw, e.dash), objectName: nm }); break;
@@ -274,13 +396,20 @@
             align: e.align || 'left', valign: e.va === 'middle' ? 'middle' : e.va === 'bottom' ? 'bottom' : 'top', lineSpacingMultiple: Math.round(e.lh / 1.2 * 100) / 100, isTextBox: true, wrap: true, objectName: nm, lang };
           if (e.fill) to.fill = { color: hex(e.fill) };
           if (e.align === 'right') to.x = IN(X(e.x) - e.w * k * 0.04 - 2); else if (e.align === 'center') to.x = IN(X(e.x) - e.w * k * 0.02 - 1);
-          slide.addText(runs, to);
+          slide.addText(runs, to); merke('text');
           break;
         }
-        case 'icon': { const uri = GS.iconDataUri(e.ref, Th, e.color, 256); if (uri) slide.addImage({ data: uri, x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(e.s * k), h: IN(e.s * k), altText: symbol, objectName: nm, transparency: tr || undefined }); break; }
-        case 'image': slide.addImage({ data: e.src, x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(e.w * k), h: IN(e.h * k), sizing: { type: 'contain', w: IN(e.w * k), h: IN(e.h * k) }, objectName: nm }); break;
+        case 'icon': { const uri = GS.iconDataUri(e.ref, Th, e.color, 256); if (uri) { slide.addImage({ data: uri, x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(e.s * k), h: IN(e.s * k), altText: symbol, objectName: nm, transparency: tr || undefined }); merke('symbol', symbol + ': ' + E.symbolName(e.ref)); } break; }
+        case 'image': slide.addImage({ data: e.src, x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(e.w * k), h: IN(e.h * k), sizing: { type: 'contain', w: IN(e.w * k), h: IN(e.h * k) }, altText: tg('Bild'), objectName: nm }); merke('bild', e.alt || tg('Bild')); break;
       }
     });
+    /* ohne sichtbaren Aussage-Titel (Rahmen „Nur Grafik“): Titel oberhalb der Folie, unsichtbar in der Präsentation, lesbar für
+       Screenreader, Gliederung und Folienliste */
+    if (!barr.some((x) => x.art === 'text' && x.role === 'titel') && opt && opt.titel) {
+      slide.addText(opt.titel, { x: 0, y: IN(-72), w: IN(1200), h: IN(56), margin: 0, fontFace: Th.font.face(400), fontSize: 12, color: hex(Th.c.text), align: 'left', valign: 'top', isTextBox: true, wrap: true, objectName: (opt.morph ? '!!' : '') + 'titel_verdeckt', lang });
+      barr.push({ art: 'text', titel: true });
+    }
+    return barr;
   };
   /* ---------------------------------------------------------------- PPTX-Animation auf einer Folie
      Jeder Schritt wird zu einer Klickgruppe mit nativen PowerPoint-Effekten. Zeiten, Reihenfolge und Verzögerungen
@@ -464,7 +593,7 @@
   /* Folie einfügen: Zeitsteuerung nach Übergang, vor Erweiterungen */
   E.einsetzen = (x, teil) => {
     if (x.indexOf('<p:extLst>') > x.indexOf('</p:clrMapOvr>') && x.lastIndexOf('<p:extLst>') > x.lastIndexOf('</p:cSld>')) { const i = x.lastIndexOf('<p:extLst>'); return x.slice(0, i) + teil + x.slice(i); }
-    return x.replace('</p:sld>', teil + '</p:sld>');
+    return x.replace('</p:sld>', () => teil + '</p:sld>');
   };
   E.ABLAUF = [['anim', 'Animation auf einer Folie (Klickfolge)'], ['morph', 'Je Schritt eine Folie mit Morph'], ['ende', 'Nur Endzustand']];
   /* Szene einer Grafik für PowerPoint: mit Zeitregler als Schritte; Kamerafahrt oder Schieber erzwingen Folgefolien mit Morph */
@@ -496,10 +625,16 @@
     const first = E.ausgewaehlt(o.welche)[0]; if (!first) return A.toast(ui('Keine Grafik zum Exportieren.'));
     /* Foliengröße nach der ersten Grafik; ein Folienanteil (halbe Folie …) steht an seinem Platz auf der ganzen Folie, der Rest bleibt frei */
     const fp0 = GS.folienPlatz(first), dim = fp0 ? { w: fp0.W, h: fp0.H } : GS.formatGr(first);
-    const lage = (g) => { const fp = GS.folienPlatz(g); return fp ? { dx: fp.x, dy: fp.y, s: fp.s, folie: fp } : null; };
+    /* PowerPoint kennt nur eine Foliengröße je Datei: Grafiken in anderem Format werden verkleinert oder vergrößert und mittig gesetzt */
+    const lage = (g) => {
+      const fp = GS.folienPlatz(g), gr = fp ? { w: fp.W, h: fp.H } : GS.formatGr(g), f = Math.min(dim.w / gr.w, dim.h / gr.h), titel = g.titel || E.modulName(g);
+      if (!fp && gr.w === dim.w && gr.h === dim.h) return { titel };
+      const s = f * (fp ? fp.s : 1);
+      return { dx: (dim.w - gr.w * f) / 2 + (fp ? fp.x * f : 0), dy: (dim.h - gr.h * f) / 2 + (fp ? fp.y * f : 0), s, folie: { W: dim.w, H: dim.h, s }, titel };
+    };
     pptx.defineLayout({ name: 'GS', width: E.IN(dim.w), height: E.IN(dim.h) }); pptx.layout = 'GS';
     pptx.author = A.p.meta.autor || ''; pptx.company = ''; pptx.title = A.p.meta.titel || ''; pptx.subject = GS.NAME;
-    const morphFolien = [], animFolien = [], hinweise = [];
+    const morphFolien = [], animFolien = [], hinweise = [], lesbar = {};
     let nr = 0;
     /* Notizen in der Sprache der Grafiken */
     const notizen = (g, teile) => [].concat(teile, [tg('Darstellung: {m}', { m: E.modulName(g) }), g.quelle ? tg('Quelle: {q}', { q: E.quelle(g.quelle) }) : '', tg('Alternativtext: {a}', { a: GS.altText(g) })]).filter(Boolean).join('\n\n');
@@ -508,9 +643,9 @@
       const { sz, kamera, art } = await E.pptxSzene(g, o, ablauf);
       if (ablauf === 'anim' && kamera) hinweise.push(E.kurz(g.titel || GS.MODULE[g.modul].name, 40));
       if (art === 'anim') {
-        const lg = lage(g), plan = E.animPlan(sz, g, { start, folie: lg && lg.folie });
+        const lg = lage(g), plan = E.animPlan(sz, g, { start, folie: lg.folie });
         const slide = pptx.addSlide(); nr++;
-        E.pptxFolie(pptx, slide, { W: sz.W, H: sz.H, bg: sz.bg, items: plan.items, kamera: null, clips: null }, Th, lg);
+        lesbar[nr] = E.pptxLesbar(E.pptxFolie(pptx, slide, { W: sz.W, H: sz.H, bg: sz.bg, items: plan.items, kamera: null, clips: null }, Th, lg), g);
         animFolien.push({ nr, plan, sz, g });
         slide.addNotes('§NOTIZ' + nr + '§');
         continue;
@@ -518,7 +653,7 @@
       const frs = E.frames(sz, art === 'morph' ? 'schritte' : 'ende');
       frs.forEach((fr, k) => {
         const slide = pptx.addSlide(); nr++;
-        E.pptxFolie(pptx, slide, fr, Th, lage(g));
+        lesbar[nr] = E.pptxLesbar(E.pptxFolie(pptx, slide, fr, Th, Object.assign(lage(g), { morph: art === 'morph' })), g);
         const st = sz.steps[k] || {};
         slide.addNotes(notizen(g, [frs.length > 1 ? tg('Schritt {k} von {n}: {t}', { k: k + 1, n: frs.length, t: st.titel || '' }) : '', st.text || '']));
         if (art === 'morph' && k > 0) morphFolien.push(nr);
@@ -527,13 +662,14 @@
     let buf = await pptx.write({ outputType: 'arraybuffer' });
     const zip = await JSZip.loadAsync(buf);
     const th = zip.file('ppt/theme/theme1.xml');
-    if (th) { let x = await th.async('string'); const tx = Th.themeXml; const scheme = '<a:clrScheme name="' + esc(Th.name) + '"><a:dk1><a:srgbClr val="' + tx.dk1 + '"/></a:dk1><a:lt1><a:srgbClr val="' + tx.lt1 + '"/></a:lt1><a:dk2><a:srgbClr val="' + tx.dk2 + '"/></a:dk2><a:lt2><a:srgbClr val="' + tx.lt2 + '"/></a:lt2>' + tx.acc.map((a, i) => '<a:accent' + (i + 1) + '><a:srgbClr val="' + a + '"/></a:accent' + (i + 1) + '>').join('') + '<a:hlink><a:srgbClr val="' + tx.hl + '"/></a:hlink><a:folHlink><a:srgbClr val="' + tx.fhl + '"/></a:folHlink></a:clrScheme>'; x = x.replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, scheme); zip.file('ppt/theme/theme1.xml', x); }
+    if (th) { let x = await th.async('string'); const tx = Th.themeXml; const scheme = '<a:clrScheme name="' + esc(Th.name) + '"><a:dk1><a:srgbClr val="' + tx.dk1 + '"/></a:dk1><a:lt1><a:srgbClr val="' + tx.lt1 + '"/></a:lt1><a:dk2><a:srgbClr val="' + tx.dk2 + '"/></a:dk2><a:lt2><a:srgbClr val="' + tx.lt2 + '"/></a:lt2>' + tx.acc.map((a, i) => '<a:accent' + (i + 1) + '><a:srgbClr val="' + a + '"/></a:accent' + (i + 1) + '>').join('') + '<a:hlink><a:srgbClr val="' + tx.hl + '"/></a:hlink><a:folHlink><a:srgbClr val="' + tx.fhl + '"/></a:folHlink></a:clrScheme>'; x = x.replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, () => scheme); zip.file('ppt/theme/theme1.xml', x); }
     const morph = '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition spd="slow" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="900"><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>';
     for (const n of morphFolien) {
       const f = zip.file('ppt/slides/slide' + n + '.xml'); if (!f) continue;
       let x = await f.async('string');
       if (x.indexOf('<p:transition') < 0) { x = x.indexOf('</p:clrMapOvr>') >= 0 ? x.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + morph) : x.replace('</p:cSld>', '</p:cSld>' + morph); zip.file('ppt/slides/slide' + n + '.xml', x); }
     }
+    for (const [n, layout] of [['ppt/slideMasters/slideMaster1.xml', false], ['ppt/slideLayouts/slideLayout1.xml', true]]) { const f = zip.file(n); if (f) zip.file(n, E.pptxTitelfeld(await f.async('string'), dim, layout)); }
     let effekte = 0;
     for (const af of animFolien) {
       const f = zip.file('ppt/slides/slide' + af.nr + '.xml'); if (!f) continue;
@@ -546,8 +682,12 @@
       const folge = start === 'auto' ? [tg('Die Animation läuft nach dem Folienstart automatisch ab ({d} s).', { d: GS.fmt(af.plan.z.dauer, 1) })].concat(st.map((s, k) => GS.fmt(af.plan.z.startVon(k), 1) + ' s: ' + satz(s)))
         : [tg(start === 'statisch' ? 'Beim Folienstart steht die Ausgangslage: {t}' : 'Beim Folienstart baut sich die Ausgangslage auf: {t}', { t: satz(st[0]) })].concat(zx.klicks.map((k, i) => tg('Klick {n}: {t}', { n: i + 1, t: satz(st[k]) })));
       const nf = Object.keys(zip.files).filter((p) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(p));
-      for (const p of nf) { const nfile = zip.file(p); let nx = await nfile.async('string'); if (nx.indexOf('§NOTIZ' + af.nr + '§') >= 0) { const txt = notizen(af.g, folge); const absatz = txt.split('\n').map((l) => esc(l)).join('</a:t></a:r></a:p><a:p><a:r><a:rPr lang="' + E.lang() + '" dirty="0"/><a:t>'); nx = nx.replace('§NOTIZ' + af.nr + '§', absatz); zip.file(p, nx); break; } }
+      for (const p of nf) { const nfile = zip.file(p); let nx = await nfile.async('string'); if (nx.indexOf('§NOTIZ' + af.nr + '§') >= 0) { const txt = notizen(af.g, folge); const absatz = txt.split('\n').map((l) => esc(l)).join('</a:t></a:r></a:p><a:p><a:r><a:rPr lang="' + E.lang() + '" dirty="0"/><a:t>'); nx = nx.replace('§NOTIZ' + af.nr + '§', () => absatz); zip.file(p, nx); break; } }
     }
+    /* Titel, Alternativtext und Namen; nach der Zeitsteuerung, weil diese die Formen über ihren technischen Namen findet. Auf Folgefolien
+       bleiben die Namen, denn daran erkennt der Morph-Übergang gleiche Formen. */
+    const morphe = new Set(morphFolien.concat(morphFolien.map((n) => n - 1)));
+    for (const n of Object.keys(lesbar)) { const p = 'ppt/slides/slide' + n + '.xml', f = zip.file(p); if (f) zip.file(p, E.pptxLesbarXml(await f.async('string'), lesbar[n], !morphe.has(+n))); }
     /* Notizen in der Sprache der Grafiken auszeichnen (PptxGenJS schreibt dort immer en-US) */
     if (E.lang() !== 'en-US') for (const pn of Object.keys(zip.files).filter((x) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x))) { const nx = await zip.file(pn).async('string'); if (nx.indexOf('lang="en-US"') >= 0) zip.file(pn, nx.replace(/lang="en-US"/g, 'lang="' + E.lang() + '"')); }
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
@@ -630,7 +770,10 @@
   E.csv = (g) => {
     g = g || A.g();
     const en = GS.inhalt === 'en', sep = en ? ',' : ';';
-    const q = (v) => '"' + String(v == null ? '' : (typeof v === 'number' ? (en ? String(v) : String(v).replace('.', ',')) : v)).replace(/"/g, '""') + '"';
+    /* Texte, die Excel als Formel ausführen würde (= + - @ am Anfang), bekommen ein Hochkomma vorangestellt; Zahlen bleiben, auch
+       negative und solche mit Einheit („-5 °C“) */
+    const sicher = (v) => (typeof v === 'string' && /^[=+\-@\t\r]./s.test(v) && !/^[+-] ?[\d.,' \u00A0\u202F]+[\p{L}%°€$£²³/]{0,12}$/u.test(v) ? "'" + v : v);
+    const q = (v0) => { const v = sicher(v0); return '"' + String(v == null ? '' : (typeof v === 'number' ? (en ? String(v) : String(v).replace('.', ',')) : v)).replace(/"/g, '""') + '"'; };
     const tab = E.tabellen(g);
     if (!tab.length) { A.toast(ui('Diese Grafik enthält keine Tabellendaten.')); return ''; }
     const txt = '﻿' + tab.map((b) => (tab.length > 1 ? q(b.name) + '\r\n' : '') + b.kopf.map(q).join(sep) + '\r\n' + b.zeilen.map((z) => (z || []).map(q).join(sep)).join('\r\n')).join('\r\n\r\n');
@@ -688,12 +831,23 @@
 
   /* ---------------------------------------------------------------- Interaktives HTML */
   E.sha = async (txt) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return 'sha256-' + btoa(String.fromCharCode.apply(null, new Uint8Array(b))); } catch (e) { return null; } };
+  /* Angaben des Projekts für den Empfänger, als Positivliste: Nur was Anzeige und Bearbeitung brauchen, steht im Quelltext der Datei.
+     Storyline, Zielgruppe, Autorenschaft, Bausteine, Merkliste der Übersetzung und fremde eigene Designs bleiben beim Absender. */
+  E.EMPF_META = ['titel', 'klassifizierung', 'vermerk', 'gestaltung'];
+  E.empfMeta = () => {
+    const m = A.p.meta, out = { sprache: GS.inhalt, bausteine: [], designs: (m.designs || []).filter((d) => d && d.id === m.gestaltung) };
+    E.EMPF_META.forEach((k) => { if (m[k] !== undefined) out[k] = m[k]; });
+    if (m.sperren && m.sperren[m.gestaltung] !== undefined) out.sperren = { [m.gestaltung]: m.sperren[m.gestaltung] };
+    return out;
+  };
+  /* Notizen der Schritte sind für den Vortragenden; die Empfängerfassung zeigt sie nirgends */
+  E.empfGrafik = (g) => { [g].concat(GS.teile(g)).forEach((x) => (x.schritte || []).forEach((s) => { if (s) delete s.notiz; })); return g; };
   E.html = async (o) => {
     const ids = E.ausgewaehlt(o.welche).map((g) => g.id);
     const ref = new Set(ids); A.p.grafiken.filter((g) => ids.includes(g.id) && g.modul === 'lagebild').forEach((g) => (g.felder.kacheln || []).forEach((k) => k.grafik && ref.add(k.grafik)));
     if (!ids.length) return A.toast(ui('Keine Grafik zum Exportieren.'));
     /* Die Empfängerfassung öffnet in der Sprache des Projekts (meta.sprache) */
-    const proj = { format: GS.FORMAT, version: 1, meta: Object.assign({}, A.p.meta, { bausteine: [], sprache: GS.inhalt }), grafiken: A.p.grafiken.filter((g) => ref.has(g.id)).map((g) => GS.clone(g)), versionen: [] };
+    const proj = { format: GS.FORMAT, version: 1, meta: E.empfMeta(), grafiken: A.p.grafiken.filter((g) => ref.has(g.id)).map((g) => E.empfGrafik(GS.clone(g))), versionen: [] };
     const Th = T(), used = new Set();
     GS._elkBenutzt = false;
     for (const g of proj.grafiken) { const sz = await GS.resolve(g, { theme: proj.meta.gestaltung, projekt: proj }); sz.els.forEach((e) => { if (e.t === 'icon') used.add(e.ref); }); }
@@ -787,7 +941,7 @@
           hinweis(ui('Die Datei läuft offline ohne Netzwerkzugriff. Eine strikte Inhaltssicherheitsrichtlinie erlaubt nur die eingebetteten Programmteile.') + ' ' + ui('Sie öffnet in der Sprache der Grafiken: {s}.', { s: (GS.SPRACHEN.find((x) => x[0] === GS.inhalt) || [0, GS.inhalt])[1] })); break;
         case 'svg': case 'png': case 'pdf': o = welche() + feld('zustand', 'Zustand', sel('zustand', [['ende', 'Endzustand (alles sichtbar)'], ['aktuell', 'Aktueller Schritt'], ['schritte', 'Jeder Schritt einzeln']])) +
           (fmt === 'png' ? feld('scale', 'Auflösung', sel('scale', [1, 2, 3, 4].map((f) => [f, '{f}-fach ({b})', { f, b: breite(f) }]), 2)) : '') + (fmt !== 'pdf' ? schalter('transparent', 'Transparenter Hintergrund') : ''); break;
-        case 'mp4': case 'webm': o = feld('hoehe', 'Auflösung', sel('hoehe', [[720, '720p (1280 × 720)'], [1080, '1080p (1920 × 1080)'], [1440, '1440p'], [2160, '4K (3840 × 2160)']], 1080)) + feld('fps', 'Bilder je Sekunde', sel('fps', [[25, '25'], [30, '30'], [50, '50'], [60, '60']], 30)) +
+        case 'mp4': case 'webm': o = feld('hoehe', 'Auflösung', sel('hoehe', [720, 1080, 1440, 2160].map((h) => { const f = GS.formatGr(A.g()), v = E.videoGr(f.w, f.h, h); return [h, '{p} ({w} × {h})', { p: h === 2160 ? '4K' : h + 'p', w: v.w, h: v.h }]; }), 1080)) + feld('fps', 'Bilder je Sekunde', sel('fps', [[25, '25'], [30, '30'], [50, '50'], [60, '60']], 30)) +
           (hatPer ? feld('modus', 'Ablauf', sel('modus', [['schritte', 'Schritte'], ['perioden', 'Zeitregler (Perioden)']])) : '') + halten('Haltezeit je Schritt in Sekunden') +
           schalter('untertitel', 'Bildunterschriften einbrennen') + schalter('vtt', 'Untertiteldatei (WebVTT) und Sprechertext mitgeben') + hinweis(ui('Das Video wird Bild für Bild aus der Animation berechnet, nicht abgefilmt. MP4 erfordert Chrome oder Edge.')); break;
         case 'gif': o = feld('breite', 'Breite', sel('breite', [[640, '640 Pixel'], [960, '960 Pixel'], [1280, '1280 Pixel']], 960)) + feld('fps', 'Bilder je Sekunde', sel('fps', [[10, '10'], [12, '12'], [15, '15'], [20, '20']], 12)) +

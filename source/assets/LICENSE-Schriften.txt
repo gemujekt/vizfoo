@@ -1,7 +1,9 @@
 Schriften in diesem Ordner (Teilmengen für die PDF-Einbettung)
 
 Inter-400Regular-subset.ttf, Inter-600SemiBold-subset.ttf
-Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2016-2020 The Inter Project Authors (https://github.com/rsms/inter)
+Erzeugt aus Inter 3.19 (npm-Paket @expo-google-fonts/inter) mit tools/schrift-teilmenge.py: Latein mit Erweiterungen,
+Griechisch, Kyrillisch und Symbole, ohne GSUB und GPOS
 
 LiberationSans-Regular-subset.ttf, LiberationSans-Bold-subset.ttf
 Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine.

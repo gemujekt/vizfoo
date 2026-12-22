@@ -3,6 +3,8 @@
 'use strict';
 GS.I18N.add('en', {
   "Keine Daten.": "No data.",
+  "Ein negativer Wert ist ausgelassen: Diese Form zeigt nur Werte ab null.": "One negative value is left out: this chart only shows values from zero upward.",
+  "{n} negative Werte sind ausgelassen: Diese Form zeigt nur Werte ab null.": "{n} negative values are left out: this chart only shows values from zero upward.",
   "Hervorhebung „{h}“ kommt in den Daten nicht vor und wird ignoriert: Feld „Kategorie hervorheben“ leeren oder anpassen.": "Highlight “{h}” does not occur in the data and is ignored: clear or adjust the “Highlight category” field."
 });
 GS.I18N.module('en', {
@@ -145,7 +147,10 @@ GS.I18N.module('en', {
     "Veränderung": "Change",
     "Ausgangswert": "Starting value",
     "Zwischensumme": "Subtotal",
-    "Ergebnis": "Result"
+    "Ergebnis": "Result",
+    "Mehr ist besser": "More is better",
+    "färbt Zuwachs als gut, sonst als schlecht": "colors increases as good, otherwise as bad",
+    "„{p}“: Eingetragen ist {a}, die Positionen ergeben {b}. Gezeigt wird die Summe der Positionen.": "“{p}”: {a} is entered, but the items add up to {b}. The sum of the items is shown."
   },
   planist: {
     "Plan-Ist mit Abweichung (IBCS)": "Plan vs. actual with variance (IBCS)",
@@ -181,7 +186,8 @@ GS.I18N.module('en', {
     "Ist: {v}": "Actual: {v}",
     "Plan: {v}": "Plan: {v}",
     "Abweichung: {v} ({p})": "Variance: {v} ({p})",
-    "Ist {i}  ·  Plan {p}": "Actual {i}  ·  Plan {p}"
+    "Ist {i}  ·  Plan {p}": "Actual {i}  ·  Plan {p}",
+    "Abweichung: {v}": "Variance: {v}"
   },
   streuung: {
     "Zusammenhang zweier Größen (Streuung, Blasen)": "Relationship of two measures (scatter, bubbles)",
@@ -377,7 +383,7 @@ GS.I18N.module('en', {
     "Verteilung, dann Lagemaße": "Distribution, then mean and median",
     "Alles auf einmal": "Everything at once",
     "Messwert": "Measured value",
-    "Jede achte kritische Schwachstelle bleibt länger als 30 Tage offen": "One in eight critical vulnerabilities stays open for more than 30 days",
+    "Jede achte kritische Schwachstelle bleibt mindestens 30 Tage offen": "One in eight critical vulnerabilities stays open for at least 30 days",
     "Tage bis zur Behebung, kritische Schwachstellen 2026": "Days to remediation, critical vulnerabilities 2026",
     "Schwachstellenmanagement, Beispieldaten": "Vulnerability management, sample data",
     "Tage": "days",
@@ -387,7 +393,7 @@ GS.I18N.module('en', {
     "Lagemaße": "Mean and median",
     "Median {v}": "Median {v}",
     "Mittelwert {v}": "Mean {v}",
-    "{g}: {p} darüber": "{g}: {p} above",
+    "{g}: {p} ab diesem Wert": "{g}: {p} at or above",
     "{n} Wert ({p})": "{n} value ({p})",
     "{n} Werte ({p})": "{n} values ({p})"
   },
@@ -605,7 +611,9 @@ GS.I18N.module('en', {
     "Ransomware an einem Standort": "Ransomware at one site",
     "Großausfall Kernsystem": "Major core system outage",
     "Sehr selten": "Very rare",
-    "{v} Mio.": "{v}m"
+    "{v} Mio.": "{v}m",
+    "Ein Wert ist ausgelassen: Eine logarithmische Skala braucht Werte über null.": "One value is left out: a logarithmic scale needs values above zero.",
+    "{n} Werte sind ausgelassen: Eine logarithmische Skala braucht Werte über null.": "{n} values are left out: a logarithmic scale needs values above zero."
   },
   verlust: {
     "Verlustverteilung mit und ohne Maßnahme": "Loss distribution with and without a measure",

@@ -62,6 +62,7 @@ kap('schnellstart', 'Your first animated graphic is ready in ten minutes', '''
 <li><b>Check.</b> “Check” in the header opens the “Check” tab with the findings. The number on the button tells you how many there are.</li>
 <li><b>Export.</b> Click “Export” and choose a format, for example PowerPoint or interactive HTML.</li>
 <li><b>Save.</b> “Save” or <kbd>Ctrl</kbd>+<kbd>S</kbd> writes your work to the studio file itself. In Chrome and Edge, the browser asks for the location the first time you save: Choose the file you opened. After that, the studio saves there without asking. Firefox and Safari save a new file to the Downloads folder. Everything is back the next time you open the file.</li>
+<li><b>Automatic backup.</b> The studio also keeps unsaved changes in the browser of this device. After a crash or if you close the tab by mistake, it offers to restore them the next time you open the same file. Saving deletes the backup, and it expires after 30 days. On shared computers, turn it off in the “More options” menu. It does not replace saving.</li>
 </ol>
 <div class="box"><b>Don’t worry about mistakes:</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes any step, and <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes it. After larger changes, messages at the bottom offer an “Undo” button. “Quick guide” in the “More options” menu shows the most important keyboard shortcuts.</div>
 ''')
@@ -179,7 +180,7 @@ kap('anlegen', 'New graphics come from the module library, your own building blo
 <tr><td><b>Empty project</b></td><td>1</td><td>an empty column chart (“Grouped and stacked columns”); replaces the current project immediately</td></tr>
 </tbody></table></div>
 <h3>Create the sample catalog</h3>
-<p>“Create sample catalog” in the “More options” menu adds a graphic with sample content to the current project for every module except the situation report, 233 graphics in total. This is good for browsing and comparing, but it makes the project large. Save your project first, or create the catalog in a copy of the file. The message after creating it offers “Undo”.</p>
+<p>“Create sample catalog” in the “More options” menu adds a graphic with sample content to the current project for every module except the situation report, 255 graphics in total. This is good for browsing and comparing, but it makes the project large. Save your project first, or create the catalog in a copy of the file. The message after creating it offers “Undo”.</p>
 ''')
 
 kap('liste', 'In the graphics list, you select, reorder and change graphics, including several at once', '''

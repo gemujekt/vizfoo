@@ -7,7 +7,7 @@
   const D = GS.D, S = GS.S;
   const leer = (v) => v === '' || v == null;
   /* leere oder nicht lesbare Zellen gelten als fehlend (GS.num würde sie still zu 0 machen) */
-  const fehlt = (v) => leer(v) || !GS.isNum(v);
+  const fehlt = (v) => leer(v) || !GS.isNum(v), lueckig = (B, rows, ...k) => B.luecke(rows.filter((r) => k.some((q) => fehlt(r[q]))).length);
   const ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
   const ZAHLWORT_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   /* Wort im englischen Satz klein, nur wenn das erste Wort schlicht großgeschrieben ist (nicht bei Abkürzungen oder Namen wie „X200“) */
@@ -249,7 +249,8 @@
         zeilen: [[2014, 1.5], [2015, 3.1], [2016, 4.6], [2017, 8.4], [2018, 12.2], [2019, 20.8], [2020, 28.6], [2021, 39.1], [2022, 51.5], [2023, 59.2], [2024, 67.6], [2025, 71.4]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().filter((r) => !fehlt(r.zeit) && !fehlt(r.wert)).map((r) => ({ t: GS.num(r.zeit), y: GS.num(r.wert), r })).sort((a, b) => a.t - b.t);
+      const T = B.T, alle = B.zeilen(); lueckig(B, alle, 'zeit', 'wert');
+      const rows = alle.filter((r) => !fehlt(r.zeit) && !fehlt(r.wert)).map((r) => ({ t: GS.num(r.zeit), y: GS.num(r.wert), r })).sort((a, b) => a.t - b.t);
       if (new Set(rows.map((r) => r.t)).size < 4) return B.warnung('Für die Anpassung sind mindestens vier verschiedene Zeitpunkte nötig.');
       if (!(GS.max(rows.map((r) => r.y)) > 0)) return B.warnung('Die kumulierte Verbreitung muss positive Werte enthalten.');
       if (rows.some((r) => r.y < 0)) B.warnung('Negative Werte sind bei kumulierter Verbreitung nicht möglich: Daten prüfen.');
@@ -352,7 +353,9 @@
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
       const rows = B.zeilen().filter((r) => !leer(r.merkmal)); if (!rows.length) return B.warnung('Keine Merkmale.');
-      let negativ = false; const ohneAngabe = [];
+      let negativ = false; const ohneAngabe = [], ZS = ['a', 'o', 'm', 'i', 'r', 'q'];
+      /* einzelne leere Antwortklasse neben gefüllten: zählt als niemand, aber nicht stillschweigend */
+      const teils = rows.filter((r) => ZS.some((s) => D.fehlt(r[s])) && ZS.some((s) => !D.fehlt(r[s]))); if (teils.length) B.warnung(teils.length > 3 ? 'Leere Antwortzahlen sind als 0 gezählt: {l} und weitere.' : 'Leere Antwortzahlen sind als 0 gezählt: {l}.', { l: teils.slice(0, 3).map((r) => String(r.merkmal)).join(', ') });
       const M = rows.map((r, i) => {
         const z = {}; [['A', 'a'], ['O', 'o'], ['M', 'm'], ['I', 'i'], ['R', 'r'], ['Q', 'q']].forEach(([k, s]) => { const v = GS.num(r[s]); if (v < 0) negativ = true; z[k] = Math.max(0, v); });
         const summe = z.A + z.O + z.M + z.I + z.R + z.Q, basis = z.A + z.O + z.M + z.I, direkt = kanoKat(r.kategorie);
@@ -478,7 +481,8 @@
     },
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', wae = B.f('waehrung', B.t('Euro')), stk = B.f('stueck', B.t('Stück'));
-      const rows = B.zeilen().filter((r) => !fehlt(r.betrag)), istFix = (r) => !/^v/i.test(String(r.art || 'fix').trim());
+      const alle = B.zeilen(), rows = alle.filter((r) => !fehlt(r.betrag)); lueckig(B, alle, 'betrag');
+      const istFix = (r) => !/^v/i.test(String(r.art || 'fix').trim());
       const fixR = rows.filter(istFix), varR = rows.filter((r) => !istFix(r));
       let Fk = rows.length ? GS.sum(fixR.map((r) => GS.num(r.betrag))) : B.fn('fix', 0), v = rows.length ? GS.sum(varR.map((r) => GS.num(r.betrag))) : B.fn('var', 0);
       if (Fk < 0) { B.warnung('Die Fixkosten sind in Summe negativ und werden als 0 gerechnet.'); Fk = 0; }
@@ -586,7 +590,8 @@
     },
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', ein = D.einheit(B), erg = B.f('ergebnis', B.t('Ergebnis')), rel = B.f('achse', 'absolut') === 'relativ';
-      const rows = B.zeilen().filter((r) => !leer(r.treiber) && !fehlt(r.basis)); if (!rows.length) return B.warnung('Keine Treiber mit Ergebnis im Basisfall.');
+      const alle = B.zeilen().filter((r) => !leer(r.treiber)), rows = alle.filter((r) => !fehlt(r.basis));
+      B.luecke(alle.length - rows.length + GS.sum(rows.map((r) => SENS_X.filter((s) => fehlt(r[s[0]])).length))); if (!rows.length) return B.warnung('Keine Treiber mit Ergebnis im Basisfall.');
       const basen = rows.map((r) => GS.num(r.basis)), y0 = GS.sum(basen) / basen.length;
       if (GS.max(basen) - GS.min(basen) > Math.abs(y0) * 0.005 + 1e-9) B.warnung('Die Basiswerte der Treiber weichen voneinander ab; verwendet wird ihr Mittel.');
       const null0 = Math.abs(y0) < 1e-12;

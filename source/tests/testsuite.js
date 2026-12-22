@@ -12,7 +12,7 @@ const ARGV = process.argv.slice(2), ARG = new Set(ARGV);
 const ED = path.resolve(ARGV.includes('--edition') ? ARGV[ARGV.indexOf('--edition') + 1] : path.join(__dirname, '..', '..', 'editions', 'neutral'));
 const EDI = JSON.parse(fs.readFileSync(path.join(ED, 'edition.json'), 'utf8'));
 const DATEI = path.resolve(ED, EDI.ausgabe || 'dist/vizfoo.html');
-const REF = path.join(ED, 'tests', 'referenz.json'); fs.mkdirSync(path.dirname(REF), { recursive: true });
+const REF = path.join(ED, 'tests', 'referenz.json'), REF_EL = path.join(ED, 'tests', 'elemente.json'); fs.mkdirSync(path.dirname(REF), { recursive: true });
 const OUT = path.join(__dirname, 'output'); fs.mkdirSync(OUT, { recursive: true });
 const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!bestanden, info: info || '' }); console.log((bestanden ? '  ok    ' : '  FEHLER') + '  ' + name + (info ? '  ·  ' + info : '')); };
 
@@ -118,6 +118,26 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   if (!ARG.has('--schnell')) {
     if (ARG.has('--referenz') || !ref) { fs.writeFileSync(REF, JSON.stringify(mod.bilder)); ok('Referenzbilder angelegt', true, Object.keys(mod.bilder).length + ' Bilder'); }
     else ok('Bildvergleich gegen Referenz', !mod.abw.length, mod.abw.length ? mod.abw.length + ' verändert: ' + mod.abw.slice(0, 6).join(', ') : Object.keys(mod.bilder).length + ' Bilder unverändert');
+    /* Genauer als das verkleinerte Graubild: Texte und Lagen aller Elemente der Beispiele, deutsch und englisch, in der Standardgestaltung.
+       Eine Abweichung nennt den ersten geänderten Text; gewollte Änderungen mit --referenz übernehmen. */
+    const el = await p.evaluate(async () => {
+      const aus = {}, r4 = (v) => Math.round((+v || 0) / 4);
+      for (const l of ['de', 'en']) {
+        GS.inhaltFest(l);
+        for (const k of GS.MODUL_ORDER) {
+          const g = GS.neueGrafik(k); if (k === 'lagebild') g.felder.kacheln = [];
+          const sz = await GS.resolve(g, { theme: GS.STANDARD, projekt: GS.App.p });
+          aus[l + '/' + k] = { t: sz.els.filter((e) => e.text != null && e.text !== '').map((e) => String(e.text)), l: GS.hash(JSON.stringify(sz.els.map((e) => [e.id, e.t, r4(e.x), r4(e.y), r4(e.w), r4(e.h), r4(e.x1), r4(e.y1), r4(e.x2), r4(e.y2), r4(e.cx), r4(e.cy), r4(e.r), e.d ? String(e.d).replace(/-?\d+(\.\d+)?/g, (z) => r4(z)) : 0]))) };
+        }
+      }
+      GS.inhaltFest(null); return aus;
+    });
+    const alt = fs.existsSync(REF_EL) && !ARG.has('--referenz') ? JSON.parse(fs.readFileSync(REF_EL, 'utf8')) : null;
+    if (!alt) { fs.writeFileSync(REF_EL, '{\n' + Object.keys(el).map((k) => JSON.stringify(k) + ': ' + JSON.stringify(el[k])).join(',\n') + '\n}\n'); ok('Referenz der Texte und Lagen angelegt', true, Object.keys(el).length + ' Beispiele'); }
+    else {
+      const ab = Object.keys(el).filter((k) => JSON.stringify(el[k]) !== JSON.stringify(alt[k])).map((k) => { if (!alt[k]) return k + ' neu'; const i = el[k].t.findIndex((t, j) => t !== alt[k].t[j]); return k + (i >= 0 ? ' „' + (alt[k].t[i] || '') + '“ → „' + el[k].t[i] + '“' : el[k].t.length !== alt[k].t.length ? ' weniger Texte' : ' Lage'); });
+      ok('Texte und Lagen der Beispiele', !ab.length, ab.length ? ab.length + ' verändert: ' + ab.slice(0, 40).join(' | ') : Object.keys(el).length + ' Beispiele unverändert');
+    }
   }
 
   // 3 Exporte mit Dateisignatur

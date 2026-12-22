@@ -1,5 +1,5 @@
 {
-  "version": "2.7.1",
+  "version": "2.7.2",
   "werkzeuge": [
     {
       "name": "vizfoo_anleitung",
@@ -23,13 +23,17 @@
     },
     {
       "name": "vizfoo_katalog",
-      "description": "Find modules (chart, diagram and slide types). Returns key, name, group and purpose. \"suche\" takes words in German or English describing content or form (for example \"massnahmen verantwortlich termin\", \"anteil\", \"zeitverlauf\", \"entscheidung\"); results are ranked by how many words match in key, name, purpose, field names and example. Without \"suche\" all modules are listed.",
+      "description": "Find modules (chart, diagram and slide types). Returns key, name, group and purpose. \"suche\" takes words in German or English describing content or form (for example \"massnahmen verantwortlich termin\", \"anteil\", \"zeitverlauf\", \"entscheidung\"); results are ranked by how many words match in key, name, purpose, field names and example. \"gruppe\" lists all modules of one group with their purpose. Without arguments: a short overview, only key and name of every module by group.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "suche": {
             "type": "string",
             "description": "search words; more words widen the search, best matches first"
+          },
+          "gruppe": {
+            "type": "string",
+            "description": "group from the overview (its key or name); alone or to narrow a search"
           },
           "limit": {
             "type": "integer",
@@ -171,7 +175,7 @@
               "halb-quer",
               "viertel"
             ],
-            "description": "Slide parts: set \"format\" to halb, zweidrittel, drittel, halb-quer or viertel when a graphic should fill only part of a 16:9 slide and leave room for other content; \"platz\" chooses the position (links, rechts, mitte, oben, unten, oben-links …), \"massstab\" (1, 0.85, 0.75, 0.6, 0.5) scales the content down so that more fits. PowerPoint export places the graphic at that position on a full slide."
+            "description": "Slide parts: set \"format\" to halb, zweidrittel, drittel, halb-quer or viertel when a graphic should fill only part of a 16:9 slide and leave room for other content; \"platz\" chooses the position (links, rechts, mitte, oben, unten, oben-links …), \"massstab\" (1, 0.85, 0.75, 0.6, 0.5) scales the content down so that more fits. PowerPoint and PDF exports place the graphic at that position on a full slide."
           },
           "platz": {
             "type": "string",
@@ -405,11 +409,11 @@
               "alle",
               "aktuell"
             ],
-            "description": "alle (default): all graphics of the project; aktuell: only the graphic given by ref or the current one"
+            "description": "alle: all graphics of the project (default without ref); aktuell: only the graphic given by ref or the current one (default with ref)"
           },
           "ref": {
             "type": "string",
-            "description": "ref or number of the graphic from vizfoo_projekt; omit for the current graphic"
+            "description": "ref or number of the graphic to export from vizfoo_projekt; exports only this graphic (a part of a slide: its slide)"
           }
         },
         "required": [

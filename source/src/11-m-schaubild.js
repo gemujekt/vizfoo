@@ -232,6 +232,14 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
     return { L, nodes, kanten, sub };
   };
 
+  /* Werte auf einer festen Skala (0 bis 100, 1 bis 5): Was außerhalb liegt, steht am Rand und wird einmal je Grafik gemeldet; weg = nicht gezeigt */
+  GS.D.meldeSkala = (B, rows, keys, lo, hi, weg) => {
+    const n = GS.sum(rows.map((r) => keys.filter((k) => { const v = GS.zahlLesen(r[k]); return v != null && (v < lo || v > hi); }).length)); if (!n) return;
+    const p = { n: GS.fmt(n, 0), a: GS.fmt(lo), b: GS.fmt(hi) };
+    if (weg) B.warnung(n === 1 ? 'Ein Wert liegt außerhalb der Skala von {a} bis {b} und ist nicht gezeigt.' : '{n} Werte liegen außerhalb der Skala von {a} bis {b} und sind nicht gezeigt.', p);
+    else B.warnung(n === 1 ? 'Ein Wert liegt außerhalb der Skala von {a} bis {b} und ist am Rand gezeigt.' : '{n} Werte liegen außerhalb der Skala von {a} bis {b} und sind am Rand gezeigt.', p);
+  };
+
   /* ================================================================ 21 Systemkontext und Container (C4) */
   GS.modul({
     key: 'c4', gruppe: 'struktur', name: 'Systemkontext und Container (C4)', symbol: 'architektur',
@@ -723,7 +731,7 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
   GS.modul({
     key: 'matrix', gruppe: 'entscheidung', name: 'Vier-Felder-Matrix mit Positionen', symbol: 'abwaegung',
     kurz: 'Zwei Achsen, vier Felder, Elemente darin positioniert; mit Zeitregler wandern sie.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'X (0 bis 100)', typ: 'zahl' }, { k: 'y', label: 'Y (0 bis 100)', typ: 'zahl' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'X (0 bis 100)', typ: 'zahl' }, { k: 'y', label: 'Y (0 bis 100)', typ: 'zahl' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }], pflicht: ['x', 'y'] },
     felder: [{ k: 'xAchse', typ: 'text', label: 'X-Achse', std: 'Aufwand' }, { k: 'xNiedrig', typ: 'text', label: 'X niedrig', std: 'niedrig' }, { k: 'xHoch', typ: 'text', label: 'X hoch', std: 'hoch' },
       { k: 'yAchse', typ: 'text', label: 'Y-Achse', std: 'Wirkung' }, { k: 'yNiedrig', typ: 'text', label: 'Y niedrig', std: 'niedrig' }, { k: 'yHoch', typ: 'text', label: 'Y hoch', std: 'hoch' },
       { k: 'felder', typ: 'liste', label: 'Felder (oben links, oben rechts, unten links, unten rechts)', sub: [{ k: 'titel', typ: 'text', label: 'Titel' }, { k: 'text', typ: 'text', label: 'Beschreibung' }] }, { k: 'fokus', typ: 'zahl', label: 'Hervorgehobenes Feld (1 bis 4)', std: 2 }],
@@ -741,6 +749,7 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
       if (grp.length > 1) B.legende(grp.map((gname, i) => ({ name: gname, color: B.ser(i), marker: 'kreis', grp: gname })), { rechts: true });
       const bx = B.box, ax = GS.clamp(Math.max(GS.textW(B.f('yAchse', ''), sm, 700, T), GS.textW(B.f('yHoch', ''), sm, 400, T), GS.textW(B.f('yNiedrig', ''), sm, 400, T)) + 30, 60, 220), ay = sm * 3;
       const x0 = bx.x + ax, y0 = bx.y, w = bx.w - ax, h = bx.h - ay;
+      GS.D.meldeSkala(B, rows, ['x', 'y'], 0, 100);
       const fl = B.liste('felder'), fok = B.fn('fokus', 0) - 1;
       const Q = [[0, 0], [1, 0], [0, 1], [1, 1]];
       Q.forEach((q, i) => {

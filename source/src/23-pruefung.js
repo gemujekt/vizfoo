@@ -14,7 +14,7 @@ GS.altText = (g) => {
   if (g.daten && g.daten.zeilen && g.daten.zeilen.length) {
     const sp = g.daten.spalten || [], z = g.daten.zeilen;
     const kat = sp.findIndex((s) => s.typ === 'text'), num = sp.map((s, i) => [s, i]).filter(([s]) => s.typ === 'zahl');
-    if (kat >= 0 && num.length && z.length <= 12) t.push(z.map((r) => r[kat] + ': ' + num.map(([s, i]) => (num.length > 1 ? (s.label || s.k) + ' ' : '') + (typeof r[i] === 'number' ? GS.fmt(r[i]) : r[i])).join(', ')).join('; ') + '.');
+    if (kat >= 0 && num.length && z.length <= 12) t.push(z.map((r) => r[kat] + ': ' + num.map(([s, i]) => (num.length > 1 ? (s.label || s.k) + ' ' : '') + (GS.fehlt(r[i]) ? GS.tg('keine Angabe') : typeof r[i] === 'number' ? GS.fmt(r[i]) : r[i])).join(', ')).join('; ') + '.');
     else t.push(GS.tgn(z.length, 'Datentabelle mit 1 Zeile.', 'Datentabelle mit {n} Zeilen.'));
   }
   /* Listen: erstes Textfeld, das keine Kennung oder Verweis ist (bei Verbindungen also die Beschriftung statt „von“) */

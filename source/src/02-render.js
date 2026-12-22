@@ -179,13 +179,15 @@ GS.Ansicht = class {
       let n = this.nodes.get(e.id);
       if (!n) {
         n = document.createElementNS('http://www.w3.org/2000/svg', 'g'); n.setAttribute('data-id', e.id); this.nodes.set(e.id, n);
-        if (e.tip || e.link || e.filt || e.legende || e.nb) { n.classList.add('ia'); n.setAttribute('tabindex', '0'); n.setAttribute('focusable', 'true'); }
+        if (e.tip || e.link || e.filt || e.legende || e.nb) { n.classList.add('ia'); n.setAttribute('tabindex', '0'); n.setAttribute('focusable', 'true'); n.setAttribute('role', e.link || e.legende || e.filt ? 'button' : 'img'); }
         if (e.bind) n.classList.add('bind');
       }
       const sig = (s.draw != null ? GS.round(s.draw, 3) : '') + '|' + (s.num != null ? GS.round(s.num, 3) : '') + '|' + GS.round(s.hl, 2) + '|' + (e._morph ? Math.random() : (e._sig || (e._sig = GS.hash(JSON.stringify(e)))));
       if (this.sig.get(e.id) !== sig || e.zv || e._morph) {
         n.innerHTML = GS.SVG.inner(e, s, T, { view: true });
         this.sig.set(e.id, sig);
+        /* Name für Vorleseprogramme: Hinweis des Elements, sonst sein Text */
+        if (n.classList.contains('ia')) n.setAttribute('aria-label', (e.tip ? [e.tip.titel].concat(e.tip.zeilen || []) : [e.text]).filter(Boolean).join(', ') || String(e.kat || e.grp || GS.t('Element')));
       }
       const tr = GS.SVG.transform(s);
       if (tr) n.setAttribute('transform', tr); else n.removeAttribute('transform');

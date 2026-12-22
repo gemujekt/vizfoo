@@ -306,7 +306,9 @@ GS.I18N.module('en', {
     "Saldo nach {n} Jahr": "Balance after {n} year",
     "Saldo nach {n} Jahren": "Balance after {n} years",
     "Investition gesamt": "Total investment",
-    "Keine Daten.": "No data."
+    "Keine Daten.": "No data.",
+    "Keine Amortisation im Zeitraum": "No payback within the period",
+    "Der Saldo ist in keinem Jahr negativ": "The balance is not negative in any year"
   },
   tornado: {
     "Sensitivität der Ergebnisgröße (Tornado)": "Sensitivity of the outcome (tornado)",

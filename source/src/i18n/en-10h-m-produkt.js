@@ -202,7 +202,9 @@ GS.I18N.module('en', {
     "Antworten: {n} ({d})": "Answers: {n} ({d})",
     "Kategorie direkt angegeben, Lage typisch": "Category given directly, typical position",
     "Zufriedenheit bei Erfüllung: +{v}": "Satisfaction when fulfilled: +{v}",
-    "Unzufriedenheit bei Fehlen: {v}": "Dissatisfaction when missing: {v}"
+    "Unzufriedenheit bei Fehlen: {v}": "Dissatisfaction when missing: {v}",
+    "Leere Antwortzahlen sind als 0 gezählt: {l}.": "Empty response counts are counted as 0: {l}.",
+    "Leere Antwortzahlen sind als 0 gezählt: {l} und weitere.": "Empty response counts are counted as 0: {l} and others."
   },
   gewinnschwelle: {
     "Gewinnschwelle (Break-even)": "Break-even point",

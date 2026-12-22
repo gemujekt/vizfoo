@@ -35,14 +35,17 @@
       const y0 = box.y + kopf, yE = y0 + rows.length * rh;
       B.rect({ id: 'z', x: xs(zv), y: y0 - 4, w: xs(zb) - xs(zv), h: yE - y0 + 8, fill: 'panel2', st: s2, dim: false, role: 'referenz' });
       B.text({ id: 'z:t', x: (xs(zv) + xs(zb)) / 2, y: yE + 8, anchor: 'middle', text: B.t('Ziel {a} bis {b}', { a: GS.fmt(zv), b: GS.fmt(zb) }), size: sm, weight: 700, color: 'title', st: s2, dim: false });
+      /* Führungskräfte, Spanne und Anteil dürfen fehlen (unterste Ebene), die Köpfe nicht */
+      B.luecke(rows.filter((r) => GS.zahlLesen(r.koepfe) == null).length);
+      GS.D.meldeNegative(B, rows.filter((r) => GS.num(r.fuehrung) < 0).length);
       let unter = 0;
       rows.forEach((r, i) => {
-        const y = y0 + i * rh, cy = y + rh / 2, k = GS.num(r.koepfe), f = GS.num(r.fuehrung), sp = leer(r.spanne) ? null : GS.num(r.spanne), kl = leer(r.klein) ? null : GS.num(r.klein), w = Math.max(6, pyrW * k / kmax), st = plan === 'ebene' ? i + 1 : 0, stS = plan === 'ebene' ? i + 1 : s2;
-        const base = { grp: 'e' + i, kat: String(r.ebene), tip: GS.tip(String(r.ebene), [B.t('{k} Köpfe, davon {f} mit Führung', { k: GS.fmt(k), f: GS.fmt(f) }), sp != null ? B.t('mittlere Spanne {s}', { s: GS.fmt(sp, 1) }) : null, kl != null ? B.t('{p} % der Spannen unter 4', { p: GS.fmt(kl) }) : null]) };
+        const y = y0 + i * rh, cy = y + rh / 2, hatK = GS.zahlLesen(r.koepfe) != null, hatF = GS.zahlLesen(r.fuehrung) != null && GS.num(r.fuehrung) >= 0, k = GS.num(r.koepfe), f = GS.num(r.fuehrung), sp = GS.zahlLesen(r.spanne), kl = GS.zahlLesen(r.klein), w = Math.max(6, pyrW * k / kmax), st = plan === 'ebene' ? i + 1 : 0, stS = plan === 'ebene' ? i + 1 : s2;
+        const base = { grp: 'e' + i, kat: String(r.ebene), tip: GS.tip(String(r.ebene), [!hatK ? null : hatF ? B.t('{k} Köpfe, davon {f} mit Führung', { k: GS.fmt(k), f: GS.fmt(f) }) : B.t('{k} Köpfe', { k: GS.fmt(k) }), sp != null ? B.t('mittlere Spanne {s}', { s: GS.fmt(sp, 1) }) : null, kl != null ? B.t('{p} % der Spannen unter 4', { p: GS.fmt(kl) }) : null]) };
         B.text(Object.assign({}, base, { id: 'l:' + i, x: box.x, y, w: labW - 16, h: rh, text: String(r.ebene), size: sm, weight: 700, va: 'middle', maxLines: 2, st, bind: GS.D.cellBind(r, B, 'ebene') }));
-        B.rect(Object.assign({}, base, { id: 'p:' + i, x: cx - w / 2, y: y + 4, w, h: rh - 8, fill: GS.mix(T.c.primary, T.c.bg, 0.12 + 0.5 * i / Math.max(1, rows.length - 1)), st, ef: 'wachsen', ori: 'mitte', bind: GS.D.cellBind(r, B, 'koepfe') }));
+        if (hatK) B.rect(Object.assign({}, base, { id: 'p:' + i, x: cx - w / 2, y: y + 4, w, h: rh - 8, fill: GS.mix(T.c.primary, T.c.bg, 0.12 + 0.5 * i / Math.max(1, rows.length - 1)), st, ef: 'wachsen', ori: 'mitte', bind: GS.D.cellBind(r, B, 'koepfe') }));
         if (f > 0 && f < k) B.rect(Object.assign({}, base, { id: 'p:' + i + ':f', x: cx - w / 2, y: y + 4, w: Math.max(3, w * f / k), h: rh - 8, fill: null, stroke: 'text', sw: 2, st, dl: 0.2 }));
-        const tIn = w > GS.textW(GS.fmt(k), sm, 700, T) + 16; B.text(Object.assign({}, base, { id: 'p:' + i + ':t', x: tIn ? cx - w / 2 : cx + w / 2 + 8, y: cy, vAnchor: 'middle', w: tIn ? w : 120, text: GS.fmt(k), size: sm, weight: 700, color: tIn ? GS.auf(GS.mix(T.c.primary, T.c.bg, 0.12 + 0.5 * i / Math.max(1, rows.length - 1)), T) : 'text', align: tIn ? 'center' : 'left', st, dl: 0.2 }));
+        const tIn = hatK && w > GS.textW(GS.fmt(k), sm, 700, T) + 16; B.text(Object.assign({}, base, { id: 'p:' + i + ':t', x: tIn ? cx - w / 2 : cx + w / 2 + 8, y: cy, vAnchor: 'middle', w: tIn ? w : 120, text: hatK ? GS.fmt(k) : '–', size: sm, weight: 700, color: tIn ? GS.auf(GS.mix(T.c.primary, T.c.bg, 0.12 + 0.5 * i / Math.max(1, rows.length - 1)), T) : 'text', align: tIn ? 'center' : 'left', st, dl: 0.2 }));
         if (sp != null) { const aus = sp < zv || sp > zb; if (sp < zv) unter++;
           B.line(Object.assign({}, base, { id: 's:' + i + ':l', x1: sx0, y1: cy, x2: xs(sp), y2: cy, stroke: 'line', sw: 2, st: stS }));
           if (aus) B.rect(Object.assign({}, base, { id: 's:' + i, x: xs(sp) - 9, y: cy - 9, w: 18, h: 18, fill: 'neg', st: stS, ef: 'wachsen', wvon: 0, bind: GS.D.cellBind(r, B, 'spanne') }));
@@ -76,18 +79,22 @@
       const gr = B.fn('grenze', 2), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, gap = 14, legH = sm * 2.2, plan = B.plan, cw = (box.w - gap * (Dm.length - 1)) / Dm.length, kopf = lab * 3.3;
       const maxN = GS.max(Dm.map((d) => d.r.length)), kh = Math.min(120, (box.h - kopf - legH - (maxN - 1) * 10) / maxN), sL = plan === 'std' ? 1 : 0, luecken = [];
       if (plan === 'domaene') Dm.forEach((d, j) => B.schritt(j + 1, d.k)); if (plan === 'std') { B.schritt(0, B.t('Fähigkeiten und Reifegrad')); B.schritt(1, B.t('Große Lücken')); }
+      /* ohne heutigen Reifegrad keine Stufen, ohne Ziel keine Lücke: beides wird gemeldet statt mit 0 gerechnet */
+      const hatI = (r) => GS.zahlLesen(r.ist) != null, hatS = (r) => GS.zahlLesen(r.soll) != null; B.luecke(GS.sum(rows.map((r) => (hatI(r) ? 0 : 1) + (hatS(r) ? 0 : 1))));
+      GS.D.meldeSkala(B, rows, ['ist', 'soll'], 0, 5);
       Dm.forEach((d, j) => {
-        const x = box.x + j * (cw + gap), st = plan === 'domaene' ? j + 1 : 0, nL = d.r.filter((r) => GS.num(r.soll) - GS.num(r.ist) >= gr).length;
+        const x = box.x + j * (cw + gap), st = plan === 'domaene' ? j + 1 : 0, nL = d.r.filter((r) => hatI(r) && hatS(r) && GS.num(r.soll) - GS.num(r.ist) >= gr).length;
         B.rect({ id: 'd:' + j, x, y: box.y, w: cw, h: kopf - 10, fill: 'primary', rx: 3, st, grp: 'd' + j });
         B.text({ id: 'd:' + j + ':t', x: x + 10, y: box.y + 6, w: cw - 20, text: d.k, size: lab, weight: 700, color: GS.auf(T.c.primary, T), maxLines: 1, align: 'center', st, grp: 'd' + j });
         B.text({ id: 'd:' + j + ':n', x: x + 10, y: box.y + 6 + lab * 1.25, w: cw - 20, text: nL ? B.tn(nL, '1 große Lücke', '{n} große Lücken') : B.t('keine große Lücke'), size: sm, color: GS.auf(T.c.primary, T), align: 'center', maxLines: 1, st: plan === 'std' ? sL : st, grp: 'd' + j });
         d.r.forEach((r, q) => {
-          const y = box.y + kopf + q * (kh + 10), ist = GS.clamp(Math.round(GS.num(r.ist)), 0, 5), soll = GS.clamp(Math.round(GS.num(r.soll)), 0, 5), l = soll - ist, gross = l >= gr;
-          const base = { st, ord: q, grp: 'd' + j, kat: gross ? B.t('große Lücke') : l > 0 ? B.t('Lücke') : B.t('auf Ziel'), tip: GS.tip(String(r.faehigkeit), [B.t('Reifegrad heute {i}, Ziel {s}', { i: ist, s: soll }), l > 0 ? B.tn(l, 'Lücke 1 Stufe', 'Lücke {n} Stufen') : B.t('auf Zielniveau')]) };
+          const y = box.y + kopf + q * (kh + 10), ist = GS.clamp(Math.round(GS.num(r.ist)), 0, 5), soll = GS.clamp(Math.round(GS.num(r.soll)), 0, 5), voll = hatI(r) && hatS(r), l = voll ? soll - ist : 0, gross = voll && l >= gr;
+          const base = { st, ord: q, grp: 'd' + j, kat: !voll ? '' : gross ? B.t('große Lücke') : l > 0 ? B.t('Lücke') : B.t('auf Ziel'), tip: GS.tip(String(r.faehigkeit), [B.t('Reifegrad heute {i}, Ziel {s}', { i: hatI(r) ? ist : '–', s: hatS(r) ? soll : '–' }), !voll ? null : l > 0 ? B.tn(l, 'Lücke 1 Stufe', 'Lücke {n} Stufen') : B.t('auf Zielniveau')]) };
           B.rect(Object.assign({}, base, { id: 'f:' + j + ':' + q, x, y, w: cw, h: kh, fill: 'panel2', rx: 3 }));
           B.text(Object.assign({}, base, { id: 'f:' + j + ':' + q + ':t', x: x + 10, y: y + 8, w: cw - 20, h: kh - 20 - 22, text: String(r.faehigkeit || ''), size: sm, weight: 700, maxLines: 2, bind: GS.D.cellBind(r, B, 'faehigkeit') }));
           const s = Math.min(22, (cw - 20 - 4 * 4) / 5), by = y + kh - s - 9;
-          GS.range(5).forEach((z) => B.rect(Object.assign({}, base, { id: 'f:' + j + ':' + q + ':s' + z, x: x + 10 + z * (s + 4), y: by, w: s, h: s, fill: z < ist ? 'primary' : 'bg', stroke: z < ist ? null : z < soll ? 'primary' : 'line', sw: z < soll ? 2.5 : 1, dash: z >= ist && z < soll ? null : null, dl: 0.1 + z * 0.03, ord: q + z * 0.001 })));
+          if (!hatI(r)) B.text(Object.assign({}, base, { id: 'f:' + j + ':' + q + ':s', x: x + 10, y: by + s / 2, vAnchor: 'middle', text: '–', size: sm, weight: 700, color: 'muted', dl: 0.1 }));
+          else GS.range(5).forEach((z) => B.rect(Object.assign({}, base, { id: 'f:' + j + ':' + q + ':s' + z, x: x + 10 + z * (s + 4), y: by, w: s, h: s, fill: z < ist ? 'primary' : 'bg', stroke: z < ist ? null : z < soll ? 'primary' : 'line', sw: z < soll ? 2.5 : 1, dash: z >= ist && z < soll ? null : null, dl: 0.1 + z * 0.03, ord: q + z * 0.001 })));
           if (gross) { luecken.push('f:' + j + ':' + q + ':r'); B.rect({ id: 'f:' + j + ':' + q + ':r', x: x - 3, y: y - 3, w: cw + 6, h: kh + 6, fill: null, stroke: 'grenze', sw: 3, rx: 4, st: plan === 'std' ? sL : st, ef: 'zeichnen', grp: 'd' + j }); }
           if (l > 0) B.text(Object.assign({}, base, { id: 'f:' + j + ':' + q + ':l', x: x + cw - 10, y: by + s / 2, anchor: 'end', vAnchor: 'middle', text: '+' + l, size: sm, weight: 700, color: gross ? 'negText' : 'text', st: plan === 'std' ? sL : st, dl: 0.3 }));
         });
@@ -155,7 +162,7 @@
   GS.modul({
     key: 'time', gruppe: 'entscheidung', name: 'Anwendungsportfolio nach TIME', symbol: 'inventar',
     kurz: 'Anwendungen nach fachlichem Wert und technischem Zustand in den Feldern Investieren, Migrieren, Tolerieren und Eliminieren; Kreisgröße nach Betriebskosten, Summen je Feld.',
-    daten: { spalten: [{ k: 'anwendung', label: 'Anwendung', typ: 'text' }, { k: 'fachwert', label: 'Fachlicher Wert 1 bis 5', typ: 'zahl' }, { k: 'technik', label: 'Technischer Zustand 1 bis 5', typ: 'zahl' }, { k: 'kosten', label: 'Betriebskosten', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'anwendung', label: 'Anwendung', typ: 'text' }, { k: 'fachwert', label: 'Fachlicher Wert 1 bis 5', typ: 'zahl' }, { k: 'technik', label: 'Technischer Zustand 1 bis 5', typ: 'zahl' }, { k: 'kosten', label: 'Betriebskosten', typ: 'zahl' }], pflicht: ['fachwert', 'technik'] },
     felder: [{ k: 'einheit', typ: 'text', label: 'Einheit Kosten', std: 'Mio. Euro' }, { k: 'felder', typ: 'strs', label: 'Feldnamen (oben links, oben rechts, unten links, unten rechts)', std: 'Migrieren\nInvestieren\nEliminieren\nTolerieren' }],
     plaene: [['std', 'Felder, Anwendungen, Summen'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -166,7 +173,10 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Anwendungen.');
       const fn = GS.strs(B.f('felder', '')), ein = B.f('einheit', ''), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, listW = Math.min(420, box.w * 0.28);
-      const it = rows.map((r, i) => ({ r, i, k: String(r.anwendung), f: GS.clamp(GS.num(r.fachwert), 1, 5), t: GS.clamp(GS.num(r.technik), 1, 5), c: Math.max(0, GS.num(r.kosten)) })); it.forEach((x) => { x.q = (x.f >= 3 ? 0 : 2) + (x.t >= 3 ? 1 : 0); });
+      const it = rows.map((r, i) => ({ r, i, k: String(r.anwendung), f: GS.clamp(GS.num(r.fachwert), 1, 5), t: GS.clamp(GS.num(r.technik), 1, 5), hatC: GS.zahlLesen(r.kosten) != null && GS.num(r.kosten) >= 0, c: Math.max(0, GS.num(r.kosten)) })); it.forEach((x) => { x.q = (x.f >= 3 ? 0 : 2) + (x.t >= 3 ? 1 : 0); });
+      /* Kosten bestimmen Kreisgröße und Summe je Feld: ohne sie kleiner Kreis, in der Summe nicht enthalten, gemeldet, wenn andere welche haben */
+      GS.D.meldeNegative(B, rows.filter((r) => GS.num(r.kosten) < 0).length); GS.D.meldeSkala(B, rows, ['fachwert', 'technik'], 1, 5);
+      const ohneC = it.filter((x) => GS.zahlLesen(x.r.kosten) == null).length; if (ohneC < it.length) B.luecke(ohneC);
       const x0 = box.x + 60, x1 = box.x + box.w - listW - 30, y0 = box.y + 10, y1 = box.y + box.h - sm * 3.2, xs = GS.lin(1, 5, x0, x1), ys = GS.lin(1, 5, y1, y0), d = GS.decFor(it.map((x) => x.c)) ? 1 : 0;
       const plan = B.plan === 'std', s = (k) => (plan ? k : 0); if (plan) { B.schritt(0, B.t('Felder')); B.schritt(1, B.t('Anwendungen')); B.schritt(2, B.t('Kosten je Feld')); }
       quadranten(B, x0, y0, x1, y1, xs(3), ys(3), fn, 0, { hebe: 2 });
@@ -175,7 +185,7 @@
       [1, 3, 5].forEach((v) => { if (v < 5) B.text({ id: 'xt' + v, x: xs(v), y: y1 + 8, anchor: 'middle', text: String(v), size: sm, color: 'muted', st: 0, dim: false, role: 'achse' }); if (v < 5) B.text({ id: 'yt' + v, x: x0 - 10, y: ys(v), anchor: 'end', vAnchor: 'middle', text: String(v), size: sm, color: 'muted', st: 0, dim: false, role: 'achse' }); });
       const cmax = GS.max(it.map((x) => x.c)) || 1, rmax = Math.min(46, (x1 - x0) * 0.055), formen = ['raute', 'kreis', 'quadrat', 'dreieck'], tot = GS.sum(it.map((x) => x.c)) || 1;
       it.slice().sort((a, b) => b.c - a.c).forEach((x) => { const r = Math.max(12, rmax * Math.sqrt(x.c / cmax)), cx = xs(x.t), cy = ys(x.f), col = x.q === 2 ? T.c.neg : x.q === 1 ? T.c.primary : GS.mix(T.c.primary, T.c.bg, 0.5);
-        const base = { st: s(1), ord: x.i * 0.01, grp: 'q' + x.q, kat: fn[x.q] || '', tip: GS.tip((x.i + 1) + '  ' + x.k, [fn[x.q] || '', B.t('fachlicher Wert {v}', { v: GS.fmt(x.f, 1) }), B.t('technischer Zustand {v}', { v: GS.fmt(x.t, 1) }), B.t('Kosten {v}', { v: GS.mitEinheit(GS.fmt(x.c, 2), ein) })]), bind: GS.D.cellBind(x.r, B, 'fachwert') };
+        const base = { st: s(1), ord: x.i * 0.01, grp: 'q' + x.q, kat: fn[x.q] || '', tip: GS.tip((x.i + 1) + '  ' + x.k, [fn[x.q] || '', B.t('fachlicher Wert {v}', { v: GS.fmt(x.f, 1) }), B.t('technischer Zustand {v}', { v: GS.fmt(x.t, 1) }), !x.hatC ? null : B.t('Kosten {v}', { v: GS.mitEinheit(GS.fmt(x.c, 2), ein) })]), bind: GS.D.cellBind(x.r, B, 'fachwert') };
         B.circle(Object.assign({}, base, { id: 'a:' + x.i, cx, cy, r, fill: col, stroke: 'bg', sw: 2.5, ef: 'wachsen', wvon: 0 }));
         B.text(Object.assign({}, base, { id: 'a:' + x.i + ':n', x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, text: String(x.i + 1), size: sm, weight: 700, color: GS.auf(col, T), align: 'center', va: 'middle', noshrink: true, dl: 0.1 })); });
       /* Liste je Feld mit Kostensumme */
@@ -195,7 +205,7 @@
   GS.modul({
     key: 'migrationswellen', gruppe: 'plan', name: 'Migrationswellen zur Zielplattform', symbol: 'roadmap',
     kurz: 'Anwendungen in Wellen von heute bis zur Zielplattform, gruppiert nach Ziel; Kritikalität als Form, der kumulierte Fortschritt als Treppe über den Wellen.',
-    daten: { spalten: [{ k: 'anwendung', label: 'Anwendung', typ: 'text' }, { k: 'welle', label: 'Welle (0 = bleibt)', typ: 'zahl' }, { k: 'ziel', label: 'Zielplattform', typ: 'text' }, { k: 'kritikalitaet', label: 'Kritikalität (hoch, mittel, niedrig)', typ: 'text' }] },
+    daten: { spalten: [{ k: 'anwendung', label: 'Anwendung', typ: 'text' }, { k: 'welle', label: 'Welle (0 = bleibt)', typ: 'zahl' }, { k: 'ziel', label: 'Zielplattform', typ: 'text' }, { k: 'kritikalitaet', label: 'Kritikalität (hoch, mittel, niedrig)', typ: 'text' }], pflicht: ['welle'] },
     felder: [{ k: 'wellen', typ: 'strs', label: 'Namen der Wellen', std: '' }, { k: 'bleibtText', typ: 'text', label: 'Beschriftung für Welle 0', std: 'bleibt vorerst' }],
     plaene: [['welle', 'Welle für Welle'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -205,7 +215,8 @@
           ['SIEM', 3, 'Plattformdienst', 'hoch'], ['Tresor für Adminkonten', 3, 'Landezone', 'hoch'], ['Verzeichnisdienst', 3, 'Plattformdienst', 'hoch'], ['Netzwerkzugangskontrolle', 3, 'Landezone', 'hoch'], ['Forensik-Labor', 3, 'Landezone', 'mittel'], ['Hardware-Sicherheitsmodul', 0, 'Rechenzentrum', 'hoch'], ['Netzwerksensoren', 0, 'Rechenzentrum', 'hoch'], ['Notfall-Arbeitsplätze', 0, 'Rechenzentrum', 'mittel']] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Anwendungen.');
+      const T = B.T, alleZ = GS.D.ohneNegative(B, B.zeilen(), 'welle'), MAXW = 24, rows = alleZ.filter((r) => GS.num(r.welle) <= MAXW); if (!alleZ.length) return B.warnung('Keine Anwendungen.');
+      if (rows.length < alleZ.length) B.warnung('Mehr als {m} Wellen lassen sich nicht zeigen: Anwendungen mit einer höheren Nummer fehlen in der Grafik.', { m: MAXW }); if (!rows.length) return;
       const W = Math.max(1, ...rows.map((r) => Math.round(GS.num(r.welle)))), wn = GS.strs(B.f('wellen', '')), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, plan = B.plan === 'welle', n = rows.length, nMig = rows.filter((r) => GS.num(r.welle) > 0).length;
       const spalten = GS.range(W).map((i) => i + 1).concat(rows.some((r) => !(GS.num(r.welle) > 0)) ? [0] : []), gap = 16, cw = (box.w - gap * (spalten.length - 1)) / spalten.length;
       const kurveH = lab * 3.4, kopf = lab * 2.6, legH = sm * 2.2, yTop = box.y + kurveH, yC = yTop + kopf;

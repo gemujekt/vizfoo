@@ -4,6 +4,37 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.7.2] - 2026-12-22
+
+This release makes sure that what you see is what your numbers say.
+
+### Fixed
+
+- Numbers are read correctly when you paste them: “0.125” stays one eighth in German projects too, “+5.000” and “+1,500” keep their value, and dates and times are no longer read as numbers. If one value in a table shows the decimal mark, vizfoo reads the ambiguous ones the same way.
+- An empty cell is a missing value, not zero. Charts leave the gap open, analyses calculate without it, and the check tells you how many values are missing. “n/a”, “–” and “#N/A” count as empty.
+- Corrected analyses: confidence interval of the total, control limits, payback in the business case, survival curve with ties, median and classes of the histogram, tipping points at zero, decision trees with incomplete probabilities, forecast bias, cohort average, Gini coefficient for few units, plan and actual with negative plans, index without a base value, diverging heatmaps around zero, and fill shapes true to area. Bars now show negative values.
+- PDF export shows Central and Eastern European, Turkish, Vietnamese, Greek and Cyrillic letters. Characters that no built-in font contains are placed as an image instead of disappearing.
+- Pasting your own numbers onto a sample graphic no longer keeps the title, source and steps of the sample.
+- The HTML export for recipients contains only what they need. Storyline, audience and statements of other slides stay with you.
+- ZIP exports keep all files, even if graphics share a title.
+- PowerPoint fits graphics of different formats onto the slide, MP4 works in 1440p, and portrait videos have the resolution they promise.
+- The MCP server reacts at once when the studio tab was closed, exports only the graphic you name, and answers the catalog request in a fraction of the length.
+- CSV files saved by Excel in the Windows format keep their umlauts and accents. Percentages and times from Excel arrive as Excel shows them.
+
+### Added
+
+- Automatic backup: vizfoo keeps unsaved changes in your browser and offers to restore them after a crash. Saving deletes the backup, and you can turn it off.
+- PowerPoint slides have a real title and alternative text for screen readers. In the studio, screen readers get all values of a graphic, and the arrow keys move through the list of graphics.
+- On tablets and phones you can switch between graphics, and all buttons are within reach.
+- New options: “More is better” for the waterfall chart and “Lower is better” for targets.
+- Shared links to the app show a preview.
+
+### Changed
+
+- The “p&c” button is now called “AI assistant”.
+- New projects no longer carry “Classification: internal” in the footer. You can turn it on in the project settings; existing projects keep their setting.
+- The test suite checks calculations, number formats, exported text, and the texts and positions of all sample graphics.
+
 ## [2.7.1] - 2026-12-12
 
 ### Changed
@@ -49,7 +80,8 @@ First public release. vizfoo turns a message and its numbers into animated graph
 - Five sample projects with ten graphics each, 23 project templates, and entry links: `#module=<key>`, `#example=<id>`, `#gallery`, `?lang=en` and `?lang=de`.
 - Reproducible build: building from source with `npm ci && npm run build` gives the same `vizfoo.html` as the release, with SHA256SUMS, a software bill of materials and a build provenance attestation.
 
-[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.7.1...HEAD
+[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.7.2...HEAD
+[2.7.2]: https://github.com/gemujekt/vizfoo/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/gemujekt/vizfoo/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/gemujekt/vizfoo/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/gemujekt/vizfoo/releases/tag/v2.6.0

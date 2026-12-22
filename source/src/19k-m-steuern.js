@@ -99,6 +99,7 @@
       });
       if (ungueltig) B.warnung('{n} Zeilen ohne gültige Zahl für Fortschritt oder Pufferverbrauch bleiben unberücksichtigt.', { n: ungueltig });
       if (ausser) B.warnung('{n} Werte für den Fortschritt liegen außerhalb von 0 bis 100 % und wurden begrenzt.', { n: ausser });
+      GS.D.meldeNegative(B, rows.filter((r) => GS.num(r.puffertage) < 0).length);
       if (neg) B.warnung('{n} negative Werte für den Pufferverbrauch wurden auf 0 gesetzt.', { n: neg });
       if (doppelt.length) B.warnung('Doppelte Berichtstermine ({d}): gezählt wird jeweils der letzte Wert.', { d: doppelt.slice(0, 3).join(', ') });
       let P = Array.from(proj.values()).filter((p) => p.pts.length);

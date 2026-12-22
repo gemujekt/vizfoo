@@ -213,15 +213,15 @@ GS.SZENE.ROLLEN = GS.ROLLEN.map((r) => r[0]);
         const t = t1.replace(/\.$/, '');
         if (!/^[+−–-]?(€|\$|£)?\d[\d.,]*\d(%|‰|[A-Za-z]{1,3}\.?)?$/.test(t)) return;
         const z = t.replace(/^\D+|\D+$/g, '');
-        if (/^\d{1,3}(\.\d{3})+,\d+$/.test(z) || /^\d+,\d{1,2}$/.test(z) || /^\d+,\d{4,}$/.test(z) || /^\d{1,3}(\.\d{3}){2,}$/.test(z)) de++;
-        else if (/^\d{1,3}(,\d{3})+\.\d+$/.test(z) || /^\d+\.\d{1,2}$/.test(z) || /^\d+\.\d{4,}$/.test(z) || /^\d{1,3}(,\d{3}){2,}$/.test(z)) en++;
+        if (/^\d{1,3}(\.\d{3})+,\d+$/.test(z) || /^\d+,\d{1,2}$/.test(z) || /^\d+,\d{4,}$/.test(z) || /^0+,\d+$/.test(z) || /^\d{1,3}(\.\d{3}){2,}$/.test(z)) de++;
+        else if (/^\d{1,3}(,\d{3})+\.\d+$/.test(z) || /^\d+\.\d{1,2}$/.test(z) || /^\d+\.\d{4,}$/.test(z) || /^0+\.\d+$/.test(z) || /^\d{1,3}(,\d{3}){2,}$/.test(z)) en++;
       });
     });
     return de > en ? 'de' : en > de ? 'en' : null;
   };
   S.stellen = (x) => Math.min(3, (String(x).split('.')[1] || '').length);
   /* „12.500“ oder „1,250“: ein Trennzeichen mit genau drei Ziffern danach; ohne Hinweis aus dem Material mehrdeutig */
-  S.mehrdeutig = (v) => typeof v === 'string' && /^[+−–-]?\s*(€|\$|£|EUR|USD)?\s*\d{1,3}[.,]\d{3}(?![\d.,])/i.test(v.trim().replace(/^\(/, ''));
+  S.mehrdeutig = (v) => typeof v === 'string' && /^[+−–-]?\s*(€|\$|£|EUR|USD)?\s*[1-9]\d{0,2}[.,]\d{3}(?![\d.,])/i.test(v.trim().replace(/^\(/, ''));
   /* Zahl aus Text, auch mit Währung, Prozent, Größenordnung oder Einheit: { n, einheit } oder null */
   const KURZ = /^(m|mn|mio|mrd|bn|b|k|tsd|t|mill|million|millionen|billion|milliarden)\.?$/i;
   S.zahlLesen = (v, fmt) => {
@@ -237,9 +237,11 @@ GS.SZENE.ROLLEN = GS.ROLLEN.map((r) => r[0]);
     if (/\d/.test(rest) || rest.length > 24 || /^[,.;:]/.test(rest)) return null;
     let z = m[4].replace(/[\s'’]/g, '');
     const p = z.lastIndexOf('.'), c = z.lastIndexOf(',');
+    /* mehrere gleiche Trennzeichen müssen Dreiergruppen bilden (12.03.2024 ist keine Zahl); 0.125 und 0,125 sind immer Dezimalzahlen */
+    if ((p >= 0) !== (c >= 0) && z.split(/[.,]/).length > 2 && !/^\d{1,3}([.,]\d{3})+$/.test(z)) return null;
     if (p >= 0 && c >= 0) z = p > c ? z.replace(/,/g, '') : z.replace(/\./g, '').replace(',', '.');
-    else if (c >= 0) z = (z.split(',').length > 2 || (fmt === 'en' && /^\d{1,3}(,\d{3})+$/.test(z))) ? z.replace(/,/g, '') : z.replace(',', '.');
-    else if (p >= 0 && (z.split('.').length > 2 || (fmt === 'de' && /^\d{1,3}(\.\d{3})+$/.test(z)))) z = z.replace(/\./g, '');
+    else if (c >= 0) z = (z.split(',').length > 2 || (fmt === 'en' && /^[1-9]\d{0,2}(,\d{3})+$/.test(z))) ? z.replace(/,/g, '') : z.replace(',', '.');
+    else if (p >= 0 && (z.split('.').length > 2 || (fmt === 'de' && /^[1-9]\d{0,2}(\.\d{3})+$/.test(z)))) z = z.replace(/\./g, '');
     if (!/^\d+(\.\d+)?$/.test(z)) return null;
     let n = parseFloat(z); if (!isFinite(n)) return null;
     if (neg || m[1] === '-' || m[3] === '-') n = -n;

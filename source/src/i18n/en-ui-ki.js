@@ -4,6 +4,7 @@ GS.I18N.add('en', {
   'KI-Anbindung': 'AI connection',
   'KI-Anbindung …': 'AI connection …',
   'Mit eigener KI-Anwendung arbeiten: MCP, Browser-Agenten, Aufruf als Text': 'Work with your own AI application: MCP, browser agents, call as text',
+  'Teil in Feld {n}: {t}': 'Part in field {n}: {t}',
   '{a}: {n} übernommen': '{a}: {n} imported',
   '{a}: mit der KI-Anwendung verbunden': '{a}: connected to the AI application',
   'Verbunden mit dem lokalen MCP-Server.': 'Connected to the local MCP server.',

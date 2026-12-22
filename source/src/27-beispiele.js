@@ -31,7 +31,7 @@ GS.Beispiele = (() => {
     return mit(lang, () => {
       const gs = b.grafiken(helfer());
       gs.forEach((g) => { g.alt = GS.altText(g); });
-      return A.normalize({ meta: { titel: GS.tg(b.titel), klassifizierung: GS.EDITION.vorgaben.klassifizierung || 'intern', vermerk: true, gestaltung: GS.STANDARD, sprache: lang }, grafiken: gs });
+      return A.normalize({ meta: { titel: GS.tg(b.titel), klassifizierung: GS.EDITION.vorgaben.klassifizierung || 'intern', vermerk: !!GS.EDITION.vorgaben.klassifizierung, gestaltung: GS.STANDARD, sprache: lang }, grafiken: gs });
     });
   };
   return { liste, add, finde, bauen };

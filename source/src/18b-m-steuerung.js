@@ -298,6 +298,8 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(), C = B.reihen(); if (rows.length < 2) return B.warnung('Mindestens zwei Elemente nötig.');
       const n = Math.min(rows.length, C.length); if (rows.length !== C.length) B.warnung('Zeilen und Spalten sollten dieselben Elemente enthalten.');
+      /* leere Zelle heißt keine Abhängigkeit, so wird eine Abhängigkeitsmatrix notiert; deshalb keine Meldung */
+      GS.D.meldeNegative(B, GS.sum(rows.map((r) => C.filter((c) => GS.num(r[c.k]) < 0).length)));
       const M = rows.slice(0, n).map((r) => C.slice(0, n).map((c) => Math.max(0, GS.num(r[c.k]) || 0)));
       let ord = GS.range(n);
       if (B.fb('sortieren')) { const rest = new Set(ord), out = []; while (rest.size) { let best = null, bs = Infinity; rest.forEach((i) => { let s = 0; rest.forEach((j) => { if (j !== i && M[i][j]) s += M[i][j]; }); if (s < bs) { bs = s; best = i; } }); out.push(best); rest.delete(best); } ord = out; }
@@ -336,7 +338,7 @@
   GS.modul({
     key: 'risikoappetit', gruppe: 'risiko', name: 'Risikoappetit, Toleranz und Kapazität', symbol: 'risiko',
     kurz: 'Je Risikokategorie drei Zonen bis Appetit, Toleranz und Kapazität; aktueller Wert gegen Vorperiode mit Pfeil und Einordnung in Form und Wort.',
-    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'kennzahl', label: 'Kennzahl', typ: 'text' }, { k: 'appetit', label: 'Appetit', typ: 'zahl' }, { k: 'toleranz', label: 'Toleranz', typ: 'zahl' }, { k: 'kapazitaet', label: 'Kapazität', typ: 'zahl' }, { k: 'vorher', label: 'Vorperiode', typ: 'zahl' }, { k: 'aktuell', label: 'Aktuell', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'kennzahl', label: 'Kennzahl', typ: 'text' }, { k: 'appetit', label: 'Appetit', typ: 'zahl' }, { k: 'toleranz', label: 'Toleranz', typ: 'zahl' }, { k: 'kapazitaet', label: 'Kapazität', typ: 'zahl' }, { k: 'vorher', label: 'Vorperiode', typ: 'zahl' }, { k: 'aktuell', label: 'Aktuell', typ: 'zahl' }], pflicht: ['appetit', 'toleranz', 'kapazitaet', 'aktuell'] },
     felder: [{ k: 'vorText', typ: 'text', label: 'Bezeichnung Vorperiode', std: 'Vorquartal' }, { k: 'dec', typ: 'zahl', label: 'Nachkommastellen', std: '' }],
     plaene: [['zeile', 'Kategorie für Kategorie'], ['std', 'Zonen, dann Werte'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -354,7 +356,7 @@
       if (plan === 'zeile') rows.forEach((r, i) => B.schritt(i + 1, String(r.kategorie))); if (plan === 'std') { B.schritt(0, B.t('Zonen')); B.schritt(1, B.t('Vorperiode')); B.schritt(2, B.t('Aktuell und Einordnung')); }
       const uber = [];
       rows.forEach((r, i) => {
-        const y = box.y + kopf + i * rh, cy = y + rh * 0.55, ap = GS.num(r.appetit), to = GS.num(r.toleranz), ka = GS.num(r.kapazitaet), vo = leer(r.vorher) ? null : GS.num(r.vorher), ak = GS.num(r.aktuell);
+        const y = box.y + kopf + i * rh, cy = y + rh * 0.55, ap = GS.num(r.appetit), to = GS.num(r.toleranz), ka = GS.num(r.kapazitaet), vo = GS.zahlLesen(r.vorher), ak = GS.num(r.aktuell);
         const d = leer(B.f('dec', '')) ? GS.decFor([ap, to, ka, ak].concat(vo != null ? [vo] : [])) : B.fn('dec', 0), mx = Math.max(ka, ak, vo || 0) * 1.12 || 1, xs = GS.lin(0, mx, x0 + 10, x1 - 20);
         const stZ = plan === 'zeile' ? i + 1 : 0, stV = plan === 'std' ? 1 : stZ, stA = plan === 'std' ? 2 : stZ, base = { grp: 'r' + i, kat: String(r.kategorie) };
         const zone = ak <= ap ? 0 : ak <= to ? 1 : ak <= ka ? 2 : 3, s = ['gut', 'warnung', 'kritisch', 'kritisch'][zone], wort = B.t(['im Appetit', 'über Appetit', 'über Toleranz', 'über Kapazität'][zone]); if (zone >= 2) uber.push('a:' + i, 's:' + i);

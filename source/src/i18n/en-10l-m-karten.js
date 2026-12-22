@@ -186,7 +186,7 @@ GS.I18N.module('en', {
     "Merkmal A": "Variable A",
     "Merkmal B": "Variable B",
     "Im Süden große Depots und viel Nachhaltigkeit, im Osten kleine Depots mit hohem Anteil nachhaltiger Fonds": "Large portfolios and plenty of sustainability in the south, small portfolios with a high share of sustainable funds in the east",
-    "Mittleres Depotvolumen in Tsd. Euro und Anteil nachhaltiger Fonds am Depot in % je Bundesland, Ende 2026": "Median portfolio value in EUR k and share of sustainable funds in the portfolio in % by federal state, end of 2026",
+    "Mittleres Depotvolumen in Tsd. Euro und Anteil nachhaltiger Fonds am Depot in % je Bundesland, Ende 2026": "Average portfolio value in EUR k and share of sustainable funds in the portfolio in % by federal state, end of 2026",
     "Kundenbestand, Beispieldaten": "Customer base, sample data",
     "Depotvolumen": "Portfolio value",
     "Tsd. Euro": "EUR k",

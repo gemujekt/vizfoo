@@ -65,7 +65,6 @@ GS.I18N.module('en', {
     "Kipppunkte der Empfehlung (Schwellenwerte)": "Tipping points of the recommendation (thresholds)",
     "Je Annahme die Spanne von niedrig bis hoch, der Basiswert und der Wert, ab dem eine andere Option besser wäre; der Puffer bis zum Kipppunkt wird in Prozent des Basiswerts berechnet und als knapp, beachten oder robust eingestuft. Beantwortet die Frage: Wie falsch dürfen wir liegen?": "For each assumption the range from low to high, the base value and the value at which another option would be better; the buffer to the tipping point is calculated as a percentage of the base value and rated as tight, watch or robust. Answers the question: how wrong may we be?",
     "Knapp unter (Puffer in %)": "Tight below (buffer in %)",
-    "Liegt der Kipppunkt näher am Basiswert, gilt die Annahme als knapp": "If the tipping point is closer to the base value, the assumption counts as tight",
     "Robust ab (Puffer in %)": "Robust from (buffer in %)",
     "Auch robust: Kipppunkt außerhalb der Spanne oder leer": "Also robust: tipping point outside the range or empty",
     "Knappste Annahme zuerst": "Tightest assumption first",
@@ -110,7 +109,12 @@ GS.I18N.module('en', {
     "kippt nicht in der Spanne": "does not flip within the range",
     "knapp": "tight",
     "beachten": "watch",
-    "robust": "robust"
+    "robust": "robust",
+    "Liegt der Kipppunkt näher am Basiswert, gilt die Annahme als knapp. Beim Basiswert 0 zählt der Anteil an der Spanne.": "If the tipping point is closer to the base value, the assumption counts as tight. With a base value of 0, the share of the range counts.",
+    "Puffer {p} der Spanne": "Buffer {p} of the range",
+    "Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % der Spanne über dem Basiswert. {r} von {n} Annahmen sind robust.": "Tightest is “{a}”: the recommendation flips at {k}, which is {p}% of the range above the base value. {r} of {n} assumptions are robust.",
+    "Am knappsten ist „{a}“: Die Empfehlung kippt ab {k}, das sind {p} % der Spanne unter dem Basiswert. {r} von {n} Annahmen sind robust.": "Tightest is “{a}”: the recommendation flips at {k}, which is {p}% of the range below the base value. {r} of {n} assumptions are robust.",
+    "Der Basiswert von „{a}“ liegt außerhalb der Spanne und ist am Rand gezeigt.": "The base value of “{a}” is outside the range and shown at its edge."
   },
   optionsrisiken: {
     "Risiken je Option im Vergleich": "Risks per option compared",
@@ -256,6 +260,7 @@ GS.I18N.module('en', {
     "{v} hinter dem Besten": "{v} behind the best",
     "Bestwert": "Best value",
     "{v} dahinter": "{v} behind",
-    "beste Option nach dieser Regel": "best option by this rule"
+    "beste Option nach dieser Regel": "best option by this rule",
+    "Keine Option hat in allen Szenarien einen Wert.": "No option has a value in every scenario."
   }
 });

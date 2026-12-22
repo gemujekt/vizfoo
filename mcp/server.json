@@ -19,13 +19,13 @@
     "id": "1490480607",
     "subfolder": "mcp"
   },
-  "version": "2.7.1",
+  "version": "2.7.2",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "vizfoo-mcp",
-      "version": "2.7.1",
+      "version": "2.7.2",
       "transport": {
         "type": "stdio"
       }

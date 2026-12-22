@@ -175,7 +175,7 @@
     const paare = new Map(), z = { leer: 0, null: 0, selbst: 0, doppelt: 0 };
     B.zeilen().forEach((r) => {
       const a = txt(r.von), b = txt(r.nach); if (!a || !b) { z.leer++; return; }
-      const w = leer(r.gewicht) ? 1 : GS.num(r.gewicht); if (!(w > 0)) { z.null++; return; }
+      const w = GS.fehlt(r.gewicht) ? 1 : GS.num(r.gewicht); if (!(w > 0)) { z.null++; return; }
       const ka = finde(a), kb = finde(b); if (ka === kb) { z.selbst++; return; }
       const i = Math.min(ka.i, kb.i), j = Math.max(ka.i, kb.i), key = i + '|' + j;
       if (paare.has(key)) { paare.get(key).w += w; z.doppelt++; } else paare.set(key, { a: i, b: j, w, r });
@@ -509,7 +509,7 @@
   KK.rundAb = (x) => { if (!(x > 0)) return 0; const e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m >= 5 ? 5 : m >= 2.5 ? 2.5 : m >= 2 ? 2 : 1) * e; };
   /* Spalte nach Schlüssel oder Bezeichnung (auch nachträglich ergänzte Spalten wie „x“, „y“, „Gruppe“) */
   KK.spalte = (B, namen) => { const sp = B.spalten(), n2 = (s) => norm(s).replace(/\s*\(.*$/, ''); const s = sp.find((q) => namen.includes(n2(q.k))) || sp.find((q) => namen.includes(n2(q.label))); return s ? s.k : null; };
-  KK.zahl = (v) => (leer(v) ? null : (typeof v === 'number' || /\d/.test(String(v)) ? GS.num(v) : NaN));
+  KK.zahl = (v) => (GS.fehlt(v) ? null : (typeof v === 'number' || /\d/.test(String(v)) ? GS.num(v) : NaN));
   KK.lesen = (B, karte) => {
     const L = LAGE[karte] || null, kX = KK.spalte(B, ['x']), kY = KK.spalte(B, ['y']), kG = KK.spalte(B, ['gruppe', 'group', norm(B.t('Gruppe'))]);
     const finde = (s) => L.find((k) => norm(k[0]) === norm(s) || norm(k[1]) === norm(s) || norm(B.t(k[1])) === norm(s));

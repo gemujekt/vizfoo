@@ -35,16 +35,20 @@
       if (sk[0]) B.text({ id: 'sk:n', x: box.x, y: bot, vAnchor: 'middle', w: skW, text: sk[0], size: sm, color: 'muted', align: 'right', st: 0, dim: false, role: 'achse' });
       fx.forEach((f, i) => B.line({ id: 'fx:' + i + ':l', x1: xp(i), y1: top, x2: xp(i), y2: bot, stroke: 'line', sw: 1, st: 0, dim: false, role: 'raster' }));
       GS.katAchse(B, fx, { bw: (x1 - x0) / n * 0.72, step: (x1 - x0) / n, mitte: xp, pos: (i) => xp(i) - (x1 - x0) / n * 0.36 }, bot, { maxLines: 3, bind: (i) => GS.D.cellBind(rows[i], B, 'faktor') });
+      B.luecke(GS.sum(rows.map((r) => R.filter((s) => GS.zahlLesen(r[s.k]) == null).length)));
+      GS.D.meldeSkala(B, rows, [...R.map((s) => s.k)], lo, hi);
       const ord = R.slice().sort((a, b) => (a.k === hk ? 1 : 0) - (b.k === hk ? 1 : 0)), ends = [];
       const dashes = [null, 'dash', 'dot', 'fein'];
       ord.forEach((s, oi) => {
         const eigen = hk ? s.k === hk : oi === 0, j = R.indexOf(s), st = B.plan === 'reihe' ? R.indexOf(s) + 1 : 0; if (B.plan === 'reihe') B.schritt(st, s.label);
         const col = hk ? (eigen ? T.c.primary : GS.mix(T.c.lineStrong, T.c.bg, 0.15 * (j % 3))) : s.color;
-        const pts = rows.map((r, i) => [xp(i), ys(GS.clamp(GS.num(r[s.k]), lo, hi))]);
-        const base = { st, grp: s.k, tip: GS.tip(s.label, rows.map((r, i) => fx[i] + ': ' + GS.fmt(GS.num(r[s.k])))) };
+        /* fehlende Werte auslassen: keine Marke, die Linie verbindet die vorhandenen */
+        const da = GS.range(n).filter((i) => GS.zahlLesen(rows[i][s.k]) != null); if (!da.length) return;
+        const pts = da.map((i) => [xp(i), ys(GS.clamp(GS.num(rows[i][s.k]), lo, hi))]);
+        const base = { st, grp: s.k, tip: GS.tip(s.label, da.map((i) => fx[i] + ': ' + GS.fmt(GS.num(rows[i][s.k])))) };
         B.poly(Object.assign({}, base, { id: 'l:' + s.k, pts, stroke: col, sw: eigen ? 5 : 3, dash: eigen || !hk ? null : dashes[(oi % 3) + 1], ord: 0, ef: 'zeichnen', cap: 'round' }));
-        pts.forEach((p, i) => B.circle(Object.assign({}, base, { id: 'l:' + s.k + ':' + i, cx: p[0], cy: p[1], r: eigen ? 10 : 7, fill: eigen ? col : 'bg', stroke: col, sw: 3, ord: 1 + i * 0.01, dl: 0.5 + i * 0.04, ef: 'wachsen', wvon: 0, bind: GS.D.cellBind(rows[i], B, s.k) })));
-        ends.push({ s, col, eigen, y: pts[n - 1][1], h: lab * 1.3, st });
+        pts.forEach((p, q) => { const i = da[q]; B.circle(Object.assign({}, base, { id: 'l:' + s.k + ':' + i, cx: p[0], cy: p[1], r: eigen ? 10 : 7, fill: eigen ? col : 'bg', stroke: col, sw: 3, ord: 1 + i * 0.01, dl: 0.5 + i * 0.04, ef: 'wachsen', wvon: 0, bind: GS.D.cellBind(rows[i], B, s.k) })); });
+        ends.push({ s, col, eigen, y: pts[pts.length - 1][1], h: lab * 1.3, st });
       });
       GS.entzerren(ends, top, bot);
       ends.forEach((e) => B.text({ id: 'end:' + e.s.k, x: x1 + 18, y: e.y, vAnchor: 'middle', w: endW - 18, text: e.s.label, size: lab, weight: e.eigen ? 700 : 400, color: e.eigen ? 'primary' : GS.textFarbe(e.col, T), maxLines: 1, st: e.st, grp: e.s.k, dl: 0.8 }));
@@ -323,7 +327,7 @@
   GS.modul({
     key: 'reifegrad', gruppe: 'vergleich', name: 'Reifegrad Ist und Ziel je Dimension', symbol: 'tiefe',
     kurz: 'Je Dimension der heutige Reifegrad, das Ziel und die Lücke auf einer Stufenskala; Vorjahr optional.',
-    daten: { spalten: [{ k: 'dimension', label: 'Dimension', typ: 'text' }, { k: 'ist', label: 'Ist', typ: 'zahl' }, { k: 'ziel', label: 'Ziel', typ: 'zahl' }, { k: 'vorjahr', label: 'Vorjahr', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'dimension', label: 'Dimension', typ: 'text' }, { k: 'ist', label: 'Ist', typ: 'zahl' }, { k: 'ziel', label: 'Ziel', typ: 'zahl' }, { k: 'vorjahr', label: 'Vorjahr', typ: 'zahl' }], pflicht: ['ist'] },
     felder: [{ k: 'stufen', typ: 'strs', label: 'Stufen (; getrennt)', std: 'Initial;Wiederholbar;Definiert;Gesteuert;Optimiert' }, { k: 'sortieren', typ: 'bool', label: 'Nach Lücke sortieren', std: false }],
     plaene: [['std', 'Stufen und Ist, dann Ziel und Lücke'], ['zeile', 'Dimension für Dimension'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -334,7 +338,8 @@
     build(g, B) {
       const T = B.T, box = B.box; let rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
       const stufen = GS.strs(B.f('stufen', B.t('Initial;Wiederholbar;Definiert;Gesteuert;Optimiert'))), N = Math.max(2, stufen.length), lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text');
-      rows = rows.map((r) => ({ r, d: String(r.dimension), ist: GS.num(r.ist), ziel: r.ziel === '' || r.ziel == null ? null : GS.num(r.ziel), vj: r.vorjahr === '' || r.vorjahr == null ? null : GS.num(r.vorjahr) }));
+      GS.D.meldeSkala(B, rows, ['ist', 'ziel', 'vorjahr'], 1, N);
+      rows = rows.map((r) => ({ r, d: String(r.dimension), ist: GS.num(r.ist), ziel: GS.zahlLesen(r.ziel), vj: GS.zahlLesen(r.vorjahr) }));
       if (B.fb('sortieren')) rows.sort((a, b) => ((b.ziel || b.ist) - b.ist) - ((a.ziel || a.ist) - a.ist));
       const mitVJ = rows.some((x) => x.vj != null), dW = Math.min(box.w * 0.26, GS.max(rows.map((x) => GS.textW(x.d, txt, 700, T))) + 40), gW = 130;
       B.legende([{ name: rows[0] && B.spalten()[1] ? B.spalten()[1].label : B.t('Ist'), color: T.c.primary, marker: 'kreis' }, { name: B.spalten()[2] ? B.spalten()[2].label : B.t('Ziel'), color: T.c.primary, marker: 'ring' }].concat(mitVJ ? [{ name: B.spalten()[3] ? B.spalten()[3].label : B.t('Vorjahr'), color: T.c.compare, marker: 'kreis' }] : []), { rechts: true });
@@ -378,15 +383,20 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
       const ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), sp = B.spalten();
+      /* Leere Investition heißt: in diesem Jahr keine. Kosten und Nutzen dürfen vor dem ersten Eintrag leer sein (noch nicht begonnen), danach ist eine leere Zelle eine Lücke */
+      B.luecke(GS.sum(['kosten', 'nutzen'].map((s) => { const v = rows.map((r) => GS.zahlLesen(r[s])), a = v.findIndex((x) => x != null); return v.filter((x, i) => x == null && (a < 0 || i > a)).length; })));
       const inv = rows.map((r) => Math.abs(GS.num(r.investition))), ko = rows.map((r) => Math.abs(GS.num(r.kosten))), nu = rows.map((r) => GS.num(r.nutzen));
       const net = rows.map((_, i) => nu[i] - inv[i] - ko[i]); let c = 0; const cum = net.map((v) => (c += v));
       const dec = B.f('dec', '') === '' ? GS.decFor([].concat(inv, ko, nu)) : B.fn('dec', 1), zins = B.fn('zins', 6) / 100, kw = GS.sum(net.map((v, i) => v / Math.pow(1 + zins, i)));
-      let be = null, beI = -1, beF = 0; for (let i = 0; i < cum.length; i++) { if (cum[i] >= 0) { const vor = i ? cum[i - 1] : 0; beF = cum[i] - vor ? -vor / (cum[i] - vor) : 0; beI = i; be = i + beF; break; } }
+      /* Amortisation: letzter Wechsel von negativ zu dauerhaft nicht negativ, im Jahr linear verteilt */
+      const minus = (v) => v < -1e-9; let be = null, beI = -1, beF = 0;
+      if (!minus(cum[cum.length - 1])) for (let i = cum.length - 1; i > 0; i--) if (minus(cum[i - 1])) { beF = -cum[i - 1] / (cum[i] - cum[i - 1]); beI = i; be = i + beF; break; }
+      const nieMinus = !cum.some(minus);
       const lbl = (k, std) => (sp.find((s) => s.k === k) || {}).label || std;
       B.legende([{ name: lbl('investition', B.t('Investition')), color: T.c.lineStrong }, { name: lbl('kosten', B.t('Laufende Kosten')), color: T.c.compare }, { name: lbl('nutzen', B.t('Nutzen')), color: T.c.primary }, { name: B.t('Kumulierter Saldo'), color: T.c.text, marker: 'linie' }]);
       const box = B.box, kenn = B.fb('kennzahlen', true), kW = kenn ? Math.min(380, box.w * 0.22) : 0, x0 = box.x + 70, x1 = box.x + box.w - kW - (kenn ? 40 : 0);
       const lo = Math.min(0, GS.min(rows.map((_, i) => -(inv[i] + ko[i]))), GS.min(cum)), hi = Math.max(GS.max(nu), GS.max(cum), 0.1);
-      const [nlo, nhi] = GS.nice(lo, hi, 5), katH = lab * 1.8, ys = GS.lin(nlo, nhi, box.y + box.h - katH, box.y + lab * 1.4), y0 = ys(0);
+      const [nlo, nhi] = GS.nice(lo, hi, 5), katH = lab * 1.8, ys = GS.lin(nlo, nhi, box.y + box.h - katH, box.y + lab * (be == null ? 3 : 1.4)), y0 = ys(0);   /* ohne Amortisation steht der Hinweis über den Säulen */
       const band = GS.band(rows.length, x0, x1, 0.35), bw = band.bw / 2 - 3;
       GS.wertAchse(B, ys, x0 - 8, GS.ticks(nlo, nhi, 5), { dec: GS.decFor(GS.ticks(nlo, nhi, 5)) });
       B.line({ id: 'basis', x1: x0 - 8, y1: y0, x2: x1, y2: y0, stroke: 'achse', sw: 2, st: 0, dim: false, role: 'achse' });
@@ -399,7 +409,7 @@
         const tip = GS.tip(j, [lbl('investition', B.t('Investition')) + ': ' + fz(inv[i]), lbl('kosten', B.t('Laufende Kosten')) + ': ' + fz(ko[i]), lbl('nutzen', B.t('Nutzen')) + ': ' + fz(nu[i]), B.t('Saldo kumuliert: {v}', { v: fz(cum[i]) })]);
         if (inv[i]) B.rect({ id: 'inv:' + i, x: jx, y: y0, w: bw, h: ys(-inv[i]) - y0, fill: 'lineStrong', st: s1, ord: i, ef: 'wachsen', ori: 'oben', tip, grp: 'inv', bind: GS.D.cellBind(r, B, 'investition') });
         if (ko[i]) B.rect({ id: 'ko:' + i, x: jx, y: ys(-inv[i]), w: bw, h: ys(-inv[i] - ko[i]) - ys(-inv[i]), fill: 'compare', st: s1, ord: i + 0.5, ef: 'wachsen', ori: 'oben', tip, grp: 'ko', bind: GS.D.cellBind(r, B, 'kosten') });
-        if (nu[i]) { B.rect({ id: 'nu:' + i, x: jx + bw + 6, y: ys(nu[i]), w: bw, h: y0 - ys(nu[i]), fill: 'primary', st: s2, ord: i, ef: 'wachsen', ori: 'unten', tip, grp: 'nu', bind: GS.D.cellBind(r, B, 'nutzen') });
+        if (nu[i]) { B.rect({ id: 'nu:' + i, x: jx + bw + 6, y: Math.min(y0, ys(nu[i])), w: bw, h: Math.abs(y0 - ys(nu[i])), fill: 'primary', st: s2, ord: i, ef: 'wachsen', ori: 'unten', tip, grp: 'nu', bind: GS.D.cellBind(r, B, 'nutzen') });
           B.text({ id: 'nu:' + i + ':t', x: jx + bw + 6 - 30, y: ys(nu[i]) - sm * 1.35, w: bw + 60, text: GS.fmt(nu[i], dec), size: sm, align: 'center', st: s2, ord: i, dl: 0.3, grp: 'nu' }); }
         if (inv[i] + ko[i]) B.text({ id: 'ab:' + i + ':t', x: jx - 30, y: ys(-inv[i] - ko[i]) + 6, w: bw + 60, text: '−' + GS.fmt(inv[i] + ko[i], dec), size: sm, align: 'center', st: s1, ord: i, dl: 0.3, grp: 'inv' });
       });
@@ -410,8 +420,10 @@
       if (be != null && rows.length > 1) {
         const xb = band.mitte(beI) - (1 - beF) * band.step;
         B.line({ id: 'be', x1: xb, y1: box.y + lab * 1.2, x2: xb, y2: y0, stroke: 'accent', sw: 3, dash: 'dash', st: s4, ef: 'aufdecken', ori: 'oben', role: 'referenz' });
-        const jahre = be; B.text({ id: 'be:t', x: xb + 10, y: box.y, text: B.t('Amortisation nach {n} Jahren', { n: GS.fmt(jahre, 1) }), size: lab, weight: 700, color: 'title', st: s4, dl: 0.2, role: 'referenz' });
-      }
+        /* rechts der Linie; reicht der Platz bis zum Rand oder zu den Kennzahlen nicht, links davon */
+        const bt = B.t('Amortisation nach {n} Jahren', { n: GS.fmt(be, 1) }), links = xb + 10 + GS.textW(bt, lab, 700, T) > box.x + box.w - (kenn ? kW + 10 : 0);
+        B.text({ id: 'be:t', x: links ? xb - 10 : xb + 10, y: box.y, anchor: links ? 'end' : null, text: bt, size: lab, weight: 700, color: 'title', st: s4, dl: 0.2, role: 'referenz' });
+      } else B.text({ id: 'be:t', x: x0 + 10, y: box.y, text: nieMinus ? B.t('Der Saldo ist in keinem Jahr negativ') : B.t('Keine Amortisation im Zeitraum'), size: lab, weight: 700, color: 'title', st: s3, dl: 0.2, role: 'referenz' });
       if (kenn) {
         const kx = box.x + box.w - kW, items = [[B.t('Kapitalwert bei {p}', { p: GS.fmt(zins * 100, 1) + GS.einheitSuffix('%') }), fz(kw)], [B.tn(rows.length, 'Saldo nach {n} Jahr', 'Saldo nach {n} Jahren'), fz(cum[cum.length - 1])], [B.t('Investition gesamt'), fz(GS.sum(inv))]];
         B.rect({ id: 'kz:f', x: kx, y: box.y, w: kW, h: Math.min(box.h, items.length * (B.fs(40) * 1.25 + sm * 1.4 + 30) + 30), fill: 'panel2', rx: 4, st: plan === 'std' ? (be != null ? 4 : 3) : 0, ord: 0 });
@@ -426,7 +438,7 @@
   GS.modul({
     key: 'tornado', gruppe: 'verteilung', name: 'Sensitivität der Ergebnisgröße (Tornado)', symbol: 'abwaegung',
     kurz: 'Wie stark die Ergebnisgröße schwankt, wenn je ein Treiber auf seinen niedrigen oder hohen Wert gesetzt wird; nach Wirkung sortiert.',
-    daten: { spalten: [{ k: 'treiber', label: 'Treiber', typ: 'text' }, { k: 'spanne', label: 'Annahme', typ: 'text' }, { k: 'niedrig', label: 'Ergebnis bei niedrigem Wert', typ: 'zahl' }, { k: 'hoch', label: 'Ergebnis bei hohem Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'treiber', label: 'Treiber', typ: 'text' }, { k: 'spanne', label: 'Annahme', typ: 'text' }, { k: 'niedrig', label: 'Ergebnis bei niedrigem Wert', typ: 'zahl' }, { k: 'hoch', label: 'Ergebnis bei hohem Wert', typ: 'zahl' }], pflicht: ['niedrig', 'hoch'] },
     felder: [{ k: 'basis', typ: 'zahl', label: 'Ergebnis im Basisfall', std: 0 }, { k: 'ergebnis', typ: 'text', label: 'Name der Ergebnisgröße', std: 'Ergebnis' }, F.einheit, F.dec],
     plaene: [['einzeln', 'Treiber für Treiber'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -464,7 +476,7 @@
   GS.modul({
     key: 'benchmark', gruppe: 'vergleich', name: 'Benchmark gegen die Vergleichsgruppe', symbol: 'kennzahl',
     kurz: 'Eigener Wert je Kennzahl in der Spanne der Vergleichsgruppe mit mittlerer Hälfte und Median; Richtung „besser“ je Zeile.',
-    daten: { spalten: [{ k: 'kennzahl', label: 'Kennzahl', typ: 'text' }, { k: 'einheit', label: 'Einheit', typ: 'text' }, { k: 'eigen', label: 'Eigener Wert', typ: 'zahl' }, { k: 'min', label: 'Minimum', typ: 'zahl' }, { k: 'q1', label: 'Unteres Quartil', typ: 'zahl' }, { k: 'median', label: 'Median', typ: 'zahl' }, { k: 'q3', label: 'Oberes Quartil', typ: 'zahl' }, { k: 'max', label: 'Maximum', typ: 'zahl' }, { k: 'besser', label: 'Besser ist', typ: 'auswahl', opt: [['hoch', 'hoch'], ['niedrig', 'niedrig']] }] },
+    daten: { spalten: [{ k: 'kennzahl', label: 'Kennzahl', typ: 'text' }, { k: 'einheit', label: 'Einheit', typ: 'text' }, { k: 'eigen', label: 'Eigener Wert', typ: 'zahl' }, { k: 'min', label: 'Minimum', typ: 'zahl' }, { k: 'q1', label: 'Unteres Quartil', typ: 'zahl' }, { k: 'median', label: 'Median', typ: 'zahl' }, { k: 'q3', label: 'Oberes Quartil', typ: 'zahl' }, { k: 'max', label: 'Maximum', typ: 'zahl' }, { k: 'besser', label: 'Besser ist', typ: 'auswahl', opt: [['hoch', 'hoch'], ['niedrig', 'niedrig']] }], pflicht: ['eigen', 'min', 'max'] },
     felder: [{ k: 'gruppe', typ: 'text', label: 'Name der Vergleichsgruppe', std: 'Vergleichsgruppe' }],
     plaene: [['zeile', 'Kennzahl für Kennzahl'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -484,24 +496,27 @@
       B.text({ id: 'k:b', x: x1, y: box.y, anchor: 'end', text: bT, size: sm, weight: 700, color: 'muted', st: 0, dim: false });
       B.line({ id: 'k:p', x1: x1 - GS.textW(bT, sm, 700, T) - 70, y1: box.y + sm * 0.65, x2: x1 - GS.textW(bT, sm, 700, T) - 12, y2: box.y + sm * 0.65, stroke: 'muted', sw: 2, arrow: 'end', st: 0, dim: false });
       B.text({ id: 'k:pos', x: x1 + 40, y: box.y, text: B.t('Position'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
+      /* fehlende Quartile oder Median: Kasten, Strich und Position weglassen statt bei 0 zeichnen */
+      const zq = (x) => GS.zahlLesen(x) != null; B.luecke(GS.sum(rows.map((r) => [r.q1, r.median, r.q3].filter((x) => !zq(x)).length)));
       rows.forEach((r, i) => {
         const v = { e: GS.num(r.eigen), mn: GS.num(r.min), q1: GS.num(r.q1), md: GS.num(r.median), q3: GS.num(r.q3), mx: GS.num(r.max) }, ein = r.einheit || '', gutHoch = r.besser !== 'niedrig';
+        const hatQ = zq(r.q1) && zq(r.q3), hatM = zq(r.median), hatP = hatQ && hatM;
         const lo = Math.min(v.mn, v.e), hi = Math.max(v.mx, v.e), xs = gutHoch ? GS.lin(lo, hi, x0, x1) : GS.lin(lo, hi, x1, x0);
         const y = box.y + kopf + i * rh, cy = y + rh * 0.58, st = B.plan === 'zeile' ? i + 1 : 0, k = String(r.kennzahl); if (B.plan === 'zeile') B.schritt(i + 1, k);
         const quart = gutHoch ? (v.e >= v.q3 ? 4 : v.e >= v.md ? 3 : v.e >= v.q1 ? 2 : 1) : (v.e <= v.q1 ? 4 : v.e <= v.md ? 3 : v.e <= v.q3 ? 2 : 1);
-        const posT = B.t(['unteres Viertel', 'unter dem Median', 'über dem Median', 'bestes Viertel'][quart - 1]);
+        const posT = !hatP ? '–' : B.t(['unteres Viertel', 'unter dem Median', 'über dem Median', 'bestes Viertel'][quart - 1]);
         const fz = (x) => GS.mitEinheit(GS.fmt(x, GS.decFor([x])), ein);
-        const base = { st, ord: i, kat: k, tip: GS.tip(k, [B.t('eigener Wert: {v}', { v: fz(v.e) }), B.t('Median: {v}', { v: fz(v.md) }), B.t('mittlere Hälfte: {a} bis {b}', { a: fz(v.q1), b: fz(v.q3) }), B.t('Spanne: {a} bis {b}', { a: fz(v.mn), b: fz(v.mx) }), posT]) };
+        const base = { st, ord: i, kat: k, tip: GS.tip(k, [B.t('eigener Wert: {v}', { v: fz(v.e) }), hatM ? B.t('Median: {v}', { v: fz(v.md) }) : null, hatQ ? B.t('mittlere Hälfte: {a} bis {b}', { a: fz(v.q1), b: fz(v.q3) }) : null, B.t('Spanne: {a} bis {b}', { a: fz(v.mn), b: fz(v.mx) }), hatP ? posT : null]) };
         const nm = B.mass(k, txt, 700, labW), ny = cy - (nm.h + sm * 1.3) / 2;
         B.text(Object.assign({}, base, { id: 'n:' + i, x: box.x, y: ny, w: labW, text: k, size: txt, weight: 700, maxLines: 2, st: 0, bind: GS.D.cellBind(r, B, 'kennzahl') }));
         B.text(Object.assign({}, base, { id: 'n:' + i + ':e', x: box.x, y: ny + nm.h + sm * 0.65, vAnchor: 'middle', w: labW, text: (ein ? ein + ', ' : '') + (gutHoch ? B.t('hoch ist besser') : B.t('niedrig ist besser')), size: sm, color: 'muted', maxLines: 1, st: 0 }));
         B.line(Object.assign({}, base, { id: 'r:' + i, x1: xs(v.mn), y1: cy, x2: xs(v.mx), y2: cy, stroke: 'line', sw: 4, cap: 'round', ef: 'aufdecken', ori: 'links', st: 0 }));
-        B.rect(Object.assign({}, base, { id: 'q:' + i, x: Math.min(xs(v.q1), xs(v.q3)), y: cy - 13, w: Math.abs(xs(v.q3) - xs(v.q1)), h: 26, fill: 'flaeche', rx: 3, ef: 'wachsen', ori: 'mitte', wvon: 0.4, st: 0 }));
-        B.line(Object.assign({}, base, { id: 'm:' + i, x1: xs(v.md), y1: cy - 19, x2: xs(v.md), y2: cy + 19, stroke: 'lineStrong', sw: 3, st: 0 }));
+        if (hatQ) B.rect(Object.assign({}, base, { id: 'q:' + i, x: Math.min(xs(v.q1), xs(v.q3)), y: cy - 13, w: Math.abs(xs(v.q3) - xs(v.q1)), h: 26, fill: 'flaeche', rx: 3, ef: 'wachsen', ori: 'mitte', wvon: 0.4, st: 0 }));
+        if (hatM) B.line(Object.assign({}, base, { id: 'm:' + i, x1: xs(v.md), y1: cy - 19, x2: xs(v.md), y2: cy + 19, stroke: 'lineStrong', sw: 3, st: 0 }));
         [['mn', v.mn], ['mx', v.mx]].forEach(([kk, val]) => B.text(Object.assign({}, base, { id: 'r:' + i + ':' + kk, x: xs(val), y: cy + 20, anchor: 'middle', text: GS.fmt(val, GS.decFor([val])), size: sm, color: 'muted', st: 0 })));
         B.circle(Object.assign({}, base, { id: 'e:' + i, cx: xs(v.e), cy, r: 14, fill: 'primary', stroke: 'bg', sw: 3, ef: 'wachsen', wvon: 0, bind: GS.D.cellBind(r, B, 'eigen') }));
         B.text(Object.assign({}, base, { id: 'e:' + i + ':t', x: xs(v.e), y: cy - 22 - lab * 1.2, anchor: 'middle', text: fz(v.e), size: lab, weight: 700, color: 'primary', dl: 0.2 }));
-        B.text(Object.assign({}, base, { id: 'p:' + i, x: x1 + 40, y: cy, vAnchor: 'middle', w: posW, text: posT, size: lab, weight: 700, color: quart >= 3 ? 'posText' : 'negText', dl: 0.3 }));
+        B.text(Object.assign({}, base, { id: 'p:' + i, x: x1 + 40, y: cy, vAnchor: 'middle', w: posW, text: posT, size: lab, weight: 700, color: !hatP ? 'muted' : quart >= 3 ? 'posText' : 'negText', dl: 0.3 }));
         if (i < rows.length - 1) B.line({ id: 'l:' + i, x1: box.x, y1: y + rh, x2: box.x + box.w, y2: y + rh, stroke: 'line', sw: 1, st: 0, dim: false, role: 'tabelle' });
       });
     }
@@ -511,7 +526,7 @@
   GS.modul({
     key: 'potenzial', gruppe: 'entscheidung', name: 'Potenzial nach Hebeln mit Bandbreite', symbol: 'ziel',
     kurz: 'Ergebnispotenzial je Hebel als Spanne von vorsichtig bis ambitioniert, nach Bereichen gruppiert, mit Gesamtpotenzial.',
-    daten: { spalten: [{ k: 'hebel', label: 'Hebel', typ: 'text' }, { k: 'bereich', label: 'Bereich', typ: 'text' }, { k: 'von', label: 'Von', typ: 'zahl' }, { k: 'bis', label: 'Bis', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'hebel', label: 'Hebel', typ: 'text' }, { k: 'bereich', label: 'Bereich', typ: 'text' }, { k: 'von', label: 'Von', typ: 'zahl' }, { k: 'bis', label: 'Bis', typ: 'zahl' }], pflicht: ['von', 'bis'] },
     felder: [F.einheit, F.dec, { k: 'gesamtText', typ: 'text', label: 'Beschriftung Gesamt', std: 'Gesamtpotenzial' }],
     plaene: [['einzeln', 'Hebel für Hebel'], ['bereich', 'Bereich für Bereich'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -529,7 +544,9 @@
       const bereiche = []; it.forEach((x) => { if (!bereiche.includes(x.b)) bereiche.push(x.b); });
       const sumA = GS.sum(it.map((x) => x.a)), sumE = GS.sum(it.map((x) => x.e));
       const totW = Math.min(420, box.w * 0.26), labW = Math.min(box.w * 0.3, GS.max(it.map((x) => GS.textW(x.h, txt, 400, T))) + 40);
-      const x0 = box.x + labW, x1 = box.x + box.w - totW - 60, hi = GS.max(it.map((x) => x.e)) || 1, xs = GS.lin(0, hi, x0, x1 - 160);
+      const x0 = box.x + labW, x1 = box.x + box.w - totW - 60, alleW = it.map((x) => x.a).concat(it.map((x) => x.e)), lo = Math.min(0, GS.min(alleW)), hi = Math.max(0, GS.max(alleW)) || (lo < 0 ? 0 : 1), xs = GS.lin(lo, hi, x0, x1 - 160), xn = xs(0);
+      /* Balken zwischen zwei Werten, auch links der Null (ein Hebel kann im vorsichtigen Fall kosten) */
+      const von = (s, p, q) => ({ x: Math.min(s(p), s(q)), w: Math.abs(s(q) - s(p)) });
       const nZ = it.length + bereiche.filter(Boolean).length, rh = Math.min(76, box.h / Math.max(1, nZ)), bh = rh * 0.46;
       let y = box.y + Math.max(0, (box.h - nZ * rh) / 2), k = 0;
       bereiche.forEach((b, bi) => {
@@ -539,9 +556,9 @@
           const i = it.indexOf(x), st = B.plan === 'einzeln' ? k + 1 : stB, cy = y + rh / 2; if (B.plan === 'einzeln') B.schritt(k + 1, x.h); k++;
           const base = { st, ord: i, grp: 'b' + bi, kat: x.h, tip: GS.tip(x.h, [b, GS.mitEinheit(B.t('{a} bis {b}', { a: fz(x.a), b: fz(x.e) }), ein)]) };
           B.text(Object.assign({}, base, { id: 'h:' + i, x: box.x + 20, y: cy, vAnchor: 'middle', w: labW - 40, text: x.h, size: txt, maxLines: 1, bind: GS.D.cellBind(x.r, B, 'hebel') }));
-          B.rect(Object.assign({}, base, { id: 'v:' + i, x: x0, y: cy - bh / 2, w: Math.max(1, xs(x.a) - x0), h: bh, fill: 'flaeche', ef: 'wachsen', ori: 'links' }));
-          B.rect(Object.assign({}, base, { id: 's:' + i, x: xs(x.a), y: cy - bh / 2, w: Math.max(2, xs(x.e) - xs(x.a)), h: bh, fill: 'primary', ef: 'wachsen', ori: 'links', dl: 0.25, bind: GS.D.cellBind(x.r, B, 'bis') }));
-          B.text(Object.assign({}, base, { id: 's:' + i + ':t', x: xs(x.e) + 12, y: cy, vAnchor: 'middle', text: B.t('{a} bis {b}', { a: fz(x.a), b: fz(x.e) }), size: lab, dl: 0.4 }));
+          B.rect(Object.assign({}, base, { id: 'v:' + i, x: von(xs, 0, x.a).x, y: cy - bh / 2, w: Math.max(1, von(xs, 0, x.a).w), h: bh, fill: 'flaeche', ef: 'wachsen', ori: x.a < 0 ? 'rechts' : 'links' }));
+          B.rect(Object.assign({}, base, { id: 's:' + i, x: von(xs, x.a, x.e).x, y: cy - bh / 2, w: Math.max(2, von(xs, x.a, x.e).w), h: bh, fill: 'primary', ef: 'wachsen', ori: 'links', dl: 0.25, bind: GS.D.cellBind(x.r, B, 'bis') }));
+          B.text(Object.assign({}, base, { id: 's:' + i + ':t', x: Math.max(xs(x.a), xs(x.e), xn) + 12, y: cy, vAnchor: 'middle', text: B.t('{a} bis {b}', { a: fz(x.a), b: fz(x.e) }), size: lab, dl: 0.4 }));
           y += rh;
         });
       });
@@ -551,9 +568,10 @@
       B.text({ id: 'g:t', x: gx + 28, y: gy + 26, w: totW - 56, text: B.f('gesamtText', B.t('Gesamtpotenzial')), size: lab, weight: 700, color: 'muted', st: stG, bind: 'felder.gesamtText' });
       B.text({ id: 'g:v', x: gx + 28, y: gy + 26 + lab * 1.6, w: totW - 56, text: B.t('{a} bis {b}', { a: fz(sumA), b: fz(sumE) }), size: B.fs(56), weight: 700, color: 'primary', maxLines: 1, st: stG, dl: 0.15 });
       B.text({ id: 'g:e', x: gx + 28, y: gy + 26 + lab * 1.6 + B.fs(56) * 1.3, w: totW - 56, text: B.t('{e} jährlich', { e: ein }), size: lab, color: 'text', st: stG, dl: 0.2 });
-      const mx = gx + 28, mw = totW - 56, my = gy + 300 - 64, sk = GS.lin(0, sumE || 1, mx, mx + mw);
-      B.rect({ id: 'g:b0', x: mx, y: my, w: sk(sumA) - mx, h: 22, fill: 'flaeche', st: stG, dl: 0.3, ef: 'wachsen', ori: 'links' });
-      B.rect({ id: 'g:b1', x: sk(sumA), y: my, w: sk(sumE) - sk(sumA), h: 22, fill: 'primary', st: stG, dl: 0.45, ef: 'wachsen', ori: 'links' });
+      const mx = gx + 28, mw = totW - 56, my = gy + 300 - 64, skL = Math.min(0, sumA, sumE), sk = GS.lin(skL, Math.max(0, sumA, sumE) || (skL < 0 ? 0 : 1), mx, mx + mw), s0 = von(sk, 0, sumA), s1 = von(sk, sumA, sumE);
+      if (lo < 0) B.line({ id: 'null', x1: xn, y1: box.y + Math.max(0, (box.h - nZ * rh) / 2), x2: xn, y2: y, stroke: 'achse', sw: 2, st: 0, dim: false, role: 'achse' });
+      B.rect({ id: 'g:b0', x: s0.x, y: my, w: s0.w, h: 22, fill: 'flaeche', st: stG, dl: 0.3, ef: 'wachsen', ori: 'links' });
+      B.rect({ id: 'g:b1', x: s1.x, y: my, w: s1.w, h: 22, fill: 'primary', st: stG, dl: 0.45, ef: 'wachsen', ori: 'links' });
     }
   });
 
@@ -573,7 +591,7 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
       const ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), sp = B.spalten(), lbl = (k, s) => (sp.find((q) => q.k === k) || {}).label || s;
-      const v = (r, k) => (r[k] === '' || r[k] == null ? null : GS.num(r[k])), xs0 = rows.map((r) => String(r.x)), n = rows.length;
+      const v = (r, k) => GS.zahlLesen(r[k]), xs0 = rows.map((r) => String(r.x)), n = rows.length;
       const ist = rows.map((r) => v(r, 'ist')), ba = rows.map((r) => v(r, 'basis')), ho = rows.map((r) => v(r, 'hoch')), ni = rows.map((r) => v(r, 'niedrig'));
       const li = ist.map((x, i) => (x != null ? i : -1)).filter((i) => i >= 0).pop(); if (li == null) return B.warnung('Keine Ist-Werte.');
       [ba, ho, ni].forEach((a) => { a[li] = ist[li]; });
@@ -610,7 +628,7 @@
   GS.modul({
     key: 'stakeholder', gruppe: 'entscheidung', name: 'Stakeholderlandkarte nach Einfluss und Haltung', symbol: 'gruppe',
     kurz: 'Beteiligte in Sektoren je Gruppe; je näher an der Mitte, desto größer der Einfluss; Haltung als Form und Farbe.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'einfluss', label: 'Einfluss (0 bis 100)', typ: 'zahl' }, { k: 'haltung', label: 'Haltung', typ: 'auswahl', opt: HALTUNG }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'einfluss', label: 'Einfluss (0 bis 100)', typ: 'zahl' }, { k: 'haltung', label: 'Haltung', typ: 'auswahl', opt: HALTUNG }], pflicht: ['einfluss'] },
     felder: [{ k: 'ringe', typ: 'strs', label: 'Ringe von innen nach außen (; getrennt)', std: 'entscheidet;gestaltet mit;betroffen' }],
     plaene: [['gruppe', 'Gruppe für Gruppe'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -624,6 +642,7 @@
       const grp = []; rows.forEach((r) => { const gname = String(r.gruppe || weitere); if (!grp.includes(gname)) grp.push(gname); });
       const legW = Math.min(380, box.w * 0.24), R = Math.min((box.w - legW - 80) / 2, box.h / 2 - lab * 1.2), cx = box.x + (box.w - legW) / 2, cy = box.y + box.h / 2, nR = Math.max(1, ringe.length);
       GS.range(nR).forEach((i) => { const rr = R * (i + 1) / nR; B.circle({ id: 'ring:' + i, cx, cy, r: rr, fill: i === 0 ? 'panel2' : null, stroke: 'line', sw: 2, st: 0, dim: false, ord: -i, role: 'raster' }); B.text({ id: 'ring:' + i + ':t', x: cx + 8, y: cy - rr + 4, text: ringe[i] || '', size: sm, color: 'muted', st: 0, dim: false, role: 'raster' }); });
+      GS.D.meldeSkala(B, rows, ['einfluss'], 0, 100);
       const sek = 360 / grp.length, rad = (q) => (q - 90) * Math.PI / 180, belegt = [], marken = [];
       grp.forEach((gname, gi) => {
         const a0 = gi * sek, st = B.plan === 'gruppe' ? gi + 1 : 0; if (B.plan === 'gruppe') B.schritt(gi + 1, gname);

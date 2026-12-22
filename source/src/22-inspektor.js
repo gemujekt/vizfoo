@@ -17,8 +17,8 @@
 
   /* Zahl für ein Eingabefeld: Dezimalzeichen der Grafiksprache, ohne Tausendertrennung */
   N.zahlText = (v) => (typeof v === 'number' ? (GS.inhalt === 'en' ? String(v) : String(v).replace('.', ',')) : (v == null ? '' : String(v)));
-  /* Wert einer Zahleneingabe: leer bleibt leer */
-  N.zahlLesen = (s) => (String(s == null ? '' : s).trim() === '' ? '' : GS.num(s));
+  /* Wert einer Zahleneingabe: leer und nicht Lesbares bleibt leer; fmt: Schreibweise der Spalte (GS.zahlFormat) */
+  N.zahlLesen = (s, fmt) => { const n = GS.zahlLesen(s, fmt); return n == null ? '' : n; };
   N.zahlGueltig = (s) => String(s == null ? '' : s).trim() === '' || GS.isNum(s);
   /* Name eines Moduls, Name eines Symbols */
   N.modulName = (key) => { const m = GS.MODULE[key]; return m ? GS.tm(key, m.name) : String(key || ''); };
@@ -218,7 +218,7 @@
     return o ? o[0] : x;
   };
   /* Wert einer Zelle aus eingefügtem oder getipptem Text, je Spaltentyp */
-  N.zellWert = (g, s, v) => (s && s.typ === 'zahl' ? N.zahlLesen(v) : s && s.typ === 'auswahl' ? N.auswahlWert(g, s, v) : String(v == null ? '' : v).trim());
+  N.zellWert = (g, s, v, fmt) => (s && s.typ === 'zahl' ? N.zahlLesen(v, fmt) : s && s.typ === 'auswahl' ? N.auswahlWert(g, s, v) : String(v == null ? '' : v).trim().replace(/^'(?=[=+@-])/, ''));   /* Hochkomma vor = + - @: Schutz vor Formeln aus dem CSV-Export */
   /* Mindestbreite einer Datenspalte: der gewählte Spaltentyp bleibt lesbar (Text im Auswahlfeld, fett 11,5 px, plus Pfeil und Rand) */
   N.typBreite = (txt) => {
     try { const c = N._mc || (N._mc = document.createElement('canvas').getContext('2d')); c.font = '700 11.5px ' + getComputedStyle(document.body).fontFamily; return Math.max(56, Math.ceil(c.measureText(txt).width) + 30); }
@@ -485,10 +485,17 @@
   };
 
   /* ---------------------------------------------------------------- Tabellen einfügen */
+  /* Trennzeichen aus den ersten Zeilen, ohne Text in Anführungszeichen: Tabulator, sonst Semikolon, sonst Komma */
+  N.trennzeichen = (txt) => {
+    if (txt.indexOf('\t') >= 0) return '\t';
+    const z = txt.replace(/"(?:[^"]|"")*"/g, 'x').split(/\r?\n/).filter((l) => l.trim()).slice(0, 5), mit = (c) => z.filter((l) => l.indexOf(c) >= 0).length;
+    return mit(';') && mit(';') >= z.length / 2 ? ';' : ',';
+  };
+  /* CSV-Export von vizfoo mit mehreren Abschnitten („Daten“, Listen, „Einstellungen“): nur den ersten lesen */
+  N.ersterAbschnitt = (txt) => { const m = /^\s*"?(?:Daten|Data)"?[ \t]*\r?\n([\s\S]*?)(?:\r?\n[ \t]*\r?\n|$)/.exec(txt); return m && /[;,\t]/.test(m[1]) ? m[1] : txt; };
   N.parseTabelle = (txt) => {
     txt = String(txt == null ? '' : txt).replace(/^﻿/, '');
-    const z0 = txt.split('\n')[0];
-    const sep = txt.indexOf('\t') >= 0 ? '\t' : (z0.split(';').length > 1 ? ';' : ',');
+    txt = N.ersterAbschnitt(txt); const sep = N.trennzeichen(txt);
     const rows = []; let row = [], cell = '', q = false;
     for (let i = 0; i < txt.length; i++) {
       const ch = txt[i];
@@ -502,16 +509,31 @@
     return rows.filter((r) => r.some((c) => String(c).trim() !== ''));
   };
   /* Kopfzeile erkennen: erste Zeile ohne Zahlen, darunter Zahlen in denselben Spalten */
-  N.hatKopf = (rows) => { if (rows.length < 2) return false; const num = (v) => String(v).trim() !== '' && GS.isNum(v); return !rows[0].some(num) && rows[1].some((v, j) => j > 0 && num(v)); };
+  N.hatKopf = (rows) => {
+    if (rows.length < 2) return false;
+    const num = (v) => GS.isNum(v), jahr = (v) => /^(19|20)\d{2}$/.test(String(v).trim()), k = rows[0], z = rows[1];
+    if (!k.some(num)) return z.some((v, j) => j > 0 && num(v));
+    /* Jahre als Überschriften: „Region, 2023, 2024“ über Zeilen, die nicht selbst nur Jahre enthalten */
+    return !num(k[0]) && k.length > 1 && k.slice(1).every((v) => jahr(v) || !num(v)) && z.slice(1).some(num) && !z.slice(1).every(jahr);
+  };
+  /* Schreibweise der Zahlen je Spalte eingefügter Zeilen; eine Spalte ohne eindeutigen Wert folgt der übrigen Tabelle */
+  N.formate = (rows) => { const alle = GS.zahlFormat([].concat(...rows)); return GS.range(rows.length ? GS.max(rows.map((r) => r.length)) : 0).map((c) => GS.zahlFormat(rows.map((r) => r[c]), alle)); };
+  /* Text einer Datei: UTF-8 und UTF-16, sonst Windows-1252 (so speichert Excel in Westeuropa CSV-Dateien) */
+  N.textAusBytes = (buf) => {
+    const b = new Uint8Array(buf), les = (k, o) => new TextDecoder(k, o).decode(b);
+    if (b[0] === 0xff && b[1] === 0xfe) return les('utf-16le'); if (b[0] === 0xfe && b[1] === 0xff) return les('utf-16be');
+    try { return les('utf-8', { fatal: true }); } catch (e) { return les('windows-1252'); }
+  };
   /* Zeilen ab Zelle r0, c0 in die Daten schreiben (verändert g); Ergebnis: Zahl der Zeilen und ausgelassene Spalten */
   N.tabelleSchreiben = (g, rows, r0, c0, kopf) => {
     const d = g.daten, m = GS.MODULE[g.modul], w = rows.length ? GS.max(rows.map((r) => r.length)) : 0;
     while (m.daten.frei && d.spalten.length < c0 + w) { d.spalten.push(N.neueSpalte(g, m)); d.zeilen.forEach((z) => z.push('')); }
-    const aus = Math.max(0, c0 + w - d.spalten.length);
-    rows.forEach((rw, i) => { const r = r0 + i; while (d.zeilen.length <= r) d.zeilen.push(d.spalten.map(() => '')); rw.forEach((v, j) => { const c = c0 + j; if (c >= d.spalten.length) return; d.zeilen[r][c] = N.zellWert(g, d.spalten[c], v); }); });
+    const aus = Math.max(0, c0 + w - d.spalten.length), fm = N.formate(rows); let unlesbar = 0;
+    rows.forEach((rw, i) => { const r = r0 + i; while (d.zeilen.length <= r) d.zeilen.push(d.spalten.map(() => '')); rw.forEach((v, j) => { const c = c0 + j; if (c >= d.spalten.length) return; const w1 = N.zellWert(g, d.spalten[c], v, fm[j]); if (w1 === '' && d.spalten[c].typ === 'zahl' && !GS.fehlt(v)) unlesbar++; d.zeilen[r][c] = w1; }); });
     if (kopf) kopf.forEach((h, jj) => { const c = c0 + jj; if (d.spalten[c] && String(h).trim()) d.spalten[c].label = String(h).trim(); });
-    return { n: rows.length, aus };
+    return { n: rows.length, aus, unlesbar };
   };
+  N.unlesbarText = (n) => ttn(n, '1 Eintrag ist keine Zahl und bleibt leer.', '{n} Einträge sind keine Zahlen und bleiben leer.');
   N.einfuegenTabelle = (ev, g) => {
     const t = ev.target.closest('[data-r][data-c]'); if (!t || !g || !g.daten) return;
     const txt = (ev.clipboardData || window.clipboardData).getData('text');
@@ -520,24 +542,26 @@
     const rows = N.parseTabelle(txt), r0 = +t.getAttribute('data-r'), c0 = +t.getAttribute('data-c');
     if (!rows.length) { A.toast(tt('Keine Daten erkannt')); return; }
     const kopf = N.hatKopf(rows) ? rows.shift() : null;
-    let erg = { n: 0, aus: 0 };
+    let erg = { n: 0, aus: 0, unlesbar: 0 };
     A.commit(() => { erg = N.tabelleSchreiben(g, rows, r0, c0, kopf); });
     const msg = kopf ? ttn(erg.n, '1 Zeile eingefügt; erste Zeile als Spaltenüberschriften übernommen', '{n} Zeilen eingefügt; erste Zeile als Spaltenüberschriften übernommen') : ttn(erg.n, '1 Zeile eingefügt', '{n} Zeilen eingefügt');
+    if (erg.unlesbar) return A.toast(msg + '. ' + N.unlesbarText(erg.unlesbar), tt('Rückgängig'), () => A.undo());
     A.toast(erg.aus ? msg + '. ' + (ttn(erg.aus, '1 Spalte passte nicht mehr in die Tabelle und wurde ausgelassen.', '{n} Spalten passten nicht mehr in die Tabelle und wurden ausgelassen.')) : msg, tt('Rückgängig'), () => A.undo());
   };
   /* Daten aus Text übernehmen (Dialog „Aus Excel einfügen“); Ergebnis: Zahl der Zeilen */
   N.datenUebernehmen = (g, rows, kopf, ers) => {
-    const m = GS.MODULE[g.modul], dd2 = g.daten; rows = rows.slice(); const head = kopf ? rows.shift() : null;
+    const m = GS.MODULE[g.modul], dd2 = g.daten; rows = rows.slice(); const head = kopf ? rows.shift() : null, fm = N.formate(rows); N.unlesbar = 0;
+    const wert = (s, v, i) => { const x = N.zellWert(g, s, v, fm[i]); if (x === '' && s.typ === 'zahl' && !GS.fehlt(v)) N.unlesbar++; return x; };
     const w = rows.length ? GS.max(rows.map((r) => r.length)) : (head ? head.length : 0);
     if (ers) {
       const req = (m.daten.spalten || []);
       const sp = GS.range(Math.max(w, req.length)).map((i) => {
         if (req[i]) return Object.assign({}, req[i], { label: head && head[i] && String(head[i]).trim() ? String(head[i]).trim() : req[i].label });
-        const zahl = rows.every((r) => r[i] == null || String(r[i]).trim() === '' || GS.isNum(r[i])); const lab = head && head[i] ? String(head[i]).trim() : GS.tg('Spalte {n}', { n: i + 1 });
+        const zahl = rows.every((r) => GS.fehlt(r[i]) || GS.isNum(r[i])) && rows.some((r) => GS.isNum(r[i])); const lab = head && head[i] ? String(head[i]).trim() : GS.tg('Spalte {n}', { n: i + 1 });
         return { k: /periode|quartal|monat|jahr|period|quarter|month|year/i.test(lab || '') && i > 0 && !zahl ? 'periode' : 'r' + i, label: lab || GS.tg('Spalte {n}', { n: i + 1 }), typ: zahl ? 'zahl' : 'text' };
       });
-      dd2.spalten = sp; dd2.zeilen = rows.map((r) => sp.map((s, i) => N.zellWert(g, s, r[i])));
-    } else rows.forEach((r) => dd2.zeilen.push(dd2.spalten.map((s, i) => N.zellWert(g, s, r[i]))));
+      dd2.spalten = sp; dd2.zeilen = rows.map((r) => sp.map((s, i) => wert(s, r[i], i)));
+    } else rows.forEach((r) => dd2.zeilen.push(dd2.spalten.map((s, i) => wert(s, r[i], i))));
     return rows.length;
   };
   N.datenDialog = (g) => {
@@ -548,7 +572,7 @@
         if (kopf && rows.length < 2) { A.toast(tt('Unter der Überschrift stehen keine Werte')); return false; }
         let n = 0;
         A.commit(() => { n = N.datenUebernehmen(g, rows, kopf, ers); }, { was: 'grafik' });
-        A.toast(ttn(n, '1 Zeile übernommen', '{n} Zeilen übernommen'), tt('Rückgängig'), () => A.undo());
+        A.toast(ttn(n, '1 Zeile übernommen', '{n} Zeilen übernommen') + (N.unlesbar ? '. ' + N.unlesbarText(N.unlesbar) : ''), tt('Rückgängig'), () => A.undo());
       }, true]] });
     void d;
   };
@@ -564,10 +588,13 @@
     const ss = await xml('xl/sharedStrings.xml'), strs = alle(ss, 'si').map((si) => alle(si, 't').map((t) => t.textContent).join(''));
     const st = await xml('xl/styles.xml'), fmts = {}; alle(st, 'numFmt').forEach((n) => { fmts[n.getAttribute('numFmtId')] = n.getAttribute('formatCode') || ''; });
     const xfs = st ? alle(alle(st, 'cellXfs')[0], 'xf').map((x) => +x.getAttribute('numFmtId') || 0) : [];
-    const istDatum = (s) => { const id = xfs[+s || 0] || 0; if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true; const c = (fmts[id] || '').replace(/"[^"]*"|\[[^\]]*\]/g, ''); return /[dy]|m{3,}/i.test(c) && !/^[#0.,%\s]+$/.test(c); };
+    const istDatum = (s) => { const id = xfs[+s || 0] || 0; if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true; const c = (fmts[id] || '').replace(/"[^"]*"|\[[^\]]*\]/g, ''); return /[dyh]|m{3,}/i.test(c) && !/^[#0.,%\s]+$/.test(c); };
     const en = GS.inhalt === 'en';
     const datum = (n) => { const d = new Date(Math.round((n - 25569) * 86400000)); const p = (v) => String(v).padStart(2, '0'); return en ? d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) : p(d.getUTCDate()) + '.' + p(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); };
-    const zahl = (n) => { const s = String(Math.round(n * 1e9) / 1e9); return en ? s : s.replace('.', ','); };
+    /* 15 geltende Stellen wie in Excel; Prozentwerte so, wie die Zelle sie zeigt (0,125 mit Prozentformat ist 12,5 %) */
+    const zahl = (n) => { const s = String(+n.toPrecision(15)); return en ? s : s.replace('.', ','); };
+    const muster = (s) => { const id = xfs[+s || 0] || 0; return id === 9 || id === 10 ? '0%' : (fmts[id] || '').replace(/"[^"]*"|\\./g, ''); };
+    const uhr = (n) => { const m = Math.round((n % 1) * 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
     const spalte = (ref) => { const m = /^([A-Z]+)/.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
     const blaetter = [];
     for (const sh of alle(wb, 'sheet')) {
@@ -582,7 +609,7 @@
           const t = c.getAttribute('t'), v = alle(c, 'v')[0], val = v ? v.textContent : '';
           let out = '';
           if (t === 's') out = strs[+val] || ''; else if (t === 'inlineStr') out = alle(c, 't').map((x) => x.textContent).join(''); else if (t === 'b') out = val === '1' ? GS.tg('wahr') : GS.tg('falsch'); else if (t === 'str' || t === 'e') out = val;
-          else if (val !== '') { const n = +val; out = istDatum(c.getAttribute('s')) && isFinite(n) ? datum(n) : zahl(n); }
+          else if (val !== '') { const n = +val; const f = c.getAttribute('s'); out = !isFinite(n) ? '' : istDatum(f) ? (n >= 0 && n < 1 ? uhr(n) : datum(n)) : /%/.test(muster(f)) ? zahl(n * 100) + (en ? '%' : ' %') : zahl(n); }
           while (z.length < i) z.push(''); z[i] = out;
         });
         if (z.some((x) => String(x).trim() !== '')) zeilen.push(z);
@@ -609,7 +636,7 @@
         return;
       }
       if (/\.xls$/i.test(f.name)) return A.toast(tt('Das alte Excel-Format (.xls) lässt sich nicht lesen. Speichern Sie die Datei in Excel als .xlsx oder .csv.'));
-      const r = new FileReader(); r.onload = () => vorfuellen(String(r.result).replace(/^﻿/, '')); r.onerror = () => A.toast(tt('Datei nicht lesbar: {f}', { f: f.name })); r.readAsText(f, 'utf-8');
+      const r = new FileReader(); r.onload = () => vorfuellen(N.textAusBytes(r.result)); r.onerror = () => A.toast(tt('Datei nicht lesbar: {f}', { f: f.name })); r.readAsArrayBuffer(f);
     };
     inp.click();
   };

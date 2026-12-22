@@ -113,7 +113,7 @@
   GS.modul({
     key: 'horizonte', gruppe: 'plan', name: 'Drei Horizonte des Wachstums', symbol: 'roadmap',
     kurz: 'Kerngeschäft verteidigen, neue Felder ausbauen, Optionen säen: drei Verlaufskurven über die Zeit, darunter die Initiativen je Horizont und die Budgetverteilung heute gegen Ziel.',
-    daten: { spalten: [{ k: 'horizont', label: 'Horizont 1 bis 3', typ: 'zahl' }, { k: 'initiative', label: 'Initiative', typ: 'text' }, { k: 'budget', label: 'Budget', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'horizont', label: 'Horizont 1 bis 3', typ: 'zahl' }, { k: 'initiative', label: 'Initiative', typ: 'text' }, { k: 'budget', label: 'Budget', typ: 'zahl' }], pflicht: ['horizont'] },
     felder: [{ k: 'namen', typ: 'strs', label: 'Namen der Horizonte', std: 'Kern verteidigen\nNeues ausbauen\nOptionen säen' }, { k: 'zeiten', typ: 'strs', label: 'Zeitrahmen', std: 'bis 12 Monate\n1 bis 3 Jahre\n3 bis 5 Jahre' }, { k: 'ziel', typ: 'text', label: 'Zielverteilung Budget in % (H1;H2;H3)', std: '70;20;10' }, F.einheit],
     plaene: [['horizont', 'Horizont für Horizont'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -123,8 +123,11 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Initiativen.');
+      /* Budget ab null; fehlende und negative Beträge zählen in keiner Summe mit und werden gemeldet */
+      const Bg = GS.D.mengen(B, rows, ['budget'])[0], bud = (r) => Bg[rows.indexOf(r)];
+      GS.D.meldeSkala(B, rows, ['horizont'], 1, 3, true);
       const nm = GS.strs(B.f('namen', '')), zt = GS.strs(B.f('zeiten', '')), ziel = GS.nums(B.f('ziel', '70;20;10')), ein = B.f('einheit', ''), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, plan = B.plan === 'horizont';
-      const H = [1, 2, 3].map((h) => ({ h, r: rows.filter((r) => Math.round(GS.num(r.horizont)) === h) })); H.forEach((x) => { x.b = GS.sum(x.r.map((r) => GS.num(r.budget))); }); const tot = GS.sum(H.map((x) => x.b)) || 1, d = dez(B, rows.map((r) => GS.num(r.budget)));
+      const H = [1, 2, 3].map((h) => ({ h, r: rows.filter((r) => Math.round(GS.num(r.horizont)) === h) })); H.forEach((x) => { x.b = GS.sum(x.r.map(bud)); }); const tot = GS.sum(H.map((x) => x.b)) || 1, d = dez(B, Bg);
       const kH = box.h * 0.4, x0 = box.x + 40, x1 = box.x + box.w, y0 = box.y + 10, y1 = box.y + kH;
       B.line({ id: 'ax', x1: x0, y1, x2: x1, y2: y1, stroke: 'achse', sw: 2, arrow: 'end', st: 0, dim: false, role: 'achse' }); B.line({ id: 'ay', x1: x0, y1, x2: x0, y2: y0, stroke: 'achse', sw: 2, arrow: 'end', st: 0, dim: false, role: 'achse' });
       B.text({ id: 'ax:t', x: x1, y: y1 + 8, anchor: 'end', text: B.t('Zeit'), size: sm, color: 'muted', st: 0, dim: false }); B.text({ id: 'ay:t', x: x0 + 12, y: y0, text: B.t('Wert'), size: sm, color: 'muted', st: 0, dim: false });
@@ -143,11 +146,11 @@
         B.text(Object.assign({}, base, { id: 'c:' + i + ':t', x: cx, y: cy + 14, w: cw - 120, text: 'H' + x.h + '  ' + (nm[i] || ''), size: lab, weight: 700, color: 'title', maxLines: 1 }));
         B.text(Object.assign({}, base, { id: 'c:' + i + ':z', x: cx, y: cy + 14 + lab * 1.3, w: cw, text: zt[i] || '', size: sm, color: 'muted' }));
         B.text(Object.assign({}, base, { id: 'c:' + i + ':b', x: cx + cw, y: cy + 14, anchor: 'end', text: GS.mitEinheit(GS.fmt(x.b, d), ein), size: lab, weight: 700 }));
-        const ly = cy + 14 + lab * 1.3 + sm * 1.6, yEnd = box.y + box.h - sm * 4.4, zh = Math.min(sm * 1.5, (yEnd - ly) / Math.max(1, x.r.length)), bmax = GS.max(rows.map((r) => GS.num(r.budget))) || 1;
-        x.r.sort((a, b) => GS.num(b.budget) - GS.num(a.budget)).forEach((r, q) => { const yy = ly + q * zh, bw = (cw * 0.3) * GS.num(r.budget) / bmax;
+        const ly = cy + 14 + lab * 1.3 + sm * 1.6, yEnd = box.y + box.h - sm * 4.4, zh = Math.min(sm * 1.5, (yEnd - ly) / Math.max(1, x.r.length)), bmax = GS.max(Bg) || 1;
+        x.r.sort((a, b) => (bud(b) || 0) - (bud(a) || 0)).forEach((r, q) => { const yy = ly + q * zh, bw = (cw * 0.3) * (bud(r) || 0) / bmax;
           B.text(Object.assign({}, base, { id: 'i:' + i + ':' + q, x: cx, y: yy, w: cw * 0.62, h: zh, text: String(r.initiative), size: sm, va: 'middle', maxLines: 1, ord: q * 0.01, bind: GS.D.cellBind(r, B, 'initiative') }));
-          B.rect(Object.assign({}, base, { id: 'i:' + i + ':' + q + ':b', x: cx + cw * 0.64, y: yy + zh / 2 - 6, w: Math.max(2, bw), h: 12, fill: cols[i], ord: q * 0.01, ef: 'wachsen', ori: 'links' }));
-          B.text(Object.assign({}, base, { id: 'i:' + i + ':' + q + ':v', x: cx + cw * 0.64 + Math.max(2, bw) + 8, y: yy + zh / 2, vAnchor: 'middle', text: GS.fmt(GS.num(r.budget), d), size: sm, ord: q * 0.01, bind: GS.D.cellBind(r, B, 'budget') })); });
+          const hatB = bud(r) != null; if (hatB) B.rect(Object.assign({}, base, { id: 'i:' + i + ':' + q + ':b', x: cx + cw * 0.64, y: yy + zh / 2 - 6, w: Math.max(2, bw), h: 12, fill: cols[i], ord: q * 0.01, ef: 'wachsen', ori: 'links' }));
+          B.text(Object.assign({}, base, { id: 'i:' + i + ':' + q + ':v', x: cx + cw * 0.64 + Math.max(2, bw) + 8, y: yy + zh / 2, vAnchor: 'middle', text: hatB ? GS.fmt(bud(r), d) : '–', size: sm, ord: q * 0.01, bind: GS.D.cellBind(r, B, 'budget') })); });
         /* Anteil heute gegen Ziel */
         const ay = box.y + box.h - sm * 3.6, ant = x.b / tot * 100, zl = ziel[i] != null ? ziel[i] : null, bw = cw - aRes;
         B.rect(Object.assign({}, base, { id: 'a:' + i + ':g', x: cx, y: ay, w: bw, h: 16, fill: 'panel2', dim: false }));
@@ -164,7 +167,7 @@
   GS.modul({
     key: 'profitpool', gruppe: 'anteile', name: 'Gewinnverteilung entlang der Wertschöpfung (Profit Pool)', symbol: 'geld',
     kurz: 'Jede Stufe als Fläche: Breite nach Umsatz, Höhe nach Marge; die Fläche ist der Gewinn. Zeigt, wo das Geld verdient wird und wo nur Umsatz entsteht.',
-    daten: { spalten: [{ k: 'stufe', label: 'Stufe', typ: 'text' }, { k: 'umsatz', label: 'Umsatz', typ: 'zahl' }, { k: 'marge', label: 'Marge in %', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'stufe', label: 'Stufe', typ: 'text' }, { k: 'umsatz', label: 'Umsatz', typ: 'zahl' }, { k: 'marge', label: 'Marge in %', typ: 'zahl' }], pflicht: ['umsatz', 'marge'] },
     felder: [{ k: 'hebe', typ: 'text', label: 'Hervorgehobene Stufe', std: '' }, F.einheit, F.dec],
     plaene: [['std', 'Umsatz, Marge, Gewinnanteil'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -173,7 +176,7 @@
         zeilen: [['Hardware', 2.4, 6], ['Software und Lizenzen', 4.8, 18], ['Beratung', 1.3, 31], ['Integration', 2.9, 9], ['Betrieb als Dienst', 3.6, 12], ['Schulung', 0.7, -4]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Stufen.');
+      const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'umsatz'); if (!rows.length) return B.warnung('Keine Stufen.');
       const it = rows.map((r) => ({ r, k: String(r.stufe), u: Math.max(0, GS.num(r.umsatz)), m: GS.num(r.marge) })); it.forEach((x) => { x.g = x.u * x.m / 100; });
       const U = GS.sum(it.map((x) => x.u)) || 1, G = GS.sum(it.map((x) => Math.max(0, x.g))) || 1, mAvg = GS.sum(it.map((x) => x.g)) / U * 100, hebe = B.f('hebe', ''), ein = B.f('einheit', ''), d = dez(B, it.map((x) => x.u));
       const sm = B.fs('klein'), lab = B.fs('label'), box = B.box, panelW = 320, x0 = box.x + 70, x1 = box.x + box.w - panelW - 30, top = box.y + lab * 2.6, katH = sm * 2.8 + lab * 1.4, bot = box.y + box.h - katH;
@@ -184,8 +187,8 @@
       let acc = 0;
       it.forEach((x, i) => {
         const xa = xs(acc), xb = xs(acc + x.u), eigen = x.k === hebe, neg = x.m < 0, col = eigen ? T.c.primary : neg ? T.c.neg : GS.mix(T.c.primary, T.c.bg, 0.55), base = { grp: 's' + i, kat: x.k, tip: GS.tip(x.k, [B.t('Umsatz {u} ({p})', { u: GS.mitEinheit(GS.fmt(x.u, d), ein), p: pc(x.u / U * 100, 0) }), B.t('Marge {m}', { m: GS.fmtS(x.m, 0) + GS.einheitSuffix('%') }), B.t('Gewinn {g} ({p} des Pools)', { g: GS.mitEinheit(GS.fmt(x.g, 2), ein), p: pc(Math.max(0, x.g) / G * 100, 0) })]), bind: GS.D.cellBind(x.r, B, 'marge') };
-        B.rect(Object.assign({}, base, { id: 'u:' + i, x: xa + 1, y: y0 - 4, w: xb - xa - 2, h: 8, fill: 'lineStrong', st: 0, dim: false }));
-        B.rect(Object.assign({}, base, { id: 'p:' + i, x: xa + 1, y: Math.min(ys(x.m), y0), w: xb - xa - 2, h: Math.abs(ys(x.m) - y0), fill: col, stroke: 'bg', sw: 2, st: s(1), ord: i, ef: 'wachsen', ori: neg ? 'oben' : 'unten', ankerY: y0 }));
+        B.rect(Object.assign({}, base, { id: 'u:' + i, x: xa + 1, y: y0 - 4, w: Math.max(0, xb - xa - 2), h: 8, fill: 'lineStrong', st: 0, dim: false }));
+        B.rect(Object.assign({}, base, { id: 'p:' + i, x: xa + 1, y: Math.min(ys(x.m), y0), w: Math.max(0, xb - xa - 2), h: Math.abs(ys(x.m) - y0), fill: col, stroke: 'bg', sw: 2, st: s(1), ord: i, ef: 'wachsen', ori: neg ? 'oben' : 'unten', ankerY: y0 }));
         const mw = xb - xa, eng = mw < 100, lw = eng ? 170 : mw - 8, lxk = eng ? (xa + xb) / 2 - lw / 2 : xa + 4, kt = B.text(Object.assign({}, base, { id: 'k:' + i, x: lxk, y: bot + 10, w: lw, text: x.k, size: sm, weight: eigen ? 700 : 400, color: eigen ? 'title' : 'text', align: 'center', maxLines: 2, st: 0, dim: false, bind: GS.D.cellBind(x.r, B, 'stufe') }));
         B.text(Object.assign({}, base, { id: 'k:' + i + ':u', x: lxk, y: bot + 10 + sm * 2.6, w: lw, text: GS.fmt(x.u, d), size: sm, color: 'muted', align: 'center', maxLines: 1, st: 0, dim: false }));
         B.text(Object.assign({}, base, { id: 'p:' + i + ':t', x: Math.min(xa, (xa + xb) / 2 - 40), y: neg ? ys(x.m) + 6 : ys(x.m) - sm * 1.45, w: Math.max(mw, 80), text: GS.fmtS(x.m, 0) + GS.einheitSuffix('%'), size: sm, weight: 700, color: neg ? 'negText' : 'text', align: 'center', maxLines: 1, st: s(1), ord: i, dl: 0.3 }));
@@ -215,7 +218,7 @@
   GS.modul({
     key: 'kostenkurve', gruppe: 'entscheidung', name: 'Maßnahmenkostenkurve', symbol: 'abwaegung',
     kurz: 'Maßnahmen aufsteigend nach Kosten je Einheit Wirkung; Breite nach Wirkung, Höhe nach Kosten je Einheit. Unterhalb der Schwelle lohnend, links der Null sogar Einsparung.',
-    daten: { spalten: [{ k: 'massnahme', label: 'Maßnahme', typ: 'text' }, { k: 'wirkung', label: 'Wirkung', typ: 'zahl' }, { k: 'kosten', label: 'Kosten je Einheit Wirkung', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'massnahme', label: 'Maßnahme', typ: 'text' }, { k: 'wirkung', label: 'Wirkung', typ: 'zahl' }, { k: 'kosten', label: 'Kosten je Einheit Wirkung', typ: 'zahl' }], pflicht: ['wirkung', 'kosten'] },
     felder: [{ k: 'schwelle', typ: 'zahl', label: 'Schwelle (Zahlungsbereitschaft)', std: 1 }, { k: 'xTitel', typ: 'text', label: 'Beschriftung Wirkung', std: 'Wirkung' }, { k: 'yTitel', typ: 'text', label: 'Beschriftung Kosten je Einheit', std: 'Kosten je Einheit' }, F.dec],
     plaene: [['std', 'Kurve, Schwelle, lohnende Summe'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -225,7 +228,7 @@
         zeilen: [['Altlizenzen abschalten', 0.4, -0.6], ['Passkeys', 1.5, 0.12], ['Mailfilter nachschärfen', 0.6, 0.18], ['Privilegierte Konten im Tresor', 1.1, 0.35], ['Patchrhythmus 14 Tage', 0.9, 0.48], ['Segmentierung Kernnetz', 0.7, 0.72], ['Backup unveränderlich', 0.5, 0.81], ['Lieferanten prüfen', 0.2, 0.95], ['Neues SIEM', 0.8, 1.6], ['Externer SOC rund um die Uhr', 0.6, 2.3], ['Täuschungssysteme', 0.2, 3.1]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().map((r) => ({ r, k: String(r.massnahme), w: Math.max(0, GS.num(r.wirkung)), c: GS.num(r.kosten) })).filter((x) => x.w > 0).sort((a, b) => a.c - b.c); if (!rows.length) return B.warnung('Keine Maßnahmen.');
+      const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'wirkung').map((r) => ({ r, k: String(r.massnahme), w: Math.max(0, GS.num(r.wirkung)), c: GS.num(r.kosten) })).filter((x) => x.w > 0).sort((a, b) => a.c - b.c); if (!rows.length) return B.warnung('Keine Maßnahmen.');
       const sw = B.fn('schwelle', 1), d = dez(B, rows.map((x) => x.c)), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, listW = Math.min(420, box.w * 0.28);
       const W = GS.sum(rows.map((x) => x.w)), x0 = box.x + 80, x1 = box.x + box.w - listW - 30, top = box.y + lab * 1.6, bot = box.y + box.h - sm * 3.4;
       const [lo, hi] = GS.nice(Math.min(0, GS.min(rows.map((x) => x.c))), Math.max(sw, GS.max(rows.map((x) => x.c))), 5), ys = GS.lin(lo, hi, bot, top), xs = GS.lin(0, W, x0, x1), y0 = ys(0);
@@ -259,7 +262,7 @@
   GS.modul({
     key: 'wachstumsmatrix', gruppe: 'entscheidung', name: 'Wachstumsmatrix mit Bewegung', symbol: 'strategie',
     kurz: 'Geschäfte nach relativem Marktanteil (logarithmisch) und Marktwachstum, Kreisgröße nach Umsatz; Pfeile zeigen die Bewegung seit der Vorperiode.',
-    daten: { spalten: [{ k: 'geschaeft', label: 'Geschäft', typ: 'text' }, { k: 'anteil', label: 'Relativer Marktanteil', typ: 'zahl' }, { k: 'wachstum', label: 'Marktwachstum in %', typ: 'zahl' }, { k: 'umsatz', label: 'Umsatz', typ: 'zahl' }, { k: 'anteilVorher', label: 'Anteil vorher', typ: 'zahl' }, { k: 'wachstumVorher', label: 'Wachstum vorher', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'geschaeft', label: 'Geschäft', typ: 'text' }, { k: 'anteil', label: 'Relativer Marktanteil', typ: 'zahl' }, { k: 'wachstum', label: 'Marktwachstum in %', typ: 'zahl' }, { k: 'umsatz', label: 'Umsatz', typ: 'zahl' }, { k: 'anteilVorher', label: 'Anteil vorher', typ: 'zahl' }, { k: 'wachstumVorher', label: 'Wachstum vorher', typ: 'zahl' }], pflicht: ['anteil', 'wachstum'] },
     felder: [{ k: 'grenzeWachstum', typ: 'zahl', label: 'Trennlinie Wachstum in %', std: 10 }, { k: 'felder', typ: 'strs', label: 'Feldnamen (oben links, oben rechts, unten links, unten rechts)', std: 'Stars\nFragezeichen\nErtragsbringer\nProblemfälle' }, F.einheit],
     plaene: [['std', 'Felder, Geschäfte, Bewegung'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -268,9 +271,12 @@
         zeilen: [['Managed Detection', 1.4, 18, 42, 0.7, 21], ['Penetrationstests', 2.2, 6, 28, 2.0, 7], ['Lizenzhandel', 0.6, 2, 35, 0.9, 4], ['Cloud-Sicherheit', 0.45, 24, 12, 0.3, 26], ['Schulungen', 0.35, 3, 6, 0.4, 3], ['Krisenberatung', 1.1, 14, 15, 1.0, 12]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Geschäfte.');
+      const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'anteil'); if (!rows.length) return B.warnung('Keine Geschäfte.');
       const gw = B.fn('grenzeWachstum', 10), fn = GS.strs(B.f('felder', '')), ein = B.f('einheit', ''), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, listW = Math.min(360, box.w * 0.24);
-      const it = rows.map((r) => ({ r, k: String(r.geschaeft), a: Math.max(0.05, GS.num(r.anteil)), w: GS.num(r.wachstum), u: Math.max(0, GS.num(r.umsatz)), av: leer(r.anteilVorher) ? null : Math.max(0.05, GS.num(r.anteilVorher)), wv: leer(r.wachstumVorher) ? null : GS.num(r.wachstumVorher) }));
+      const it = rows.map((r) => ({ r, k: String(r.geschaeft), a: Math.max(0.05, GS.num(r.anteil)), w: GS.num(r.wachstum), hatU: GS.zahlLesen(r.umsatz) != null && GS.num(r.umsatz) >= 0, u: Math.max(0, GS.num(r.umsatz)), av: GS.zahlLesen(r.anteilVorher) == null || GS.num(r.anteilVorher) < 0 ? null : Math.max(0.05, GS.num(r.anteilVorher)), wv: GS.zahlLesen(r.wachstumVorher) }));
+      /* Umsatz bestimmt nur die Kreisgröße: ohne ihn kleiner Kreis und Strich, gemeldet, wenn andere Geschäfte einen haben */
+      GS.D.meldeNegative(B, rows.filter((r) => GS.num(r.umsatz) < 0).length + rows.filter((r) => GS.num(r.anteilVorher) < 0).length);
+      const ohneU = it.filter((x) => GS.zahlLesen(x.r.umsatz) == null).length; if (ohneU < it.length) B.luecke(ohneU);
       const amax = Math.max(4, ...it.map((x) => Math.max(x.a, x.av || 0)) ) * 1.3, amin = Math.min(0.2, ...it.map((x) => Math.min(x.a, x.av || 9))) / 1.3;
       const [wlo, whi] = GS.nice(Math.min(0, ...it.map((x) => Math.min(x.w, x.wv != null ? x.wv : x.w))), Math.max(gw * 2, ...it.map((x) => Math.max(x.w, x.wv || 0))), 5);
       const x0 = box.x + 70, x1 = box.x + box.w - listW - 30, y0 = box.y + 10, y1 = box.y + box.h - sm * 3.4;
@@ -282,7 +288,7 @@
       B.text({ id: 'ax:t', x: (x0 + x1) / 2, y: y1 + sm * 1.6 + 8, anchor: 'middle', text: B.t('← relativer Marktanteil (logarithmisch), 1× = gleich groß wie der größte Wettbewerber'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
       const umax = GS.max(it.map((x) => x.u)) || 1, rmax = Math.min(58, (x1 - x0) * 0.07);
       it.slice().sort((a, b) => b.u - a.u).forEach((x) => {
-        const i = it.indexOf(x), cx = lx(x.a), cy = ys(x.w), r = Math.max(10, rmax * Math.sqrt(x.u / umax)), base = { grp: 'g' + i, kat: x.k, tip: GS.tip(x.k, [B.t('relativer Anteil {a}×', { a: GS.fmt(x.a, 2) }), B.t('Wachstum {w}', { w: GS.fmtS(x.w, 0) + GS.einheitSuffix('%') }), B.t('Umsatz {u}', { u: GS.mitEinheit(GS.fmt(x.u), ein) }), x.av != null ? B.t('vorher {a}× und {w}', { a: GS.fmt(x.av, 2), w: GS.fmtS(x.wv, 0) + GS.einheitSuffix('%') }) : null]), bind: GS.D.cellBind(x.r, B, 'anteil') };
+        const i = it.indexOf(x), cx = lx(x.a), cy = ys(x.w), r = Math.max(10, rmax * Math.sqrt(x.u / umax)), base = { grp: 'g' + i, kat: x.k, tip: GS.tip(x.k, [B.t('relativer Anteil {a}×', { a: GS.fmt(x.a, 2) }), B.t('Wachstum {w}', { w: GS.fmtS(x.w, 0) + GS.einheitSuffix('%') }), x.hatU ? B.t('Umsatz {u}', { u: GS.mitEinheit(GS.fmt(x.u), ein) }) : null, x.av != null && x.wv != null ? B.t('vorher {a}× und {w}', { a: GS.fmt(x.av, 2), w: GS.fmtS(x.wv, 0) + GS.einheitSuffix('%') }) : null]), bind: GS.D.cellBind(x.r, B, 'anteil') };
         if (x.av != null && x.wv != null) { const px = lx(x.av), py = ys(x.wv), dx = cx - px, dy = cy - py, L = Math.hypot(dx, dy);
           B.circle(Object.assign({}, base, { id: 'v:' + i, cx: px, cy: py, r: 7, fill: 'bg', stroke: 'lineStrong', sw: 2.5, st: s(2) }));
           if (L > r + 14) B.line(Object.assign({}, base, { id: 'm:' + i, x1: px + dx / L * 8, y1: py + dy / L * 8, x2: cx - dx / L * (r + 3), y2: cy - dy / L * (r + 3), stroke: 'text', sw: 2.5, arrow: 'end', st: s(2), ef: 'zeichnen' })); }
@@ -293,7 +299,7 @@
       B.text({ id: 'l:t', x: lxp, y: box.y, text: B.t('Geschäft  ·  Umsatz'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
       it.forEach((x, i) => { const y = box.y + sm * 1.8 + i * zh, q = (x.w >= gw ? 0 : 2) + (x.a >= 1 ? 0 : 1);
         B.text({ id: 'l:' + i, x: lxp, y, w: listW, text: (i + 1) + '  ' + x.k, size: sm, weight: 700, maxLines: 1, st: s(1), grp: 'g' + i, bind: GS.D.cellBind(x.r, B, 'geschaeft') });
-        B.text({ id: 'l:' + i + ':s', x: lxp + 22, y: y + sm * 1.25, w: listW - 22, text: (fn[q] || '') + '  ·  ' + GS.mitEinheit(GS.fmt(x.u), ein), size: sm, color: 'muted', maxLines: 1, st: s(1), grp: 'g' + i }); });
+        B.text({ id: 'l:' + i + ':s', x: lxp + 22, y: y + sm * 1.25, w: listW - 22, text: (fn[q] || '') + '  ·  ' + (x.hatU ? GS.mitEinheit(GS.fmt(x.u), ein) : '–'), size: sm, color: 'muted', maxLines: 1, st: s(1), grp: 'g' + i }); });
       B.text({ id: 'l:lg', x: lxp, y: box.y + box.h - sm * 2.7, w: listW, text: B.t('Ring: Lage in der Vorperiode, Pfeil: Bewegung.'), size: sm, color: 'muted', maxLines: 2, st: s(2), dim: false, role: 'legende' });
     }
   });
@@ -302,7 +308,7 @@
   GS.modul({
     key: 'priorisierung', gruppe: 'entscheidung', name: 'Priorisierung nach Nutzen und Umsetzbarkeit', symbol: 'ziel',
     kurz: 'Vorhaben nach Nutzen und Umsetzbarkeit in vier Feldern, Kreisgröße nach Aufwand; daneben die Rangfolge nach Punktwert mit Zuordnung zum Feld.',
-    daten: { spalten: [{ k: 'vorhaben', label: 'Vorhaben', typ: 'text' }, { k: 'nutzen', label: 'Nutzen 1 bis 10', typ: 'zahl' }, { k: 'umsetzbar', label: 'Umsetzbarkeit 1 bis 10', typ: 'zahl' }, { k: 'aufwand', label: 'Aufwand', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'vorhaben', label: 'Vorhaben', typ: 'text' }, { k: 'nutzen', label: 'Nutzen 1 bis 10', typ: 'zahl' }, { k: 'umsetzbar', label: 'Umsetzbarkeit 1 bis 10', typ: 'zahl' }, { k: 'aufwand', label: 'Aufwand', typ: 'zahl' }], pflicht: ['nutzen', 'umsetzbar'] },
     felder: [{ k: 'felder', typ: 'strs', label: 'Feldnamen (oben links, oben rechts, unten links, unten rechts)', std: 'Strategisch planen\nSofort umsetzen\nZurückstellen\nNebenbei mitnehmen' }, { k: 'aufwandText', typ: 'text', label: 'Beschriftung Aufwand', std: 'Personentage' }],
     plaene: [['std', 'Felder, Vorhaben, Rangfolge'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -313,7 +319,10 @@
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Vorhaben.');
       const fn = GS.strs(B.f('felder', '')), sm = B.fs('klein'), lab = B.fs('label'), box = B.box, listW = Math.min(440, box.w * 0.3);
-      const it = rows.map((r, i) => ({ r, i, k: String(r.vorhaben), n: GS.clamp(GS.num(r.nutzen), 0, 10), u: GS.clamp(GS.num(r.umsetzbar), 0, 10), a: Math.max(0, GS.num(r.aufwand)) })); it.forEach((x) => { x.p = x.n * x.u; x.q = (x.n >= 5.5 ? 0 : 2) + (x.u >= 5.5 ? 1 : 0); });
+      const it = rows.map((r, i) => ({ r, i, k: String(r.vorhaben), n: GS.clamp(GS.num(r.nutzen), 0, 10), u: GS.clamp(GS.num(r.umsetzbar), 0, 10), hatA: GS.zahlLesen(r.aufwand) != null && GS.num(r.aufwand) >= 0, a: Math.max(0, GS.num(r.aufwand)) })); it.forEach((x) => { x.p = x.n * x.u; x.q = (x.n >= 5.5 ? 0 : 2) + (x.u >= 5.5 ? 1 : 0); });
+      /* Aufwand bestimmt nur die Kreisgröße: ohne ihn kleiner Kreis, gemeldet, wenn andere Vorhaben einen haben */
+      GS.D.meldeNegative(B, rows.filter((r) => GS.num(r.aufwand) < 0).length); GS.D.meldeSkala(B, rows, ['nutzen', 'umsetzbar'], 0, 10);
+      const ohneA = it.filter((x) => GS.zahlLesen(x.r.aufwand) == null).length; if (ohneA < it.length) B.luecke(ohneA);
       const x0 = box.x + 60, x1 = box.x + box.w - listW - 30, y0 = box.y + 10, y1 = box.y + box.h - sm * 3.2, xs = GS.lin(0, 10, x0, x1), ys = GS.lin(0, 10, y1, y0);
       const plan = B.plan === 'std', s = (k) => (plan ? k : 0); if (plan) { B.schritt(0, B.t('Felder')); B.schritt(1, B.t('Vorhaben')); B.schritt(2, B.t('Rangfolge')); }
       quadranten(B, x0, y0, x1, y1, xs(5.5), ys(5.5), fn, 0, { hebe: 1 });
@@ -322,7 +331,7 @@
       B.text({ id: 'ay:t', x: x0 - 10, y: y0, anchor: 'end', text: B.t('Nutzen ↑'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
       const amax = GS.max(it.map((x) => x.a)) || 1, rmax = Math.min(48, (x1 - x0) * 0.055), rang = it.slice().sort((a, b) => b.p - a.p);
       it.slice().sort((a, b) => b.a - a.a).forEach((x) => { const nr = rang.indexOf(x) + 1, r = Math.max(13, rmax * Math.sqrt(x.a / amax)), cx = xs(x.u), cy = ys(x.n), sofort = x.q === 1;
-        const base = { st: s(1), ord: nr * 0.01, grp: 'v' + x.i, kat: fn[x.q] || '', tip: GS.tip(nr + '  ' + x.k, [B.t('Nutzen {v}', { v: GS.fmt(x.n) }), B.t('Umsetzbarkeit {v}', { v: GS.fmt(x.u) }), B.t('Aufwand {v} {e}', { v: GS.fmt(x.a), e: B.f('aufwandText', '') }), B.t('Punktwert {v}', { v: GS.fmt(x.p) })]), bind: GS.D.cellBind(x.r, B, 'nutzen') };
+        const base = { st: s(1), ord: nr * 0.01, grp: 'v' + x.i, kat: fn[x.q] || '', tip: GS.tip(nr + '  ' + x.k, [B.t('Nutzen {v}', { v: GS.fmt(x.n) }), B.t('Umsetzbarkeit {v}', { v: GS.fmt(x.u) }), !x.hatA ? null : B.t('Aufwand {v} {e}', { v: GS.fmt(x.a), e: B.f('aufwandText', '') }), B.t('Punktwert {v}', { v: GS.fmt(x.p) })]), bind: GS.D.cellBind(x.r, B, 'nutzen') };
         B.circle(Object.assign({}, base, { id: 'v:' + x.i, cx, cy, r, fill: sofort ? 'primary' : GS.mix(T.c.primary, T.c.bg, 0.5), stroke: 'bg', sw: 2.5, ef: 'wachsen', wvon: 0 }));
         B.text(Object.assign({}, base, { id: 'v:' + x.i + ':n', x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, text: String(nr), size: sm, weight: 700, color: GS.auf(sofort ? T.c.primary : GS.mix(T.c.primary, T.c.bg, 0.5), T), align: 'center', va: 'middle', noshrink: true, dl: 0.1 })); });
       const lx = box.x + box.w - listW, zh = Math.min(lab * 1.6, (box.h - sm * 4) / it.length), pmax = rang[0].p || 1;
@@ -350,7 +359,8 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), J = B.reihen(); if (!rows.length || J.length < 2) return B.warnung('Mindestens zwei Jahre nötig.');
-      const V = rows.map((r) => J.map((j) => Math.max(0, GS.num(r[j.k])))), sum = J.map((_, q) => GS.sum(V.map((v) => v[q]))), ziel = leer(B.f('ziel', '')) ? null : B.fn('ziel', 0), ein = B.f('einheit', ''), d = dez(B, [].concat(...V));
+      const Mg = GS.D.mengen(B, rows, J.map((j) => j.k)), V = rows.map((r, i) => Mg.map((m) => m[i])), sum = J.map((_, q) => GS.sum(V.map((v) => v[q]))), ziel = leer(B.f('ziel', '')) ? null : B.fn('ziel', 0), ein = B.f('einheit', ''), d = dez(B, [].concat(...V));
+      const hat = (r, j) => V[rows.indexOf(r)][J.indexOf(j)] != null;
       const sm = B.fs('klein'), lab = B.fs('label'), box = B.box, tabW = Math.min(480, box.w * 0.34), x0 = box.x + 60, x1 = box.x + box.w - tabW - 60, top = box.y + lab * 1.6, bot = box.y + box.h - lab * 1.8;
       const [lo, hi] = GS.nice(0, Math.max(GS.max(sum), ziel || 0), 5), ys = GS.lin(lo, hi, bot, top), band = GS.band(J.length, x0, x1, 0.35), sich = { hoch: 0, mittel: 0.35, niedrig: 0.62 };
       const col = (r) => GS.mix(T.c.primary, T.c.bg, sich[sichWort(r.sicherheit || 'mittel')] != null ? sich[sichWort(r.sicherheit || 'mittel')] : 0.35), plan = B.plan;
@@ -359,7 +369,7 @@
       B.line({ id: 'basis', x1: x0 - 8, y1: bot, x2: x1, y2: bot, stroke: 'achse', sw: 2, st: 0, dim: false, role: 'achse' });
       J.forEach((j, q) => { let acc = 0; const stJ = plan === 'jahr' ? q + 1 : 0;
         B.text({ id: 'x:' + q, x: band.mitte(q), y: bot + 10, anchor: 'middle', text: j.label, size: lab, color: 'muted', st: 0, dim: false, role: 'achse' });
-        rows.forEach((r, i) => { const v = V[i][q], c = col(r), st = plan === 'hebel' ? i + 1 : stJ;
+        rows.forEach((r, i) => { if (!hat(r, j)) return; const v = V[i][q], c = col(r), st = plan === 'hebel' ? i + 1 : stJ;
           B.rect({ id: 'b:' + q + ':' + i, x: band.pos(q), y: ys(acc + v), w: band.bw, h: ys(acc) - ys(acc + v), fill: c, stroke: 'bg', sw: 1.5, st, ord: q + i * 0.01, grp: 'h' + i, ef: 'wachsen', ori: 'unten', ankerY: bot, tip: GS.tip(r.hebel + ', ' + j.label, [GS.mitEinheit(GS.fmt(v, d), ein), B.t('Sicherheit {s}', { s: r.sicherheit || '' })]), bind: GS.D.cellBind(r, B, j.k) }); acc += v; });
         B.text({ id: 's:' + q, x: band.mitte(q), y: ys(sum[q]) - lab * 1.4, anchor: 'middle', text: GS.fmt(sum[q], d), size: lab, weight: 700, st: plan === 'jahr' ? q + 1 : plan === 'hebel' ? rows.length : 0, dim: false }); });
       for (let q = 1; q < J.length; q++) B.line({ id: 'c:' + q, x1: band.pos(q - 1) + band.bw, y1: ys(sum[q - 1]), x2: band.pos(q), y2: ys(sum[q - 1]), stroke: 'lineStrong', sw: 1.5, dash: 'fein', st: plan === 'jahr' ? q + 1 : 0, dim: false, role: 'connector' });
@@ -373,8 +383,8 @@
       rows.forEach((r, i) => { const y = box.y + sm * 1.8 + i * rh, st = plan === 'hebel' ? i + 1 : stEnd, sw = sichWort(r.sicherheit);
         B.rect({ id: 't:' + i + ':m', x: tx, y: y + rh / 2 - 8, w: 16, h: 16, fill: col(r), st, grp: 'h' + i, role: 'legende' });
         B.text({ id: 't:' + i, x: tx + 26, y, w: tabW - 280, h: rh, text: String(r.hebel), size: sm, va: 'middle', maxLines: 2, st, grp: 'h' + i, bind: GS.D.cellBind(r, B, 'hebel') });
-        B.text({ id: 't:' + i + ':v', x: tx + tabW - 200, y: y + rh / 2, anchor: 'end', vAnchor: 'middle', text: GS.fmt(V[i][last], d), size: sm, weight: 700, st, grp: 'h' + i });
-        B.text({ id: 't:' + i + ':a', x: tx + tabW - 120, y: y + rh / 2, anchor: 'end', vAnchor: 'middle', text: pc(V[i][last] / tot * 100, 0), size: sm, st, grp: 'h' + i });
+        B.text({ id: 't:' + i + ':v', x: tx + tabW - 200, y: y + rh / 2, anchor: 'end', vAnchor: 'middle', text: hat(r, J[last]) ? GS.fmt(V[i][last], d) : '–', size: sm, weight: 700, st, grp: 'h' + i });
+        B.text({ id: 't:' + i + ':a', x: tx + tabW - 120, y: y + rh / 2, anchor: 'end', vAnchor: 'middle', text: hat(r, J[last]) ? pc(V[i][last] / tot * 100, 0) : '–', size: sm, st, grp: 'h' + i });
         S.harvey(B, 't:' + i + ':s', tx + tabW - 40, y + rh / 2, 10, { hoch: 4, mittel: 2, niedrig: 1 }[sw] != null ? { hoch: 4, mittel: 2, niedrig: 1 }[sw] : 2, 4, { st, grp: 'h' + i, tip: GS.tip(String(r.hebel), [B.t('Sicherheit {s}', { s: String(r.sicherheit || '').toLowerCase() })]) }); });
       B.text({ id: 't:lg', x: tx, y: box.y + sm * 1.8 + rows.length * rh + 10, w: tabW, text: B.t('Farbtiefe und Harvey Ball: Sicherheit der Umsetzung (voll = hoch).'), size: sm, color: 'muted', maxLines: 2, st: 0, dim: false, role: 'legende' });
     }

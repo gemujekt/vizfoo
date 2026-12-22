@@ -4,7 +4,7 @@
    anderer Bereiche die Texte für den Assistenten nicht verändern). Die Schlüssel des Formats (modul, titel, felder …) bleiben deutsch. */
 'use strict';
 GS.I18N.add('en', {
-  "{a}: Inhalte erzeugen und übernehmen": "{a}: create and import content",
+  "KI-Assistent ({a}): Inhalte erzeugen und übernehmen": "AI assistant ({a}): create and import content",
   "Auftrag erzeugen": "Create brief",
   "Antwort übernehmen": "Import response",
   "{a} einrichten": "Set up {a}",

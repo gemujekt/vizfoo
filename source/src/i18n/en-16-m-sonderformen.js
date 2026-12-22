@@ -179,7 +179,8 @@ GS.I18N.module('en', {
     "Eigenes Rechenzentrum": "In-house data center",
     "Dienstleister": "Service provider",
     "Mindestens zwei Kategorien nötig.": "At least two categories are needed.",
-    "Kategorie „{k}“ kommt in den Spalten nicht vor.": "Category “{k}” does not appear in the columns."
+    "Kategorie „{k}“ kommt in den Spalten nicht vor.": "Category “{k}” does not appear in the columns.",
+    "Die Anteile sind gerundet und ergeben deshalb nicht immer genau 100 %.": "Shares are rounded and therefore do not always add up to exactly 100%."
   },
   grosszahl: {
     "Große Zahl mit Einordnung": "Big number with context",

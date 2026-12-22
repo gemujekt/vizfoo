@@ -195,7 +195,13 @@ GS.I18N.module('en', {
     "September": "September",
     "Oktober": "October",
     "November": "November",
-    "Dezember": "December"
+    "Dezember": "December",
+    "Die Reihe umfasst weniger als drei volle Zyklen ({n} Werte bei Saisonlänge {l}): Saison und Rest lassen sich kaum trennen.": "The series covers fewer than three full cycles ({n} values with a season length of {l}): season and remainder can hardly be separated.",
+    "Saisonstärke {p}, unsicher": "Seasonal strength {p}, uncertain",
+    "Die Reihe umfasst weniger als drei volle Zyklen: Die rechnerische Saisonstärke von {p} ist nicht belastbar.": "The series covers fewer than three full cycles: the calculated seasonal strength of {p} is not reliable.",
+    "Der Trend bleibt gleich.": "The trend is flat.",
+    "Der Trend steigt um {d}": "The trend rises by {d}",
+    "Der Trend fällt um {d}": "The trend falls by {d}"
   },
   pvm: {
     "Abweichung nach Preis, Menge und Mix": "Variance by price, volume and mix",

@@ -70,7 +70,7 @@
   GS.modul({
     key: 'formwandel', gruppe: 'ablauf', name: 'Dieselben Werte in vier Formen (Formwandel)', symbol: 'sicht',
     kurz: 'Dieselben Anteile wandern Schritt für Schritt von Balken über Einheitsquadrate und Ringsegmente zu Kreisen nach Fläche. Jede Form sagt, wofür sie taugt; die gestaffelten Übergänge zeigen, dass es dieselben Werte bleiben.',
-    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'sortieren', typ: 'bool', label: 'Nach Größe sortieren', std: true }],
     plaene: [['std', 'Eine Form je Schritt'], ['alles', 'Alle vier Formen nebeneinander']],
     beispiel: {
@@ -212,7 +212,7 @@
   GS.modul({
     key: 'massstab', gruppe: 'ablauf', name: 'Größenordnungen im Vergleich (Zehnerpotenzen)', symbol: 'tiefe',
     kurz: 'Sehr unterschiedliche Größen gleicher Einheit als Quadrate, deren Fläche dem Wert entspricht, ineinander verankert. Schritt für Schritt zoomt die Ansicht eine Ebene heraus, der Faktor zur vorigen Ebene steht daneben; rechts die Leiter der Zehnerpotenzen.',
-    daten: { spalten: [{ k: 'name', label: 'Bezeichnung', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Bezeichnung', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit],
     plaene: [['std', 'Eine Ebene je Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -308,13 +308,15 @@
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B), box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
-      let rows = B.zeilen().filter((r) => !leer(r.wert) || !leer(r.x));
-      const ia = rows.findIndex((r) => !leer(r.wert)), ie = rows.length - 1 - rows.slice().reverse().findIndex((r) => !leer(r.wert));
+      let rows = B.zeilen().filter((r) => !D.fehlt(r.wert) || !leer(r.x));
+      const ia = rows.findIndex((r) => !D.fehlt(r.wert)), ie = rows.length - 1 - rows.slice().reverse().findIndex((r) => !D.fehlt(r.wert));
       rows = ia < 0 ? [] : rows.slice(ia, ie + 1);
-      const n = rows.length, Lz = Math.max(2, Math.round(B.fn('saison', 12))), luecken = rows.filter((r) => leer(r.wert)).length;
+      const n = rows.length, Lz = Math.max(2, Math.round(B.fn('saison', 12))), luecken = rows.filter((r) => D.fehlt(r.wert)).length;
       if (n < 2 * Lz + 1) return B.warnung('Für die Zerlegung sind mindestens zwei volle Zyklen nötig ({n} Werte bei Saisonlänge {l}).', { n: 2 * Lz + 1, l: Lz });
+      /* unter drei Zyklen gibt es je Phase nur ein oder zwei Werte ohne Trend: Auch reiner Zufall sieht dann nach Saison aus */
+      const kurzR = n < 3 * Lz; if (kurzR) B.warnung('Die Reihe umfasst weniger als drei volle Zyklen ({n} Werte bei Saisonlänge {l}): Saison und Rest lassen sich kaum trennen.', { n, l: Lz });
       if (luecken > n / 4) return B.warnung('Zu viele fehlende Werte ({a} von {n}) für eine Zerlegung.', { a: luecken, n });
-      const xs = rows.map((r) => String(r.x == null ? '' : r.x)), y = rows.map((r) => (leer(r.wert) ? null : GS.num(r.wert)));
+      const xs = rows.map((r) => String(r.x == null ? '' : r.x)), y = rows.map((r) => GS.zahlLesen(r.wert));
       /* fehlende Werte linear überbrücken, damit die Phasen ihren Platz behalten */
       if (luecken) { if (luecken > 1) B.warnung('{n} fehlende Werte sind linear ergänzt.', { n: luecken }); else B.warnung('{n} fehlender Wert ist linear ergänzt.', { n: luecken }); y.forEach((v, i) => { if (v != null) return; let a = i - 1, b = i + 1; while (y[b] == null) b++; y[i] = y[a] + (y[b] - y[a]) / (b - a); }); }
       const dec = D.dec(B, y), dd = Math.max(1, dec);
@@ -379,7 +381,7 @@
       const info = [
         null,
         [B.t('Trendstärke {p}', { p: pz(fT, 0) }), B.t('Von {a} auf {b} ({d})', { a: GS.fmt(tAnf, dd), b: fz(tEnd, dd, ein), d: relOk ? pzS(tVer, 0) : fzS(tDiff, dd, '') })],
-        [B.t('Saisonstärke {p}', { p: pz(fS, 0) }), B.t('Hoch {a} {va}, tief {b} {vb}', { a: phName(pHoch), va: GS.fmtS(sa[pHoch], dd), b: phName(pTief), vb: GS.fmtS(sa[pTief], dd) })],
+        [kurzR ? B.t('Saisonstärke {p}, unsicher', { p: pz(fS, 0) }) : B.t('Saisonstärke {p}', { p: pz(fS, 0) }), B.t('Hoch {a} {va}, tief {b} {vb}', { a: phName(pHoch), va: GS.fmtS(sa[pHoch], dd), b: phName(pTief), vb: GS.fmtS(sa[pTief], dd) })],
         [B.t('Streuung ±{v}', { v: fz(sdR, dd, ein) }), B.t('Standardabweichung des Rests')]
       ];
       KOMP.forEach((c, k) => {
@@ -395,7 +397,8 @@
       const satzT = Math.abs(tDiff) < 1e-9 ? (nur ? B.t('Der Trend bleibt gleich, der Rest streut nur um ±{r}', wr) : B.t('Der Trend bleibt gleich, der Rest streut um ±{r}', wr))
         : tDiff > 0 ? (nur ? B.t('Der Trend steigt um {d}, der Rest streut nur um ±{r}', wr) : B.t('Der Trend steigt um {d}, der Rest streut um ±{r}', wr))
         : (nur ? B.t('Der Trend fällt um {d}, der Rest streut nur um ±{r}', wr) : B.t('Der Trend fällt um {d}, der Rest streut um ±{r}', wr));
-      const satz = B.t('Die Saison erklärt {p} der Schwankung ohne Trend (Saisonstärke), mit Spitze im {m}.', { p: pz(fS, 0), m: phName(pHoch) }) + ' ' + satzT + (/\.$/.test(ein) ? '' : '.');
+      const satz = kurzR ? B.t('Die Reihe umfasst weniger als drei volle Zyklen: Die rechnerische Saisonstärke von {p} ist nicht belastbar.', { p: pz(fS, 0) }) + ' ' + (Math.abs(tDiff) < 1e-9 ? B.t('Der Trend bleibt gleich.') : (tDiff > 0 ? B.t('Der Trend steigt um {d}', wr) : B.t('Der Trend fällt um {d}', wr)) + (/\.$/.test(ein) && !relOk ? '' : '.'))
+        : B.t('Die Saison erklärt {p} der Schwankung ohne Trend (Saisonstärke), mit Spitze im {m}.', { p: pz(fS, 0), m: phName(pHoch) }) + ' ' + satzT + (/\.$/.test(ein) ? '' : '.');
       B.text({ id: 'aus:t', x: box.x, y: box.y, w: box.w, text: satz, size: lab, weight: 700, color: 'title', st: stE, ord: 1, ef: 'einblenden', dim: false, maxLines: 2 });
     }
   });
@@ -415,7 +418,10 @@
     },
     build(g, B) {
       const T = B.T, ein = B.f('einheit', ''), mein = B.f('mengeEinheit', ''), pein = B.f('preisEinheit', ''), box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std';
-      const P = B.zeilen().filter((r) => !leer(r.produkt)).map((r) => ({ r, name: String(r.produkt), q0: Math.max(0, GS.num(r.menge0)), p0: Math.max(0, GS.num(r.preis0)), q1: Math.max(0, GS.num(r.menge1)), p1: Math.max(0, GS.num(r.preis1)) }));
+      /* Menge und Preis einer Periode beide leer: Das Produkt gab es da nicht (neu oder eingestellt); fehlt nur eins davon, lässt sich kein Umsatz rechnen */
+      const alle = B.zeilen().filter((r) => !leer(r.produkt)), leerP = (r, i) => D.fehlt(r['menge' + i]) && D.fehlt(r['preis' + i]), halb = (r, i) => !leerP(r, i) && (D.fehlt(r['menge' + i]) || (D.fehlt(r['preis' + i]) && GS.num(r['menge' + i]) !== 0));
+      const gut = alle.filter((r) => !halb(r, 0) && !halb(r, 1) && !(leerP(r, 0) && leerP(r, 1))); B.luecke(alle.length - gut.length);
+      const P = gut.map((r) => ({ r, name: String(r.produkt), q0: Math.max(0, GS.num(r.menge0)), p0: Math.max(0, GS.num(r.preis0)), q1: Math.max(0, GS.num(r.menge1)), p1: Math.max(0, GS.num(r.preis1)) }));
       if (B.zeilen().some((r) => GS.num(r.menge0) < 0 || GS.num(r.menge1) < 0 || GS.num(r.preis0) < 0 || GS.num(r.preis1) < 0)) B.warnung('Negative Mengen oder Preise sind als null gerechnet.');
       /* neue Produkte ohne Vorjahrespreis und eingestellte ohne aktuellen Preis: fehlenden Preis gleichsetzen, damit kein Scheineffekt beim Preis entsteht */
       P.forEach((x) => { x.neu = x.q0 === 0 && x.q1 > 0; x.weg = x.q1 === 0 && x.q0 > 0; if (x.neu && !x.p0) x.p0 = x.p1; if (x.weg && !x.p1) x.p1 = x.p0; });

@@ -19,7 +19,7 @@
     const n = GS.aufteilung(g).felder.length, cur = A.g();
     return '<div class="teile">' + GS.range(n).map((i) => {
       const t = GS.teilIn(g, i);
-      return t ? '<button type="button" class="teil-chip' + (cur && cur.id === t.id ? ' aktiv' : '') + '" data-act="g-teil" data-teil="' + t.id + '" title="' + esc(tr('Feld {n} bearbeiten: {m}', { n: i + 1, m: t.titel || mname(t.modul) })) + '"><b>' + (i + 1) + '</b> ' + esc(mname(t.modul)) + '</button>'
+      return t ? '<button type="button" class="teil-chip' + (cur && cur.id === t.id ? ' aktiv' : '') + '" data-act="g-teil" data-teil="' + esc(t.id) + '" title="' + esc(tr('Feld {n} bearbeiten: {m}', { n: i + 1, m: t.titel || mname(t.modul) })) + '"><b>' + (i + 1) + '</b> ' + esc(mname(t.modul)) + '</button>'
         : '<button type="button" class="teil-chip frei" data-act="g-feld" data-feld="' + i + '" title="' + esc(tr('Feld {n} füllen', { n: i + 1 })) + '"><b>' + (i + 1) + '</b> ' + esc(tr('frei')) + '</button>';
     }).join('') + '</div>';
   };
@@ -153,10 +153,10 @@
     return '<div class="abschnitt"><h3>' + esc(tr('Teile der Folie')) + '</h3>' + GS.range(n).map((i) => {
       const t = GS.teilIn(g, i);
       return '<div class="feld zeile"><span style="flex:1"><b>' + esc(tr('Feld {n}', { n: i + 1 })) + '</b><br><small>' + esc(t ? (t.titel ? t.titel + ' · ' : '') + mname(t.modul) : tr('frei')) + '</small></span>' +
-        (t ? '<button type="button" class="btn klein" data-act="teil-waehlen" data-teil="' + t.id + '">' + esc(tr('Bearbeiten')) + '</button><button type="button" class="btn klein flach nur-ic" data-act="teil-entfernen" data-teil="' + t.id + '" title="' + esc(tr('Entfernen')) + '" aria-label="' + esc(tr('Entfernen')) + '">' + I('trash') + '</button>'
+        (t ? '<button type="button" class="btn klein" data-act="teil-waehlen" data-teil="' + esc(t.id) + '">' + esc(tr('Bearbeiten')) + '</button><button type="button" class="btn klein flach nur-ic" data-act="teil-entfernen" data-teil="' + esc(t.id) + '" title="' + esc(tr('Entfernen')) + '" aria-label="' + esc(tr('Entfernen')) + '">' + I('trash') + '</button>'
           : '<button type="button" class="btn klein" data-act="feld-fuellen" data-feld="' + i + '">' + esc(tr('Füllen …')) + '</button>') + '</div>';
     }).join('') +
-      (ohne.length ? '<p class="hilfe">' + esc(GS.tn(ohne.length, '1 Teil hat in dieser Aufteilung kein Feld und wird nicht gezeigt.', '{n} Teile haben in dieser Aufteilung kein Feld und werden nicht gezeigt.')) + ' ' + ohne.map((t) => '<button type="button" class="btn klein" data-act="teil-loesen" data-teil="' + t.id + '">' + esc(tr('„{m}“ lösen', { m: mname(t.modul) })) + '</button>').join(' ') + '</p>' : '') +
+      (ohne.length ? '<p class="hilfe">' + esc(GS.tn(ohne.length, '1 Teil hat in dieser Aufteilung kein Feld und wird nicht gezeigt.', '{n} Teile haben in dieser Aufteilung kein Feld und werden nicht gezeigt.')) + ' ' + ohne.map((t) => '<button type="button" class="btn klein" data-act="teil-loesen" data-teil="' + esc(t.id) + '">' + esc(tr('„{m}“ lösen', { m: mname(t.modul) })) + '</button>').join(' ') + '</p>' : '') +
       '<p class="hilfe" style="margin-top:8px">' + esc(tr('Ein Klick auf einen Teil in der Bühne wählt ihn zum Bearbeiten; der Titel der Folie gilt für alle Teile.')) + '</p></div>';
   };
   /* Texte eines Teils: Der Titel ist die Zwischenüberschrift über dem Feld */

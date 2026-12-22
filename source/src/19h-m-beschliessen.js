@@ -16,7 +16,7 @@
   GS.modul({
     key: 'verzug', gruppe: 'entscheidung', name: 'Kosten des Abwartens (Verzug der Entscheidung)', symbol: 'frist',
     kurz: 'Was es kostet, nicht zu entscheiden: je Zeitraum die zusätzlichen Kosten, aufgelaufen zur Treppe, mit den Fristen, nach denen Wege verbaut sind; berechnet werden die mittleren Kosten je Zeitraum und der Stand an jeder Frist. Macht die Nulloption „später entscheiden“ sichtbar.',
-    daten: { spalten: [{ k: 'zeitpunkt', label: 'Zeitraum', typ: 'text' }, { k: 'kosten', label: 'Zusätzliche Kosten', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'zeitpunkt', label: 'Zeitraum', typ: 'text' }, { k: 'kosten', label: 'Zusätzliche Kosten', typ: 'zahl' }], pflicht: ['kosten'] },
     felder: [F.einheit, F.dec,
       { k: 'zeitraum', typ: 'text', label: 'Wort für einen Zeitraum', std: 'Monat', hilfe: 'zum Beispiel Monat, Quartal, Woche' },
       { k: 'fristen', typ: 'liste', label: 'Fristen', hilfe: 'Die Frist liegt am Ende des genannten Zeitraums', sub: [{ k: 'bei', typ: 'text', label: 'Nach Zeitraum (wie in den Daten)' }, { k: 'text', typ: 'text', label: 'Was dann nicht mehr geht' }] },
@@ -29,7 +29,7 @@
         zeilen: [['Dez', 0.1], ['Jan', 0.1], ['Feb', 0.2], ['Mrz', 0.2], ['Apr', 0.4], ['Mai', 0.4], ['Jun', 0.9], ['Jul', 0.9]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'kosten'); if (!rows.length) return B.warnung('Keine Daten.');
       const lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', ein = B.f('einheit', ''), zr = B.f('zeitraum', B.t('Monat')), n = rows.length;
       const V = rows.map((r) => Math.max(0, GS.num(r.kosten))); let c = 0; const cum = V.map((v) => (c += v)), total = c, kats = rows.map((r) => String(r.zeitpunkt == null ? '' : r.zeitpunkt));
       const dec = B.f('dec', '') === '' ? GS.decFor(V) : B.fn('dec', 1), f = (v) => GS.fmt(v, dec), hell = GS.mix(T.c.primary, T.c.bg, 0.72), akz = T.c.accent;

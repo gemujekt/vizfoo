@@ -125,7 +125,7 @@
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), big = B.fs(GS.FS.zahl), mid = B.fs(36);
-      const Fa = B.zeilen().filter((r) => !leer(r.score) && !leer(r.klasse)).map((r) => ({ r, s: GS.num(r.score), y: GS.num(r.klasse) >= 0.5 ? 1 : 0, w: leer(r.anzahl) ? 1 : Math.max(0, GS.num(r.anzahl)) })).filter((f) => f.w > 0);
+      const Fa = B.zeilen({ pflicht: ['score', 'klasse'] }).map((r) => ({ r, s: GS.num(r.score), y: GS.num(r.klasse) >= 0.5 ? 1 : 0, w: D.fehlt(r.anzahl) ? 1 : Math.max(0, GS.num(r.anzahl)) })).filter((f) => f.w > 0);
       const P = GS.sum(Fa.filter((f) => f.y).map((f) => f.w)), N = GS.sum(Fa.filter((f) => !f.y).map((f) => f.w));
       if (!P || !N) return B.warnung('Mindestens ein positiver und ein negativer Fall nötig (Spalte Klasse: 1 oder 0).');
       const posN = String(B.f('positiv', B.t('positiv'))), negN = String(B.f('negativ', B.t('negativ')));
@@ -231,7 +231,7 @@
   GS.modul({
     key: 'abtest', gruppe: 'verteilung', name: 'Ergebnis eines A/B-Tests', symbol: 'abwaegung',
     kurz: 'Varianten mit Besuchern und Konversionen: Für jede Variante zeigt eine Beta-Verteilung, wo die wahre Konversionsrate plausibel liegt. Berechnet werden die Wahrscheinlichkeit, dass eine Variante besser ist als die erste (Kontrolle), und der erwartete relative Zuwachs mit Intervall.',
-    daten: { spalten: [{ k: 'variante', label: 'Variante (erste Zeile = Kontrolle)', typ: 'text' }, { k: 'besucher', label: 'Besucher', typ: 'zahl' }, { k: 'konversionen', label: 'Konversionen', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'variante', label: 'Variante (erste Zeile = Kontrolle)', typ: 'text' }, { k: 'besucher', label: 'Besucher', typ: 'zahl' }, { k: 'konversionen', label: 'Konversionen', typ: 'zahl' }], pflicht: ['besucher', 'konversionen'] },
     felder: [{ k: 'ziel', typ: 'text', label: 'Was zählt als Konversion', std: 'Konversion', hilfe: 'zum Beispiel Abschluss, Anmeldung' }, { k: 'quote', typ: 'text', label: 'Bezeichnung der Quote', std: '', hilfe: 'leer = aus der Konversion gebildet, zum Beispiel Abschlussquote' }, { k: 'schwelle', typ: 'zahl', label: 'Entscheidungsschwelle in %', std: 95 },
       { k: 'intervall', typ: 'auswahl', label: 'Intervall für den Zuwachs', std: '95', opt: [['80', '80 %'], ['90', '90 %'], ['95', '95 %']] }, { k: 'unsicher', typ: 'bool', label: 'Erst die Unsicherheit bei wenigen Besuchern zeigen', std: true }, F.dec],
     plaene: [['std', 'Breite Kurven, scharfe Kurven, Überlappung, Ergebnis'], ['alles', 'Alles auf einmal']],
@@ -369,8 +369,9 @@
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), big = B.fs(GS.FS.zahl), plan = B.plan === 'std';
       let N = Math.round(B.fn('basis', 1000)); if (N > 2000 || N < 20) { B.warnung('Die Bezugsgröße wurde auf {n} begrenzt.', { n: GS.fmt(GS.clamp(N, 20, 2000)) }); N = GS.clamp(N, 20, 2000); }
       let gr = GS.clamp(B.fn('grundrate', 1), 0, 100) / 100, se = GS.clamp(B.fn('sens', 90), 0, 100) / 100, sp = GS.clamp(B.fn('spez', 91), 0, 100) / 100;
-      const rows = B.zeilen().filter((r) => !leer(r.positiv) || !leer(r.negativ));
-      if (rows.length >= 2) {
+      const rows = B.zeilen().filter((r) => !D.fehlt(r.positiv) || !D.fehlt(r.negativ)), offen = rows.length >= 2 ? D.zellen(rows.slice(0, 2), ['positiv', 'negativ']) : 0;
+      if (offen) B.warnung('In der Tabelle fehlt mindestens eine der vier Zahlen; es gelten Grundrate, Sensitivität und Spezifität.');
+      else if (rows.length >= 2) {
         const nn = (v) => Math.max(0, GS.num(v)), a = nn(rows[0].positiv), b = nn(rows[0].negativ), c = nn(rows[1].positiv), d = nn(rows[1].negativ), tot = a + b + c + d;
         if (tot > 0 && a + b > 0 && c + d > 0) { gr = (a + b) / tot; se = a / (a + b); sp = d / (c + d); } else B.warnung('Die Tabelle enthält keine verwertbaren Zahlen; es gelten Grundrate, Sensitivität und Spezifität.');
       }
@@ -465,15 +466,18 @@
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), big = B.fs(GS.FS.zahl), plan = B.plan === 'std';
       const rows = B.zeilen().filter((r) => !leer(r.objekt)), R = D.reihen(B), n = rows.length;
       if (n < 3 || !R.length) return B.warnung('Mindestens drei Objekte und eine Zahlenspalte nötig.');
-      const namen = rows.map((r) => String(r.objekt)), Xr = rows.map((r) => R.map((s) => (leer(r[s.k]) ? NaN : GS.num(r[s.k]))));
-      /* fehlende Werte: Spaltenmittel der vorhandenen Werte (bei Merkmalen); bei Abständen 0 */
+      const namen = rows.map((r) => String(r.objekt)), Xr = rows.map((r) => R.map((s) => (D.fehlt(r[s.k]) ? NaN : GS.num(r[s.k]))));
+      /* fehlende Werte: bei Merkmalen das Spaltenmittel; bei Abständen der Wert der Gegenrichtung (halb ausgefüllte Matrix), sonst der mittlere Abstand */
       const mitte = R.map((s, c) => { const v = Xr.map((x) => x[c]).filter((q) => !isNaN(q)); return v.length ? M.mittel(v) : 0; });
       const fehlt = Xr.some((x) => x.some((q) => isNaN(q)));
-      const art = B.f('eingabe', 'auto'), istMatrix = art === 'abstaende' || (art === 'auto' && R.length === n && R.every((s) => namen.includes(String(s.label))) && Xr.every((x, i) => Math.abs(x[R.findIndex((s) => String(s.label) === namen[i])]) < 1e-9));
+      const art = B.f('eingabe', 'auto'), istMatrix = art === 'abstaende' || (art === 'auto' && R.length === n && R.every((s) => namen.includes(String(s.label))) && Xr.every((x, i) => !(Math.abs(x[R.findIndex((s) => String(s.label) === namen[i])]) >= 1e-9)));
       let Dm, Z = null;
       if (istMatrix) {
         const idx = namen.map((nm, i) => { const c = R.findIndex((s) => String(s.label) === nm); return c >= 0 ? c : i; });
-        Dm = namen.map((_, i) => namen.map((__, j) => { const a = Xr[i][idx[j]], b = Xr[j][idx[i]]; return Math.max(0, ((isFinite(a) ? a : 0) + (isFinite(b) ? b : 0)) / 2); }));
+        const paar = (i, j) => { const w = [Xr[i][idx[j]], Xr[j][idx[i]]].filter((q) => isFinite(q)); return i === j ? 0 : w.length ? Math.max(0, M.mittel(w)) : null; };
+        Dm = namen.map((_, i) => namen.map((__, j) => paar(i, j)));
+        const da = [].concat(...Dm.map((x, i) => x.filter((q, j) => i !== j && q != null))), offen = [].concat(...Dm).filter((q) => q == null).length / 2;
+        if (offen) { const m = M.mittel(da); Dm = Dm.map((x) => x.map((q) => (q == null ? m : q))); B.warnung('Fehlende Abstände wurden durch den mittleren Abstand ersetzt.'); }
       } else {
         if (fehlt) { Xr.forEach((x) => x.forEach((q, c) => { if (isNaN(q)) x[c] = mitte[c]; })); B.warnung('Fehlende Werte wurden durch das Mittel der Spalte ersetzt.'); }
         const std = B.fb('standard', true);
@@ -569,7 +573,7 @@
   GS.modul({
     key: 'randverteilung', gruppe: 'verteilung', name: 'Streuung mit Randverteilungen', symbol: 'daten',
     kurz: 'Zwei Merkmale als Punktwolke, an den Rändern die Verteilung jedes Merkmals als Histogramm oder Kerndichte, auf Wunsch je Gruppe. Dazu Korrelation r und Medianlinien. Anders als die Streuung mit Quadranten und die Regression zeigt sie, wie sich beide Merkmale einzeln verteilen.',
-    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe (optional)', typ: 'text' }, { k: 'x', label: 'Merkmal waagerecht', typ: 'zahl' }, { k: 'y', label: 'Merkmal senkrecht', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe (optional)', typ: 'text' }, { k: 'x', label: 'Merkmal waagerecht', typ: 'zahl' }, { k: 'y', label: 'Merkmal senkrecht', typ: 'zahl' }], pflicht: ['x', 'y'] },
     felder: [{ k: 'xTitel', typ: 'text', label: 'Merkmal waagerecht (Name)', std: '' }, { k: 'xEinheit', typ: 'text', label: 'Einheit waagerecht', std: '' }, { k: 'yTitel', typ: 'text', label: 'Merkmal senkrecht (Name)', std: '' }, { k: 'yEinheit', typ: 'text', label: 'Einheit senkrecht', std: '' },
       { k: 'rand', typ: 'auswahl', label: 'Ränder', std: 'auto', opt: [['auto', 'automatisch (Dichte bei Gruppen)'], ['histogramm', 'Histogramm'], ['dichte', 'Kerndichte']] }, { k: 'median', typ: 'bool', label: 'Medianlinien zeigen', std: true }],
     plaene: [['std', 'Ränder, Punkte, Mitte und Zusammenhang'], ['alles', 'Alles auf einmal']],
@@ -580,7 +584,7 @@
     },
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), big = B.fs(GS.FS.zahl), plan = B.plan === 'std';
-      const rows = B.zeilen().filter((r) => !leer(r.x) && !leer(r.y)), n = rows.length; if (n < 3) return B.warnung('Mindestens drei Fälle mit beiden Merkmalen nötig.');
+      const rows = B.zeilen(), n = rows.length; if (n < 3) return B.warnung('Mindestens drei Fälle mit beiden Merkmalen nötig.');
       const X = rows.map((r) => GS.num(r.x)), Y = rows.map((r) => GS.num(r.y)), gs = rows.map((r) => String(r.gruppe == null ? '' : r.gruppe).trim());
       const gNamen = []; gs.forEach((q) => { if (q && !gNamen.includes(q)) gNamen.push(q); }); const mitG = gNamen.length > 1;
       const gIdx = gs.map((q) => Math.max(0, gNamen.indexOf(q))), farbe = (j) => (mitG ? B.ser(j) : T.c.primary);

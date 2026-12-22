@@ -127,7 +127,8 @@ GS.I18N.module('en', {
     "weitgehend": "largely",
     "vollständig": "fully",
     "Keine Daten.": "No data.",
-    "Empfohlene Option „{o}“ kommt in den Daten nicht vor.": "Recommended option “{o}” does not appear in the data."
+    "Empfohlene Option „{o}“ kommt in den Daten nicht vor.": "Recommended option “{o}” does not appear in the data.",
+    "Gewichte passen nicht zu den Kriterien; gleiche Gewichte verwendet.": "Weights do not match the criteria; equal weights used."
   },
   werttreiber: {
     "Werttreiberbaum mit Kennzahlen": "Value driver tree with metrics",

@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "vizfoo",
   "display_name": "vizfoo",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "description": "Designed, animated charts, diagrams and slides in a local studio in your browser, with export to PowerPoint.",
   "long_description": "vizfoo lets your AI assistant create charts, diagrams and consulting slides in the vizfoo studio, which opens in your default browser. Every change is visible there and you can undo it. The assistant can choose from 256 forms, plan a deck with a storyline, check its work and export to PowerPoint with animation, PDF, PNG, SVG, HTML, draw.io, Excel and CSV. The server runs on your computer, listens on 127.0.0.1 only, has no tools for files, shell or network and writes exported files into ~/vizfoo-Export. The studio is bundled with this extension and needs no internet connection.",
   "author": {

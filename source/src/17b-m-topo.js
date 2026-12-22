@@ -105,7 +105,7 @@
   GS.modul({
     key: 'topo', gruppe: 'verteilung', name: 'Datenlandschaft mit Höhenlinien (Topo)', symbol: 'sicht',
     kurz: 'Aus verstreuten Messpunkten (x, y, Wert) entsteht eine Landschaft: Kernglättung auf ein Raster, gefüllte Höhenstufen und Isolinien, Aufbau Stufe für Stufe, dann die Punkte mit Namen.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }, { k: 'wert', label: 'Höhe (Wert)', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }, { k: 'wert', label: 'Höhe (Wert)', typ: 'zahl' }], pflicht: ['x', 'y'] },
     felder: [F.xTitel, F.yTitel, F.xEinheit, F.yEinheit, F.einheit, F.dec,
       { k: 'modus', typ: 'auswahl', label: 'Landschaft aus', std: 'mittel', opt: [['mittel', 'Höhe: Wert zwischen den Punkten interpoliert'], ['dichte', 'Dichte: Werte summiert, Ballungen werden Gipfel']] },
       { k: 'stufen', typ: 'zahl', label: 'Höhenstufen', std: 6 }, { k: 'glaettung', typ: 'zahl', label: 'Glättung in % der Fläche', std: 16, hilfe: 'Reichweite eines Punkts; größer = weichere Landschaft' },
@@ -118,8 +118,10 @@
         zeilen: [['Kundenportal', 86, 74, 92], ['Depotverwaltung', 72, 90, 88], ['Handelssystem', 44, 93, 61], ['Datenplattform', 63, 57, 58], ['Personalsystem', 34, 62, 37], ['Wiki', 58, 22, 24], ['Reisekosten', 28, 18, 12], ['Archiv', 16, 46, 21], ['CRM', 70, 48, 55], ['Zahlungsverkehr', 52, 82, 70], ['Intranet', 40, 30, 18], ['Berichtswesen', 24, 66, 30], ['E-Mail-Gateway', 90, 40, 64], ['Testumgebung', 78, 14, 33]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
-      const P = rows.map((r) => ({ r, n: String(r.name || ''), x: GS.num(r.x), y: GS.num(r.y), v: leer(r.wert) ? 1 : GS.num(r.wert) }));
+      const T = B.T; let rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
+      /* ganz ohne Höhen zählt jeder Punkt 1 (reine Punktdichte); fehlt nur bei einzelnen Punkten die Höhe, bleiben sie weg */
+      const mitH = rows.some((r) => GS.zahlLesen(r.wert) != null); if (mitH) rows = B.ohneLuecken(rows, ['wert']);
+      const P = rows.map((r) => ({ r, n: String(r.name || ''), x: GS.num(r.x), y: GS.num(r.y), v: mitH ? GS.num(r.wert) : 1 }));
       const ein = B.f('einheit', ''), xe = B.f('xEinheit', ''), ye = B.f('yEinheit', ''), modus = B.f('modus', 'mittel'), nSt = GS.clamp(Math.round(B.fn('stufen', 6)), 2, 10);
       const lab = B.fs('label'), sm = B.fs('klein'), box = B.box, plan = B.plan;
       const legW = sm * 1.4 + GS.textW('00.000,0', sm, 400, T) + 30;
@@ -186,7 +188,7 @@
   GS.modul({
     key: 'hexbin', gruppe: 'verteilung', name: 'Punktdichte als Wabenraster', symbol: 'daten',
     kurz: 'Viele Punkte werden in Sechsecke gezählt; Farbe nach Dichte, Zahl in dichten Waben. Zeigt Ballungen, wo einzelne Punkte sich überdecken würden.',
-    daten: { spalten: [{ k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }], pflicht: ['x', 'y'] },
     felder: [F.xTitel, F.yTitel, { k: 'xMin', typ: 'zahl', label: 'X-Achse von', std: '', hilfe: 'leer = automatisch, zum Beispiel 0 bei Uhrzeiten' }, { k: 'xMax', typ: 'zahl', label: 'X-Achse bis', std: '', hilfe: 'leer = automatisch, zum Beispiel 24 bei Uhrzeiten' }, { k: 'spalten', typ: 'zahl', label: 'Waben nebeneinander', std: 18 }, { k: 'zahlen', typ: 'bool', label: 'Anzahl in den Waben', std: true }],
     plaene: [['dichte', 'Von dünn zu dicht in drei Schritten'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -239,7 +241,7 @@
   GS.modul({
     key: 'violine', gruppe: 'verteilung', name: 'Verteilungsform je Gruppe (Violine)', symbol: 'kennzahl',
     kurz: 'Kerndichteschätzung aus Rohwerten je Gruppe, gespiegelt gezeichnet; innen Median und Quartile. Zeigt Schiefe und Mehrgipfligkeit, die ein Boxplot verbirgt.',
-    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'yTitel', typ: 'text', label: 'Achsentitel', std: '' }, { k: 'punkte', typ: 'bool', label: 'Einzelwerte als Striche', std: false }],
     plaene: [['gruppe', 'Je Gruppe ein Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -290,7 +292,7 @@
   GS.modul({
     key: 'schwarm', gruppe: 'verteilung', name: 'Einzelwerte je Gruppe (Bienenschwarm)', symbol: 'gruppe',
     kurz: 'Jeder Wert ein Punkt, ohne Überdeckung gestreut; Median als Linie, ein Fall hervorgehoben. Macht Ausreißer und Lücken sichtbar, die Mittelwerte verstecken.',
-    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [F.einheit, F.dec, { k: 'yTitel', typ: 'text', label: 'Achsentitel', std: '' }, { k: 'ziel', typ: 'zahl', label: 'Zielwert', std: '' }, { k: 'hebe', typ: 'text', label: 'Fall hervorheben (Name)', std: '' }],
     plaene: [['gruppe', 'Je Gruppe ein Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -335,7 +337,7 @@
   GS.modul({
     key: 'lorenz', gruppe: 'verteilung', name: 'Konzentration (Lorenzkurve mit Gini)', symbol: 'kennzahl',
     kurz: 'Kumulierter Anteil der Menge gegen den kumulierten Anteil der Einheiten, verglichen mit der Gleichverteilung; Gini-Koeffizient und Aussage „die obersten 20 % tragen x %“.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'einheiten', typ: 'text', label: 'Bezeichnung der Einheiten', std: 'Einheiten' }, { k: 'menge', typ: 'text', label: 'Bezeichnung der Menge', std: 'Menge' }, { k: 'top', typ: 'zahl', label: 'Oberste x % hervorheben', std: 20 }, F.einheit],
     plaene: [['std', 'Gleichverteilung, Kurve, Konzentration'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -345,13 +347,14 @@
         zeilen: [['Cloud-Hyperscaler', 48.2], ['Rechenzentrumsbetrieb', 31.5], ['Netzbetreiber', 12.4], ['Softwarewartung Kernbank', 9.8], ['Beratung Sicherheit', 4.1], ['Endgeräteservice', 3.6], ['Druck und Versand', 2.2], ['Schulungen', 1.4], ['Lizenzhändler', 1.1], ['Telefonie', 0.9], ['Archivdienst', 0.6], ['Übersetzungen', 0.3], ['Kurierdienst', 0.2], ['Wartung Gebäudetechnik IT', 0.2], ['Sonstige', 0.5]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen().map((r) => ({ r, n: String(r.name || ''), v: Math.max(0, GS.num(r.wert)) })).sort((a, b) => a.v - b.v); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, n: String(r.name || ''), v: Math.max(0, GS.num(r.wert)) })).sort((a, b) => a.v - b.v); if (!rows.length) return B.warnung('Keine Daten.');
       const n = rows.length, tot = GS.sum(rows.map((x) => x.v)) || 1, sm = B.fs('klein'), lab = B.fs('label'), txt = B.fs('text'), box = B.box, ein = B.f('einheit', '');
-      const E = B.f('einheiten', B.t('Einheiten')), M = B.f('menge', B.t('Menge')), top = GS.clamp(B.fn('top', 20), 1, 99);
+      const E = B.f('einheiten', B.t('Einheiten')), M = B.f('menge', B.t('Menge')), wunsch = GS.clamp(B.fn('top', 20), 1, 99);
       const pts = [[0, 0]]; let acc = 0; rows.forEach((x, i) => { acc += x.v; pts.push([(i + 1) / n, acc / tot]); });
-      /* Gini als Fläche zwischen Diagonale und Kurve (Trapezregel) */
-      let fl = 0; for (let i = 1; i < pts.length; i++) fl += (pts[i][0] - pts[i - 1][0]) * (pts[i][1] + pts[i - 1][1]) / 2; const gini = GS.clamp(1 - 2 * fl, 0, 1);
-      const kTop = Math.max(1, Math.round(n * top / 100)), topAnteil = GS.sum(rows.slice(n - kTop).map((x) => x.v)) / tot;
+      /* Gini als Fläche zwischen Diagonale und Kurve (Trapezregel), mal n/(n−1): So ergibt eine Einheit, die alles trägt, auch bei wenigen Einheiten 1 */
+      let fl = 0; for (let i = 1; i < pts.length; i++) fl += (pts[i][0] - pts[i - 1][0]) * (pts[i][1] + pts[i - 1][1]) / 2; const gini = n > 1 ? GS.clamp((1 - 2 * fl) * n / (n - 1), 0, 1) : 0;
+      /* Nur ganze Einheiten lassen sich hervorheben; genannt wird deshalb ihr tatsächlicher Anteil (1 von 4 sind 25 %, nicht 20 %) */
+      const kTop = Math.max(1, Math.round(n * wunsch / 100)), top = Math.round(kTop / n * 100), topAnteil = GS.sum(rows.slice(n - kTop).map((x) => x.v)) / tot;
       const rechtsW = Math.min(box.w * 0.36, 520), x0 = box.x + GS.textW('100 %', sm, 400, T) + 26, x1 = box.x + box.w - rechtsW - 30, topY = box.y + 10, bot = box.y + box.h - sm * 3.2;
       const sz = Math.min(x1 - x0, bot - topY), xs = GS.lin(0, 1, x0, x0 + sz), ys = GS.lin(0, 1, bot, bot - sz);
       const pz = (v) => GS.mitEinheit(GS.fmt(v * 100, 0), '%');
@@ -403,26 +406,31 @@
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = B.reihen().slice(0, 4); if (!rows.length || R.length < 2) return B.warnung('Mindestens zwei Zahlenspalten nötig.');
-      const k = R.length, V = R.map((s) => rows.map((r) => GS.num(r[s.k]))), sm = B.fs('klein'), lab = B.fs('label'), box = B.box;
+      const k = R.length, V = R.map((s) => rows.map((r) => GS.zahlLesen(r[s.k]))), da = V.map((v) => v.filter((x) => x != null)), sm = B.fs('klein'), lab = B.fs('label'), box = B.box;
       const hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), rows.map((r) => String(r.name || '')));
       const sz = Math.min(box.w, box.h - sm * 1.8), gap = 10, cell = (sz - gap * (k - 1)) / k, ox = box.x + (box.w - sz) / 2, oy = box.y;
       const plan = B.plan === 'std'; if (plan) { B.schritt(1, B.t('Merkmale')); B.schritt(2, B.t('Streuung je Paar')); B.schritt(3, B.t('Korrelationen')); }
-      const sk = V.map((v) => { const [lo, hi] = GS.nice(GS.min(v), GS.max(v), 4); return { lo, hi }; });
+      B.luecke(GS.sum(da.map((d) => rows.length - d.length)));
+      /* je Paar zählen nur Zeilen mit beiden Werten; unter drei gibt es keine Aussage (null) */
+      const paar = (i, j) => { const q = GS.range(rows.length).filter((z) => V[i][z] != null && V[j][z] != null); return q.length < 3 && q.length < rows.length ? null : pearson(q.map((z) => V[i][z]), q.map((z) => V[j][z])); };
+      const sk = da.map((v) => { const [lo, hi] = GS.nice(GS.min(v), GS.max(v), 4); return { lo, hi }; });
       for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
         const x = ox + j * (cell + gap), y = oy + i * (cell + gap);
         if (i === j) {
           const base = { st: plan ? 1 : 0, ord: i, grp: 'm' + i };
           B.rect(Object.assign({ id: 'd:' + i, x, y, w: cell, h: cell, fill: 'panel2', rx: 4 }, base));
           B.text(Object.assign({ id: 'd:' + i + ':t', x: x + 12, y: y + 12, w: cell - 24, h: cell * 0.6, text: R[i].label, size: lab, weight: 700, color: 'title', va: 'middle', align: 'center', maxLines: 3 }, base));
-          B.text(Object.assign({ id: 'd:' + i + ':s', x: x + 12, y: y + cell - sm * 2.7, w: cell - 24, text: B.t('{a} bis {b}', { a: GS.fmt(GS.min(V[i]), GS.decFor(V[i])), b: GS.fmt(GS.max(V[i]), GS.decFor(V[i])) }), size: sm, color: 'muted', align: 'center', maxLines: 2, dl: 0.2 }, base));
+          B.text(Object.assign({ id: 'd:' + i + ':s', x: x + 12, y: y + cell - sm * 2.7, w: cell - 24, text: B.t('{a} bis {b}', { a: da[i].length ? GS.fmt(GS.min(da[i]), GS.decFor(da[i])) : '–', b: da[i].length ? GS.fmt(GS.max(da[i]), GS.decFor(da[i])) : '–' }), size: sm, color: 'muted', align: 'center', maxLines: 2, dl: 0.2 }, base));
         } else if (i > j) {
           /* Streudiagramm: x = Merkmal j, y = Merkmal i */
-          const base = { st: plan ? 2 : 0, ord: i * k + j, grp: 'p' + i + j, tip: GS.tip(B.t('{a} gegen {b}', { a: R[j].label, b: R[i].label }), ['r = ' + GS.fmt(pearson(V[j], V[i]), 2)]) };
+          const base = { st: plan ? 2 : 0, ord: i * k + j, grp: 'p' + i + j, tip: GS.tip(B.t('{a} gegen {b}', { a: R[j].label, b: R[i].label }), ['r = ' + (paar(j, i) == null ? '–' : GS.fmt(paar(j, i), 2))]) };
           B.rect(Object.assign({ id: 's:' + i + j, x, y, w: cell, h: cell, fill: 'bg', stroke: 'line', sw: 1.5, rx: 4 }, base));
           const xs = GS.lin(sk[j].lo, sk[j].hi, x + 14, x + cell - 14), ys = GS.lin(sk[i].lo, sk[i].hi, y + cell - 14, y + 14);
-          rows.forEach((r, ri) => { const hl = hebe && String(r.name) === hebe; B.circle(Object.assign({ id: 's:' + i + j + ':' + ri, cx: xs(V[j][ri]), cy: ys(V[i][ri]), r: hl ? 9 : 6, fill: hl ? T.c.accent : (hebe ? GS.mix(T.c.primary, T.c.bg, 0.4) : T.c.primary), stroke: hl ? T.c.text : null, sw: hl ? 2 : 0, ef: 'wachsen', wvon: 0, dl: ri * 0.02, tip: GS.tip(String(r.name || ''), [R[j].label + ': ' + GS.fmt(V[j][ri]), R[i].label + ': ' + GS.fmt(V[i][ri])]) }, base)); });
+          rows.forEach((r, ri) => { if (V[j][ri] == null || V[i][ri] == null) return; const hl = hebe && String(r.name) === hebe; B.circle(Object.assign({ id: 's:' + i + j + ':' + ri, cx: xs(V[j][ri]), cy: ys(V[i][ri]), r: hl ? 9 : 6, fill: hl ? T.c.accent : (hebe ? GS.mix(T.c.primary, T.c.bg, 0.4) : T.c.primary), stroke: hl ? T.c.text : null, sw: hl ? 2 : 0, ef: 'wachsen', wvon: 0, dl: ri * 0.02, tip: GS.tip(String(r.name || ''), [R[j].label + ': ' + GS.fmt(V[j][ri]), R[i].label + ': ' + GS.fmt(V[i][ri])]) }, base)); });
         } else {
-          const r = pearson(V[j], V[i]), f = Math.abs(r), col = r >= 0 ? GS.mix(T.c.bg, T.c.primary, 0.15 + 0.85 * f) : GS.mix(T.c.bg, T.c.neg, 0.15 + 0.85 * f);
+          const r = paar(j, i);
+          if (r == null) { B.rect({ id: 'r:' + i + j, x, y, w: cell, h: cell, fill: 'panel2', rx: 4, st: plan ? 3 : 0 }); B.text({ id: 'r:' + i + j + ':v', x, y, w: cell, h: cell, text: 'r = –', size: lab, color: 'muted', align: 'center', va: 'middle', st: plan ? 3 : 0 }); continue; }
+          const f = Math.abs(r), col = r >= 0 ? GS.mix(T.c.bg, T.c.primary, 0.15 + 0.85 * f) : GS.mix(T.c.bg, T.c.neg, 0.15 + 0.85 * f);
           const base = { st: plan ? 3 : 0, ord: i * k + j, grp: 'p' + j + i, kat: GS.korrStaerke(r), tip: GS.tip(B.t('{a} und {b}', { a: R[i].label, b: R[j].label }), ['r = ' + GS.fmt(r, 2), B.t({ stark: 'starker Zusammenhang', mittel: 'mittlerer Zusammenhang', schwach: 'schwacher Zusammenhang' }[GS.korrStaerke(r)])]) };
           B.rect(Object.assign({ id: 'r:' + i + j, x, y, w: cell, h: cell, fill: col, rx: 4, ef: 'wachsen', ori: 'mitte', wvon: 0.4 }, base));
           B.text(Object.assign({ id: 'r:' + i + j + ':v', x, y: y + cell * 0.18, w: cell, h: cell * 0.4, text: 'r = ' + GS.fmt(r, 2), size: B.fs(Math.min(44, cell * 0.2)), weight: 700, color: GS.auf(col, T), align: 'center', va: 'middle', ef: 'zaehlen', zahl: { wert: r, dec: 2, praefix: 'r = ' }, dl: 0.2 }, base));
@@ -437,7 +445,7 @@
   GS.modul({
     key: 'dreieck', gruppe: 'verteilung', name: 'Drei Anteile im Dreieck (Ternärdiagramm)', symbol: 'abwaegung',
     kurz: 'Zusammensetzungen aus drei Teilen, die zusammen 100 % ergeben, als Punkte im Dreieck; Ecken sind die reinen Formen, Rasterlinien je 20 %. Zeigt Mischungen und Ausreißer.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'a', label: 'Anteil A', typ: 'zahl' }, { k: 'b', label: 'Anteil B', typ: 'zahl' }, { k: 'c', label: 'Anteil C', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'a', label: 'Anteil A', typ: 'zahl' }, { k: 'b', label: 'Anteil B', typ: 'zahl' }, { k: 'c', label: 'Anteil C', typ: 'zahl' }], pflicht: ['a', 'b', 'c'] },
     felder: [{ k: 'hebe', typ: 'text', label: 'Fall hervorheben (Name)', std: '' }, { k: 'ziel', typ: 'strs', label: 'Zielmischung (A;B;C in %)', std: '' }, { k: 'groesse', typ: 'bool', label: 'Punktgröße nach Summe', std: true }],
     plaene: [['std', 'Dreieck, Punkte, Ziel'], ['einzeln', 'Ein Fall je Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -447,7 +455,7 @@
         zeilen: [['Kundenportal', 3.1, 2.4, 1.2], ['Kernbank', 6.8, 1.2, 0.9], ['Zahlungsverkehr', 4.0, 1.8, 1.1], ['Vertrieb', 2.2, 1.1, 0.3], ['Zentrale Dienste', 1.9, 0.4, 0.7], ['Datenplattform', 1.4, 1.9, 0.4], ['Tochtergesellschaften', 2.6, 0.3, 0.2], ['Personal', 0.9, 0.5, 0.5]] }
     },
     build(g, B) {
-      const T = B.T, rows = B.zeilen(), sp = B.spalten(); if (!rows.length) return B.warnung('Keine Daten.');
+      const T = B.T, sp = B.spalten(), alle = B.zeilen(), rows = alle.filter((r) => !['a', 'b', 'c'].some((k) => GS.num(r[k]) < 0)); GS.D.meldeNegative(B, GS.sum(alle.map((r) => ['a', 'b', 'c'].filter((k) => GS.num(r[k]) < 0).length))); if (!rows.length) return B.warnung('Keine Daten.');
       const L = ['a', 'b', 'c'].map((k) => (sp.find((s) => s.k === k) || { label: k.toUpperCase() }).label), sm = B.fs('klein'), lab = B.fs('label'), box = B.box;
       const P = rows.map((r) => { const a = Math.max(0, GS.num(r.a)), b = Math.max(0, GS.num(r.b)), c = Math.max(0, GS.num(r.c)), s = a + b + c || 1; return { r, n: String(r.name || ''), a: a / s, b: b / s, c: c / s, s: a + b + c }; });
       const hebe = GS.D.hebeTreffer(B, B.f('hebe', ''), P.map((p) => p.n));
@@ -492,7 +500,7 @@
   GS.modul({
     key: 'regression', gruppe: 'verteilung', name: 'Zusammenhang mit Trendlinie und Residuen', symbol: 'kennzahl',
     kurz: 'Streuung zweier Größen mit Ausgleichsgerade nach kleinsten Quadraten, Geradengleichung, Bestimmtheitsmaß, Residuen als Striche und Band der Streuung. Zeigt, wie viel ein Zusammenhang erklärt.',
-    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }] },
+    daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'x', label: 'X-Wert', typ: 'zahl' }, { k: 'y', label: 'Y-Wert', typ: 'zahl' }], pflicht: ['x', 'y'] },
     felder: [F.xTitel, F.yTitel, F.xEinheit, F.yEinheit, { k: 'residuen', typ: 'bool', label: 'Residuen zeigen', std: true }, { k: 'band', typ: 'bool', label: 'Streuband (± eine Standardabweichung)', std: true }, { k: 'beschriften', typ: 'bool', label: 'Punkte beschriften', std: true }],
     plaene: [['std', 'Punkte, Trend, Residuen'], ['alles', 'Alles auf einmal']],
     beispiel: {
