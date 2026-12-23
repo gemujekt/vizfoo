@@ -4,6 +4,10 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+
+- Free scenes: horizontal edge labels wider than the gap between adjacent nodes are placed above the connected nodes instead of overlapping them (found while reviewing the `mobilitaet` sample project in German and English).
+
 ## [2.7.2] - 2026-12-22
 
 This release makes sure that what you see is what your numbers say.
