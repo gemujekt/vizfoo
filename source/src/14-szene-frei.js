@@ -1266,7 +1266,12 @@ GS.SZENE.bauen = async (S, B) => {
         else if (a && b) pts = e.typ === 'kante' ? GS.route(a, b, {}) : (() => { const ca = [a.x + a.w / 2, a.y + a.h / 2], cb = [b.x + b.w / 2, b.y + b.h / 2]; return GS.route(a, b, { mode: Math.abs(cb[0] - ca[0]) > Math.abs(cb[1] - ca[1]) ? 'h' : 'v' }); })();
         else if (e.x != null && e.x2 != null) pts = [[box.x + e.x / 100 * box.w, box.y + (e.y || 0) / 100 * box.h], [box.x + e.x2 / 100 * box.w, box.y + (e.y2 != null ? e.y2 : e.y || 0) / 100 * box.h]];
         if (!pts) break;
-        if (e.text && !label) { const m = GS.polyPunkt(pts, 0.5), lw = GS.kantenLabel(B, e.text, 150); label = { x: m[0] - lw.w / 2, y: m[1] - lw.h - 4, w: lw.w, h: lw.h }; }
+        if (e.text && !label) {
+          const m = GS.polyPunkt(pts, 0.5), lw = GS.kantenLabel(B, e.text, 150);
+          const horiz = pts.length === 2 && Math.abs(pts[0][1] - pts[1][1]) < 4;
+          const ly = (horiz && a && b && Math.abs(pts[1][0] - pts[0][0]) < lw.w + 16) ? Math.min(a.y, b.y) - lw.h - 8 : m[1] - lw.h - 4;
+          label = { x: m[0] - lw.w / 2, y: ly, w: lw.w, h: lw.h };
+        }
         GS.kanteZeichnen(sub, { id: e.id, von: e.von, nach: e.nach, text: e.text, dash: e.strich }, { pts, label }, base, { stroke: fill || 'lineStrong', arrow: e.typ === 'linie' ? null : 'end' });
       } break;
     }
