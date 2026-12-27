@@ -84,7 +84,9 @@
   /* Anleitung für Foliensätze: Storyline planen und im Stil einer Managementvorlage umsetzen */
   KI.FORMEN = [['compare values or rank', ['balken', 'rangliste', 'saeulen']], ['development over time', ['linie', 'saeulen', 'flaeche']], ['bridge from one value to another', ['wasserfall']], ['shares of a whole', ['donut', 'gestapelt', 'treemap']],
     ['status of work packages or measures', ['status', 'tabelle', 'ziele']], ['key figures at a glance', ['kpi']], ['risks by likelihood and impact', ['risikomatrix']], ['options against criteria', ['optionen', 'matrix']],
-    ['governing message with arguments', ['kernbotschaft', 'zusammenfassung']], ['plan, phases, milestones', ['roadmap', 'zeitstrahl', 'gantt']], ['business case', ['businesscase']], ['decision to be taken', ['beschluss', 'beschlusspunkte']], ['process or cause and effect', ['prozess', 'werttreiber']], ['free text, interpretation, next steps', ['textblock']]];
+    ['governing message with arguments', ['kernbotschaft', 'zusammenfassung']], ['plan, phases, milestones', ['roadmap', 'zeitstrahl', 'gantt']], ['business case', ['businesscase']], ['decision to be taken', ['beschluss', 'beschlusspunkte']], ['process or cause and effect', ['prozess', 'werttreiber']], ['values by country or region', ['flaechenkarte', 'mengenkarte', 'landprofil']],
+    ['production losses, cycle times, machine schedule', ['anlageneffektivitaet', 'taktabstimmung', 'belegungsplan']], ['stock, supply and suppliers', ['bestandsverlauf', 'reichweite', 'termintreue']], ['quality and failure risks', ['prozessfaehigkeit', 'fehlermoeglichkeiten', 'fehlerorte']],
+    ['emissions and climate targets', ['emissionsquellen', 'minderungspfad', 'restbudget']], ['sustainability reporting', ['wesentlichkeit', 'taxonomie', 'klimarisiken']], ['energy use of sites and buildings', ['dauerlinie', 'eigenverbrauch', 'gebaeudepfad', 'energiesignatur']], ['free text, interpretation, next steps', ['textblock']]];
   KI.storyAnleitung = () => [
     'STORYLINE: plan the deck before you build it. A management deck argues one governing message; every slide carries one statement that supports it.',
     'BEFORE PLANNING\nYou need: audience and the decision they have to take, the occasion, the single governing message (the answer, in one sentence), and the evidence available. Take this from the user\'s material; ask (at most three short questions) only for what is missing. Never invent figures.',
@@ -110,9 +112,10 @@
     }
     const alle = GS.MODUL_ORDER.filter((k) => !nur || GS.MODULE[k].gruppe === nur[0]).map((k) => ({ modul: k, name: GS.tmg(k, GS.MODULE[k].name), gruppe: gruppe(k), zweck: GS.tmg(k, GS.MODULE[k].kurz) }));
     /* ohne Suche und Gruppe nur Schlüssel und Namen: Alle Beschreibungen zusammen füllten den Kontext der KI, ohne zu helfen. Der
-       Fachbegriff in Klammern („Mengenflüsse (Sankey)“) steht schon im Schlüssel. */
-    if (!w.length && !nur) return { daten: { anzahl: alle.length, hinweis: 'Overview: key = name. For purpose and best matches call again with "suche" (words for content or form) or "gruppe"; fields and example with vizfoo_modul.',
-      gruppen: GS.GRUPPEN.map((x) => ({ gruppe: x[0], name: GS.tg(x[1]), module: alle.filter((m) => GS.MODULE[m.modul].gruppe === x[0]).map((m) => m.modul + ' = ' + m.name.replace(/ \([^)]*\)/g, '')).join('; ') })).filter((x) => x.module) } };
+       Fachbegriff in Klammern („Mengenflüsse (Sankey)“) steht schon im Schlüssel. Lange Namen enden vor „mit …“, das Beiwerk nennt der Zweck. */
+    const kurzname = (n) => { const x = n.replace(/ \([^)]*\)/g, ''), i = x.length > 24 ? x.search(/ (mit|with) /) : -1; return i >= 8 ? x.slice(0, i) : x; };
+    if (!w.length && !nur) return { daten: { anzahl: alle.length, hinweis: 'Overview: key=short name. For purpose and best matches call again with "suche" (words for content or form) or "gruppe"; fields and example with vizfoo_modul.',
+      gruppen: GS.GRUPPEN.map((x) => ({ gruppe: x[0], name: GS.tg(x[1]), module: alle.filter((m) => GS.MODULE[m.modul].gruppe === x[0]).map((m) => m.modul + '=' + kurzname(m.name)).join('; ') })).filter((x) => x.module) } };
     if (!w.length) return { daten: { anzahl: alle.length, module: alle } };
     const treffer = alle.map((m) => {
       const kopf = KI.norm(m.modul + ' ' + m.name), rest = KI.norm(m.zweck + ' ' + m.gruppe + ' ' + CP.signatur(m.modul) + ' ' + GS.MODULE[m.modul].name + ' ' + GS.MODULE[m.modul].kurz + ' ' + ((GS.beispielVon(m.modul, GS.inhalt) || {}).titel || ''));

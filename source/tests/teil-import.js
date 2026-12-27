@@ -77,6 +77,36 @@ const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [aus, N.parseTabelle('Name,Wert\n"Müller, GmbH",3\nMeier;Co,4'), N.parseTabelle('a;b\n1,5;2,5')];
   });
   ok('Eigene CSV-Datei lässt sich wieder einlesen, Trennzeichen erkannt', gleich(rund, [{ de: [['Q1', 0.125, 1250.5], ['Q2', '', -3]], en: [['Q1', 0.125, 1250.5], ['Q2', '', -3]] }, [['Name', 'Wert'], ['Müller, GmbH', '3'], ['Meier;Co', '4']], [['a', 'b'], ['1,5', '2,5']]]), JSON.stringify(rund));
+  /* Eine einzelne Spalte aus Excel hat keinen Tabulator: Das Komma ist dann ein Dezimalkomma und kein Trennzeichen */
+  const spalte = await p.evaluate(() => { const P = (t) => GS.Inspektor.parseTabelle(t).map((r) => r.join('|')).join(' / '); return {
+    einzeln: P('40,5\n41,25\n'), spaet: P('10\n20\n30\n40\n50\n60,5'), kopf: P('Umsatz\n40,5\n50'), prozent: P('-3,5 %\n4,25 %'), tausend: P('1.234,56\n7,5'), lang: P('1,234\n5,678,901'),
+    csv: P('Land,Wert\nKenia,5\nGhana,7'), jahr: P('Jahr,Wert\n2024,5\n2025,7'), punkt: P('a;b\n1,5;2,5') }; });
+  ok('Einzelne Spalte: Dezimalkomma bleibt erhalten, echte CSV-Spalten bleiben getrennt', gleich(spalte, { einzeln: '40,5 / 41,25', spaet: '10 / 20 / 30 / 40 / 50 / 60,5', kopf: 'Umsatz / 40,5 / 50', prozent: '-3,5 % / 4,25 %', tausend: '1.234,56 / 7,5', lang: '1,234 / 5,678,901', csv: 'Land|Wert / Kenia|5 / Ghana|7', jahr: 'Jahr|Wert / 2024|5 / 2025|7', punkt: 'a|b / 1,5|2,5' }), JSON.stringify(spalte));
+  /* derselbe Weg wie ein Anwender: Zelle anklicken, einfügen; Excel legt zusätzlich eine HTML-Tabelle in die Zwischenablage */
+  const zelle = await p.evaluate(async () => {
+    const A = GS.App, aus = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (const [text, html] of [['12,5\n20\n30,75\n', ''], ['Umsatz, Mio. Euro\n12,5\n20\n30,75\n', '<table><tr><td>x</td></tr></table>'], ['12,5 Mio.\n20\n', '<table><tr><td>x</td></tr></table>'], ['n/a\n20\n30\n', '']]) {
+      const g = GS.neueGrafik('balken'); A.commit(() => { A.p.grafiken = [g]; A.cur = g.id; A.tab = 'daten'; }, { was: 'alles' }); await warte(350);
+      const c = g.daten.spalten.findIndex((s) => s.typ === 'zahl'), ziel = document.querySelector('.inspektor table.daten [data-r="0"][data-c="' + c + '"]'); if (!ziel) { aus.push('Zelle fehlt'); continue; }
+      const dt = new DataTransfer(); dt.setData('text/plain', text); if (html) dt.setData('text/html', html); ziel.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await warte(250);
+      const h = A.g(); aus.push(h.daten.zeilen.slice(0, 3).map((z) => z[c]).join('|') + ' ' + h.daten.spalten[c].label);
+    }
+    return aus;
+  });
+  ok('Spalte mit Dezimalkomma in eine Zelle einfügen, auch mit Komma in der Überschrift', /^12\.5\|20\|30\.75 /.test(zelle[0]) && zelle[1] === '12.5|20|30.75 Umsatz, Mio. Euro' && /^12\.5\|20\|/.test(zelle[2]) && /^\|20\|30 /.test(zelle[3]), JSON.stringify(zelle));
+  /* derselbe Inhalt im Dialog „Daten aus Excel einfügen“; ohne HTML-Tabelle bleibt es bei CSV */
+  const imDialog = await p.evaluate(async () => {
+    const A = GS.App, aus = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (const [text, html] of [['Umsatz, Mio. Euro\n12,5\n20\n', '<table><tr><td>x</td></tr></table>'], ['Land,Wert\nKenia,5\nGhana,7\n', '']]) {
+      const g = GS.neueGrafik('balken'); A.commit(() => { A.p.grafiken = [g]; A.cur = g.id; A.tab = 'daten'; }, { was: 'alles' }); await warte(300);
+      GS.Inspektor.datenDialog(A.g()); await warte(100); const f = document.querySelector('#dx-txt'), dt = new DataTransfer(); dt.setData('text/plain', text); if (html) dt.setData('text/html', html);
+      f.focus(); f.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); f.value = text; f.dispatchEvent(new Event('input', { bubbles: true }));
+      [...f.closest('dialog, .dialog, [role=dialog]').querySelectorAll('button')].find((b) => /Übernehmen/.test(b.textContent)).click(); await warte(200);
+      const h = A.g(); aus.push(h.daten.spalten.map((s) => s.label).join('|') + ' / ' + h.daten.zeilen.map((z) => z.join('|')).join(' / '));
+    }
+    return aus;
+  });
+  ok('Dialog: Überschrift mit Komma bleibt eine Spalte, CSV bleibt getrennt', imDialog[0] === 'Umsatz, Mio. Euro|Wert / 12,5| / 20|' && imDialog[1] === 'Land|Wert / Kenia|5 / Ghana|7', JSON.stringify(imDialog));
   const hk = await p.evaluate(() => ["'=SUMME(A1)", "'-Nord", "'n Haus"].map((x) => GS.Inspektor.zellWert({}, { typ: 'text' }, x)));
   ok('CSV: schützendes Hochkomma des Exports fällt beim Einlesen weg', gleich(hk, ['=SUMME(A1)', '-Nord', "'n Haus"]), JSON.stringify(hk));
 

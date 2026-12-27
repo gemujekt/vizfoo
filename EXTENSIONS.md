@@ -99,7 +99,6 @@ Die Topo-Visualisierung ist das Leitmodul der Erweiterung. Alle Module rechnen a
 ## 4 Weitere Ideen (nicht umgesetzt)
 
 - Flussdiagramm mit Verzweigungen auf Basis des vorhandenen Graph-Layouts (ELK)
-- Geografische Karte mit Regionen (braucht Geometriedaten je Edition)
 - Streamgraph (gestapelte Flächen um eine Mittelachse)
 - Paarweiser Vergleich (Matrix „A besser als B“) als Vorstufe der Nutzwertanalyse
 - Kalenderplan mit Kapazitätsband je Team
@@ -263,3 +262,78 @@ Alle Module haben Animationspläne mit einem Gedanken je Schritt, englische Text
 Weitere Änderungen: `build.py` (zwei Dateien in `KERN`), `21-app.js` (Projektvorlage „Karten, Größen und Zeit“ mit allen zehn Modulen), `40-copilot.js` (Hinweise für `prognosen`, `takt` und `eintag`, acht Hinweise zu selbsterklärenden Schlüsseln gestrichen, sechs statt zehn Symbolbeispiele; Anweisung jetzt 7.745 Zeichen auf Deutsch und 7.717 auf Englisch, mit den zehn Schlüsseln aus Abschnitt 9 rund 100 mehr).
 
 Reserve für später: Kartogramm mit flächentreuen Regionen, Wegstrecke als Linie mit Höhenprofil, Lebenszeit in Wochen als Raster.
+
+## 11 Siebte Erweiterung: Länder und Kontinente (6 Module, Stand 262)
+
+Datei `10n-m-laender.js` mit dem Kartenkern `09-geo.js` und den erzeugten Geodaten `09b-geo-daten.js`. Ziel waren echte Karten für Verhältnisse, Mengen, Anteile und Verläufe, die für jedes Gebiet gelten: Welt, sieben Kontinente, 20 Teilregionen nach der Gliederung der Vereinten Nationen, acht Ländergruppen und 236 Länder und Gebiete, bei einem einzelnen Land mit seinen Regionen (zusammen 3.328). Das Feld „Gebiet“ wählt den Ausschnitt, „Länder eintragen“ im Reiter „Daten“ schreibt die passenden Namen in die Tabelle.
+
+| Schlüssel | Gruppe | Zeigt | Berechnung und Besonderheit | Abgrenzung |
+|---|---|---|---|---|
+| `flaechenkarte` | Verteilungen | Verhältniswerte als eingefärbte Karte | Klassen nach gleicher Zahl, gleichen Abständen oder eigenen Grenzen, auch zweiseitig um einen Mittelwert; Umrechnung je 1.000 Einwohner oder je km²; Verteilung auf die Klassen; Zeitregler | `kachelkarte` und `bivariat` zeigen gleich große Kacheln ohne Grenzen |
+| `mengenkarte` | Vergleiche | Mengen als flächentreue Kreise am Ort | Anteil der größten an der Summe, Veränderung zum Vorjahr, Zeitregler | `kreiskarte` ordnet Kreise ohne Karte an und kennt nur Bundesländer und EU |
+| `anteilkarte` | Anteile | Zusammensetzung je Land als Ring | Ringgröße nach Summe, Ringe weichen einander aus, dieselben Anteile als Balken | `donut` und `vielfache` ohne Ort |
+| `verlaufkarte` | Zahlen | Liniendiagramme links und rechts, mit ihrem Land verbunden | Veränderung vom ersten zum letzten Zeitpunkt als Farbe der Karte, eigene oder gemeinsame Skala | `sparktabelle` und `vielfache` ohne Ort |
+| `umrisse` | Vergleiche | Umrisse im gleichen Maßstab, darunter Verhältniswerte | größter gemeinsamer Maßstab, wahlweise Europa und Asien am Ural getrennt | `hoehenvergleich` vergleicht Höhen |
+| `landprofil` | Zahlen | ein Land mit Globus, Steckbrief, Regionen und Rangliste | Einwohner, Fläche und Wirtschaftsleistung aus den eingebauten Daten | `optionssteckbrief` beschreibt Entscheidungsoptionen |
+
+**Geodaten.** `tools/geodaten.js` erzeugt `09b-geo-daten.js` aus zwei gemeinfreien Dateien von Natural Earth: den Ländern in der Grenzfassung für Deutschland (`ne_10m_admin_0_countries_deu`) und den Regionen (`ne_10m_admin_1_states_provinces`). Regionen gehören zu dem Land, in dem sie laut Länderdatei liegen; so gehört die Krim auch auf der Ebene der Regionen zur Ukraine. Kosovo, Taiwan, Palästina und Westsahara sind eigene Flächen, Nordzypern gehört zu Zypern, Somaliland zu Somalia. Die Golanhöhen sind in der Länderdatei keinem Land zugeordnet und erscheinen neutral. Feine Einteilungen sind zu üblichen Regionen zusammengefasst (Frankreich, Italien, Spanien, Vereinigtes Königreich und neun weitere). Alle Grenzen bilden eine gemeinsame Topologie, Nachbarn passen deshalb ohne Lücken aneinander, und `GS.GEO.umriss` verschmilzt Länder zu einem Umriss, indem gemeinsame Grenzlinien entfallen.
+
+**Grenzen der Daten.** Einwohner und Wirtschaftsleistung stammen überwiegend von 2019. Einzelne Länder haben in der Quelle eine ältere Einteilung, etwa Kenia mit acht Provinzen statt 47 Countys oder Norwegen vor der Reform von 2020. Kürzel, die die Quelle je Land mehrfach vergibt, entfallen.
+
+**Projektionen.** Alle Karten sind flächentreu: Equal Earth für die Welt (Mittelmeridian 11° Ost, damit kein Land zerschnitten wird), sonst Lamberts azimutale Projektion um die Mitte des Ausschnitts. Abgelegene Landesteile wie Alaska oder die französischen Überseegebiete stehen in Nebenkarten.
+
+Weitere Änderungen: `build.py` (drei Dateien in `KERN`), `21-app.js` (Projektvorlage „Länder und Kontinente“), `22-inspektor.js` (Textfeld mit Vorschlägen über `vorschlag`, Knopf „Länder eintragen“ über `daten.orte`, Dezimalkomma beim Einfügen einer einzelnen Spalte), `30-export.js` (Eckenradius in PowerPoint in Zoll statt als Verhältnis), `41-ki.js` (Katalog ohne Leerzeichen um das Gleichheitszeichen), `40-copilot.js` (acht Hinweise zu selbsterklärenden Schlüsseln gestrichen, zwei ergänzt), `tests/teil-karten.js` (Orte gegen unabhängige Koordinaten, Gebiete, Formate, Designs, schwierige Daten, Bedienung, Empfängerfassung, Englisch; mit `--alles` jedes Gebiet in jeder Form).
+
+Reserve für später: aktuelle Einteilungen für Länder mit Reformen seit 2013, Einwohner je Region, Ströme zwischen Orten (`stroeme`) auf der Karte mit Grenzen.
+
+## 12 Achte Erweiterung: Betrieb und Nachhaltigkeit (30 Module, Stand 292)
+
+Zwei neue Gruppen für Berufsfelder, deren Berichte regelmäßig wiederkehren: `betrieb` (Betrieb und Lieferkette, Datei `19n-m-betrieb.js`) und `nachhaltigkeit` (Nachhaltigkeit und Energie, Datei `19o-m-nachhaltigkeit.js`), gemeinsame Bausteine in `19l-m-felder.js` (`GS.TF`). Jede Form rechnet die Aussage aus, die man sonst selbst ermitteln müsste, und nennt sie im Kernsatz.
+
+### Betrieb und Lieferkette
+
+| Schlüssel | Zeigt | Berechnung und Besonderheit | Abgrenzung |
+|---|---|---|---|
+| `anlageneffektivitaet` | Zeit einer Anlage in Stufen bis zu den guten Teilen | OEE aus Verfügbarkeit, Leistung und Qualität auf die geplante Belegungszeit, größter Verlust und OEE ohne ihn; TEEP mit Kalenderzeit | `wasserfall` ohne Stufenquoten |
+| `taktabstimmung` | Arbeitsinhalt je Platz gegen den Kundentakt | Engpass, Austaktungsgrad, nötige Plätze, Plantakt mit Reserve | `kapazitaet` zeigt Zeiträume |
+| `prozessfaehigkeit` | Messwerte gegen Toleranzgrenzen | Pp und Ppk aus Einzelwerten, Cp und Cpk nur mit Stichproben, einseitige Toleranz, erwarteter Anteil außerhalb | `verteilung` ohne Toleranz, `kontrollkarte` über die Zeit |
+| `bestandsverlauf` | Lagerbestand mit Bestellpunkt und Lieferzeit | Fehlmenge, gedeckter Bedarf, nötiger Bestellpunkt, Sicherheitsbestand aus dem Servicegrad | `flaeche` ohne Bestelllogik |
+| `bestandsklassen` | Artikel nach Wert (ABC) und Schwankung (XYZ) | Klassen mit einstellbaren Grenzen, Anteil am Wert je Feld | `pareto` nur nach Wert |
+| `belegungsplan` | Aufträge je Maschine mit Rüsten | Belegung, Rüstanteil, Verspätung gegen Termin, Doppelbelegung | `roadmap` ohne Rüsten und Auslastung |
+| `ausfallrate` | Ausfallrate über das Alter (Badewannenkurve) | Weibull-Anteile, günstigster Tauschzeitpunkt nur bei Verschleiß und teurem Ausfall | `verweildauer` schätzt aus Einzeldaten |
+| `materialwege` | Wege im Hallenplan | Strecke je Beziehung aus Fahrten und Weg, Einsparung bei Nachbarschaft | `stroeme` auf der Landkarte |
+| `termintreue` | Abweichung vom Termin je Lieferung | pünktlicher Anteil im Zeitfenster, OTIF mit Liefermenge, Streuung | `schwarm` ohne Termin und Ziel |
+| `warteschlange` | Wartezeit über der Auslastung | Näherung nach Kingman, mehrere Bearbeiter mit Erlang C, Wirkung geringerer Auslastung | `skalierung` allgemein |
+| `peitsche` | Bestellungen je Stufe der Lieferkette (Bullwhip) | Bestellmodell oder gemessene Reihen, Verhältnis der Standardabweichungen, Wirkung kürzerer Lieferzeit | `vielfache` ohne Modell |
+| `reichweite` | Reichweite der Bestände gegen Wiederbeschaffung | Tage bis zur Lücke, offene Bestellungen, Sicherheitszeit | `bullet` ohne Zeitfolge |
+| `fehlerorte` | Fehler auf einer Produktzeichnung | Häufung je Feld mit Prüfung gegen den Zufall | `streuung` ohne Zeichnung |
+| `losgroesse` | Kosten über der Bestellmenge | wirtschaftliche Menge nach Andler, Spanne mit geringem Aufschlag, Rabattstaffel | `gewinnschwelle` andere Frage |
+| `fehlermoeglichkeiten` | FMEA vor und nach Maßnahmen | Aufgabenpriorität nach AIAG und VDA oder Risikoprioritätszahl, schwere Folgen bleiben genannt | `risikomatrix` ohne Entdeckung |
+
+### Nachhaltigkeit und Energie
+
+| Schlüssel | Zeigt | Berechnung und Besonderheit | Abgrenzung |
+|---|---|---|---|
+| `wesentlichkeit` | Themen nach Auswirkung und finanzieller Bedeutung | wesentlich bei einer der beiden Richtungen, Schwelle je Achse, Kürzel E1 bis G1 | `matrix` ohne Regel |
+| `emissionsquellen` | Treibhausgase nach Scope und Kategorie | Zuordnung über die Nummer der Scope-3-Kategorie, Scope 2 nach beiden Methoden, Vergleich zum Vorjahr | `sankey` und `treemap` ohne Scope |
+| `minderungspfad` | Maßnahmen als Keile zwischen Entwicklung und Ziel | Lücke zum Ziel, Zwischenziel, Zertifikate getrennt | `hebelrampe` ohne Zielpfad |
+| `restbudget` | Emissionen je Jahr und aufsummiert gegen ein Budget | Jahr der Ausschöpfung mit Unsicherheit, nötige jährliche Minderung | `burndown` für Arbeit |
+| `gebaeudepfad` | Gebäude gegen einen Zielpfad | erstes Jahr über dem Pfad, Flächenanteil, Sanierungen; Pfad als Stützstellen wie bei CRREM | `linie` ohne Schnittpunkte |
+| `dauerlinie` | Jahresdauerlinie der Last | Vollbenutzungsstunden, Jahresarbeit, Grundlast, Wirkung einer Kappung | `zeitprofil` in zeitlicher Folge |
+| `einsatzreihenfolge` | Kraftwerke nach Grenzkosten gegen die Nachfrage | preissetzendes Kraftwerk in zwei Lagen (Merit-Order) | `kostenkurve` für Maßnahmen |
+| `residuallast` | Verbrauch, Wind, Sonne und Rest über den Tag | Überschuss, steilster Anstieg, Schrittweite einstellbar | `differenz` mit zwei Reihen |
+| `eigenverbrauch` | Erzeugung und Verbrauch mit Speicher | Speicher Schritt für Schritt, Autarkiegrad und Eigenverbrauchsanteil mit und ohne | `flaeche` ohne Speicher |
+| `materialkreislauf` | Mengen im Kreislauf mit Verlusten | Anteil des Einsatzes aus dem Kreislauf, größtes Leck | `sankey` ohne Rückfluss |
+| `taxonomie` | Taxonomiefähige und konforme Anteile | flächentreue Quadrate, Umsatz, Investitionen, Betriebsausgaben, ungeprüfter Anteil mit Grenze 10 % | `anteil` ohne Schachtelung |
+| `oekobilanz` | Emissionen je Lebensphase und Variante | Summe der Module A bis C, Gutschriften aus Modul D getrennt | `balken` gestapelt ohne Module |
+| `klimarisiken` | Klimarisiken je Standort heute und später | Vermögen an Standorten mit hohem Risiko, Szenario benannt | `heatmap` mit einem Wert je Feld |
+| `energieklassen` | Fläche je Energieklasse heute und nach Plan | Skalen des Energieausweises für Wohn- und Nichtwohngebäude, Anteil schlechter Klassen | `balken` ohne Skala |
+| `energiesignatur` | Verbrauch über der Außentemperatur | Heizgrenze, Bedarf je Grad, Ersparnis bei gleichem Wetter, Güte der Anpassung | `regression` ohne Knickpunkt |
+
+**Fachliche Grundlagen, Stand Dezember 2026.** Aufgabenpriorität nach dem gemeinsamen Handbuch von AIAG und VDA; Themen und doppelte Wesentlichkeit nach den vereinfachten ESRS (Delegierte Verordnung (EU) 2026/1563); Scope 1 bis 3 nach dem GHG Protocol; Grenze von 10 % für ungeprüfte Tätigkeiten nach der Delegierten Verordnung (EU) 2026/73; Energieklassen nach Anlage 10 und, für Nichtwohngebäude ab 2027, Anlage 10a des Gebäudemodernisierungsgesetzes. Kostenpflichtige Normen (ISO 22400, ISO 22514, EN 15804, EN 15978) lagen nicht im Wortlaut vor. Ändern sich diese Regeln, sind die Hilfetexte und Vorgaben der genannten Formen zu prüfen.
+
+**Leere Zellen und Grenzfälle.** Eine leere Zelle ist ein fehlender Wert und nie 0; unmögliche Werte werden mit Zeilenname gemeldet. Auf sehr flachen Flächen zeigen die Formen Kennzahlen statt einer gequetschten Zeichnung.
+
+**Prüfungen.** `tests/teil-betrieb.js` und `tests/teil-nachhaltigkeit.js` vergleichen mit von Hand gerechneten Sollwerten und prüfen Formate, Designs, Folienteile, Schrittpläne, Englisch und PowerPoint.
+
+Weitere Änderungen: `01-szene.js` (zwei Gruppen), `21-app.js` (vier Projektvorlagen), `40-copilot.js` (Schlüsselliste ohne Leerzeichen, Hinweise getauscht) und `41-ki.js` (kürzere Namen in der Übersicht, neue Zuordnungen für die Storyline).

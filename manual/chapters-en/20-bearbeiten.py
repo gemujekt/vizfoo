@@ -140,7 +140,7 @@ kap('daten', 'Numbers live in the data table and come fastest from Excel', bild(
 <li><b>Cells:</b> click and type. <kbd>Enter</kbd> moves one row down, <kbd>Shift</kbd>+<kbd>Enter</kbd> one row up. <kbd>Alt</kbd>+<kbd>↑</kbd> or <kbd>Alt</kbd>+<kbd>↓</kbd> moves the row.</li>
 <li><b>Row number:</b> opens a menu with “Move up”, “Move down”, “Insert row above”, “Insert row below”, “Duplicate row” and “Delete row”. The cross at the end of the row also deletes it.</li>
 <li><b>Column name:</b> type over it in the column header; it appears in the legend and in tooltips. The cross at the top right deletes the column; required columns of the module do not have one.</li>
-<li><b>Buttons below the table:</b> “Row” adds an empty row. “Column” is available for visualizations with any number of series. “Period” creates the column for the time slider (see below). The next section describes “Paste from Excel”, “Load file (Excel, CSV)” and “CSV”.</li>
+<li><b>Buttons below the table:</b> “Row” adds an empty row. “Column” is available for visualizations with any number of series. “Period” creates the column for the time slider (see below). “Fill in countries” is available for maps: the button writes all countries or regions of the area into the table, so only the values are missing. The next section describes “Paste from Excel”, “Load file (Excel, CSV)” and “CSV”.</li>
 </ul>
 <h3>Column types</h3>
 <p>Below each column name, you choose the type:</p>

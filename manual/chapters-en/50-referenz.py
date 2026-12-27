@@ -24,7 +24,7 @@ kap('regeln', 'The studio applies most design and writing rules for you', '''
 ''')
 
 # ------------------------------------------------------------------ Module list
-_n = FAKTEN.get('module', 256)
+_n = FAKTEN.get('module', 292)
 _z = FAKTEN.get('zeitregler', 0)
 kap('module', 'The %d modules cover numbers, comparisons, structures, processes, plans, risks, decisions and strategy' % _n, '''
 <p>The modules are sorted by the purpose of the graphic, just like the tabs of the module library. p&c uses the key below the name in the <code>modul</code> field. You can also find a module in the module library by searching for its key. “Time slider available” means the module can play periods one after another (%d modules). The “Animation plans” column lists the build-up plans for the animation; the first one is the default.</p>

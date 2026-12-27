@@ -3,7 +3,7 @@
 'use strict';
 
 const GS = window.GS = window.GS || {};
-GS.VERSION = '2.7.2';
+GS.VERSION = '2.8.0';
 
 /* ---------------------------------------------------------------- Hilfen */
 GS.uid = (p) => (p || 'g') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);

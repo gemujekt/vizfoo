@@ -31,7 +31,7 @@
 
 **1 · Pick a form**
 
-Start from one of 256 chart, diagram and slide forms, or from a sample project with ten finished graphics.
+Start from one of 292 chart, diagram and slide forms, or from a sample project with ten finished graphics.
 
 </td>
 <td width="33%" valign="top">
@@ -71,7 +71,7 @@ Play it step by step in the browser, or export to PowerPoint with animation, PDF
 </tr>
 </table>
 
-<p align="center"><b><a href="https://gemujekt.github.io/vizfoo/?lang=en#gallery">See all 256 forms in the gallery</a></b> &nbsp;·&nbsp; click any picture to open it in vizfoo</p>
+<p align="center"><b><a href="https://gemujekt.github.io/vizfoo/?lang=en#gallery">See all 292 forms in the gallery</a></b> &nbsp;·&nbsp; click any picture to open it in vizfoo</p>
 
 <p align="center">Every form also has its own page with a preview and a short guide: <a href="https://gemujekt.github.io/vizfoo/forms/">browse all forms</a> (also <a href="https://gemujekt.github.io/vizfoo/de/forms/">in German</a>).</p>
 
@@ -145,7 +145,7 @@ The build is reproducible: `npm ci && npm run build` on the tag gives the same S
 
 <br>
 
-- 256 forms in 11 groups, from bar charts to Sankey, Wardley maps, fault trees and network plans
+- 292 forms in 13 groups, from bar charts to Sankey, Wardley maps, fault trees and network plans
 - Slides from several parts, half and third slides, storyline planning
 - Step animation with timeline, presentation mode and a reading version
 - Export to PowerPoint (animation or Morph), PDF, SVG, PNG, WebM, MP4, GIF, draw.io, CSV, Excel, JSON and interactive HTML

@@ -92,6 +92,7 @@
   };
 
   /* ---------------------------------------------------------------- Formularbausteine */
+  N.VORSCHLAEGE = { gebiet: () => GS.GEO.vorschlaege() };
   N.feldHtml = (f, wert, pfad, key) => {
     key = key || mkey();
     const id = 'f-' + pfad.replace(/[^a-zA-Z0-9]/g, '-');
@@ -110,7 +111,10 @@
       case 'symbol': return '<div class="feld"><span class="lbl">' + esc(label) + '</span><button type="button" class="sym-knopf" data-act="symbol" data-pfad="' + pfad + '"' + (v ? ' title="' + esc(N.symbolName(v)) + '"' : '') + '>' + N.symbolVorschau(v) + '<span>' + esc(N.symbolName(v)) + '</span></button>' + hilfe + '</div>';
       case 'grafik': { const gs = A.p.grafiken.filter((x) => x.id !== A.cur && x.modul !== 'lagebild'); return '<div class="feld">' + lab + '<select id="' + id + '" data-act-change="feld" data-pfad="' + pfad + '" data-typ="text"><option value=""></option>' + gs.map((x) => '<option value="' + x.id + '"' + (v === x.id ? ' selected' : '') + '>' + esc((A.p.grafiken.indexOf(x) + 1) + '  ' + (x.titel || N.modulName(x.modul))) + '</option>').join('') + '</select>' + hilfe + '</div>'; }
       case 'liste': return N.listeHtml(f, Array.isArray(v) ? v : [], pfad, key);
-      default: return '<div class="feld">' + lab + '<input type="text" id="' + id + '" value="' + esc(v) + '" data-act-input="feld" data-pfad="' + pfad + '" data-typ="text"' + ph + '>' + hilfe + '</div>';
+      default:
+        /* Textfeld mit Vorschlägen (f.vorschlag): Eingabe mit Suche; übernommen wird beim Verlassen des Felds oder bei der Wahl, nicht je Buchstabe */
+        if (f.vorschlag && N.VORSCHLAEGE[f.vorschlag]) return '<div class="feld">' + lab + '<input type="text" id="' + id + '" value="' + esc(v) + '" list="' + id + '-l" autocomplete="off" data-act-change="feld" data-pfad="' + pfad + '" data-typ="text"' + ph + '><datalist id="' + id + '-l">' + N.VORSCHLAEGE[f.vorschlag]().map((x) => '<option value="' + esc(x) + '"></option>').join('') + '</datalist>' + hilfe + '</div>';
+        return '<div class="feld">' + lab + '<input type="text" id="' + id + '" value="' + esc(v) + '" data-act-input="feld" data-pfad="' + pfad + '" data-typ="text"' + ph + '>' + hilfe + '</div>';
     }
   };
   N.symbolVorschau = (ref) => { if (!ref) return '<span style="width:22px"></span>'; const p = GS.iconParts(ref, A.T()); return p ? '<svg viewBox="' + p.vb + '"' + p.rootAttr + '>' + p.inner + '</svg>' : '<span style="width:22px"></span>'; };
@@ -244,6 +248,7 @@
       '<div class="daten-wrap"><table class="daten" style="min-width:' + (58 + sp.length * spMin) + 'px"><thead><tr><th></th>' + kopf + '<th></th></tr></thead><tbody>' + zeilen + '</tbody></table>' +
       (d.zeilen.length ? '' : '<p class="leer daten-leer">' + esc(tt('Noch keine Zeilen. Fügen Sie eine Zeile hinzu oder fügen Sie Werte aus Excel ein.')) + '</p>') + '</div>' +
       '<div class="liste-fuss" style="flex-wrap:wrap"><button class="btn klein" data-act="zeile-neu">' + I('plus') + esc(tk('Zeile')) + '</button>' + (frei ? '<button class="btn klein" data-act="spalte-neu">' + I('plus') + esc(tk('Spalte')) + '</button>' : '') + (per ? '<button class="btn klein" data-act="spalte-periode" title="' + esc(tt('Spalte für den Zeitregler hinzufügen')) + '">' + I('clock') + esc(tk('Periode')) + '</button>' : '') +
+      (m.daten.orte ? '<button class="btn klein" data-act="orte-eintragen" title="' + esc(tt('Alle Länder oder Regionen des gewählten Gebiets in die Tabelle schreiben')) + '">' + I('plus') + esc(tt('Länder eintragen')) + '</button>' : '') +
       '<button class="btn klein" data-act="daten-einfuegen">' + I('paper-clip') + esc(tt('Aus Excel einfügen')) + '</button><button class="btn klein" data-act="csv-import">' + I('upload') + esc(tt('Datei laden (Excel, CSV)')) + '</button><button class="btn klein" data-act="csv-export">' + I('download') + 'CSV</button></div>' +
       '<div class="hilfe">' + esc(tt('Enter springt eine Zeile tiefer, Alt+Pfeil hoch oder runter verschiebt die Zeile. Die Zeilennummer öffnet weitere Befehle.')) + '</div></div>' +
       (m.perioden ? '<div class="hinweis-box">' + esc(tt('Zeitregler: Mit einer Spalte vom Typ „Periode“ (zum Beispiel Quartal) spielt die Grafik die Werte Periode für Periode ab. Umschalten in der Steuerleiste unter „Zeitregler“.')) + '</div>' : '');
@@ -411,6 +416,14 @@
       case 'szene-format': { const ta = $('#szene-json'); try { ta.value = JSON.stringify(JSON.parse(ta.value), null, 2); } catch (e) { A.toast(tt('Kein gültiges JSON: {f}', { f: e.message })); } return true; }
       case 'szene-hilfe': return N.szeneHilfe(), true;
       case 'zeile-neu': { const n = g.daten.zeilen.length; A.commit(() => g.daten.zeilen.push(g.daten.spalten.map(() => '')), { was: 'grafik' }); const c = Math.max(0, g.daten.spalten.findIndex((s) => s.typ !== 'zahl')); setTimeout(() => { const ins = $('.inspektor table.daten [data-r="' + n + '"][data-c="' + c + '"]') || $('.inspektor table.daten tbody tr:last-child input'); if (ins) ins.focus(); }, 220); return true; }
+      /* Länder oder Regionen des Gebiets eintragen: vorhandene Zeilen bleiben, nur Beispielzeilen außerhalb des Gebiets entfallen */
+      case 'orte-eintragen': {
+        const k = GS.MODULE[g.modul].daten.orte, c = g.daten.spalten.findIndex((s) => s.k === k), geb = GS.GEO.gebiet(g.felder.gebiet) || GS.GEO.gebiet('Welt'); if (c < 0) return true;
+        const finde = GS.GEO.finder(geb), M = GS.GEO.mitglieder(geb), drin = new Set(M), da = new Set(g.daten.zeilen.map((z) => finde(z[c])).filter(Boolean)), bsp = g.kennzeichnung === 'beispiel' || !g.daten.zeilen.some((z) => drin.has(finde(z[c])));
+        const neu = M.filter((o) => !da.has(o)).sort((a, b) => GS.GEO.name(a).localeCompare(GS.GEO.name(b), GS.inhalt));
+        A.commit(() => { if (bsp) g.daten.zeilen = g.daten.zeilen.filter((z) => drin.has(finde(z[c]))); neu.forEach((o) => g.daten.zeilen.push(g.daten.spalten.map((_, i) => (i === c ? GS.GEO.name(o) : '')))); }, { was: 'grafik' });
+        A.toast(ttn(neu.length, '1 Eintrag ergänzt', '{n} Einträge ergänzt')); return true;
+      }
       case 'zeile-weg': A.commit(() => g.daten.zeilen.splice(+b.getAttribute('data-r'), 1)); return true;
       case 'zeile-menu': {
         const r = +b.getAttribute('data-r'), z = g.daten.zeilen; if (!z[r]) return true;
@@ -485,17 +498,22 @@
   };
 
   /* ---------------------------------------------------------------- Tabellen einfügen */
-  /* Trennzeichen aus den ersten Zeilen, ohne Text in Anführungszeichen: Tabulator, sonst Semikolon, sonst Komma */
+  /* Trennzeichen aus den ersten Zeilen, ohne Text in Anführungszeichen: Tabulator, sonst Semikolon, sonst Komma.
+     Ist jede Zeile mit Komma als Ganzes eine Zahl (40,5 oder 1,234), steht dort nur eine Spalte: Das Komma gehört zur Zahl */
   N.trennzeichen = (txt) => {
     if (txt.indexOf('\t') >= 0) return '\t';
-    const z = txt.replace(/"(?:[^"]|"")*"/g, 'x').split(/\r?\n/).filter((l) => l.trim()).slice(0, 5), mit = (c) => z.filter((l) => l.indexOf(c) >= 0).length;
-    return mit(';') && mit(';') >= z.length / 2 ? ';' : ',';
+    const alle = txt.replace(/"(?:[^"]|"")*"/g, 'x').split(/\r?\n/).filter((l) => l.trim()), z = alle.slice(0, 5), mit = (c) => z.filter((l) => l.indexOf(c) >= 0).length;
+    if (mit(';') && mit(';') >= z.length / 2) return ';';
+    const k = alle.filter((l) => l.indexOf(',') >= 0); return k.length && k.every((l) => GS.isNum(l.trim())) ? '\t' : ',';
   };
   /* CSV-Export von vizfoo mit mehreren Abschnitten („Daten“, Listen, „Einstellungen“): nur den ersten lesen */
   N.ersterAbschnitt = (txt) => { const m = /^\s*"?(?:Daten|Data)"?[ \t]*\r?\n([\s\S]*?)(?:\r?\n[ \t]*\r?\n|$)/.exec(txt); return m && /[;,\t]/.test(m[1]) ? m[1] : txt; };
-  N.parseTabelle = (txt) => {
+  /* Tabellenprogramme legen zusätzlich eine HTML-Tabelle in die Zwischenablage; im Text trennt dann nur der Tabulator die Spalten */
+  N.ausTabelle = (ev) => /<table[\s>]/i.test((ev.clipboardData || window.clipboardData).getData('text/html') || '');
+  /* trenner: festes Trennzeichen, sonst wird es erkannt */
+  N.parseTabelle = (txt, trenner) => {
     txt = String(txt == null ? '' : txt).replace(/^﻿/, '');
-    txt = N.ersterAbschnitt(txt); const sep = N.trennzeichen(txt);
+    txt = N.ersterAbschnitt(txt); const sep = trenner || N.trennzeichen(txt);
     const rows = []; let row = [], cell = '', q = false;
     for (let i = 0; i < txt.length; i++) {
       const ch = txt[i];
@@ -539,9 +557,11 @@
     const txt = (ev.clipboardData || window.clipboardData).getData('text');
     if (!/[\t\n]/.test(txt.replace(/[\r\n]+$/, ''))) return;
     ev.preventDefault();
-    const rows = N.parseTabelle(txt), r0 = +t.getAttribute('data-r'), c0 = +t.getAttribute('data-c');
+    const rows = N.parseTabelle(txt, N.ausTabelle(ev) ? '\t' : ''), r0 = +t.getAttribute('data-r'), c0 = +t.getAttribute('data-c');
     if (!rows.length) { A.toast(tt('Keine Daten erkannt')); return; }
-    const kopf = N.hatKopf(rows) ? rows.shift() : null;
+    /* eine einzelne Spalte über einer Zahlenspalte: Text oben und Zahlen darunter ist die Überschrift */
+    const sp = g.daten.spalten[c0], nurKopf = rows.length > 1 && rows.every((r) => r.length === 1) && !!sp && sp.typ === 'zahl' && !GS.fehlt(rows[0][0]) && GS.zahlLesen(rows[0][0]) == null && rows.slice(1).some((r) => GS.isNum(r[0]));
+    const kopf = nurKopf || N.hatKopf(rows) ? rows.shift() : null;
     let erg = { n: 0, aus: 0, unlesbar: 0 };
     A.commit(() => { erg = N.tabelleSchreiben(g, rows, r0, c0, kopf); });
     const msg = kopf ? ttn(erg.n, '1 Zeile eingefügt; erste Zeile als Spaltenüberschriften übernommen', '{n} Zeilen eingefügt; erste Zeile als Spaltenüberschriften übernommen') : ttn(erg.n, '1 Zeile eingefügt', '{n} Zeilen eingefügt');
@@ -565,9 +585,10 @@
     return rows.length;
   };
   N.datenDialog = (g) => {
+    let tabelle = false;
     const d = A.dialog({ titel: tt('Daten aus Excel einfügen'), inhalt: '<p>' + esc(tt('Bereich in Excel markieren, kopieren und hier einfügen. Die erste Zeile kann Überschriften enthalten.')) + '</p><textarea class="code" id="dx-txt" placeholder="' + esc(tt('Hier einfügen ({k}+V)', { k: N.strg() })) + '" aria-label="' + esc(tt('Daten')) + '"></textarea><div class="feld zeile"><input type="checkbox" class="schalter" id="dx-kopf" checked><label for="dx-kopf">' + esc(tt('Erste Zeile enthält Überschriften')) + '</label></div><div class="feld zeile"><input type="checkbox" class="schalter" id="dx-ersetzen" checked><label for="dx-ersetzen">' + esc(tt('Vorhandene Daten ersetzen')) + '</label></div>',
       knoepfe: [[tt('Abbrechen'), null], [tt('Übernehmen'), (dd) => {
-        const rows = N.parseTabelle($('#dx-txt', dd).value); if (!rows.length) { A.toast(tt('Keine Daten erkannt')); return false; }
+        const rows = N.parseTabelle($('#dx-txt', dd).value, tabelle ? '\t' : ''); if (!rows.length) { A.toast(tt('Keine Daten erkannt')); return false; }
         const kopf = $('#dx-kopf', dd).checked, ers = $('#dx-ersetzen', dd).checked;
         if (kopf && rows.length < 2) { A.toast(tt('Unter der Überschrift stehen keine Werte')); return false; }
         let n = 0;
@@ -575,6 +596,10 @@
         A.toast(ttn(n, '1 Zeile übernommen', '{n} Zeilen übernommen') + (N.unlesbar ? '. ' + N.unlesbarText(N.unlesbar) : ''), tt('Rückgängig'), () => A.undo());
       }, true]] });
     void d;
+    /* Herkunft merken, solange der Inhalt aus dem Tabellenprogramm stammt; ein geleertes oder ganz überschriebenes Feld beginnt neu */
+    const feld = $('#dx-txt');
+    feld.addEventListener('paste', (ev) => { if (feld.selectionEnd - feld.selectionStart >= feld.value.length) tabelle = N.ausTabelle(ev); });
+    feld.addEventListener('input', () => { if (!feld.value.trim()) tabelle = false; });
   };
   /* Excel-Arbeitsmappe (.xlsx, .xlsm) ohne Fremdbibliothek lesen: ZIP entpacken, XML auswerten.
      Es werden nur Werte gelesen; Formeln, Makros und externe Bezüge bleiben unberücksichtigt.
