@@ -369,7 +369,7 @@
       const merke = (art, name) => barr.push({ art, role: e0.role, name });
       if (['rect', 'circle', 'ellipse', 'line', 'poly', 'path'].includes(e.t)) merke('form');
       switch (e.t) {
-        case 'rect': slide.addShape(e.rx ? S.roundRect : S.rect, { x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(Math.max(0.5, e.w * k)), h: IN(Math.max(0.5, e.h * k)), fill: fill(e.fill), line: line(e.stroke, e.sw, e.dash), rectRadius: e.rx ? Math.min(0.5, e.rx / Math.max(1, Math.min(e.w, e.h))) : undefined, objectName: nm }); break;
+        case 'rect': slide.addShape(e.rx ? S.roundRect : S.rect, { x: IN(X(e.x)), y: IN(Y(e.y)), w: IN(Math.max(0.5, e.w * k)), h: IN(Math.max(0.5, e.h * k)), fill: fill(e.fill), line: line(e.stroke, e.sw, e.dash), rectRadius: e.rx ? IN(Math.min(e.rx, 0.499 * Math.max(0.5, Math.min(e.w, e.h))) * k) || undefined : undefined, objectName: nm }); break; /* Radius in Zoll, höchstens die halbe Höhe: Größere Werte zeichnen manche Programme verzerrt */
         case 'circle': slide.addShape(S.ellipse, { x: IN(X(e.cx - e.r)), y: IN(Y(e.cy - e.r)), w: IN(2 * e.r * k), h: IN(2 * e.r * k), fill: fill(e.fill), line: line(e.stroke, e.sw, e.dash), objectName: nm }); break;
         case 'ellipse': slide.addShape(S.ellipse, { x: IN(X(e.cx - e.rx)), y: IN(Y(e.cy - e.ry)), w: IN(2 * e.rx * k), h: IN(2 * e.ry * k), fill: fill(e.fill), line: line(e.stroke, e.sw, e.dash), objectName: nm }); break;
         case 'line': case 'poly': {
@@ -396,6 +396,11 @@
             align: e.align || 'left', valign: e.va === 'middle' ? 'middle' : e.va === 'bottom' ? 'bottom' : 'top', lineSpacingMultiple: Math.round(e.lh / 1.2 * 100) / 100, isTextBox: true, wrap: true, objectName: nm, lang };
           if (e.fill) to.fill = { color: hex(e.fill) };
           if (e.align === 'right') to.x = IN(X(e.x) - e.w * k * 0.04 - 2); else if (e.align === 'center') to.x = IN(X(e.x) - e.w * k * 0.02 - 1);
+          /* Zahlen und kurze Beschriftungen nie umbrechen: Fehlt die Schrift beim Empfänger, ist die Ersatzschrift oft breiter, und aus „11“ würden zwei Zeilen.
+             Der Rahmen bekommt zusätzlich etwas Luft, weil manche Programme die Angabe „nicht umbrechen“ übergehen; bei Texten mit Hintergrund bliebe er sichtbar */
+          if (lines.length === 1 && lines[0].length <= 24 && e.id !== 'titel' && e.id !== 'untertitel') {
+            to.wrap = false; if (!e.fill) { const luft = IN(size * 2 * 0.7); to.w += luft; if (e.align === 'right') to.x -= luft; else if (e.align === 'center') to.x -= luft / 2; }
+          }
           slide.addText(runs, to); merke('text');
           break;
         }

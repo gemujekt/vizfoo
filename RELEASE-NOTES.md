@@ -1,5 +1,27 @@
 # Versionshinweise
 
+## 2.8.0 (27. Dezember 2026)
+
+Diese Version bringt Karten für jedes Land und zwei neue Gruppen: Betrieb und Lieferkette sowie Nachhaltigkeit und Energie. Haben Sie in 2.7.2 oder früher eine einzelne Spalte mit Dezimalkommas eingefügt, prüfen Sie diese Zahlen bitte.
+
+### Neu
+
+- **Sechs Karten für Länder und Kontinente:** Welt, Kontinente, Ländergruppen wie die EU und jedes einzelne Land mit seinen Regionen. Sie zeigen Werte je Land als Flächenkarte, Mengen als Kreise, Anteile als Ringe, Verläufe neben der Karte, Umrisse im Größenvergleich und ein Länderprofil. Grenzen, Namen, Einwohnerzahlen und Wirtschaftsleistung sind eingebaut, alles funktioniert offline.
+- **Gebiet eintippen, Länder eintragen lassen:** Nennen Sie das Gebiet, zum Beispiel „Kenia“ oder „Südostasien“. „Länder eintragen“ im Reiter Daten schreibt die passenden Namen in die Tabelle. Namen werden auf Deutsch, Englisch und als ISO-Code erkannt, bei Tippfehlern kommt ein Vorschlag.
+- **15 Formen für Betrieb und Lieferkette:** darunter Anlageneffektivität (OEE), Taktabstimmung, Prozessfähigkeit, Bestandsverlauf mit Bestellpunkt, ABC-XYZ-Analyse, Maschinenbelegung, Termintreue, Auslastung und Wartezeit, Bestellmenge und FMEA mit Aufgabenpriorität.
+- **15 Formen für Nachhaltigkeit und Energie:** darunter doppelte Wesentlichkeit, Treibhausgase nach Scope, Minderungspfad, Emissionsbudget, Dekarbonisierungspfad für Gebäude, Jahresdauerlinie, Einsatzreihenfolge, Residuallast, Eigenverbrauch mit Speicher, Taxonomie-Quoten, Ökobilanz, Klimarisiken und Energieklassen.
+- **Fünf Projektvorlagen:** Länder und Kontinente, Produktion und Qualität, Bestand und Lieferkette, Nachhaltigkeitsbericht, Energie und Gebäude.
+
+### Behoben
+
+- **Nachkommastellen beim Einfügen:** Eine einzelne Spalte aus Excel behält ihre Nachkommastellen, aus „40,5“ wird nicht mehr 40. Eine Überschrift über der Spalte wird zum Spaltennamen, auch wenn sie ein Komma enthält („Umsatz, Mio. Euro“).
+- **Runde Ecken in PowerPoint:** Der Radius entspricht jetzt dem im Studio. Schmale Balken und kleine Etiketten erscheinen auch in anderen Programmen richtig, zum Beispiel in der Vorschau von macOS.
+- **Zahlen in PowerPoint bleiben in einer Zeile,** auch wenn beim Empfänger die Schrift fehlt: „11“ bricht nicht mehr in zwei Zeilen um.
+
+### Geändert
+
+- **Englische Texte** der Orts- und Zeitformen folgen wie der Rest von vizfoo der amerikanischen Schreibung.
+
 ## 2.7.2 (22. Dezember 2026)
 
 Diese Version sorgt dafür, dass die Grafik genau das zeigt, was Ihre Zahlen sagen.

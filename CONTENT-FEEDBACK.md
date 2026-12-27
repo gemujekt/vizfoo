@@ -1,8 +1,8 @@
 # Rückmeldung zu Inhalten / Content feedback
 
-vizfoo bringt zu jedem der 256 Module Beispielinhalte mit: Titel, Texte, Zahlen, Übersetzungen und einen berechneten Kernsatz. Wenn Ihnen darin etwas auffällt, freuen wir uns über Ihre Rückmeldung. Sie hilft, dass Grafiken richtig rechnen, verständlich sind und für alle lesbar bleiben.
+vizfoo bringt zu jedem der 292 Module Beispielinhalte mit: Titel, Texte, Zahlen, Übersetzungen und einen berechneten Kernsatz. Wenn Ihnen darin etwas auffällt, freuen wir uns über Ihre Rückmeldung. Sie hilft, dass Grafiken richtig rechnen, verständlich sind und für alle lesbar bleiben.
 
-vizfoo ships sample content for each of its 256 modules: titles, texts, numbers, translations and a computed key sentence. If you notice something there, we welcome your feedback. It helps graphics calculate correctly, stay understandable and remain readable for everyone.
+vizfoo ships sample content for each of its 292 modules: titles, texts, numbers, translations and a computed key sentence. If you notice something there, we welcome your feedback. It helps graphics calculate correctly, stay understandable and remain readable for everyone.
 
 ## Wofür / What for
 
@@ -16,7 +16,7 @@ vizfoo ships sample content for each of its 256 modules: titles, texts, numbers,
 - **Calculation:** a key sentence or figure does not match the data (for example a share, a mean, a ranking).
 - **Text:** a misleading, incomplete or factually wrong sentence, a typo, a title that does not match the graphic.
 - **Translation:** English or German text that is wrong, awkward or inconsistent, number or date format in the wrong notation.
-- **Accessibility:** insufficient contrast, colour as the only cue, text too small, unclear reading or animation order.
+- **Accessibility:** insufficient contrast, color as the only cue, text too small, unclear reading or animation order.
 - **Display:** overlapping labels, cut-off text, a graphic that is unreadable in a design or slide format.
 - **Sample topics:** an example that seems inappropriate, one-sided or misleading.
 
@@ -39,7 +39,7 @@ Kopieren Sie diese Angaben in Ihre Rückmeldung. Felder, die Sie nicht kennen, l
 Copy these fields into your feedback. Leave out fields you do not know.
 
 ```
-vizfoo-Version / vizfoo version:      (heruntergeladene Version, z. B. 2.7.1 / downloaded release)
+vizfoo-Version / vizfoo version:      (heruntergeladene Version, z. B. 2.8.0 / downloaded release)
 Modul / Module:                        (Name oder Schlüssel, z. B. „Q-Q-Diagramm“ oder qqplot)
 Art / Kind:                            Rechnung | Text | Übersetzung | Barrierefreiheit | Darstellung | Beispielthema
 Sprache der Grafik / Graphic language: Deutsch | English

@@ -119,7 +119,7 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   /* Katalog ohne Suche kurz, Export mit ref nur diese Grafik, Meldungen mit richtiger Nummer und in einer Sprache */
   const kz = await p.evaluate(async () => {
     const V = window.vizfoo, A = GS.App, vor = JSON.stringify(A.p), out = {}, laenge = async () => JSON.stringify((await V.aufruf('vizfoo_katalog', {})).daten).length;
-    const k = (await V.aufruf('vizfoo_katalog', {})).daten; out.laenge = [await laenge()]; out.alle = GS.MODUL_ORDER.every((m) => k.gruppen.some((g) => ('; ' + g.module).includes('; ' + m + ' = '))); out.hinweis = /suche/.test(k.hinweis);
+    const k = (await V.aufruf('vizfoo_katalog', {})).daten; out.laenge = [await laenge()]; out.alle = GS.MODUL_ORDER.every((m) => k.gruppen.some((g) => ('; ' + g.module).includes('; ' + m + '='))); out.hinweis = /suche/.test(k.hinweis);
     GS.inhaltFest('en'); try { out.laenge.push(await laenge()); } finally { GS.inhaltFest(null); }
     const gr = (await V.aufruf('vizfoo_katalog', { gruppe: 'anteile' })).daten; out.gruppe = gr.module.length > 3 && gr.module.every((m) => m.zweck && GS.MODULE[m.modul].gruppe === 'anteile'); out.falsch = (await V.aufruf('vizfoo_katalog', { gruppe: 'xyz' })).fehler;
     const ref = A.p.grafiken[1].id, exp = async (o) => { const alt = A.download; let blob = null; A.download = (b) => { blob = b; }; try { await V.aufruf('vizfoo_exportieren', Object.assign({ format: 'json' }, o)); } finally { A.download = alt; } return JSON.parse(await blob.text()).grafiken.map((g) => g.id).join(); };
