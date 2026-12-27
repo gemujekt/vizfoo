@@ -12,6 +12,7 @@ GS.I18N.add('en', {
   'Risiko und Kontrolle': 'Risk and control',
   'Entscheiden und Priorisieren': 'Deciding and prioritizing',
   'Strategie und Argumentation': 'Strategy and argumentation',
+  'Betrieb und Lieferkette': 'Operations and supply chain', 'Nachhaltigkeit und Energie': 'Sustainability and energy',
   'Zusammenstellen und frei gestalten': 'Compose and design freely',
   /* Kennzeichnung */
   'keine': 'none',
@@ -48,7 +49,7 @@ GS.I18N.add('en', {
   'Ein Drittel der Folie (640 × 1080)': 'One third of the slide (640 × 1080)',
   'Halbe Folie quer (1920 × 540)': 'Half slide, landscape (1920 × 540)',
   'Viertel der Folie (960 × 540)': 'Quarter of the slide (960 × 540)',
-  'Mitte': 'Centre', 'Rechts': 'Right', 'Unten': 'Bottom', 'Oben links': 'Top left', 'Oben rechts': 'Top right', 'Unten links': 'Bottom left', 'Unten rechts': 'Bottom right',
+  'Mitte': 'Center', 'Rechts': 'Right', 'Unten': 'Bottom', 'Oben links': 'Top left', 'Oben rechts': 'Top right', 'Unten links': 'Bottom left', 'Unten rechts': 'Bottom right',
   /* Standardpläne und Schritte */
   'Aufbau Schritt für Schritt': 'Build up step by step',
   'Alles auf einmal': 'Everything at once',

@@ -14,6 +14,7 @@ vizfoo selbst steht unter der MIT-Lizenz (siehe `LICENSE`). Die gebaute HTML-Dat
 | mp4-muxer, webm-muxer | MIT | `source/vendor/<paket>/LICENSE` |
 | Inter (Schrift) | SIL OFL 1.1 | `source/vendor/@fontsource/inter/LICENSE`, `source/assets/LICENSE-Schriften.txt` |
 | Liberation Sans (Schrift, nur für PDF-Einbettung) | SIL OFL 1.1 | `source/assets/LICENSE-Schriften.txt` |
+| Natural Earth (Grenzen, Namen, Einwohner und Wirtschaftsleistung der Länder und Regionen, vereinfacht) | gemeinfrei (public domain) | https://www.naturalearthdata.com/about/terms-of-use/ |
 | Lucide (Symbole der neutralen Edition) | ISC | `editions/neutral/symbols/LICENSE-lucide.txt` |
 
 elkjs steht unter der Eclipse Public License 2.0. Sie ist mit der Weitergabe in einer MIT-lizenzierten Anwendung vereinbar, solange elkjs selbst unverändert bleibt und sein Lizenztext beiliegt.

@@ -4,6 +4,29 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-27
+
+This release brings maps of every country and two new groups of forms: operations and supply chain, sustainability and energy. If you pasted a single column with decimal commas into 2.7.2 or earlier, please check those numbers.
+
+### Added
+
+- Six map forms for the world, every continent, groups of countries such as the EU, and every single country with its regions: values per country as a choropleth map, quantities as circles, shares as rings, trends per country next to the map, continents and countries compared by size, and a country profile. Borders, names in German and English, population and economic output are built in; everything works offline.
+- Type the area you need, for example “Kenya” or “South-Eastern Asia”, and let “Fill in countries” in the Data tab write the matching names into the table. Country names are recognized in German and English and as ISO codes, and typing errors get a suggestion.
+- Project template “Countries and continents”.
+- 15 forms for operations and supply chain, among them equipment effectiveness (OEE), line balancing, process capability, inventory with reorder point, ABC and XYZ classes, machine schedule, on-time delivery (OTIF), waiting time by utilization, the bullwhip effect, order quantity and FMEA with action priority.
+- 15 forms for sustainability and energy, among them double materiality, greenhouse gases by scope, reduction pathway, emissions budget, buildings against a decarbonization pathway, load duration curve, merit order, residual load, self-consumption with storage, EU taxonomy ratios, life cycle assessment, climate risks and energy classes.
+- Four project templates: production and quality, inventory and supply chain, sustainability report, energy and buildings.
+
+### Fixed
+
+- Pasting a single column from Excel keeps the decimal places: “40,5” no longer becomes 40. The same goes for thousands separators such as “1,234” in English projects. A heading above the column becomes the column name, also if it contains a comma (“Revenue, EUR m”).
+- Rounded corners in PowerPoint files have the same radius as in the studio. Thin bars and small labels no longer look distorted in programs other than PowerPoint, such as the macOS preview.
+- Numbers and short labels in PowerPoint files stay on one line if the recipient does not have the font: “11” no longer breaks into two lines.
+
+### Changed
+
+- English texts in the location and time forms use American spelling, like the rest of vizfoo.
+
 ## [2.7.2] - 2026-12-22
 
 This release makes sure that what you see is what your numbers say.
@@ -80,7 +103,8 @@ First public release. vizfoo turns a message and its numbers into animated graph
 - Five sample projects with ten graphics each, 23 project templates, and entry links: `#module=<key>`, `#example=<id>`, `#gallery`, `?lang=en` and `?lang=de`.
 - Reproducible build: building from source with `npm ci && npm run build` gives the same `vizfoo.html` as the release, with SHA256SUMS, a software bill of materials and a build provenance attestation.
 
-[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.7.2...HEAD
+[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/gemujekt/vizfoo/compare/v2.7.2...v2.8.0
 [2.7.2]: https://github.com/gemujekt/vizfoo/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/gemujekt/vizfoo/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/gemujekt/vizfoo/compare/v2.6.0...v2.7.0

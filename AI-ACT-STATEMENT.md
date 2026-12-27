@@ -25,7 +25,7 @@ vizfoo is a single HTML file that runs in the browser and turns the user's texts
 - p&c erzeugt Text: eine Anweisung und einen Modulkatalog für einen KI-Assistenten, den die Nutzer selbst wählen und selbst bedienen (zum Beispiel Microsoft Copilot). vizfoo sendet diesen Text nicht; die Nutzer kopieren ihn.
 - Die Antwort des Assistenten fügen die Nutzer selbst ein. vizfoo prüft sie nach festen Regeln, zeigt einen Übernahmebericht mit jeder Korrektur und übernimmt nur die Grafiken, die die Nutzer auswählen. Jede Übernahme lässt sich rückgängig machen.
 
-- p&c produces text: instructions and a module catalogue for an AI assistant that users choose and operate themselves (for example Microsoft Copilot). vizfoo does not send this text; users copy it.
+- p&c produces text: instructions and a module catalog for an AI assistant that users choose and operate themselves (for example Microsoft Copilot). vizfoo does not send this text; users copy it.
 - Users paste the assistant's answer themselves. vizfoo checks it with fixed rules, shows an import report listing every correction and imports only the graphics users select. Every import can be undone.
 
 ## MCP-Server und Browser-Werkzeuge / MCP server and browser tools

@@ -283,7 +283,7 @@ function bewerten(f, ist) {
       });
     } finally { GS.inhaltFest(null); }
     return out;
-  }, [{ src: DE_RE.source, fl: DE_RE.flags }, ['Münster']]);
+  }, [{ src: DE_RE.source, fl: DE_RE.flags }, ['Münster', 'Türkiye', 'Baden-Württemberg']]);
   ok('Englische Beispiele der Wissensdatei ohne deutsche Texte', !bspDe.length, bspDe.length ? bspDe.length + ': ' + bspDe.slice(0, 6).join(' | ') : 'Texte, Vorgaben und Auswahlbezeichnungen aller Module');
 
   /* 5 Dialog: Englisch ohne deutsche Texte, Auswahl je Grafik, Übernahme, Fehlerzustand mit Reparaturauftrag */
