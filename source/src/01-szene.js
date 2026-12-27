@@ -291,6 +291,8 @@ GS.GRUPPEN = [
   ['risiko', 'Risiko und Kontrolle'],
   ['entscheidung', 'Entscheiden und Priorisieren'],
   ['strategie', 'Strategie und Argumentation'],
+  ['betrieb', 'Betrieb und Lieferkette'],
+  ['nachhaltigkeit', 'Nachhaltigkeit und Energie'],
   ['frei', 'Zusammenstellen und frei gestalten']
 ];
 GS.modul = (m) => {

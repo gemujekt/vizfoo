@@ -24,7 +24,7 @@ kap('regeln', 'Gestaltungs- und Schreibregeln setzt das Studio weitgehend selbst
 ''')
 
 # ------------------------------------------------------------------ Modulliste
-_n = FAKTEN.get('module', 256)
+_n = FAKTEN.get('module', 292)
 _z = FAKTEN.get('zeitregler', 0)
 kap('module', 'Die %d Module decken Zahlen, Vergleiche, Strukturen, Abläufe, Pläne, Risiken, Entscheidungen und Strategie ab' % _n, '''
 <p>Die Module sind nach dem Zweck der Grafik geordnet, so wie die Reiter der Modulbibliothek. Den Schlüssel unter dem Namen verwendet p&c im Feld <code>modul</code>; Sie finden ein Modul in der Modulbibliothek auch über die Suche nach dem Schlüssel. „Zeitregler möglich“ bedeutet, dass das Modul Perioden nacheinander abspielen kann (%d Module). Die Spalte „Schrittfolgen“ nennt die Aufbaupläne für die Animation; der erste ist voreingestellt.</p>

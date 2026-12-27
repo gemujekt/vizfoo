@@ -128,6 +128,25 @@ const pdfLesen = (buf) => {
   ok('Weitergabe: JSON einer Grafik, SVG, PPTX und draw.io ohne Storyline; das ganze Projekt behält sie', !weiter.json.filter((x) => !/Notiz/.test(x)).length && !weiter.svg.length && !weiter.pptx.length && !weiter.drawio.length && weiter.ganz === 'GEHEIM Kern', JSON.stringify([weiter.json, weiter.svg, weiter.pptx, weiter.drawio, weiter.ganz]));
 
   /* ---------------------------------------------------------------- 4 PowerPoint */
+  /* Eckenradius: gleich dem Radius im Studio und nie über der halben Höhe (die Bibliothek erwartet Zoll) */
+  const ecken = await p.evaluate(async () => {
+    const aus = { falsch: [], n: 0 };
+    for (const k of ['kpi', 'kernbotschaft', 'saeulen', 'status', 'trichter', 'roadmap']) {
+      const g = T.grafik(k); T.projekt([g]); const x = await T.xml((await T.exp(() => GS.Export.pptx({ welche: 'alle', ablauf: 'ende' })))[0]), sz = await GS.resolve(GS.App.p.grafiken[0], { theme: GS.App.p.meta.gestaltung, projekt: GS.App.p });
+      const soll = GS.endFrame(sz).items.filter((i) => i.e.t === 'rect' && i.e.rx && !i.e.hit && i.s.op > 0.02).map((i) => { const m = Math.max(0.5, Math.min(i.e.w, i.e.h)); return Math.min(i.e.rx, m / 2) / m * 1e5; }).sort((a, b) => a - b), ist = [...x['ppt/slides/slide1.xml'].matchAll(/prst="roundRect"><a:avLst><a:gd name="adj" fmla="val (-?\d+)"/g)].map((m) => +m[1]).sort((a, b) => a - b);
+      aus.n += ist.length; if (ist.length !== soll.length || ist.some((v, i) => v < 0 || v > 50000 || Math.abs(v - soll[i]) > Math.max(400, soll[i] * 0.03))) aus.falsch.push(k + ' ' + ist.slice(-2) + ' statt ' + soll.slice(-2).map(Math.round));
+    }
+    return aus;
+  });
+  ok('PowerPoint: Eckenradien wie im Studio und im zulässigen Bereich', !ecken.falsch.length && ecken.n > 10, ecken.falsch.join(' | ') || ecken.n + ' abgerundete Formen');
+  /* Zahlen und kurze Beschriftungen brechen auch mit einer breiteren Ersatzschrift nicht um */
+  const kurz = await p.evaluate(async () => {
+    const g = T.grafik('balken'); g.daten.zeilen = [['Woche 11', 11], ['Woche 12', 1.1]]; T.projekt([g]);
+    const d = new DOMParser().parseFromString((await T.xml((await T.exp(() => GS.Export.pptx({ welche: 'alle', ablauf: 'ende' })))[0]))['ppt/slides/slide1.xml'], 'application/xml');
+    return Array.from(d.getElementsByTagName('p:sp')).map((x) => [Array.from(x.getElementsByTagName('a:t')).map((t) => t.textContent), (x.getElementsByTagName('a:bodyPr')[0] || { getAttribute: () => '' }).getAttribute('wrap'), x.getElementsByTagName('p:ph').length]).filter((x) => x[0].length === 1 && x[0][0].length <= 24 && !x[2]).map((x) => x[0][0] + ':' + x[1]);
+  });
+  ok('PowerPoint: kurze Beschriftungen ohne Umbruch', kurz.length >= 4 && kurz.some((x) => /^11/.test(x)) && kurz.every((x) => /:none$/.test(x)), kurz.join(' '));
+
   const ppt = await p.evaluate(async () => {
     const lies = (x) => new DOMParser().parseFromString(x, 'application/xml'), E = GS.Export, aus = { schlecht: [] };
     const folien = async (o) => { const d = await T.exp(() => E.pptx(o)); return T.xml(d[0]); };
@@ -231,6 +250,8 @@ const pdfLesen = (buf) => {
   try {
     const url = await s2.adresse(); const q = await studio(url), erst = await s2.ruf('vizfoo_schreiben', { modus: 'neues_projekt', titel: 'Bleibt erhalten', grafiken: [{ modul: 'saeulen', titel: 'Der Umsatz steigt im vierten Quartal' }] });
     await q.waitForFunction(() => !!GS.KI.bruecke.gemeldet, null, { timeout: 10000 }); await new Promise((r) => setTimeout(r, 2500)); await q.close();
+    /* erst wenn der Server das Schließen bemerkt hat: Ein Aufruf davor ginge noch an das alte Fenster und bekäme die Meldung „closed or reloaded“ */
+    for (const bis = Date.now() + 10000; !/Seite getrennt/.test(s2.err) && Date.now() < bis;) await new Promise((r) => setTimeout(r, 20));
     const t = Date.now(), lauf = s2.ruf('vizfoo_projekt', {}, 40000);
     while (!fs.existsSync(geoeffnet) && Date.now() - t < 15000) await new Promise((r) => setTimeout(r, 100));
     const nach = Date.now() - t, url2 = fs.existsSync(geoeffnet) ? fs.readFileSync(geoeffnet, 'utf8').trim() : ''; let q2 = null; if (url2) q2 = await studio(url2.split('\n')[0]);

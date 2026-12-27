@@ -140,7 +140,7 @@ kap('daten', 'Zahlen stehen in der Datentabelle und kommen am schnellsten aus Ex
 <li><b>Zellen:</b> anklicken und tippen. <kbd>Eingabe</kbd> springt eine Zeile tiefer, <kbd>Umschalt</kbd>+<kbd>Eingabe</kbd> eine Zeile höher. <kbd>Alt</kbd>+<kbd>↑</kbd> oder <kbd>Alt</kbd>+<kbd>↓</kbd> verschiebt die Zeile.</li>
 <li><b>Zeilennummer:</b> öffnet ein Menü mit „Nach oben“, „Nach unten“, „Zeile darüber einfügen“, „Zeile darunter einfügen“, „Zeile duplizieren“ und „Zeile löschen“. Das Kreuz am Zeilenende löscht ebenfalls.</li>
 <li><b>Spaltenname:</b> im Kopf der Spalte überschreiben; er erscheint in Legende und Hinweisen. Das Kreuz oben rechts löscht die Spalte; Pflichtspalten des Moduls haben keines.</li>
-<li><b>Knöpfe unter der Tabelle:</b> „Zeile“ fügt eine leere Zeile an. „Spalte“ gibt es bei Darstellungen mit beliebig vielen Reihen. „Periode“ legt die Spalte für den Zeitregler an (siehe unten). „Aus Excel einfügen“, „Datei laden (Excel, CSV)“ und „CSV“ beschreibt der nächste Abschnitt.</li>
+<li><b>Knöpfe unter der Tabelle:</b> „Zeile“ fügt eine leere Zeile an. „Spalte“ gibt es bei Darstellungen mit beliebig vielen Reihen. „Periode“ legt die Spalte für den Zeitregler an (siehe unten). „Länder eintragen“ gibt es bei Karten: Der Knopf schreibt alle Länder oder Regionen des Gebiets in die Tabelle, danach fehlen nur noch die Werte. „Aus Excel einfügen“, „Datei laden (Excel, CSV)“ und „CSV“ beschreibt der nächste Abschnitt.</li>
 </ul>
 <h3>Spaltentypen</h3>
 <p>Unter jedem Spaltennamen wählen Sie den Typ:</p>
