@@ -97,7 +97,7 @@ The work appears only in that tab, not in a copy of the file you opened yourself
 | Option | Environment variable | Meaning |
 |---|---|---|
 | `--app <file.html>` | `VIZFOO_APP` | application file; default: the `vizfoo.html` that comes with the npm package or extension, in a clone `../dist/vizfoo.html`, then `vizfoo.html` next to or above this folder. Any edition works. |
-| `--port <n>` | `VIZFOO_PORT` | preferred port, default 4747; if taken, the next free port is used |
+| `--port <n>` | `VIZFOO_PORT` | preferred port, default 4747; if taken, one of the next 20 is used, and if all of them are taken (many open AI sessions), any free port |
 | `--ordner <folder>` | `VIZFOO_EXPORT` | folder for exported files, default `~/vizfoo-Export`; `~` at the start stands for your home folder |
 | `--kein-browser` | | do not open the browser; the address is named in the error text and in the log |
 | `--help`, `--version` | | show the options or the version and exit |

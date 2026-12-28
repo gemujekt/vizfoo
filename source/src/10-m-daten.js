@@ -287,7 +287,7 @@
   GS.modul({
     key: 'wasserfall', gruppe: 'anteile', name: 'Überleitung vom Start- zum Endwert (Wasserfall)', symbol: 'kennzahl',
     kurz: 'Von einem Ausgangswert über Zu- und Abgänge zum Ergebnis.',
-    daten: { spalten: [{ k: 'position', label: 'Position', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }, { k: 'art', label: 'Art', typ: 'auswahl', opt: [['delta', 'Veränderung'], ['start', 'Ausgangswert'], ['zwischen', 'Zwischensumme'], ['ende', 'Ergebnis']] }] },
+    daten: { spalten: [{ k: 'position', label: 'Position', typ: 'text' }, { k: 'wert', label: 'Wert', typ: 'zahl' }, { k: 'art', label: 'Art', typ: 'auswahl', opt: [['delta', 'Veränderung'], ['start', 'Ausgangswert', 'Anfang|Anfangswert|Startwert'], ['zwischen', 'Zwischensumme', 'Zwischenstand|Subtotal'], ['ende', 'Ergebnis', 'Summe|Endsumme|Endwert|Gesamt|Sum|Total|End']] }] },
     felder: [F.einheit, F.dec, { k: 'mehrIstGut', typ: 'bool', label: 'Mehr ist besser', std: false, hilfe: 'färbt Zuwachs als gut, sonst als schlecht' }],
     plaene: [['einzeln', 'Je Position ein Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {

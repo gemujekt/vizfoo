@@ -6,7 +6,7 @@
 
 (() => {
   const A = GS.App, tr = GS.t, esc = GS.esc;
-  const C = GS.Sicherung = { id: GS.uid('t'), VERZUG: 1200, TAGE: 30, MAX: 5, SCHALTER: GS.PRODUKT + '-sicherung' };
+  const C = GS.Sicherung = { id: GS.uid('t'), VERZUG: 1200, TAGE: 30, MAX: 20, SCHALTER: GS.PRODUKT + '-sicherung' };
   const LAGER = 'staende';
   C.ort = () => location.origin + location.pathname;
   C.an = () => {
@@ -49,23 +49,36 @@
   C.start = async () => {
     if (!C.an()) return;
     try { navigator.locks.request(GS.PRODUKT + '-' + C.id, () => new Promise(() => {})).catch(() => {}); } catch (e) { /* ohne Sperren */ }
-    const zu = () => { if (document.visibilityState === 'hidden') C.schreiben(); };
-    document.addEventListener('visibilitychange', zu); window.addEventListener('pagehide', () => C.schreiben());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') C.schreiben(); }); window.addEventListener('pagehide', () => C.schreiben());
     const jetzt = Date.now(), offen = await C.offeneFenster(), l = (await C.alle()).sort((a, b) => b.zeit - a.zeit);
-    l.forEach((x, i) => { if (jetzt - x.zeit > C.TAGE * 864e5 || i >= C.MAX) C.loeschen(x.id); });
-    const hier = l.filter((x, i) => i < C.MAX && x.ort === C.ort() && jetzt - x.zeit <= C.TAGE * 864e5 && x.id !== C.id && !offen.has(GS.PRODUKT + '-' + x.id));
+    /* Stände offener Fenster gehören zu laufender Arbeit: weder anbieten noch aufräumen. Gezählt wird je Datei, damit die Arbeit an einer
+       Datei nicht die Stände einer anderen verdrängt */
+    const zu = l.filter((x) => x.id !== C.id && !offen.has(GS.PRODUKT + '-' + x.id)), jeOrt = {}, bleibt = zu.filter((x) => jetzt - x.zeit <= C.TAGE * 864e5 && (jeOrt[x.ort] = (jeOrt[x.ort] || 0) + 1) <= C.MAX);
+    zu.forEach((x) => { if (!bleibt.includes(x)) C.loeschen(x.id); });
+    const hier = bleibt.filter((x) => x.ort === C.ort());
     if (hier.length && !A.dirty) C.anbieten(hier);
   };
+  /* Mehrere Fenster derselben Datei hinterlassen je einen eigenen Stand. Zur Wahl stehen alle; wiederhergestellt und gelöscht wird nur der
+     gewählte, die übrigen bietet vizfoo beim nächsten Öffnen wieder an */
+  C.zeit = (x) => A.zeitText(new Date(x.zeit).toISOString());
+  C.wiederherstellen = (x, uebrig) => {
+    let s = null; try { s = JSON.parse(x.stand); } catch (e) { return A.toast(tr('Die Sicherung ist nicht lesbar.')); }
+    A.commit(() => { A.p = A.normalize(s.projekt); A.cur = s.ansicht && A.p.grafiken.some((g) => g.id === s.ansicht.cur) ? s.ansicht.cur : (A.p.grafiken[0] || {}).id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' });
+    /* erst löschen, wenn der Stand unter der Kennung dieses Fensters liegt */
+    A.titelSetzen(); C.schreiben().then(async () => { if ((await C.alle()).some((y) => y.id === C.id)) C.loeschen(x.id); });
+    A.toast(tr('Stand vom {z} wiederhergestellt', { z: C.zeit(x) }) + (uebrig ? '. ' + GS.tn(uebrig, 'Ein weiterer Stand bleibt gesichert und wird beim nächsten Öffnen angeboten.', '{n} weitere Stände bleiben gesichert und werden beim nächsten Öffnen angeboten.') : ''));
+  };
   C.anbieten = (l) => {
-    const x = l[0], wann = A.zeitText(new Date(x.zeit).toISOString());
-    A.dialog({ titel: tr('Nicht gespeicherte Änderungen gefunden'), schmal: true,
-      inhalt: '<p>' + esc(tr('Das Projekt „{t}“ hat Änderungen vom {z}, die nicht in der Datei stehen.', { t: x.titel || tr('Ohne Titel'), z: wann })) + '</p><p>' + esc(tr('Die Sicherung liegt nur in diesem Browser.')) + '</p>',
-      knoepfe: [[tr('Verwerfen'), () => { l.forEach((y) => C.loeschen(y.id)); }], [tr('Wiederherstellen'), () => {
-        let s = null; try { s = JSON.parse(x.stand); } catch (e) { return A.toast(tr('Die Sicherung ist nicht lesbar.')); }
-        A.commit(() => { A.p = A.normalize(s.projekt); A.cur = s.ansicht && A.p.grafiken.some((g) => g.id === s.ansicht.cur) ? s.ansicht.cur : (A.p.grafiken[0] || {}).id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' });
-        A.titelSetzen(); C.schreiben().then(() => l.forEach((y) => C.loeschen(y.id)));
-        A.toast(tr('Stand vom {z} wiederhergestellt', { z: wann }));
-      }, true]] });
+    const titel = (x) => x.titel || tr('Ohne Titel'), weg = () => { l.forEach((y) => C.loeschen(y.id)); };
+    if (l.length === 1) return A.dialog({ titel: tr('Nicht gespeicherte Änderungen gefunden'), schmal: true,
+      inhalt: '<p>' + esc(tr('Das Projekt „{t}“ hat Änderungen vom {z}, die nicht in der Datei stehen.', { t: titel(l[0]), z: C.zeit(l[0]) })) + '</p><p>' + esc(tr('Die Sicherung liegt nur in diesem Browser.')) + '</p>',
+      knoepfe: [[tr('Verwerfen'), weg], [tr('Wiederherstellen'), () => C.wiederherstellen(l[0], 0), true]] });
+    /* Zahl der Grafiken und die zuletzt bearbeitete, damit sich Stände gleichen Titels unterscheiden */
+    const angabe = (x) => { try { const s = JSON.parse(x.stand), gs = s.projekt.grafiken, g = gs.find((q) => q.id === (s.ansicht || {}).cur); return GS.tn(gs.length, '1 Grafik', '{n} Grafiken') + (g && g.titel ? ' · ' + tr('zuletzt „{t}“', { t: g.titel.length > 60 ? g.titel.slice(0, 58) + ' …' : g.titel }) : ''); } catch (e) { return ''; } };
+    const box = document.createElement('div'); box.innerHTML = '<p>' + esc(tr('{n} Fenster wurden ohne Speichern geschlossen. Wählen Sie den Stand, mit dem Sie weiterarbeiten; die anderen bleiben gesichert.', { n: GS.fmt(l.length, 0) })) + '</p><ul class="si-liste">' +
+      l.map((x, i) => '<li><span><b>' + esc(titel(x)) + '</b><small>' + esc([C.zeit(x), angabe(x)].filter(Boolean).join(' · ')) + '</small></span><button type="button" class="btn' + (i ? '' : ' primaer') + '" data-i="' + i + '" aria-label="' + esc(tr('„{t}“ vom {z} wiederherstellen', { t: titel(x), z: C.zeit(x) }) + (angabe(x) ? ', ' + angabe(x) : '')) + '">' + esc(tr('Wiederherstellen')) + '</button></li>').join('') + '</ul><p>' + esc(tr('Die Sicherung liegt nur in diesem Browser.')) + '</p>';
+    A.dialog({ titel: tr('Nicht gespeicherte Änderungen gefunden'), schmal: true, inhalt: box, knoepfe: [[tr('Alle verwerfen'), weg], [tr('Später entscheiden'), null]] });
+    box.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { b.closest('.dlg').querySelector('[data-zu]').click(); C.wiederherstellen(l[+b.getAttribute('data-i')], l.length - 1); }; });
   };
   /* Beschädigter Stand in der Datei: melden und die Rohdaten anbieten, statt still mit dem Beispielprojekt weiterzumachen */
   C.unlesbar = (roh) => {

@@ -6,7 +6,7 @@ Security fixes are made for the latest release only. Please update to the newest
 
 | Version | Supported |
 |---|---|
-| 2.7.x | yes |
+| 2.8.x | yes |
 | older | no |
 
 ## Reporting a vulnerability

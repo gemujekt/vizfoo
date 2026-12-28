@@ -109,7 +109,7 @@
       case 'strs': return '<div class="feld">' + lab + '<textarea id="' + id + '" rows="3" data-act-input="feld" data-pfad="' + pfad + '" data-typ="text"' + ph + '>' + esc(Array.isArray(v) ? v.join(';') : v) + '</textarea>' + hilfe + '</div>';
       case 'zahl': return '<div class="feld">' + lab + '<input type="text" inputmode="decimal" id="' + id + '" value="' + esc(N.zahlText(v)) + '" data-act-input="feld" data-pfad="' + pfad + '" data-typ="zahl"' + ph + '>' + hilfe + '</div>';
       case 'symbol': return '<div class="feld"><span class="lbl">' + esc(label) + '</span><button type="button" class="sym-knopf" data-act="symbol" data-pfad="' + pfad + '"' + (v ? ' title="' + esc(N.symbolName(v)) + '"' : '') + '>' + N.symbolVorschau(v) + '<span>' + esc(N.symbolName(v)) + '</span></button>' + hilfe + '</div>';
-      case 'grafik': { const gs = A.p.grafiken.filter((x) => x.id !== A.cur && x.modul !== 'lagebild'); return '<div class="feld">' + lab + '<select id="' + id + '" data-act-change="feld" data-pfad="' + pfad + '" data-typ="text"><option value=""></option>' + gs.map((x) => '<option value="' + x.id + '"' + (v === x.id ? ' selected' : '') + '>' + esc((A.p.grafiken.indexOf(x) + 1) + '  ' + (x.titel || N.modulName(x.modul))) + '</option>').join('') + '</select>' + hilfe + '</div>'; }
+      case 'grafik': { const gs = A.p.grafiken.filter((x) => x.id !== A.cur && x.modul !== 'lagebild'); return '<div class="feld">' + lab + '<select id="' + id + '" data-act-change="feld" data-pfad="' + pfad + '" data-typ="text"><option value=""></option>' + gs.map((x) => '<option value="' + esc(x.id) + '"' + (v === x.id ? ' selected' : '') + '>' + esc((A.p.grafiken.indexOf(x) + 1) + '  ' + (x.titel || N.modulName(x.modul))) + '</option>').join('') + '</select>' + hilfe + '</div>'; }
       case 'liste': return N.listeHtml(f, Array.isArray(v) ? v : [], pfad, key);
       default:
         /* Textfeld mit Vorschlägen (f.vorschlag): Eingabe mit Suche; übernommen wird beim Verlassen des Felds oder bei der Wahl, nicht je Buchstabe */
@@ -218,7 +218,7 @@
   /* eingefügten Text einer Auswahlspalte dem Wert zuordnen: Wert selbst, Bezeichnung deutsch oder übersetzt */
   N.auswahlWert = (g, s, v) => {
     const opt = N.optionenVon(g, s), x = String(v == null ? '' : v).trim(); if (!opt || !x) return x;
-    const kl = x.toLowerCase(), o = opt.find((q) => [q[0], q[1], GS.tm(g.modul, q[1])].some((y) => String(y == null ? '' : y).toLowerCase() === kl));
+    const kl = x.toLowerCase(), o = opt.find((q) => [q[0], q[1], GS.tm(g.modul, q[1])].concat(q[2] ? String(q[2]).split('|') : []).some((y) => String(y == null ? '' : y).toLowerCase() === kl));   /* q[2]: weitere Wörter dafür */
     return o ? o[0] : x;
   };
   /* Wert einer Zelle aus eingefügtem oder getipptem Text, je Spaltentyp */
@@ -324,7 +324,7 @@
     const sz = N.szVon(g), e = sz ? A.selEl() : null;
     if (!sz) N.warteAufAufbau(g);
     const ausg = Object.keys(g.anpassungen || {}).filter((id) => g.anpassungen[id] && g.anpassungen[id].aus);
-    const liste = '<div class="abschnitt"><h3>' + esc(tt('Zusatzelemente ({n})', { n: g.extras.length })) + '</h3>' + (g.extras.length ? g.extras.map((x) => '<div class="bericht-zeile"><span style="flex:1">' + esc(N.extraName(x.typ) + ': ' + (x.text || (x.symbol ? N.symbolName(x.symbol) : ''))) + '</span><button class="btn klein" data-act="el-waehle" data-id="x:' + x.id + '">' + esc(tt('Auswählen')) + '</button></div>').join('') : '<p class="leer">' + esc(tt('Über „Einfügen“ oberhalb der Grafik ergänzen Sie Texte, Hinweise, Markierungen, Pfeile und Symbole.')) + '</p>') + '</div>' +
+    const liste = '<div class="abschnitt"><h3>' + esc(tt('Zusatzelemente ({n})', { n: g.extras.length })) + '</h3>' + (g.extras.length ? g.extras.map((x) => '<div class="bericht-zeile"><span style="flex:1">' + esc(N.extraName(x.typ) + ': ' + (x.text || (x.symbol ? N.symbolName(x.symbol) : ''))) + '</span><button class="btn klein" data-act="el-waehle" data-id="x:' + esc(x.id) + '">' + esc(tt('Auswählen')) + '</button></div>').join('') : '<p class="leer">' + esc(tt('Über „Einfügen“ oberhalb der Grafik ergänzen Sie Texte, Hinweise, Markierungen, Pfeile und Symbole.')) + '</p>') + '</div>' +
       (ausg.length ? '<div class="abschnitt"><h3>' + esc(tt('Ausgeblendete Elemente')) + '</h3>' + ausg.map((id) => '<div class="bericht-zeile"><span style="flex:1" title="' + esc(id) + '">' + esc(N.elementName(g, null, id) || id) + '</span><button class="btn klein" data-act="el-einblenden" data-id="' + esc(id) + '">' + esc(tk('Einblenden')) + '</button></div>').join('') + '</div>' : '');
     if (!e) return '<p class="leer">' + esc(tt('Klicken Sie auf ein Element der Grafik, um es auszuwählen. Mit gedrückter Alt-Taste wählen Sie einzelne Bestandteile.')) + '</p>' + liste;
     /* „keine“ als Auswahl groß (Zusammenhang); die übrigen Farbrollen allgemein, „Fläche“ ist hier die Füllfarbe, nicht die Zeichenfläche */
@@ -333,10 +333,10 @@
     const efOpt = (cur) => GS.EFFEKTE.map((x) => '<option value="' + (x[0] === 'auto' ? '' : x[0]) + '"' + ((cur || '') === (x[0] === 'auto' ? '' : x[0]) ? ' selected' : '') + '>' + esc(tt(x[1])) + '</option>').join('');
     if (e.extra) {
       const x = g.extras.find((q) => q.id === e.extra); if (!x) return liste;
-      const p = 'extras.' + x.id + '.';
+      const p = esc('extras.' + x.id + '.');
       const tx = ['text', 'hinweisfeld'].includes(x.typ);
       const mass = { x: 'Links', y: 'Oben', w: 'Breite', h: 'Höhe' };
-      return '<div class="abschnitt"><h3>' + esc(N.extraName(x.typ)) + ' <button class="btn klein gefahr" data-act="extra-weg" data-id="' + x.id + '">' + I('trash') + esc(tt('Löschen')) + '</button></h3>' +
+      return '<div class="abschnitt"><h3>' + esc(N.extraName(x.typ)) + ' <button class="btn klein gefahr" data-act="extra-weg" data-id="' + esc(x.id) + '">' + I('trash') + esc(tt('Löschen')) + '</button></h3>' +
         (tx ? '<div class="feld"><label for="x-text">' + esc(tk('Text')) + '</label><textarea id="x-text" rows="3" data-act-input="xfeld" data-pfad="' + p + 'text">' + esc(x.text || '') + '</textarea></div>' : '') +
         (x.typ === 'symbol' ? '<div class="feld"><span class="lbl">' + esc(tk('Symbol')) + '</span><button type="button" class="sym-knopf" data-act="symbol" data-pfad="' + p + 'symbol"' + (x.symbol ? ' title="' + esc(N.symbolName(x.symbol)) + '"' : '') + '>' + N.symbolVorschau(x.symbol) + '<span>' + esc(x.symbol ? N.symbolName(x.symbol) : '') + '</span></button></div>' : '') +
         '<div class="zwei"><div class="feld"><label for="x-farbe">' + esc(tt('Farbe')) + '</label><select id="x-farbe" data-act-change="xfeld" data-pfad="' + p + 'farbe"><option value="">' + esc(tk('Standard')) + '</option>' + roles(x.farbe) + '</select></div>' +
@@ -531,6 +531,8 @@
     if (rows.length < 2) return false;
     const num = (v) => GS.isNum(v), jahr = (v) => /^(19|20)\d{2}$/.test(String(v).trim()), k = rows[0], z = rows[1];
     if (!k.some(num)) return z.some((v, j) => j > 0 && num(v));
+    /* aufeinanderfolgende Jahre sind Überschriften, auch über Werten um 2000 */
+    const reihe = (r) => r.length > 2 && r.slice(1).every((v, i) => jahr(v) && +v === +r[1] + i); if (!num(k[0]) && reihe(k) && !reihe(z)) return z.slice(1).some(num);
     /* Jahre als Überschriften: „Region, 2023, 2024“ über Zeilen, die nicht selbst nur Jahre enthalten */
     return !num(k[0]) && k.length > 1 && k.slice(1).every((v) => jahr(v) || !num(v)) && z.slice(1).some(num) && !z.slice(1).every(jahr);
   };
@@ -591,9 +593,15 @@
         const rows = N.parseTabelle($('#dx-txt', dd).value, tabelle ? '\t' : ''); if (!rows.length) { A.toast(tt('Keine Daten erkannt')); return false; }
         const kopf = $('#dx-kopf', dd).checked, ers = $('#dx-ersetzen', dd).checked;
         if (kopf && rows.length < 2) { A.toast(tt('Unter der Überschrift stehen keine Werte')); return false; }
-        let n = 0;
-        A.commit(() => { n = N.datenUebernehmen(g, rows, kopf, ers); }, { was: 'grafik' });
-        A.toast(ttn(n, '1 Zeile übernommen', '{n} Zeilen übernommen') + (N.unlesbar ? '. ' + N.unlesbarText(N.unlesbar) : ''), tt('Rückgängig'), () => A.undo());
+        let n = 0, weg = [];
+        A.commit(() => {
+          const Z0 = GS.Buehne, warBsp = !!Z0 && Z0.istBeispiel(g, true);
+          const nk = Z0 && ers && kopf ? Z0.nachKopf(g, rows) : { rows, weg: [] }; weg = nk.weg;
+          n = N.datenUebernehmen(g, nk.rows, kopf, ers);
+          /* Beispieltabelle ganz ersetzt: Ihre Einheit gilt nicht für eigene Zahlen, eine Einheit in der Überschrift schon */
+          if (ers && warBsp) { const Z = GS.Buehne, zl = rows.slice(kopf ? 1 : 0), zc = GS.range(GS.max(rows.map((r) => r.length))).filter((i) => zl.some((r) => GS.isNum(r[i])) && zl.every((r) => GS.fehlt(r[i]) || GS.isNum(r[i]))), e = Z.einheitAus(kopf ? rows[0] : null, zl, zc); g.felder = Z.ohneBeispielangaben(g, true).felder; if (e && 'einheit' in g.felder) g.felder.einheit = e; }
+        }, { was: 'grafik' });
+        A.toast(ttn(n, '1 Zeile übernommen', '{n} Zeilen übernommen') + (weg.length ? '. ' + tt('Nicht enthalten: {l}.', { l: GS.Buehne.kurzliste(weg, 4).replace(/\.$/, '') }) : '') + (N.unlesbar ? '. ' + N.unlesbarText(N.unlesbar) : ''), tt('Rückgängig'), () => A.undo());
       }, true]] });
     void d;
     /* Herkunft merken, solange der Inhalt aus dem Tabellenprogramm stammt; ein geleertes oder ganz überschriebenes Feld beginnt neu */

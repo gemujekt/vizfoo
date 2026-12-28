@@ -230,6 +230,7 @@ GS.I18N.module('en', {
     "Das Budget muss größer als null sein.": "The budget must be greater than zero.",
     "Die Unsicherheit ist so groß wie das Budget und bleibt deshalb weg.": "The uncertainty is as large as the budget and is therefore left out.",
     "{n}: Ein fehlendes Jahr ist aus den Nachbarjahren gemittelt oder ausgelassen.": "{n}: one missing year is averaged from the neighboring years or left out.",
+    "Die Jahre sind nicht als aufsteigende Folge lesbar; gerechnet wird jede Zeile als ein Jahr.": "The years cannot be read as a rising sequence; every row counts as one year.",
     "{n}: {k} fehlende Jahre sind aus den Nachbarjahren gemittelt oder ausgelassen.": "{n}: {k} missing years are averaged from the neighboring years or left out.",
     "frühestens {a}": "{a} at the earliest",
     "{a} bis {e}": "{a} to {e}",
@@ -317,6 +318,7 @@ GS.I18N.module('en', {
     "Die Fläche ist für die Zeichnung zu niedrig, deshalb stehen hier nur die Kennzahlen. Mehr Höhe gibt ein kürzerer Titel oder ein größeres Format.": "The area is too low for the drawing, so only the key figures are shown. A shorter title or a larger format gives more height."
   },
   dauerlinie: {
+    "Der Leistungspreis gilt je kW: Die Ersparnis lässt sich nur für Lasten in kW, MW oder GW rechnen.": "The demand charge applies per kW: savings can only be calculated for loads in kW, MW or GW.",
     "Jahresdauerlinie der Last": "Annual load duration curve",
     "Alle Lastwerte eines Jahres nach Größe sortiert: Links stehen die wenigen Stunden mit hoher Last, rechts die Grundlast. Dazu kommen Vollbenutzungsstunden, Jahresarbeit und die Ersparnis, wenn die Spitze gekappt wird (load duration curve, peak shaving, base load, full load hours).": "All load values of a year sorted by size: on the left are the few hours with high load, on the right is the base load. Full-load hours, annual energy and the savings from capping the peak are added (peak shaving, demand charge, base load).",
     "Kappen auf": "Cap at",

@@ -337,7 +337,7 @@
   /* ================================================================ 124 Risikoappetit */
   GS.modul({
     key: 'risikoappetit', gruppe: 'risiko', name: 'Risikoappetit, Toleranz und Kapazität', symbol: 'risiko',
-    kurz: 'Je Risikokategorie drei Zonen bis Appetit, Toleranz und Kapazität; aktueller Wert gegen Vorperiode mit Pfeil und Einordnung in Form und Wort.',
+    kurz: 'Je Risikokategorie drei Zonen bis Appetit, Toleranz und Kapazität; aktueller Wert gegen Vorperiode mit Pfeil und Einordnung in Form und Wort. Fallen die Grenzen, gilt höher ist besser, etwa bei Liquidität.',
     daten: { spalten: [{ k: 'kategorie', label: 'Kategorie', typ: 'text' }, { k: 'kennzahl', label: 'Kennzahl', typ: 'text' }, { k: 'appetit', label: 'Appetit', typ: 'zahl' }, { k: 'toleranz', label: 'Toleranz', typ: 'zahl' }, { k: 'kapazitaet', label: 'Kapazität', typ: 'zahl' }, { k: 'vorher', label: 'Vorperiode', typ: 'zahl' }, { k: 'aktuell', label: 'Aktuell', typ: 'zahl' }], pflicht: ['appetit', 'toleranz', 'kapazitaet', 'aktuell'] },
     felder: [{ k: 'vorText', typ: 'text', label: 'Bezeichnung Vorperiode', std: 'Vorquartal' }, { k: 'dec', typ: 'zahl', label: 'Nachkommastellen', std: '' }],
     plaene: [['zeile', 'Kategorie für Kategorie'], ['std', 'Zonen, dann Werte'], ['alles', 'Alles auf einmal']],
@@ -351,22 +351,31 @@
       const sm = B.fs('klein'), lab = B.fs('label'), box = B.box, plan = B.plan, vt = B.f('vorText', B.t('Vorperiode'));
       const labW = Math.min(380, box.w * 0.25), stW = 230, legH = sm * 2.2, kopf = sm * 1.8, x0 = box.x + labW, x1 = box.x + box.w - stW, rh = (box.h - kopf - legH) / rows.length, bh = Math.min(34, rh * 0.36);
       const Z = [GS.mix(T.seq[1], T.c.bg, 0.3), T.seq[2], T.seq[3]];
-      B.text({ id: 'h:z', x: x0, y: box.y, w: x1 - x0, text: B.t('Zonen bis Appetit, Toleranz und Kapazität'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
+      /* Richtung aus der Reihenfolge der Grenzen: Liegt der Appetit über der Kapazität (Liquidität, Eigenkapital, Verfügbarkeit), ist höher besser.
+         −1 Untergrenze, 1 Obergrenze, 0 widersprüchlich */
+      const richtung = (r) => { const [a, t, k] = [r.appetit, r.toleranz, r.kapazitaet].map(GS.num); return a <= t && t <= k ? 1 : a >= t && t >= k ? -1 : 0; };
+      const quer = rows.filter((r) => !richtung(r)), unten = rows.some((r) => richtung(r) < 0);
+      if (quer.length) B.warnung('Appetit, Toleranz und Kapazität müssen durchgehend steigen oder durchgehend fallen. Ohne Einordnung: {n}.', { n: quer.map((r) => String(r.kategorie)).join(', ') });
+      B.text({ id: 'h:z', x: x0, y: box.y, w: x1 - x0, text: B.t(unten ? 'Zonen für Appetit, Toleranz und Kapazität' : 'Zonen bis Appetit, Toleranz und Kapazität'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
       B.text({ id: 'h:s', x: x1 + 30, y: box.y, text: B.t('Einordnung'), size: sm, weight: 700, color: 'muted', st: 0, dim: false });
       if (plan === 'zeile') rows.forEach((r, i) => B.schritt(i + 1, String(r.kategorie))); if (plan === 'std') { B.schritt(0, B.t('Zonen')); B.schritt(1, B.t('Vorperiode')); B.schritt(2, B.t('Aktuell und Einordnung')); }
       const uber = [];
       rows.forEach((r, i) => {
         const y = box.y + kopf + i * rh, cy = y + rh * 0.55, ap = GS.num(r.appetit), to = GS.num(r.toleranz), ka = GS.num(r.kapazitaet), vo = GS.zahlLesen(r.vorher), ak = GS.num(r.aktuell);
-        const d = leer(B.f('dec', '')) ? GS.decFor([ap, to, ka, ak].concat(vo != null ? [vo] : [])) : B.fn('dec', 0), mx = Math.max(ka, ak, vo || 0) * 1.12 || 1, xs = GS.lin(0, mx, x0 + 10, x1 - 20);
+        const ri = richtung(r), alle = [ap, to, ka, ak].concat(vo != null ? [vo] : []);
+        /* so viele Nachkommastellen, dass verschiedene Werte verschieden dastehen (99,95 und 99,99 nicht beide als 100,0) */
+        const arten = new Set(alle).size, dA = GS.decFor(alle), d = leer(B.f('dec', '')) ? [dA, 1, 2, 3, 4].find((q) => q >= dA && new Set(alle.map((v) => GS.fmt(v, q))).size === arten) || dA : B.fn('dec', 0);
+        /* Untergrenzen: Ausschnitt um die Grenzen, denn 99,0 und 99,9 lägen auf einer Skala ab 0 übereinander; die Farben zeigen Zonen, keine Längen ab 0 */
+        const kl = GS.min(alle), gr = GS.max(alle), rand = (gr - kl) * 0.2 || 1, lo = ri < 0 ? (kl >= 0 ? Math.max(0, kl - rand) : kl - rand) : kl < 0 ? kl - rand : 0, mx = ri < 0 || gr <= 0 ? gr + rand : gr * 1.12 || 1, xs = GS.lin(lo, mx, x0 + 10, x1 - 20);
         const stZ = plan === 'zeile' ? i + 1 : 0, stV = plan === 'std' ? 1 : stZ, stA = plan === 'std' ? 2 : stZ, base = { grp: 'r' + i, kat: String(r.kategorie) };
-        const zone = ak <= ap ? 0 : ak <= to ? 1 : ak <= ka ? 2 : 3, s = ['gut', 'warnung', 'kritisch', 'kritisch'][zone], wort = B.t(['im Appetit', 'über Appetit', 'über Toleranz', 'über Kapazität'][zone]); if (zone >= 2) uber.push('a:' + i, 's:' + i);
+        const zone = !ri ? -1 : ak * ri <= ap * ri ? 0 : ak * ri <= to * ri ? 1 : ak * ri <= ka * ri ? 2 : 3, s = ['offen', 'gut', 'warnung', 'kritisch', 'kritisch'][zone + 1], wort = !ri ? '–' : B.t((ri < 0 ? ['im Appetit', 'unter Appetit', 'unter Toleranz', 'unter Kapazität'] : ['im Appetit', 'über Appetit', 'über Toleranz', 'über Kapazität'])[zone]); if (zone >= 2) uber.push('a:' + i, 's:' + i);
         B.text(Object.assign({}, base, { id: 'k:' + i, x: box.x, y: y + 6, w: labW - 20, text: String(r.kategorie), size: lab, weight: 700, maxLines: 1, st: stZ, bind: GS.D.cellBind(r, B, 'kategorie') }));
         B.text(Object.assign({}, base, { id: 'k:' + i + ':k', x: box.x, y: y + 6 + lab * 1.3, w: labW - 20, text: String(r.kennzahl || ''), size: sm, color: 'muted', maxLines: 2, st: stZ, bind: GS.D.cellBind(r, B, 'kennzahl') }));
-        [[0, ap], [ap, to], [to, ka]].forEach(([a, b], q) => B.rect(Object.assign({}, base, { id: 'z:' + i + ':' + q, x: xs(a), y: cy - bh / 2, w: Math.max(0, xs(b) - xs(a)), h: bh, fill: Z[q], st: stZ, ord: q * 0.1, ef: 'wachsen', ori: 'links', tip: GS.tip(String(r.kategorie), [B.t('Appetit bis {v}', { v: GS.fmt(ap, d) }), B.t('Toleranz bis {v}', { v: GS.fmt(to, d) }), B.t('Kapazität bis {v}', { v: GS.fmt(ka, d) })]) })));
+        (ri < 0 ? [[ap, mx], [to, ap], [ka, to]] : ri ? [[lo, ap], [ap, to], [to, ka]] : []).forEach(([a, b], q) => B.rect(Object.assign({}, base, { id: 'z:' + i + ':' + q, x: xs(a), y: cy - bh / 2, w: Math.max(0, xs(b) - xs(a)), h: bh, fill: Z[q], st: stZ, ord: q * 0.1, ef: 'wachsen', ori: 'links', tip: GS.tip(String(r.kategorie), ri < 0 ? [B.t('Appetit ab {v}', { v: GS.fmt(ap, d) }), B.t('Toleranz ab {v}', { v: GS.fmt(to, d) }), B.t('Kapazität ab {v}', { v: GS.fmt(ka, d) })] : [B.t('Appetit bis {v}', { v: GS.fmt(ap, d) }), B.t('Toleranz bis {v}', { v: GS.fmt(to, d) }), B.t('Kapazität bis {v}', { v: GS.fmt(ka, d) })]) })));
         B.line(Object.assign({}, base, { id: 'z:' + i + ':k', x1: xs(ka), y1: cy - bh / 2 - 8, x2: xs(ka), y2: cy + bh / 2 + 8, stroke: 'grenze', sw: 3, st: stZ }));
         [[ap, 'a'], [to, 't'], [ka, 'k']].forEach(([v, k]) => B.text(Object.assign({}, base, { id: 'z:' + i + ':' + k + 't', x: xs(v), y: cy + bh / 2 + 6, anchor: 'middle', text: GS.fmt(v, d), size: sm, color: 'muted', st: stZ })));
         if (vo != null) { B.circle(Object.assign({}, base, { id: 'v:' + i, cx: xs(vo), cy, r: 10, fill: 'bg', stroke: 'text', sw: 3, st: stV, ef: 'wachsen', wvon: 0, tip: GS.tip(String(r.kategorie), [vt + ': ' + GS.fmt(vo, d)]), bind: GS.D.cellBind(r, B, 'vorher') }));
-          if (Math.abs(xs(ak) - xs(vo)) > 26) B.line(Object.assign({}, base, { id: 'p:' + i, x1: xs(vo) + Math.sign(ak - vo) * 12, y1: cy - bh / 2 - 14, x2: xs(ak) - Math.sign(ak - vo) * 4, y2: cy - bh / 2 - 14, stroke: ak > vo ? 'grenze' : 'text', sw: 3, arrow: 'end', st: stA, ef: 'zeichnen' })); }
+          if (Math.abs(xs(ak) - xs(vo)) > 26) B.line(Object.assign({}, base, { id: 'p:' + i, x1: xs(vo) + Math.sign(ak - vo) * 12, y1: cy - bh / 2 - 14, x2: xs(ak) - Math.sign(ak - vo) * 4, y2: cy - bh / 2 - 14, stroke: (ri < 0 ? ak < vo : ak > vo) ? 'grenze' : 'text', sw: 3, arrow: 'end', st: stA, ef: 'zeichnen' })); }
         B.poly(Object.assign({}, base, { id: 'a:' + i, pts: [[xs(ak), cy - 16], [xs(ak) + 16, cy], [xs(ak), cy + 16], [xs(ak) - 16, cy]], closed: true, fill: 'text', stroke: 'bg', sw: 2, st: stA, ef: 'wachsen', wvon: 0, dl: 0.2, tip: GS.tip(String(r.kategorie), [B.t('aktuell {v}', { v: GS.fmt(ak, d) }), vo != null ? vt + ' ' + GS.fmt(vo, d) : null, wort]), bind: GS.D.cellBind(r, B, 'aktuell') }));
         B.text(Object.assign({}, base, { id: 'a:' + i + ':t', x: xs(ak), y: cy - bh / 2 - 14 - sm * 1.5, anchor: 'middle', text: GS.fmt(ak, d), size: sm, weight: 700, st: stA, dl: 0.3, fill: 'bg' }));
         GS.statusMarke(B, 's:' + i, x1 + 42, cy, s, Object.assign({}, base, { st: stA, dl: 0.3 }), 12);
@@ -375,7 +384,7 @@
       });
       if (plan === 'std') B.hebe(2, uber);
       let lx = box.x; const ly = box.y + box.h - legH / 2;
-      [['bis Appetit', Z[0]], ['bis Toleranz', Z[1]], ['bis Kapazität', Z[2]]].forEach(([t, c], q) => { B.rect({ id: 'lg:' + q, x: lx, y: ly - 9, w: 30, h: 18, fill: c, st: 0, dim: false, role: 'legende' }); const tt = B.text({ id: 'lg:' + q + ':t', x: lx + 40, y: ly, vAnchor: 'middle', text: B.t(t), size: sm, st: 0, dim: false, role: 'legende' }); lx += 40 + tt.w + 28; });
+      (unten ? [['Appetit', Z[0]], ['Toleranz', Z[1]], ['Kapazität', Z[2]]] : [['bis Appetit', Z[0]], ['bis Toleranz', Z[1]], ['bis Kapazität', Z[2]]]).forEach(([t, c], q) => { B.rect({ id: 'lg:' + q, x: lx, y: ly - 9, w: 30, h: 18, fill: c, st: 0, dim: false, role: 'legende' }); const tt = B.text({ id: 'lg:' + q + ':t', x: lx + 40, y: ly, vAnchor: 'middle', text: B.t(t), size: sm, st: 0, dim: false, role: 'legende' }); lx += 40 + tt.w + 28; });
       B.circle({ id: 'lg:v', cx: lx + 10, cy: ly, r: 9, fill: 'bg', stroke: 'text', sw: 3, st: 0, dim: false, role: 'legende' }); const tv = B.text({ id: 'lg:v:t', x: lx + 28, y: ly, vAnchor: 'middle', text: vt, size: sm, st: 0, dim: false, role: 'legende' }); lx += 28 + tv.w + 28;
       B.poly({ id: 'lg:a', pts: [[lx + 12, ly - 12], [lx + 24, ly], [lx + 12, ly + 12], [lx, ly]], closed: true, fill: 'text', st: 0, dim: false, role: 'legende' }); B.text({ id: 'lg:a:t', x: lx + 34, y: ly, vAnchor: 'middle', text: B.t('aktuell'), size: sm, st: 0, dim: false, role: 'legende' });
     }

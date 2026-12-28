@@ -13,7 +13,7 @@
             als npm-Paket: npx -y vizfoo-mcp [Optionen]
      --app          Anwendungsdatei (Standard: dist/vizfoo.html neben diesem Ordner, sonst vizfoo.html daneben; im npm-Paket die
                     mitgelieferte vizfoo.html); auch VIZFOO_APP
-     --port         bevorzugter Port; ist er belegt, wird der nächste freie genommen; auch VIZFOO_PORT
+     --port         bevorzugter Port; ist er belegt, wird einer der nächsten 20 oder ein beliebiger freier genommen; auch VIZFOO_PORT
      --ordner       Ordner für exportierte Dateien (Standard: ~/vizfoo-Export); auch VIZFOO_EXPORT
      --kein-browser den Browser nicht selbst öffnen, nur die Adresse nennen
 
@@ -80,6 +80,7 @@ const zustellen = () => {
 const json = (res, status, o) => { const t = o == null ? '' : JSON.stringify(o); res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(t); };
 
 const aufruf = async (werkzeug, argumente) => {
+  if (B.ohnePort) throw new Error(B.ohnePort);
   if (!verbunden()) await seiteHolen();
   return new Promise((resolve) => {
     const id = ++B.lfd, zeit = setTimeout(() => { B.offen.delete(id); B.schlange = B.schlange.filter((x) => x.id !== id); resolve({ fehler: 'The studio did not answer within ' + WARTEN_AUFRUF / 1000 + ' s. Is the browser tab at ' + adresse() + ' still open?' }); }, WARTEN_AUFRUF);
@@ -180,11 +181,19 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404); res.end('Not found');
   } catch (e) { log('HTTP-Fehler:', e.message); if (!res.headersSent) res.writeHead(e.status || 500); res.end('Error'); }
 });
-const lauschen = (versuch) => new Promise((resolve, reject) => {
-  const fehler = (e) => { if (e.code === 'EADDRINUSE' && versuch < 20) { port++; resolve(lauschen(versuch + 1)); } else reject(e); };
-  server.once('error', fehler);
-  server.listen(port, '127.0.0.1', () => { server.removeListener('error', fehler); resolve(); });
-});
+/* Wunschport, sonst einer der nächsten 20. Offene KI-Sitzungen halten ihren Port, solange sie laufen; sind alle belegt, wählt das
+   Betriebssystem einen freien (Port 0). Der Server beendet sich deshalb nicht mehr, wenn viele Sitzungen offen sind. */
+const lauschen = async () => {
+  const versuche = Array.from({ length: 21 }, (_, i) => PORT0 + i).filter((p) => p < 65536).concat(0);
+  for (const p of versuche) {
+    const e = await new Promise((fertig) => {
+      const schlecht = (x) => { server.removeListener('listening', gut); fertig(x); }, gut = () => { server.removeListener('error', schlecht); fertig(null); };
+      server.once('error', schlecht); server.once('listening', gut); server.listen(p, '127.0.0.1');
+    });
+    if (!e) { port = server.address().port; return; }
+    if (p === 0 || (e.code !== 'EADDRINUSE' && e.code !== 'EACCES')) throw e;
+  }
+};
 
 /* ---------------------------------------------------------------- Dateien */
 const ablegen = (datei) => {
@@ -220,7 +229,7 @@ const behandeln = async (m) => {
   switch (m.method) {
     case 'initialize': {
       const v = m.params && PROTOKOLLE.includes(m.params.protocolVersion) ? m.params.protocolVersion : PROTOKOLLE[0];
-      return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'vizfoo', title: 'vizfoo', version: VERSION }, instructions: HINWEIS + ' The studio of this session is at ' + adresse() + '; tell the user this address when you start working, the work appears only there.' });
+      return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'vizfoo', title: 'vizfoo', version: VERSION }, instructions: HINWEIS + (B.ohnePort ? ' ' + B.ohnePort : ' The studio of this session is at ' + adresse() + '; tell the user this address when you start working, the work appears only there.') });
     }
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: WERKZEUGE.werkzeuge.map((w) => ({ name: w.name, description: w.description, inputSchema: w.inputSchema, annotations: { readOnlyHint: !!w.readOnly, openWorldHint: false } })) });
@@ -238,10 +247,11 @@ const behandeln = async (m) => {
 
 const start = async () => {
   if (!fs.existsSync(APP)) { log('Anwendungsdatei nicht gefunden:', APP, '(mit --app angeben)'); process.exit(1); }
-  await lauschen(0);
+  /* Ohne Port läuft das Protokoll trotzdem: Die KI-Anwendung bekommt den Grund als Ergebnis statt einer abgebrochenen Verbindung */
+  try { await lauschen(); } catch (e) { B.ohnePort = 'The local studio server could not open a port on 127.0.0.1 (' + e.message + '). Check whether a firewall or sandbox blocks local connections, or set another port with --port, then restart the server.'; log(B.ohnePort); }
   /* fester Schlüssel je Benutzer, Datei und Port: eine offene Seite verbindet sich nach einem Neustart des Servers wieder */
   schluessel = crypto.createHash('sha256').update([os.userInfo().username, os.homedir(), APP, port].join('\n')).digest('base64url').slice(0, 32);
-  log('Studio:', adresse(), '· Datei:', APP, '· Exporte:', ORDNER);
+  if (!B.ohnePort) log('Studio:', adresse(), '· Datei:', APP, '· Exporte:', ORDNER);
   let puffer = '';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', (c) => {
@@ -259,7 +269,7 @@ const start = async () => {
 const HILFE = 'vizfoo-mcp ' + VERSION + ': MCP server for vizfoo (stdio). Your AI application starts it; it serves the studio at http://127.0.0.1:' + PORT0 + '/ and opens it in your browser.\n\n'
   + 'Usage: vizfoo-mcp [--app <file.html>] [--port <n>] [--ordner <folder>] [--kein-browser]\n'
   + '  --app <file.html>  application file (VIZFOO_APP); default: the vizfoo.html that comes with the package, in a clone dist/vizfoo.html\n'
-  + '  --port <n>         preferred port (VIZFOO_PORT), default 4747; the next free port is used if it is taken\n'
+  + '  --port <n>         preferred port (VIZFOO_PORT), default 4747; if it is taken, one of the next 20 or any free port is used\n'
   + '  --ordner <folder>  folder for exported files (VIZFOO_EXPORT), default ~/vizfoo-Export\n'
   + '  --kein-browser     do not open the browser\n'
   + '  --version          print the version\n\n'

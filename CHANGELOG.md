@@ -4,6 +4,33 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-28
+
+This release makes sure that your own numbers arrive where they belong. If you pasted tables with two text columns (Sankey, waterfall, heatmap, treemap, break-even), a column of years, or used one of the forms named below with 2.8.0 or earlier, please check those graphics.
+
+### Fixed
+
+- Pasting on the stage keeps every column in its role. “From, To, Amount” on a Sankey diagram, “Type” in a waterfall or “fixed, variable” in a break-even chart no longer get mixed up, and the order of your columns does not matter if the headers match, on the stage and when you replace the table in the Data tab. An extra column such as a comment does not disturb the rest, and if only some headers match, the others keep their place in sequence. Agreement scales with your own labels arrive complete, also if they start with “strongly agree”. Copying the sample of any form and pasting it back gives the same table.
+- Years, months, running numbers and postal codes are labels, not values: “Year, Revenue” draws one series over 2021 to 2024.
+- Year and month (or quarter, or week) in two columns become one time axis: “Jan 2025, Feb 2025 …”. Values such as “hours per year” or “time” are no longer taken for a year or a point in time.
+- A total row or column (“Total”, “Sum”) no longer appears as another month or region in simple charts, and the suggested title no longer compares it with the other rows. If the last row of a waterfall equals the sum of the rows above, it is drawn as the result.
+- The suggested title no longer counts an empty last month as zero (“falls by 100% to 0”). It compares the first and the last value there is, reads tables that start with the latest year in the right order, and gives no percentage when the starting value is negative.
+- The unit, targets, budgets and axis titles of the sample no longer apply to your numbers. vizfoo takes the unit from the header (“Revenue in EUR m”, “Rate (%)”) or from the cells. The same goes for the unit when you replace the whole table in the Data tab.
+- The data landscape fills the right areas when a contour touches the edge. This affected the third graphic of the sample project you see at the first start.
+- The calculation form multiplies and divides before it adds and subtracts: 20 + 3 × 4 is 32. Small factors are no longer shown as 0, and a division by zero is reported. **If you relied on the old order from left to right, check your result.**
+- The event tree always reads failure probabilities in percent: 1 means 1%, not 100%. **If you entered shares such as 0.05, enter 5 instead.**
+- Risk appetite recognizes lower limits, such as liquidity or capital ratios: if the limits fall from appetite to capacity, higher is better.
+- The remaining carbon budget reads the years: paths in five-year steps are filled in year by year instead of counting each row as one year.
+- The load duration curve calculates the savings correctly for loads in MW and GW, and small loads keep their decimal places.
+- If several windows close without saving, for example in a crash, vizfoo offers all of their states. Restoring one keeps the others.
+- A project file from someone else can no longer place HTML into the studio through identifiers or colors, which could send you to another website.
+- The MCP server keeps running when many AI sessions are open: if its usual ports are taken, it uses any free port, and if none can be opened, the assistant gets the reason.
+
+### Added
+
+- The paste dialog tells you what the chosen form leaves out (“Not included: South, West”), which entries it does not know, which columns it assigned in sequence because the headers do not match (“Alpha as ‘Investment’”), and which figures do not come from your table (“Price per unit 49”).
+- A single column of numbers can be pasted on the stage.
+
 ## [2.8.0] - 2026-12-27
 
 This release brings maps of every country and two new groups of forms: operations and supply chain, sustainability and energy. If you pasted a single column with decimal commas into 2.7.2 or earlier, please check those numbers.
@@ -103,7 +130,8 @@ First public release. vizfoo turns a message and its numbers into animated graph
 - Five sample projects with ten graphics each, 23 project templates, and entry links: `#module=<key>`, `#example=<id>`, `#gallery`, `?lang=en` and `?lang=de`.
 - Reproducible build: building from source with `npm ci && npm run build` gives the same `vizfoo.html` as the release, with SHA256SUMS, a software bill of materials and a build provenance attestation.
 
-[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.8.0...HEAD
+[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.8.1...HEAD
+[2.8.1]: https://github.com/gemujekt/vizfoo/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/gemujekt/vizfoo/compare/v2.7.2...v2.8.0
 [2.7.2]: https://github.com/gemujekt/vizfoo/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/gemujekt/vizfoo/compare/v2.7.0...v2.7.1

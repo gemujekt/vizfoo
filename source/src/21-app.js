@@ -56,6 +56,8 @@
     };
     p.grafiken = (Array.isArray(p.grafiken) ? p.grafiken : []).filter((g) => g && typeof g === 'object').map((g) => norm(g, false)).filter(Boolean);
     p.meta.designs = (Array.isArray(p.meta.designs) ? p.meta.designs : []).filter((d) => d && typeof d.id === 'string' && d.theme && d.theme.c && Array.isArray(d.theme.series));
+    /* Farben eigener Designs landen in Stilangaben der Oberfläche: alles außer Farbcodes wird durch Grau ersetzt */
+    p.meta.designs.forEach((d) => { const f = (v) => (/^#[0-9a-f]{3,8}$/i.test(String(v)) ? v : '#808080'); ['c', 'series', 'seq', 'seq2', 'div', 'risk', 'status', 'grau'].forEach((k) => { const o = d.theme[k]; if (o && typeof o === 'object') Object.keys(o).forEach((q) => { o[q] = f(o[q]); }); }); });
     p.versionen = Array.isArray(p.versionen) ? p.versionen : [];
     return p;
   };
@@ -148,9 +150,11 @@
     A.thumbCache.set(key, svg);
     return svg;
   };
+  /* Auswahlausdruck der Karte einer Grafik; Kennungen aus fremden Dateien können beliebige Zeichen enthalten */
+  A.karteVon = (id) => '.karte-g[data-id="' + CSS.escape(String(id)) + '"]';
   A.thumbAktualisieren = (id) => {
     clearTimeout(A._tt);
-    A._tt = setTimeout(async () => { const g = A.p.grafiken.find((x) => x.id === id); if (!g) return; const svg = await A.thumb(g); const el = $('.karte-g[data-id="' + id + '"] .vorschau'); if (el) el.innerHTML = svg; }, 500);
+    A._tt = setTimeout(async () => { const g = A.p.grafiken.find((x) => x.id === id); if (!g) return; const svg = await A.thumb(g); const el = $(A.karteVon(id) + ' .vorschau'); if (el) el.innerHTML = svg; }, 500);
   };
 
   /* ================================================================ Grundgerüst */
@@ -211,7 +215,7 @@
     } else {
       const gs = A.empfGrafiken();
       tb.innerHTML = '<div class="brand">' + A.logo() + '<span>' + esc(A.p.meta.titel || tr('Grafiken')) + '</span></div>' + (A.bearbeiten ? '<span class="dirty" title="' + esc(tr('Ungespeicherte Änderungen')) + '"></span>' : '') +
-        (gs.length > 1 ? '<select class="sel empf-wahl" aria-label="' + esc(tr('Grafik wählen')) + '" data-act-change="wahl">' + gs.map((g, i) => '<option value="' + g.id + '"' + (g.id === A.cur ? ' selected' : '') + '>' + (i + 1) + '  ' + esc(g.titel || A.modulName(g.modul)) + '</option>').join('') + '</select>' : '') +
+        (gs.length > 1 ? '<select class="sel empf-wahl" aria-label="' + esc(tr('Grafik wählen')) + '" data-act-change="wahl">' + gs.map((g, i) => '<option value="' + esc(g.id) + '"' + (g.id === A.cur ? ' selected' : '') + '>' + (i + 1) + '  ' + esc(g.titel || A.modulName(g.modul)) + '</option>').join('') + '</select>' : '') +
         '<div class="tb-luecke"></div>' +
         '<button class="btn flach" data-act="datentabelle">' + I('table') + esc(tr('Datentabelle')) + '</button>' +
         '<button class="btn flach" data-act="export">' + I('download') + esc(tr('Exportieren')) + '</button>' +
@@ -248,7 +252,7 @@
   /* ================================================================ Liste */
   A._lseq = 0;
   /* Auswahl der Grafik in schmalen Fenstern, dort ist die Liste ausgeblendet */
-  A.schmalWahl = () => { const s = $('.schmal-wahl'); if (s) s.innerHTML = A.p.grafiken.map((g, i) => '<option value="' + g.id + '"' + (g.id === A.cur ? ' selected' : '') + '>' + (i + 1) + '  ' + esc(g.titel || A.modulName(g.modul)) + '</option>').join(''); };
+  A.schmalWahl = () => { const s = $('.schmal-wahl'); if (s) s.innerHTML = A.p.grafiken.map((g, i) => '<option value="' + esc(g.id) + '"' + (g.id === A.cur ? ' selected' : '') + '>' + (i + 1) + '  ' + esc(g.titel || A.modulName(g.modul)) + '</option>').join(''); };
   A.listeRendern = async () => {
     const l = $('.liste'); if (!l || !A.studio()) return;
     const seq = ++A._lseq;
@@ -257,7 +261,7 @@
     A.auswahlZeigen(true);
     l.innerHTML = A.p.grafiken.map((g, i) => {
       const an = A.auswahl.has(g.id);
-      return '<div class="karte-g' + (g.id === A.cur ? ' aktiv' : '') + (an ? ' markiert' : '') + '" data-id="' + g.id + '" tabindex="' + (g.id === A.cur || (i === 0 && !A.p.grafiken.some((x) => x.id === A.cur)) ? 0 : -1) + '" role="option" aria-selected="' + an + '" aria-label="' + esc(tr('Grafik {n}: {t}', { n: i + 1, t: g.titel || A.modulName(g.modul) })) + '">' +
+      return '<div class="karte-g' + (g.id === A.cur ? ' aktiv' : '') + (an ? ' markiert' : '') + '" data-id="' + esc(g.id) + '" tabindex="' + (g.id === A.cur || (i === 0 && !A.p.grafiken.some((x) => x.id === A.cur)) ? 0 : -1) + '" role="option" aria-selected="' + an + '" aria-label="' + esc(tr('Grafik {n}: {t}', { n: i + 1, t: g.titel || A.modulName(g.modul) })) + '">' +
         '<div class="vorschau"></div><span class="nr">' + (i + 1) + '</span><input type="checkbox" class="wahl" tabindex="-1" aria-hidden="true"' + (an ? ' checked' : '') + '>' +
         '<div class="akt"><button data-act="g-hoch" title="' + esc(tr('Nach oben')) + '" aria-label="' + esc(tr('Nach oben')) + '">' + I('chevron-small-top') + '</button><button data-act="g-runter" title="' + esc(tr('Nach unten')) + '" aria-label="' + esc(tr('Nach unten')) + '">' + I('chevron-small-bottom') + '</button><button data-act="g-dupl" title="' + esc(tr('Duplizieren')) + '" aria-label="' + esc(tr('Duplizieren')) + '">' + I('duplicate') + '</button><button data-act="g-loeschen" title="' + esc(tr('Löschen')) + '" aria-label="' + esc(tr('Löschen')) + '">' + I('trash') + '</button></div>' +
         '<div class="t">' + esc(g.titel || tr('(ohne Titel)')) + '</div><div class="m">' + esc(A.modulName(g.modul)) + '</div>' + (A.teileHtml ? A.teileHtml(g) : '') + '</div>';
@@ -265,10 +269,10 @@
     /* Vorschaubilder nacheinander; ein neueres Zeichnen der Liste gewinnt (sonst landen alte Bilder in neuen Karten) */
     for (const g of A.p.grafiken.slice()) {
       if (seq !== A._lseq) return;
-      if (!$('.karte-g[data-id="' + g.id + '"] .vorschau', l)) continue;
+      if (!$(A.karteVon(g.id) + ' .vorschau', l)) continue;
       const svg = await A.thumb(g);
       if (seq !== A._lseq) return;
-      const el = $('.karte-g[data-id="' + g.id + '"] .vorschau', l); if (el) el.innerHTML = svg;
+      const el = $(A.karteVon(g.id) + ' .vorschau', l); if (el) el.innerHTML = svg;
     }
   };
   /* ================================================================ Mehrfachauswahl in der Liste */
@@ -629,7 +633,7 @@
     const start = () => {
       Z.aktiv = true; const n = ids().length, g = A.p.grafiken.find((x) => x.id === id);
       document.body.classList.add('zieht-liste');
-      ids().forEach((x) => { const c = l.querySelector('.karte-g[data-id="' + x + '"]'); if (c) c.classList.add('wird-gezogen'); });
+      ids().forEach((x) => { const c = l.querySelector(A.karteVon(x)); if (c) c.classList.add('wird-gezogen'); });
       Z.marke = document.createElement('div'); Z.marke.className = 'zieh-marke'; Z.marke.setAttribute('aria-hidden', 'true');
       Z.geist = document.createElement('div'); Z.geist.className = 'zieh-geist'; Z.geist.setAttribute('aria-hidden', 'true');
       Z.geist.textContent = n > 1 ? GS.tn(n, '1 Grafik', '{n} Grafiken') : String((g && g.titel) || (g ? A.modulName(g.modul) : '')).slice(0, 48);
@@ -667,7 +671,7 @@
       ev.preventDefault(); const id = k.getAttribute('data-id'), ids = A.auswahl.has(id) && A.auswahl.size > 1 ? A.auswahlIds() : [id];
       const pos = A.p.grafiken.map((g, i) => (ids.includes(g.id) ? i : -1)).filter((i) => i >= 0), ziel = ev.key === 'ArrowUp' ? pos[0] - 1 : pos[pos.length - 1] + 2;
       if (ziel < 0 || ziel > A.p.grafiken.length) return;
-      if (A.grafikenVerschieben(ids, ziel)) setTimeout(() => { const c = document.querySelector('.karte-g[data-id="' + id + '"]'); if (c) c.focus(); }, 60);
+      if (A.grafikenVerschieben(ids, ziel)) setTimeout(() => { const c = document.querySelector(A.karteVon(id)); if (c) c.focus(); }, 60);
       return;
     }
     /* Pfeiltasten, Pos1 und Ende bewegen den Fokus in der Liste, Enter wählt */
@@ -919,7 +923,7 @@
         if (ev.shiftKey && (akt === a || akt === d)) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && akt === z) { ev.preventDefault(); a.focus(); }
       }
     });
-    setTimeout(() => { if (!offen) return; const f = d.querySelector('input:not([type=hidden]),textarea,select,.dlg-inhalt button') || d.querySelector('button'); if (f) f.focus(); else d.focus(); }, 30);
+    setTimeout(() => { if (!offen) return; const f = d.querySelector('[data-fokus]') || d.querySelector('input:not([type=hidden]),textarea,select,.dlg-inhalt button') || d.querySelector('button'); if (f) f.focus(); else d.focus(); }, 30);
     d.zu = zu; d.esc = escTaste;
     return d;
   };
@@ -1402,8 +1406,9 @@
         }
         else if (b.getAttribute('data-v') === 'wieder') {
           let alt; try { alt = JSON.parse(v.daten); } catch (e) { return A.toast(tr('Datei nicht lesbar: {f}', { f: e.message })); }
-          const gs = A.normalize({ grafiken: alt.grafiken }).grafiken; if (!gs.length) return A.toast(tr('Dieser Stand enthält keine lesbaren Grafiken'));
-          A.commit(() => { A.p.meta = Object.assign({}, alt.meta); if (!GS.I18N.gueltig(A.p.meta.sprache)) A.p.meta.sprache = 'de'; A.p.grafiken = gs; A.cur = gs[0].id; A.sel = null; }, { was: 'alles' });
+          /* wie eine geladene Datei behandeln: Auch Angaben und Designs des Stands werden geprüft */
+          const n = A.normalize({ meta: Object.assign({}, alt.meta), grafiken: alt.grafiken }), gs = n.grafiken; if (!gs.length) return A.toast(tr('Dieser Stand enthält keine lesbaren Grafiken'));
+          A.commit(() => { A.p.meta = n.meta; A.p.grafiken = gs; A.cur = gs[0].id; A.sel = null; }, { was: 'alles' });
           d.zu(); A.toast(tr('Stand „{v}“ wiederhergestellt', { v: v.name }), tr('Rückgängig'), () => A.undo());
         }
         else { try { $('#v-diff', box).innerHTML = A.vergleich(JSON.parse(v.daten), v.name); } catch (e) { A.toast(tr('Datei nicht lesbar: {f}', { f: e.message })); } }

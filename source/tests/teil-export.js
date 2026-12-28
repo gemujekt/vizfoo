@@ -216,6 +216,43 @@ const pdfLesen = (buf) => {
   const boese = await p.evaluate(() => { const f = T.grafik('folie'); f.teile = [Object.assign(GS.neueGrafik('saeulen'), { id: 'x"><img src=x class=boese>', feld: 0 })]; T.projekt([f]); const d = document.createElement('div'); d.innerHTML = GS.App.teileHtml(GS.App.p.grafiken[0]) + GS.App.folieAbschnitt(GS.App.p.grafiken[0]); return [d.querySelectorAll('.boese').length, (d.querySelector('[data-teil]') || { getAttribute: () => '' }).getAttribute('data-teil')]; });
   ok('Folien: Kennungen in der Oberfläche maskiert', boese[0] === 0 && boese[1] === 'x"><img src=x class=boese>', JSON.stringify(boese));
 
+  /* Projektdatei mit HTML in Kennungen, Farben und anderen Strukturwerten: Nichts davon gelangt als Element in die Oberfläche.
+     Beobachtet wird jede Zuweisung an innerHTML, auch in Teilen, die nicht im Dokument hängen. */
+  const inj = await p.evaluate(async () => {
+    const A = GS.App, treffer = new Set(), X = (n) => 'x"\'><i data-inj="' + n + '">', w = (ms) => new Promise((r) => setTimeout(r, ms)), G = (k, f) => { const g = GS.neueGrafik(k); if (f) f(g); return g; };
+    const d0 = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'), ia = Element.prototype.insertAdjacentHTML, merk = (v) => { for (const m of String(v).matchAll(/<i data-inj=("|')?([^"'>]*)/g)) treffer.add(m[2]); };
+    Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: d0.get, set(v) { merk(v); d0.set.call(this, v); } }); Element.prototype.insertAdjacentHTML = function (o, v) { merk(v); return ia.call(this, o, v); };
+    const fehler = [], T0 = GS.clone(GS.THEMES[GS.STANDARD]), farben = (n) => { const t = GS.clone(T0); t.name = 'x'; Object.keys(t.c).forEach((k) => (t.c[k] = X(n + '.c'))); ['series', 'seq', 'seq2', 'div', 'risk'].forEach((k) => { if (t[k]) t[k] = t[k].map(() => X(n + '.' + k)); }); ['status', 'grau'].forEach((k) => Object.keys(t[k] || {}).forEach((q) => (t[k][q] = X(n + '.' + k)))); return t; };
+    const lauf = async (name, o) => { try {
+      const q = A.normalize(JSON.parse(JSON.stringify(Object.assign({ format: GS.FORMAT, version: 1, meta: { titel: 'T', sprache: 'de' } }, o)))); A.commit(() => { A.p = q; A.cur = (q.grafiken[0] || {}).id; A.sel = null; A.teil = null; }, { was: 'alles' }); await w(120);
+      const g = A.g(); for (const t of ['inhalt', 'daten', 'schritte', 'element', 'gestaltung', 'design', 'pruefung']) { A.tab = t; A.inspektorRendern(); } if (g && g.extras && g.extras[0]) { A.sel = 'x:' + g.extras[0].id; A.tab = 'element'; A.inspektorRendern(); }
+      const m = document.querySelector('.tb [data-act="design"], .tb [data-act="gestaltung"]'); if (m) { m.click(); await w(60); document.body.click(); } } catch (e) { fehler.push(name + ': ' + e.message); } };
+    await lauf('grafik', { grafiken: [G('saeulen', (g) => (g.id = X('grafik.id'))), G('linie', (g) => (g.id = X('grafik2.id')))] });
+    await lauf('extras', { grafiken: [G('saeulen', (g) => (g.extras = GS.EXTRA_TYPEN.map((t) => ({ id: X('extras.id'), typ: t[0], text: 'a', x: 100, y: 100, w: 100, h: 50, farbe: X('extras.farbe'), groesse: X('extras.groesse'), symbol: X('extras.symbol'), ausrichtung: X('extras.ausrichtung'), schritt: X('extras.schritt'), dreh: X('extras.dreh') }))))] });
+    await lauf('spalten', { grafiken: [G('saeulen', (g) => g.daten.spalten.forEach((s) => { s.k = X('spalten.k'); s.typ = X('spalten.typ'); }))] });
+    await lauf('anim', { grafiken: [G('saeulen', (g) => { g.anim = { tempo: X('anim.tempo'), halten: X('anim.halten') }; g.format = X('format'); g.schrittplan = X('schrittplan'); g.schritte = [{ id: X('schritt.id'), titel: X('schritt.titel'), halten: X('schritt.halten') }]; g.anpassungen = { [X('anp.id')]: { farbe: X('anp.farbe'), dx: X('anp.dx') } }; })] });
+    await lauf('design', { meta: { titel: 'T', sprache: 'de', gestaltung: 'eigen', designs: [{ id: 'eigen', name: X('design.name'), theme: farben('design') }, { id: X('design.id'), name: 'b', theme: T0 }] }, grafiken: [G('saeulen'), G('kpi')] });
+    await lauf('rezept', { meta: { titel: 'T', sprache: 'de', gestaltung: 'eigen', designs: [{ id: 'eigen', name: X('rezept.name'), theme: farben('rezept'), rezept: { name: X('rezept.name'), farben: [X('rezept.farbe'), '#112233'], hintergrund: X('rezept.hintergrund'), dunkel: true, status: { gut: X('rezept.status') }, schrift: X('rezept.schrift') } }] }, grafiken: [G('saeulen')] });
+    try { GS.Design.oeffnen({ id: 'eigen' }); await w(300); } catch (e) { fehler.push('Design-Editor: ' + e.message); } document.querySelectorAll('.dlg-hg').forEach((x) => x.remove());
+    /* Design-Editor und Designdatei: jede Zeichenkette eines vollständigen Rezepts einzeln belegt, dazu die Signalfarben */
+    const voll = Object.assign({}, GS.Design.erzeugen(GS.Design.normRezept({ name: 'V', farben: ['#112233', '#445566'], dunkel: true, hintergrund: '#101010' })).rezept, { signal: { pos: '#118844', neg: '#AA2222', acc: '#CC7700', warn: '#CC7700' } }), blatt = []; const suche = (o, w1) => Object.keys(o).forEach((k) => { if (typeof o[k] === 'string') blatt.push(w1.concat(k)); else if (o[k] && typeof o[k] === 'object') suche(o[k], w1.concat(k)); }); suche(voll, []);
+    for (const w1 of blatt) { const z = GS.clone(voll); GS.set(z, w1.join('.'), X('rezept:' + w1.join('.'))); for (const q of [z, GS.Design.ausJson({ format: 'vizfoo-design/1', name: X('datei.name'), rezept: z }).rezept]) { try { GS.Design.oeffnen({ rezept: q }); } catch (e) { fehler.push('Rezept ' + w1 + ': ' + e.message); } document.querySelectorAll('.dlg-hg').forEach((x) => x.remove()); } }
+    try { GS.Design.oeffnen({ rezept: GS.Design.ausJson(farben('gestaltung')).rezept }); } catch (e) { fehler.push('Gestaltung: ' + e.message); } document.querySelectorAll('.dlg-hg').forEach((x) => x.remove());
+    /* Sammeländerung: Auswahl, Vorschau und Ergebnis nennen die Kennung */
+    A.p = A.normalize({ meta: { sprache: 'de' }, grafiken: [G('saeulen', (g) => (g.id = X('sammel.id'))), G('linie')] }); A.cur = A.p.grafiken[0].id; GS.Sammel.oeffnen(); await w(150); for (let i = 0; i < 3; i++) { const b = [...document.querySelectorAll('.dlg-hg .dlg-fuss .primaer')].pop(); if (b && !b.disabled) b.click(); await w(120); const c = document.querySelector('.dlg-hg [data-sm-an]'); if (c && !c.checked) { c.click(); await w(60); const f = document.querySelector('.dlg-hg [data-sm-art]'); if (f && 'value' in f) { f.value = 'Neu 2026'; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); await w(60); } } } document.querySelectorAll('.dlg-hg').forEach((x) => x.remove());
+    /* Gesicherter Stand mit präpariertem Design: vergleichen und wiederherstellen */
+    A.p = A.normalize({ meta: { sprache: 'de' }, grafiken: [G('saeulen')], versionen: [{ name: X('version.name'), zeit: X('version.zeit'), autor: X('version.autor'), anzahl: X('version.anzahl'), daten: JSON.stringify({ meta: { titel: X('v.titel'), sprache: 'de', gestaltung: 'eigen', designs: [{ id: 'eigen', name: 'x', theme: farben('v'), rezept: { signal: { pos: X('v.signal') } } }] }, grafiken: [G('prinzip', (g) => (g.id = X('v.id'))), G('kpi')] }) }] }); A.cur = A.p.grafiken[0].id;
+    for (const art of ['vergleich', 'wieder']) { A.versionen(); await w(60); const b = [...document.querySelectorAll('.dlg-hg [data-v]')].find((x) => (art === 'wieder') === (x.getAttribute('data-v') === 'wieder') && x.getAttribute('data-v') !== 'weg'); if (b) b.click(); else fehler.push('Versionen: Knopf fehlt ' + art); await w(350); if (art === 'wieder') { try { GS.Design.oeffnen({ id: 'eigen' }); } catch (e) { fehler.push('Version, Design: ' + e.message); } await w(80); } document.querySelectorAll('.dlg-hg').forEach((x) => x.remove()); }
+    await lauf('meta', { meta: { titel: X('titel'), sprache: 'de', gestaltung: X('gestaltung'), klassifizierung: X('klass'), vermerk: true, abkuerzungen: X('abk'), bausteine: [{ id: X('baustein.id'), name: X('baustein.name'), modul: 'saeulen', g: G('saeulen'), grafik: G('saeulen') }], sperren: { [GS.STANDARD]: { links: X('sperre') } } }, grafiken: [G('saeulen')] });
+    await lauf('folie', { grafiken: [G('folie', (g) => { g.aufteilung = X('aufteilung'); g.teile = [Object.assign(G('saeulen'), { id: X('teil.id'), feld: 0 })]; }), G('lagebild', (g) => (g.felder.kacheln = [{ grafik: X('kachel.id'), titel: X('kachel.titel') }]))] });
+    /* Auswahlfeld „Grafik“ (Kacheln im Lagebild) nennt die übrigen Grafiken mit ihrer Kennung */
+    A.p = A.normalize({ grafiken: [G('lagebild'), G('saeulen', (g) => (g.id = X('auswahl.id')))] }); A.cur = A.p.grafiken[0].id; merk(GS.Inspektor.feldHtml({ k: 'g', typ: 'grafik', label: 'G' }, '', 'felder.g'));
+    /* Empfängerfassung: Auswahl der Grafiken in der Kopfleiste */
+    const kopf = document.createElement('div'), cfg = A.cfg; try { A.p = A.normalize({ grafiken: [G('saeulen', (g) => (g.id = X('empf.id'))), G('linie')] }); A.cur = A.p.grafiken[0].id; A.cfg = { modus: 'empfaenger', stufe: 'aus' }; A.topRendern(); A.schmalWahl(); } catch (e) { fehler.push('Empfänger: ' + e.message); } finally { A.cfg = cfg; } void kopf;
+    Object.defineProperty(Element.prototype, 'innerHTML', d0); Element.prototype.insertAdjacentHTML = ia; T.projekt([G('saeulen')]); A.topRendern(); return { treffer: [...treffer], imBild: document.querySelectorAll('[data-inj]').length, fehler };
+  });
+  ok('Projektdatei: Kennungen, Farben und Strukturwerte werden nie zu HTML', !inj.treffer.length && !inj.imBild, inj.treffer.join(', ') || 'keine Stelle'); ok('Projektdatei: ungewöhnliche Kennungen brechen nichts ab', !inj.fehler.length, inj.fehler.slice(0, 4).join(' | '));
+
   /* ---------------------------------------------------------------- 8 Brücke: zu große Antwort, geschlossenes Fenster */
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vizfoo-export-')), geoeffnet = path.join(tmp, 'geoeffnet.txt');
   /* Ersatz für den Befehl, der den Browser öffnet: schreibt nur die Adresse auf */
@@ -261,6 +298,14 @@ const pdfLesen = (buf) => {
       await q2.reload(); const n = await s2.ruf('vizfoo_projekt'); ok('MCP: Neuladen öffnet kein weiteres Fenster', !n.fehler && fs.readFileSync(geoeffnet, 'utf8').trim() === url, fs.readFileSync(geoeffnet, 'utf8').trim()); await q2.close();
     }
   } catch (e) { ok('MCP: geschlossenes Fenster wird neu geöffnet', false, e.message + ' ' + s2.err.slice(-300)); } finally { s2.srv.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+
+  /* 21 belegte Ports ab dem Wunschport: Der Server weicht aus, statt sich zu beenden */
+  const net = require('net'), sperren = await Promise.all(Array.from({ length: 21 }, (_, i) => new Promise((r) => { const s = net.createServer(); s.on('error', () => r(null)); s.listen(5420 + i, '127.0.0.1', () => r(s)); }))), s3 = server(['--kein-browser', '--ordner', os.tmpdir()], 5420);
+  try {
+    const url = await Promise.race([s3.adresse(), new Promise((r) => setTimeout(() => r(''), 8000))]), port = +(/:(\d+)\//.exec(url) || [0, 0])[1]; let gut = false, txt = s3.err.slice(-200);
+    if (url) { const q = await studio(url), r = await s3.ruf('vizfoo_projekt', {}, 20000); gut = !r.fehler; txt = r.text.slice(0, 80); await q.close(); }
+    ok('MCP: belegte Ports, der Server nimmt einen freien', gut && port > 0 && (port < 5420 || port > 5440), url + ' ' + txt); ok('MCP: Portsuche ohne Warnung von Node.js', !/MaxListeners/.test(s3.err), s3.err.slice(0, 160));
+  } catch (e) { ok('MCP: belegte Ports, der Server nimmt einen freien', false, e.message + ' ' + s3.err.slice(-300)); } finally { s3.srv.kill(); sperren.forEach((s) => s && s.close()); }
 
   ok('Keine Laufzeitfehler', !fehler.length, fehler.slice(0, 3).join(' | '));
   await b.close();
