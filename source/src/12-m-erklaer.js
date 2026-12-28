@@ -3,7 +3,6 @@
 
 (() => {
   const fb = (v) => v === true || v === 'true' || v === 'ja' || v === 1 || v === '1';
-  const pnum = (v) => { const n = GS.num(v); return /%/.test(String(v)) || n > 1 ? n / 100 : n; };
 
   /* ================================================================ 36 Angriffsablauf in zwei Bahnen */
   GS.modul({
@@ -489,6 +488,10 @@
       felder: { ausloeser: 'Phishing-Link angeklickt', haeufigkeit: 4, barrieren: [{ text: 'Anmeldung phishing-resistent', versagen: 5 }, { text: 'Erkennung im SOC', versagen: 20 }] }
     },
     build(g, B) {
+      /* Das Feld ist „in %“ beschriftet: 1 heißt 1 %, nicht 100 %. Unmögliche Werte werden begrenzt und gemeldet */
+      const pv = (b) => GS.clamp(GS.num(b.versagen), 0, 100) / 100, falsch = B.liste('barrieren').filter((b) => GS.num(b.versagen) < 0 || GS.num(b.versagen) > 100);
+      if (falsch.length) B.warnung('Versagenswahrscheinlichkeiten gehen von 0 bis 100 %. Begrenzt: {n}.', { n: falsch.map((b) => b.text || '–').join(', ') });
+      const werte = B.liste('barrieren').map((b) => GS.zahlLesen(b.versagen)).filter((v) => v); if (werte.length && werte.every((v) => v > 0 && v < 1)) B.warnung('Alle Versagenswahrscheinlichkeiten liegen unter 1 %. Falls Anteile gemeint sind: Das Feld erwartet Prozent, also 5 statt 0,05.');
       const T = B.T, bl = B.liste('barrieren'); const box = B.box, lab = B.fs('label'), sm = B.fs('klein'), n = bl.length;
       const f0 = B.fn('haeufigkeit', 1), aus = GS.strs(B.f('ausgaenge', ''));
       const leaves = Math.pow(2, n), resW = 330, headH = lab * 2.6, colW = (box.w - resW - 230) / Math.max(1, n), lh = Math.min(110, (box.h - headH) / leaves);
@@ -504,12 +507,12 @@
           const yc = y0 + (k * span + span / 2) * lh, yu = y0 + (k * span + span / 4) * lh, yd = y0 + (k * span + 3 * span / 4) * lh, x = x0 + j * colW;
           B.poly({ id: 'eb:' + j + ':' + k + ':o', pts: [[x, yc], [x + 26, yc], [x + 26, yu], [x + colW, yu]], stroke: 'pos', sw: 3, st, ord: k, ef: 'zeichnen', role: 'connector' });
           B.poly({ id: 'eb:' + j + ':' + k + ':u', pts: [[x, yc], [x + 26, yc], [x + 26, yd], [x + colW, yd]], stroke: 'neg', sw: 3, st, ord: k, ef: 'zeichnen', role: 'connector' });
-          if (span * lh > 2.4 * sm) { B.text({ id: 'eb:' + j + ':' + k + ':ot', x: x + 34, y: yu - sm * 1.25, text: B.t('wirkt {p}', { p: GS.mitEinheit(GS.fmt(100 - pnum(b.versagen) * 100), '%') }), size: sm, color: 'posText', st, ord: k }); B.text({ id: 'eb:' + j + ':' + k + ':ut', x: x + 34, y: yd - sm * 1.25, text: B.t('versagt {p}', { p: GS.mitEinheit(GS.fmt(pnum(b.versagen) * 100), '%') }), size: sm, color: 'negText', st, ord: k }); }
+          if (span * lh > 2.4 * sm) { B.text({ id: 'eb:' + j + ':' + k + ':ot', x: x + 34, y: yu - sm * 1.25, text: B.t('wirkt {p}', { p: GS.mitEinheit(GS.fmt(GS.round(100 - pv(b) * 100, 6)), '%') }), size: sm, color: 'posText', st, ord: k }); B.text({ id: 'eb:' + j + ':' + k + ':ut', x: x + 34, y: yd - sm * 1.25, text: B.t('versagt {p}', { p: GS.mitEinheit(GS.fmt(GS.round(pv(b) * 100, 6)), '%') }), size: sm, color: 'negText', st, ord: k }); }
         }
       });
       const stE = B.plan === 'barriere' ? n + 1 : 0; if (B.plan === 'barriere') B.schritt(n + 1, B.t('Ausgänge'));
       for (let l = 0; l < leaves; l++) {
-        let p = 1, fails = 0; for (let j = 0; j < n; j++) { const bit = (l >> (n - 1 - j)) & 1; const pv = pnum(bl[j].versagen); p *= bit ? pv : 1 - pv; fails += bit; }
+        let p = 1, fails = 0; for (let j = 0; j < n; j++) { const bit = (l >> (n - 1 - j)) & 1; const q = pv(bl[j]); p *= bit ? q : 1 - q; fails += bit; }
         const f = f0 * p, y = y0 + l * lh + lh / 2, name = aus[l] || (fails === 0 ? B.t('Abgewehrt') : fails === n ? B.t('Schaden tritt ein') : B.t('{a} von {n} Barrieren versagt', { a: fails, n }));
         const per = f > 0 ? (1 / f >= 1 ? B.t('alle {n} Jahre', { n: GS.fmt(1 / f, 1 / f < 10 ? 1 : 0) }) : B.t('{f} je Jahr', { f: GS.fmt(f, 1) })) : B.t('nie');
         const col = fails === n ? 'negText' : 'text';
@@ -535,9 +538,14 @@
     build(g, B) {
       const T = B.T, tl = B.liste('terme'); if (!tl.length) return B.warnung('Keine Terme.');
       const box = B.box, lab = B.fs('label'), sm = B.fs('klein'), n = tl.length, dec = B.fn('dec', 1);
-      let v = GS.num(tl[0].wert); tl.slice(1).forEach((t) => { const x = GS.num(t.wert); switch (t.op) { case '+': v += x; break; case '−': case '-': v -= x; break; case '÷': case '/': v = x ? v / x : v; break; default: v *= x; } });
-      /* zwei Nachkommastellen, Nullen am Ende weg (Dezimalzeichen je Inhaltssprache) */
-      const ds = GS.fmt(0.5, 1).charAt(1) === '.' ? '\\.' : ',', kurzZahl = (x) => GS.fmt(x, 2).replace(new RegExp(ds + '00$'), '').replace(new RegExp('(' + ds + '\\d)0$'), '$1');
+      /* Punkt vor Strich: Produkte bilden, dann der Reihe nach addieren. Durch null lässt sich nicht teilen, dann gibt es kein Ergebnis */
+      const summanden = [GS.num(tl[0].wert)]; let teilbar = true;
+      tl.slice(1).forEach((t) => { const x = GS.num(t.wert), l = summanden.length - 1; switch (t.op) { case '+': summanden.push(x); break; case '−': case '-': summanden.push(-x); break; case '÷': case '/': if (x) summanden[l] /= x; else teilbar = false; break; default: summanden[l] *= x; } });
+      /* was von der Gleitkommarechnung übrig bleibt (1,2 − 1 − 0,2), ist null */
+      const summe = GS.sum(summanden), v = Math.abs(summe) < 1e-12 * GS.max(summanden.map(Math.abs)) ? 0 : summe; if (!teilbar) B.warnung('Durch null lässt sich nicht teilen: Der Rechenweg hat kein Ergebnis.');
+      /* bis zu vier Nachkommastellen, wenn die Zahl damit genau dasteht, sonst zwei; kleine Zahlen behalten zwei gültige Ziffern und stehen nie als 0 da */
+      const stellen = (x, d) => { const a = Math.abs(x); if (!a) return 0; const g = [0, 1, 2, 3, 4].find((q) => Math.abs(GS.round(a, q) - a) < 1e-9 * a); return g != null ? g : Math.max(d, a < 1 ? 1 - Math.floor(Math.log10(a)) : 0); }, kurzZahl = (x) => GS.fmt(x, stellen(x, 2));
+      const klein = !!v && Math.abs(v) < Math.pow(10, -dec) / 2, zaehlt = teilbar && !klein, ergText = !teilbar ? '–' : klein ? kurzZahl(v) : GS.fmt(v, dec);
       const opW = 64, rw = Math.min(380, box.w * 0.24), tw = (box.w - rw - opW * n) / n, bh = 190, y = box.y + Math.max(0, (box.h - bh - 120) / 2);
       tl.forEach((t, i) => {
         const x = box.x + i * (tw + opW), st = B.plan === 'einzeln' ? i + 1 : 0; if (B.plan === 'einzeln') B.schritt(i + 1, t.name);
@@ -552,7 +560,7 @@
       B.text({ id: 'gleich', x: xr - opW, y, w: opW, h: bh, text: '=', size: GS.FS.zahl, weight: 700, color: 'muted', align: 'center', va: 'middle', st: stR });
       B.rect({ id: 'erg', x: xr, y, w: rw, h: bh, fill: 'primary', rx: 6, st: stR, ef: 'wachsen', wvon: 0.7 });
       B.text({ id: 'erg:n', x: xr + 16, y: y + 16, w: rw - 32, text: B.f('ergebnis', ''), size: lab, weight: 700, color: T.c.onPrimary, align: 'center', st: stR, bind: 'felder.ergebnis' });
-      B.text({ id: 'erg:v', x: xr + 10, y: y + bh * 0.42, w: rw - 20, text: GS.fmt(v, dec), size: GS.FS.zahl, weight: 700, color: T.c.onPrimary, align: 'center', st: stR, ef: 'zaehlen', zahl: { wert: v, dec }, dl: 0.2 });
+      B.text({ id: 'erg:v', x: xr + 10, y: y + bh * 0.42, w: rw - 20, text: ergText, size: GS.FS.zahl, weight: 700, color: T.c.onPrimary, align: 'center', st: stR, ef: zaehlt ? 'zaehlen' : 'einblenden', zahl: zaehlt ? { wert: v, dec } : undefined, dl: 0.2 });
       B.text({ id: 'erg:e', x: xr + 10, y: y + bh - sm * 1.6, w: rw - 20, text: B.f('ergebnisEinheit', ''), size: sm, color: T.c.onPrimary, align: 'center', st: stR });
     }
   });

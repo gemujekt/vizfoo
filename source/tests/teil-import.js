@@ -171,6 +171,24 @@ const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok('Verworfener Stand kommt nicht wieder', await p.evaluate(() => !document.querySelector('.dlg-hg') && GS.App.p.meta.titel !== 'Weg damit'));
   await p.context().close();
 
+  // 9b Zwei Fenster mit verschiedenen Änderungen stürzen ab: beide Stände stehen zur Wahl, keiner geht verloren
+  p = await seite(); { const c = p.context(), q = await c.newPage(); await laden(q); for (const [s, t] of [[p, 'Fenster A'], [q, 'Fenster B']]) { await s.evaluate((t) => { const A = GS.App; A.commit(() => { A.p.meta.titel = t; }); }, t); for (let k = 0; k < 200 && !(await s.evaluate(async (t) => (await GS.Sicherung.alle()).some((x) => x.titel === t), t)); k++) await s.waitForTimeout(50); await s.waitForTimeout(20); }
+    const titel = (s) => s.evaluate(async () => (await GS.Sicherung.alle()).map((x) => x.titel).sort());
+    await q.close(); await p.close(); const n = await c.newPage(); await laden(n); await n.waitForSelector('.dlg-hg', { timeout: 15000 }).catch(() => {}); const d = await n.evaluate(() => (document.querySelector('.dlg-hg') || {}).textContent || '');
+    ok('Zwei abgestürzte Fenster: beide Stände werden angeboten', /Fenster A/.test(d) && /Fenster B/.test(d), d.slice(0, 260));
+    await n.getByRole('button', { name: /Fenster A/ }).click({ timeout: 3000 }).catch(() => {}); await n.waitForTimeout(600); const l = await titel(n);
+    ok('Der gewählte Stand ist da, der andere bleibt gesichert', await n.evaluate(() => GS.App.p.meta.titel === 'Fenster A') && l.includes('Fenster B') && l.filter((x) => x === 'Fenster A').length === 1, l.join(', '));
+    await n.evaluate(() => { GS.App.handle = { name: 'x.html', createWritable: async () => ({ write: async () => {}, close: async () => {} }) }; GS.App.speichern(false); }); await n.waitForTimeout(400); await n.close();
+    const m = await c.newPage(); await laden(m); await m.waitForSelector('.dlg-hg', { timeout: 15000 }).catch(() => {}); const d2 = await m.evaluate(() => (document.querySelector('.dlg-hg') || {}).textContent || ''); ok('Der andere Stand kommt beim nächsten Öffnen wieder', /Fenster B/.test(d2) && !/Fenster A/.test(d2), d2.slice(0, 200));
+    await m.getByRole('button', { name: 'Verwerfen' }).click({ timeout: 3000 }).catch(() => {}); await m.waitForTimeout(300); ok('Verwerfen räumt auf', !(await titel(m)).length, (await titel(m)).join(', ')); await c.close(); }
+
+  // 9c Viele Stände: sieben geschlossene Fenster, daneben offene Fenster und eine andere Datei mit neueren Ständen
+  p = await seite(); { const viele = await p.evaluate(async () => {
+      const C = GS.Sicherung; await C.alle(); const d = await new Promise((r) => { const q = indexedDB.open(GS.PRODUKT + '-sicherung', 1); q.onsuccess = () => r(q.result); }), jetzt = Date.now(), p0 = JSON.stringify({ projekt: GS.App.p }), put = (id, ort, zeit, titel) => new Promise((r) => { const t = d.transaction('staende', 'readwrite'); t.objectStore('staende').put({ id, ort, zeit, titel, stand: p0 }); t.oncomplete = r; });
+      for (let i = 0; i < 7; i++) await put('zu' + i, C.ort(), jetzt - 60000 * (i + 10), 'Zu ' + i); for (let i = 0; i < 6; i++) { await put('auf' + i, C.ort(), jetzt - i, 'Offen ' + i); navigator.locks.request(GS.PRODUKT + '-auf' + i, () => new Promise(() => {})); await put('fremd' + i, 'file:///andere.html', jetzt - i, 'Andere ' + i); }
+      await new Promise((r) => setTimeout(r, 100)); await C.start(); await new Promise((r) => setTimeout(r, 300)); const t = (document.querySelector('.dlg-hg') || {}).textContent || ''; return { da: (await C.alle()).length, zu: [0, 1, 2, 3, 4, 5, 6].filter((i) => t.includes('Zu ' + i)).length, offen: /Offen|Andere/.test(t) }; });
+    ok('Sieben geschlossene Fenster: alle Stände zur Wahl, nichts verdrängt', viele.da === 19 && viele.zu === 7 && !viele.offen, JSON.stringify(viele)); await p.context().close(); }
+
   // 10 Beschädigter Stand in der Datei: Meldung mit Rohdaten statt stillem Beispielprojekt
   const kaputt = path.join(os.tmpdir(), 'vizfoo-kaputt-' + process.pid + '.html');
   fs.writeFileSync(kaputt, fs.readFileSync(DATEI, 'utf8').replace('<script type="application/json" id="app-state"></script>', '<script type="application/json" id="app-state">{"cfg":{},"projekt":{"meta":{"titel":"Wertvoll"},"grafi</script>'));

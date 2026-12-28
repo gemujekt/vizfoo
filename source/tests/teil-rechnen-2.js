@@ -107,6 +107,50 @@ const NEGATIV = {
     x = await R.bau('entscheidungsbaum', { felder: kn(33.3, 66.7) }); gleich('gerundete Prozente', x.warn, []);
   }, 'Summe 50 % ergibt eine Meldung und keine Empfehlung');
 
+  await probe('Ereignisbaum: Versagen ist immer in Prozent', async (R, gleich, wahr) => {
+    const F = (a, b) => ({ ausloeser: 'A', haeufigkeit: 20, ausgaenge: '', barrieren: [{ text: 'B1', versagen: a }, { text: 'B2', versagen: b }] });
+    /* 20 je Jahr · 1 % · 0,5 % = 0,001 je Jahr, also alle 1.000 Jahre */
+    let x = await R.bau('ereignisbaum', { felder: F(1, 0.5) }); gleich('B1', [x.t('eb:0:0:ot'), x.t('eb:0:0:ut')], ['wirkt 99 %', 'versagt 1 %']); gleich('B2', x.t('eb:1:0:ut'), 'versagt 0,5 %'); gleich('Schaden', x.t('aus:3:f'), 'alle 1.000 Jahre'); gleich('keine Meldung', x.warn, []);
+    x = await R.bau('ereignisbaum', { felder: F('1 %', 20) }); gleich('Text mit Prozentzeichen', x.t('eb:0:0:ut'), 'versagt 1 %');
+    /* mehr als 100 % oder weniger als 0 % gibt es nicht: Meldung, gerechnet wird mit 100 und 0 */
+    x = await R.bau('ereignisbaum', { felder: F(150, -5) }); gleich('begrenzt', [x.t('eb:0:0:ut'), x.t('eb:1:0:ut')], ['versagt 100 %', 'versagt 0 %']); wahr('Meldung', x.warn.length === 1 && /B1, B2/.test(x.warn[0]) && /0 bis 100/.test(x.warn[0]), x.warn);
+    /* 0,05 und 0,2 sind in älteren Projekten Anteile gewesen: Hinweis, gerechnet wird in Prozent */
+    x = await R.bau('ereignisbaum', { felder: F(0.05, 0.2) }); wahr('Hinweis bei Anteilen', x.warn.length === 1 && /5 statt 0,05/.test(x.warn[0]), x.warn);
+    /* Beispiel: 4 · 5 % · 20 % = 0,04 je Jahr, alle 25 Jahre */
+    x = await R.bau('ereignisbaum'); gleich('Beispiel', x.t('aus:3:f'), 'alle 25 Jahre');
+  }, '20 je Jahr mit 1 % und 0,5 % ergibt einen Schaden in 1.000 Jahren');
+
+  await probe('Rechenweg: Punkt vor Strich', async (R, gleich, wahr) => {
+    const F = (l, dec) => ({ ergebnis: 'E', ergebnisEinheit: '', dec: dec == null ? 0 : dec, terme: l.map((t, i) => (i ? { name: 't' + i, op: t[0], wert: t[1] } : { name: 't0', wert: t })) }), e = async (l, dec) => { const x = await R.bau('rechenweg', { felder: F(l, dec) }); return x; };
+    let x = await e([20, ['+', 3], ['×', 4]]); gleich('20 + 3 × 4', x.t('erg:v'), '32'); gleich('Zählwert', x.el('erg:v').zahl.wert, 32); gleich('keine Meldung', x.warn, []);
+    x = await e([100, ['−', 6], ['÷', 2], ['×', 5]]); gleich('100 − 6 ÷ 2 × 5', x.t('erg:v'), '85');
+    x = await e([2, ['×', 3], ['+', 4], ['×', 5], ['−', 1]]); gleich('2 × 3 + 4 × 5 − 1', x.t('erg:v'), '25');
+    /* ein Faktor darf auf der Folie nicht als 0 stehen */
+    x = await e([0.004, ['×', 1000000]]); gleich('kleiner Faktor', [x.t('term:0:v'), x.t('term:1:v'), x.t('erg:v')], ['0,004', '1.000.000', '4.000']);
+    x = await e([0.15, ['×', 1.6]], 1); gleich('Zahlen wie bisher', [x.t('term:0:v'), x.t('term:1:v')], ['0,15', '1,6']); x = await e([1 / 3, ['×', 3]]); gleich('unendlicher Bruch', x.t('term:0:v'), '0,33');
+    x = await e([0.002, ['×', 5]], 1); gleich('kleines Ergebnis ist nicht 0,0', x.t('erg:v'), '0,01');
+    /* 1,2 − 1 − 0,2 ist null; der Rest der Gleitkommarechnung (−5,6 · 10⁻¹⁷) gehört nicht auf die Folie */
+    for (const l of [[1.2, ['−', 1], ['−', 0.2]], [0.3, ['−', 0.1], ['×', 3]], [100.1, ['−', 100], ['−', 0.1]]]) { x = await e(l, 1); gleich('null ohne Rest: ' + l.join(' '), x.t('erg:v'), '0,0'); }
+    x = await e([100, ['÷', 0]]); gleich('Division durch null', x.t('erg:v'), '–'); wahr('Meldung', x.warn.length === 1 && /null/.test(x.warn[0]), x.warn);
+  }, '20 + 3 × 4 = 32');
+
+  await probe('Risikoappetit: Untergrenzen', async (R, gleich, wahr) => {
+    const w = async (z) => { const x = await R.bau('risikoappetit', { zeilen: z }); return { x, w: z.map((_, i) => x.t('s:' + i + ':t')) }; };
+    /* höher ist besser, wenn der Appetit über der Kapazität liegt: 85 unterschreitet die Grenze 100, 150 liegt im Appetit */
+    let r = await w([['LCR', '%', 140, 120, 100, 135, 85], ['LCR', '%', 140, 120, 100, '', 110], ['LCR', '%', 140, 120, 100, '', 130], ['LCR', '%', 140, 120, 100, '', 150]]);
+    gleich('Einordnung', r.w, ['unter Kapazität', 'unter Toleranz', 'unter Appetit', 'im Appetit']); gleich('keine Meldung', r.x.warn, []);
+    const z = (i, q) => r.x.el('z:' + i + ':' + q), a = (i) => r.x.el('a:' + i).pts[0][0]; wahr('Zeichen liegt unter der Kapazität', a(0) < r.x.el('z:0:k').x1, [a(0), r.x.el('z:0:k').x1]); wahr('Zeichen liegt in der Zone Appetit', a(3) >= z(3, 0).x && a(3) <= z(3, 0).x + z(3, 0).w, [a(3), z(3, 0).x, z(3, 0).w]); wahr('Zonen ohne negative Breite', [0, 1, 2].every((q) => z(0, q).w > 0));
+    r = await w([['Verfügbarkeit', '%', 99.9, 99.5, 99, '', 99.7]]); gleich('Verfügbarkeit', r.w, ['unter Appetit']);
+    /* 99,99 und 99,95 stehen nicht beide als 100,0 da */
+    r = await w([['V', '', 99.99, 99.95, 99.9, '', 99.97]]); gleich('Nachkommastellen', ['z:0:at', 'z:0:tt', 'z:0:kt', 'a:0:t'].map((k) => r.x.t(k)), ['99,99', '99,95', '99,90', '99,97']);
+    /* negative Obergrenzen: alles bleibt im Bild */
+    r = await w([['N', '', -10, -5, 0, '', -3]]); gleich('negative Obergrenze', r.w, ['über Toleranz']); { const q = r.x.el('a:0').pts[0][0], z0 = r.x.el('z:0:0'), k = r.x.el('k:0'); wahr('Raute und Zonen im Bild', q > k.x + k.w && z0.x > k.x + k.w && z0.w > 0, [q, z0.x, z0.w, k.x + k.w]); }
+    /* Obergrenzen wie bisher */
+    r = await w([['A', '', 4, 6, 10, '', 3], ['A', '', 4, 6, 10, '', 5], ['A', '', 4, 6, 10, '', 7], ['A', '', 4, 6, 10, '', 11]]); gleich('Obergrenzen', r.w, ['im Appetit', 'über Appetit', 'über Toleranz', 'über Kapazität']);
+    /* widersprüchliche Reihenfolge */
+    r = await w([['X', '', 5, 9, 7, '', 6], ['Y', '', 4, 6, 10, '', 5]]); wahr('Meldung bei gemischter Reihenfolge', r.x.warn.length === 1 && /X/.test(r.x.warn[0]) && !/Y/.test(r.x.warn[0]), r.x.warn); gleich('ohne Einordnung', r.w, ['–', 'über Appetit']);
+  }, 'LCR 85 bei Grenze 100 ist „unter Kapazität“');
+
   await probe('Kipppunkt: Puffer bei Basiswert 0', async (R, gleich, wahr) => {
     /* Spanne −10 bis 10, Kipppunkt 1: 1/20 = 5 % der Spanne, also knapp */
     let x = await R.bau('kipppunkt', { zeilen: [['Wachstum', '', -10, 0, 10, 1]] });
@@ -170,6 +214,18 @@ const NEGATIV = {
     /* Auslastung nur bei vollständigem Bedarf: 60 von 100 bei fehlendem zweiten Bedarf ist keine Auslastung von 60 % */
     x = await R.bau('kapazitaet', { reihen: ['kapazitaet', 'A', 'B'], zeilen: [['Jan', 100, 60, 20], ['Feb', 100, 60, ''], ['Mär', '', 60, 20]] }); gleich('Auslastung', [x.t('a:0'), x.t('a:1'), x.t('a:2')], ['80 %', '–', null]); wahr('Meldung Kapazität', /2 Werte/.test(x.warn[0]), x.warn);
   }, 'unvollständige Optionen gewinnen keine Regel');
+
+  await probe('Datenlandschaft: Flächen stimmen auch am Rand', async (R, gleich, wahr) => {
+    /* Gerade-ungerade-Regel über alle Ringe; geprüft wird die Mitte jeder Rasterzelle, deren vier Ecken auf derselben Seite der Schwelle liegen */
+    const innen = (ringe, x, y) => { let n = false; ringe.forEach((r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) n = !n; } }); return n; };
+    const falsch = (W, t) => { const ny = W.length, nx = W[0].length, k = GS.A.konturen(W, nx, ny, t, (i) => i * 10, (j) => j * 10); let f = 0, n = 0; for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const e = [W[j][i], W[j][i + 1], W[j + 1][i], W[j + 1][i + 1]].map((v) => v >= t); if (e.some((v) => v !== e[0])) continue; n++; if (innen(k, i * 10 + 5, j * 10 + 5) !== e[0]) f++; } return [f, n]; };
+    const raster = (f) => GS.range(20).map((j) => GS.range(30).map((i) => f(i, j)));
+    [['links', (i) => 30 - i], ['rechts', (i) => i], ['oben', (i, j) => 20 - j], ['unten', (i, j) => j], ['alles', () => 9], ['Ecke', (i, j) => 40 - i - j], ['Loch', (i, j) => Math.hypot(i - 15, j - 10)], ['Sattel', (i, j) => (i - 15) * (j - 10)]].forEach(([n, f]) => { const W = raster(f), s = n === 'alles' ? 5 : n === 'Sattel' ? 8 : 10, r = falsch(W, s); wahr(n, r[0] === 0 && r[1] > 100, r); });
+    let schlecht = 0, n = 0; for (let q = 0; q < 40; q++) { const z = GS.rng(q + 1), P = GS.range(12).map(() => [z() * 30, z() * 20, z() * 90]), W = raster((i, j) => { let a = 0, b = 0; P.forEach((p) => { const g = Math.exp(-((p[0] - i) ** 2 + (p[1] - j) ** 2) / 30); a += g; b += g * p[2]; }); return b / a; }); [20, 40, 60].forEach((t) => { const r = falsch(W, t); schlecht += r[0]; n += r[1]; }); }
+    wahr('40 zufällige Landschaften', schlecht === 0, schlecht + ' von ' + n + ' Zellen falsch');
+    /* Startprojekt: Der Hafen (Wert 22) liegt in der Stufe seiner Umgebung, nicht auf der Grundfläche */
+    const g = GS.Beispiele.bauen('de').grafiken.find((x) => x.modul === 'topo'); if (g) { const sz = await R.szene(g), p = sz.els.find((e) => e.id === 'pt:Hafen'), st = sz.els.filter((e) => /^topo:[1-9]/.test(e.id)).filter((e) => { const r = []; e.segs.forEach((s) => { if (s[0] === 'M') r.push([]); if (s[0] !== 'Z') r[r.length - 1].push([s[1], s[2]]); }); return innen(r, p.cx + 0.01, p.cy + 0.01); }).length; gleich('Hafen in Stufe', st, 2); }
+  }, '8 Randfälle und 40 zufällige Landschaften ohne falsche Zelle');
 
   await probe('Extreme Werte brechen nicht ab', async (R, gleich, wahr) => {
     const t0 = Date.now();

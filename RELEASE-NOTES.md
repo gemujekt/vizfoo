@@ -1,5 +1,32 @@
 # Versionshinweise
 
+## 2.8.1 (28. Dezember 2026)
+
+Diese Version sorgt dafür, dass eigene Zahlen dort ankommen, wo sie hingehören. Haben Sie mit 2.8.0 oder früher Tabellen mit zwei Textspalten eingefügt (Sankey, Wasserfall, Heatmap, Treemap, Gewinnschwelle), eine Spalte mit Jahreszahlen oder eine der unten genannten Formen genutzt, prüfen Sie diese Grafiken bitte.
+
+### Behoben
+
+- **Spalten behalten beim Einfügen ihre Rolle:** „Von, Nach, Menge“ im Sankey-Diagramm, „Art“ im Wasserfall oder „fix, variabel“ in der Gewinnschwelle geraten nicht mehr durcheinander. Stimmen die Überschriften, ist die Reihenfolge der Spalten egal, auf der Bühne und beim Ersetzen der Tabelle im Reiter Daten. Eine zusätzliche Spalte wie „Kommentar“ stört die übrigen nicht, und passt nur ein Teil der Überschriften, behalten die anderen Spalten ihren Platz der Reihe nach. Zustimmungsskalen mit eigenen Bezeichnungen kommen vollständig an, auch wenn sie mit „stimme voll zu“ beginnen.
+- **Jahre sind Beschriftungen:** „Jahr, Umsatz“ ergibt eine Reihe über 2021 bis 2024. Dasselbe gilt für Monate, laufende Nummern und Postleitzahlen.
+- **Jahr und Monat in zwei Spalten** (auch Quartal oder Woche) ergeben eine gemeinsame Zeitachse: „Jan 2025“, „Feb 2025“ und so weiter. „Arbeitsstunden pro Jahr“ oder „Zeit“ gelten dagegen als Messwerte.
+- **Summen sind keine eigenen Säulen:** Eine Zeile oder Spalte „Gesamt“ oder „Summe“ steht in einfachen Formen nicht mehr neben den Monaten oder Regionen, und der Titelvorschlag vergleicht sie nicht mehr mit ihnen. Entspricht die letzte Zeile eines Wasserfalls der Summe der Zeilen davor, erscheint sie als Ergebnis.
+- **Titelvorschlag:** Ein leerer letzter Monat zählt nicht mehr als null („sinkt um 100 Prozent auf 0“). Beginnt die Tabelle mit dem jüngsten Jahr, liest der Titel sie in der richtigen Richtung. Von einem negativen Wert aus nennt er keine Prozente.
+- **Einheit, Ziele und Budgets des Beispiels** gelten nicht mehr für Ihre Zahlen. Die Einheit kommt aus der Überschrift („Umsatz in Mio. Euro“, „Quote (%)“) oder aus den Zellen, auch wenn Sie im Reiter Daten die ganze Tabelle ersetzen.
+- **Datenlandschaft:** Die Flächen stimmen auch dort, wo eine Höhenstufe den Rand berührt. Betroffen war die dritte Grafik im Beispielprojekt des ersten Starts.
+- **Rechenweg:** Punkt vor Strich, 20 + 3 × 4 ergibt 32. Kleine Faktoren stehen nicht mehr als 0 da, eine Division durch null wird gemeldet. Haben Sie sich auf die alte Reihenfolge von links nach rechts verlassen, prüfen Sie das Ergebnis.
+- **Ereignisbaum:** Versagenswahrscheinlichkeiten sind immer Prozent, 1 heißt 1 %. Haben Sie Anteile wie 0,05 eingetragen, tragen Sie stattdessen 5 ein.
+- **Risikoappetit** erkennt Untergrenzen, etwa Liquiditäts- und Eigenkapitalquoten: Fallen die Grenzen vom Appetit zur Kapazität, gilt höher ist besser.
+- **Emissionsbudget:** Pfade in Fünfjahresschritten werden Jahr für Jahr aufgefüllt, statt jede Zeile als ein Jahr zu zählen.
+- **Jahresdauerlinie:** Die Ersparnis stimmt auch für Lasten in MW und GW, kleine Lasten behalten ihre Nachkommastellen.
+- **Mehrere Fenster ohne Speichern geschlossen,** etwa nach einem Absturz: vizfoo bietet alle Stände an. Stellen Sie einen wieder her, bleiben die anderen gesichert.
+- **Fremde Projektdateien** können über Kennungen oder Farben kein HTML mehr in das Studio einschleusen und Sie so auf eine andere Website leiten.
+- **MCP-Server:** Er läuft weiter, wenn viele KI-Sitzungen offen sind. Sind die üblichen Ports belegt, nimmt er einen beliebigen freien.
+
+### Neu
+
+- **Der Dialog „Einfügen“ sagt, was fehlt:** welche Reihen die gewählte Form weglässt, welche Angaben sie nicht kennt, welche Spalten sie nur der Reihe nach zugeordnet hat („Alpha als ‚Investition‘“) und welche Zahlen nicht aus Ihrer Tabelle stammen („Preis je Stück 49“).
+- **Eine einzelne Zahlenspalte** lässt sich direkt auf der Bühne einfügen.
+
 ## 2.8.0 (27. Dezember 2026)
 
 Diese Version bringt Karten für jedes Land und zwei neue Gruppen: Betrieb und Lieferkette sowie Nachhaltigkeit und Energie. Haben Sie in 2.7.2 oder früher eine einzelne Spalte mit Dezimalkommas eingefügt, prüfen Sie diese Zahlen bitte.

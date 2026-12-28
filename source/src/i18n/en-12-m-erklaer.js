@@ -346,6 +346,8 @@ GS.I18N.module('en', {
     "Häufigkeit je Jahr": "Frequency per year",
     "Barrieren (in Reihenfolge)": "Barriers (in order)",
     "Barriere": "Barrier",
+    "Alle Versagenswahrscheinlichkeiten liegen unter 1 %. Falls Anteile gemeint sind: Das Feld erwartet Prozent, also 5 statt 0,05.": "All failure probabilities are below 1%. If you meant shares: the field expects percent, so 5 instead of 0.05.",
+    "Versagenswahrscheinlichkeiten gehen von 0 bis 100 %. Begrenzt: {n}.": "Failure probabilities range from 0 to 100%. Limited: {n}.",
     "Versagenswahrscheinlichkeit in %": "Probability of failure in %",
     "Bezeichnung der Ausgänge (von oben, ; getrennt)": "Outcome labels (from the top, separated by ;)",
     "Barriere für Barriere": "Barrier by barrier",
@@ -397,6 +399,7 @@ GS.I18N.module('en', {
     "Einmalkosten": "One-off costs",
     "Forensik und Beratung, gewichtet": "Forensics and consulting, weighted",
     "Erwarteter Jahresverlust": "Expected annual loss",
+    "Durch null lässt sich nicht teilen: Der Rechenweg hat kein Ergebnis.": "You cannot divide by zero: the calculation has no result.",
     "Keine Terme.": "No terms."
   },
   skala: {

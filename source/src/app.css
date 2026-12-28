@@ -523,6 +523,13 @@ table.daten.sm-tab th, table.daten.sm-tab td { padding: 8px 10px; vertical-align
 .bz-pf { display: flex; gap: 6px; margin-top: 6px; }
 .bz-reihe { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; }
 .bz-reihe.gross { flex-wrap: wrap; overflow: visible; margin: 10px 0 14px; }
+.si-liste { list-style: none; margin: 0 0 12px; padding: 0; max-height: 46vh; overflow: auto; }
+.si-liste li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--g200); }
+.si-liste li:last-child { border-bottom: 1px solid var(--g200); }
+.si-liste b, .si-liste small { display: block; }
+.si-liste small { color: var(--g800); margin-top: 2px; }
+.bz-dazu p { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: var(--text); }
+.bz-dazu svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; color: var(--leit); }
 .bz-form { flex: 0 0 168px; display: flex; flex-direction: column; gap: 5px; padding: 6px; border: 1px solid var(--g300); border-radius: var(--r); background: var(--weiss); cursor: pointer; text-align: left; }
 .bz-reihe.gross .bz-form { flex-basis: 220px; }
 .bz-form .vorschau { display: block; border: 1px solid var(--g200); line-height: 0; }

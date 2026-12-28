@@ -96,7 +96,7 @@
       farben: (farben.length ? farben : [b.c.primary.toUpperCase()]).slice(0, D.MAX_FARBEN),
       grau: D.GRAU[r.grau] ? r.grau : 'kuehl',
       schrift: r.schrift && (typeof r.schrift === 'string' ? GS.EDITION.schriften[r.schrift] : r.schrift.name) ? (typeof r.schrift === 'string' ? r.schrift : { name: String(r.schrift.name) }) : b.schrift,
-      signal: Object.assign({}, r.signal || {}), hintergrund: GS.isHex(r.hintergrund) ? r.hintergrund.toUpperCase() : '', exakt: !!r.exakt
+      signal: Object.keys(r.signal || {}).reduce((o, k) => { if (GS.isHex(r.signal[k])) o[k] = String(r.signal[k]).toUpperCase(); return o; }, {}), hintergrund: GS.isHex(r.hintergrund) ? r.hintergrund.toUpperCase() : '', exakt: !!r.exakt
     };
   };
   /* Rezept aus einer vorhandenen Gestaltung (zum Anpassen eines Standarddesigns) */
@@ -333,7 +333,7 @@
   };
 
   /* ================================================================ Darstellung: Farbstreifen, Knopf, Auswahlmenü */
-  D.streifen = (T, n) => '<span class="d-streifen" aria-hidden="true">' + (T.series || []).slice(0, n || 4).map((f) => '<i style="background:' + f + '"></i>').join('') + '</span>';
+  D.streifen = (T, n) => '<span class="d-streifen" aria-hidden="true">' + (T.series || []).slice(0, n || 4).map((f) => '<i style="background:' + esc(f) + '"></i>').join('') + '</span>';
   D.knopf = () => {
     const T = A.T();
     return '<button class="btn flach design-knopf" data-act="design-menu" aria-haspopup="menu" title="' + esc(ui('Design der Grafiken wählen oder eigenes Design erstellen')) + '">' + D.streifen(T) + '<span class="bt">' + esc(D.name(T, true)) + '</span>' + I('chevron-small-bottom') + '</button>';

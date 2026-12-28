@@ -3,7 +3,7 @@
 'use strict';
 
 const GS = window.GS = window.GS || {};
-GS.VERSION = '2.8.0';
+GS.VERSION = '2.8.1';
 
 /* ---------------------------------------------------------------- Hilfen */
 GS.uid = (p) => (p || 'g') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
@@ -331,7 +331,7 @@ GS.iconParts = (ref, T, farbe, akzent) => {
   const s = GS.iconColored(r, T, farbe, akzent);
   const vb = (/viewBox="([^"]+)"/.exec(s) || [])[1] || info.viewBox || (linie ? '0 0 24 24' : '0 0 72 72');
   const inner = s.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  const rootAttr = linie ? ' fill="none" stroke="' + (farbe || T.c.primary) + '" stroke-width="' + (info.strich || '2') + '" stroke-linecap="round" stroke-linejoin="round"' : '';
+  const rootAttr = linie ? ' fill="none" stroke="' + GS.esc(farbe || T.c.primary) + '" stroke-width="' + (info.strich || '2') + '" stroke-linecap="round" stroke-linejoin="round"' : '';
   return { vb, inner, rootAttr, svg: s, set: r.set };
 };
 GS.iconDataUri = (ref, T, farbe, px) => {

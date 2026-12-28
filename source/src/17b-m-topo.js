@@ -50,52 +50,35 @@
   };
 
   /* Marching Squares: Ringe der Fläche „Wert ≥ t“ über einem Raster (werte[zeile][spalte]); px/py liefern Pixel je Rasterindex.
-     Das Raster wird mit einem Rand unterhalb aller Werte gepolstert, damit jede Fläche geschlossen ist; Löcher entstehen als eigene Ringe (Füllregel evenodd). */
+     Das Raster wird mit einem Rand unterhalb aller Werte gepolstert, damit jede Fläche geschlossen ist; Löcher entstehen als eigene Ringe (Füllregel evenodd).
+     Der Rand hat im Bild keine Breite: Dort fallen Punkte zusammen. Laufrichtung und Nachbarn ergeben sich deshalb aus den Rasterkanten, nicht aus
+     den Pixeln. Jede geschnittene Kante gehört zu genau zwei Zellen, in der einen endet dort ein Stück, in der anderen beginnt eines. */
   const konturen = (werte, nx, ny, t, px, py) => {
     const tief = -1e30, V = (i, j) => (i < 0 || j < 0 || i >= nx || j >= ny ? tief : werte[j][i]);
     const PX = (i) => px(GS.clamp(i, 0, nx - 1)), PY = (j) => py(GS.clamp(j, 0, ny - 1));
-    const key = (p) => p[0].toFixed(3) + ',' + p[1].toFixed(3);
-    /* Schnittpunkt auf der Kante zwischen zwei Ecken, stets in kanonischer Reihenfolge berechnet */
-    const schnitt = (i0, j0, i1, j1) => {
-      if (i1 < i0 || (i1 === i0 && j1 < j0)) { const ti = i0, tj = j0; i0 = i1; j0 = j1; i1 = ti; j1 = tj; }
-      const a = V(i0, j0), b = V(i1, j1), f = a === b ? 0.5 : GS.clamp((t - a) / (b - a), 0, 1);
-      return [PX(i0) + (PX(i1) - PX(i0)) * f, PY(j0) + (PY(j1) - PY(j0)) * f];
+    /* Schnittpunkt auf der Kante zwischen zwei Ecken, stets in kanonischer Reihenfolge berechnet; n: Name der Kante, m: ihre Mitte im Raster */
+    const schnitt = (p, q) => {
+      if (q[0] < p[0] || (q[0] === p[0] && q[1] < p[1])) { const z = p; p = q; q = z; }
+      const a = V(p[0], p[1]), b = V(q[0], q[1]), f = a === b ? 0.5 : GS.clamp((t - a) / (b - a), 0, 1);
+      return { n: p + '|' + q, m: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], p: [PX(p[0]) + (PX(q[0]) - PX(p[0])) * f, PY(p[1]) + (PY(q[1]) - PY(p[1])) * f] };
     };
-    const segs = [], start = new Map();
+    const ab = new Map();   /* Name der Kante → { p, nach } */
     for (let j = -1; j < ny; j++) for (let i = -1; i < nx; i++) {
       const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];              /* oben links, oben rechts, unten rechts, unten links */
-      const ab = c.map((p) => V(p[0], p[1]) >= t); const n = ab.filter(Boolean).length;
-      if (n === 0 || n === 4) continue;
-      const kante = (k) => schnitt(c[k][0], c[k][1], c[(k + 1) % 4][0], c[(k + 1) % 4][1]);  /* Kante k verbindet Ecke k und k+1 */
-      const kreuz = ab.map((v, k) => v !== ab[(k + 1) % 4]).map((x, k) => (x ? k : -1)).filter((k) => k >= 0);
-      const seg = (ka, kb, ecke, obenRechts) => {
-        /* Richtung so, dass die Fläche über t rechts der Laufrichtung liegt (Kreuzprodukt mit der Ecke) */
-        let p = kante(ka), q = kante(kb); const e = [PX(c[ecke][0]), PY(c[ecke][1])];
-        const cr = (q[0] - p[0]) * (e[1] - p[1]) - (q[1] - p[1]) * (e[0] - p[0]);
-        if ((cr < 0) !== !!obenRechts) { const z = p; p = q; q = z; }
-        segs.push([p, q]);
+      const drin = c.map((p) => V(p[0], p[1]) >= t), n = drin.filter(Boolean).length; if (n === 0 || n === 4) continue;
+      /* Stück zwischen Kante ka und kb (Kante k verbindet Ecke k und k + 1); innen: liegt die genannte Ecke in der Fläche? Die Fläche liegt immer auf derselben Seite */
+      const stueck = (ka, kb, ecke, innen) => {
+        let p = schnitt(c[ka], c[(ka + 1) % 4]), q = schnitt(c[kb], c[(kb + 1) % 4]); const e = c[ecke], kr = (q.m[0] - p.m[0]) * (e[1] - p.m[1]) - (q.m[1] - p.m[1]) * (e[0] - p.m[0]);
+        if ((kr < 0) !== innen) { const z = p; p = q; q = z; } ab.set(p.n, { p: p.p, nach: q.n });
       };
-      if (kreuz.length === 2) { const ecke = n === 1 ? ab.indexOf(true) : ab.indexOf(false); seg(kreuz[0], kreuz[1], ecke, n === 1); }
-      else { /* Sattel: Mittelwert entscheidet, welche Ecken verbunden sind */
-        const m = (V(i, j) + V(i + 1, j) + V(i + 1, j + 1) + V(i, j + 1)) / 4 >= t;
-        const oben = ab[0];        /* Ecken 0 und 2 über t, 1 und 3 darunter, oder umgekehrt */
-        if (m) { /* Fläche über t hängt in der Mitte zusammen: Segmente um die beiden Ecken darunter */
-          const unten = oben ? [1, 3] : [0, 2]; unten.forEach((e) => seg((e + 3) % 4, e, e, false));
-        } else { const drueber = oben ? [0, 2] : [1, 3]; drueber.forEach((e) => seg((e + 3) % 4, e, e, true)); }
+      const kreuz = [0, 1, 2, 3].filter((k) => drin[k] !== drin[(k + 1) % 4]);
+      if (kreuz.length === 2) { const ecke = n === 1 ? drin.indexOf(true) : n === 3 ? drin.indexOf(false) : kreuz[0]; stueck(kreuz[0], kreuz[1], ecke, drin[ecke]); }
+      else { /* Sattel: Liegt die Mitte in der Fläche, werden die beiden Ecken darunter abgetrennt, sonst die beiden darüber */
+        const mitte = (V(i, j) + V(i + 1, j) + V(i + 1, j + 1) + V(i, j + 1)) / 4 >= t; [0, 1, 2, 3].filter((k) => drin[k] !== mitte).forEach((k) => stueck((k + 3) % 4, k, k, drin[k]));
       }
     }
-    segs.forEach((s) => { const k = key(s[0]); if (!start.has(k)) start.set(k, []); start.get(k).push(s); });
-    const ringe = [], benutzt = new Set();
-    segs.forEach((s, si) => {
-      if (benutzt.has(si)) return;
-      const ring = [s[0]]; let cur = s; benutzt.add(si);
-      for (let guard = 0; guard < segs.length; guard++) {
-        const k = key(cur[1]); const nxt = (start.get(k) || []).find((x) => !benutzt.has(segs.indexOf(x)));
-        if (!nxt) break; benutzt.add(segs.indexOf(nxt)); ring.push(nxt[0]); cur = nxt;
-        if (key(cur[1]) === key(ring[0])) break;
-      }
-      if (ring.length > 2) ringe.push(ring);
-    });
+    const ringe = [];
+    while (ab.size) { const start = ab.keys().next().value, ring = []; let k = start; while (ab.has(k)) { const s = ab.get(k); ab.delete(k); const l = ring[ring.length - 1]; if (!l || Math.abs(l[0] - s.p[0]) > 1e-6 || Math.abs(l[1] - s.p[1]) > 1e-6) ring.push(s.p); k = s.nach; } if (ring.length > 2) ringe.push(ring); }
     return ringe;
   };
   const ringeSegs = (ringe) => { const out = []; ringe.forEach((r) => { r.forEach((p, i) => out.push([i ? 'L' : 'M', p[0], p[1]])); out.push(['Z']); }); return out; };
