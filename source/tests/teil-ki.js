@@ -136,6 +136,43 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   const mOk = /Grafik 4 /.test(kz.nummer) && kz.teil.some((t) => /^Teil in Feld 1: /.test(t)) && kz.teil.some((t) => /^Part in field 5: feld 5 does not exist/.test(t)) && kz.teil.every((t) => !/^Part/.test(t) || !/[äöüß]|\b(fehlt|nicht|die)\b/.test(t)) && kz.en.some((t) => /^Part in field 1: /.test(t)) && !/[äöüß]|\b(fehlt|nicht|Teil|wurde)\b/.test(kz.en.join(' '));
   ok('Meldungen beim Schreiben: Nummer des Eintrags, eine Sprache', mOk, JSON.stringify([kz.nummer, kz.teil, kz.en]).slice(0, 700));
 
+  /* Katalog findet Galerie-Aliasse in beiden Sprachen, direkte Namen bleiben vorn, Gruppe und Limit greifen */
+  const ka = await p.evaluate(async () => {
+    const V = window.vizfoo, syn = GS.App.SUCH_SYN, paare = [];
+    Object.keys(syn).forEach((k) => syn[k].trim().split(/\s+/).forEach((w) => paare.push([k, w])));
+    const woerter = [...new Set(paare.map((x) => x[1]))];
+    const suche = async (q, extra) => (await V.aufruf('vizfoo_katalog', Object.assign({ suche: q }, extra || {}))).daten.module.map((m) => m.modul);
+    const out = { langs: {}, fehlt: [] };
+    for (const lang of ['de', 'en']) {
+      GS.inhaltFest(lang);
+      try {
+        for (const w of woerter) {
+          const ziele = paare.filter((x) => x[1] === w).map((x) => x[0]), hit = await suche(w, { limit: 40 });
+          if (!ziele.some((k) => hit.includes(k))) out.fehlt.push(lang + ':' + w);
+        }
+        const gantt = await suche('gantt'), mindMap = await suche('mind map');
+        const filter = await suche('gantt', { gruppe: GS.MODULE.roadmap.gruppe, limit: 1 });
+        out.langs[lang] = {
+          mindmap: (await suche('mindmap'))[0], speedometer: (await suche('speedometer'))[0], orgchart: (await suche('orgchart'))[0],
+          chronology: (await suche('chronology'))[0], swimlane: (await suche('swimlane'))[0], trafficLight: (await suche('traffic light'))[0],
+          pie: (await suche('pie'))[0], gantt: gantt.includes('roadmap') && gantt.includes('liniennetz'), mindMap: mindMap[0],
+          rangliste: (await suche('rangliste'))[0], topN: (await suche('Top N ranking'))[0], line: (await suche('line'))[0],
+          filter, filterOk: filter.length === 1 && GS.MODULE[filter[0]].gruppe === GS.MODULE.roadmap.gruppe,
+          filterFremd: await suche('mindmap', { gruppe: GS.MODULE.donut.gruppe })
+        };
+      } finally { GS.inhaltFest(null); }
+    }
+    out.woerter = woerter.length;
+    return out;
+  });
+  const kaOk = !ka.fehlt.length && ['de', 'en'].every((l) => {
+    const r = ka.langs[l];
+    return r.mindmap === 'themenbaum' && r.speedometer === 'tacho' && r.orgchart === 'hierarchie' && r.chronology === 'zeitstrahl' &&
+      r.swimlane === 'bahnen' && r.trafficLight === 'status' && r.gantt && r.mindMap === 'themenbaum' && r.rangliste === 'rangliste' &&
+      r.filterOk && r.filterFremd.length === 0;
+  }) && ka.langs.en.pie === 'donut' && ka.langs.en.topN === 'rangliste' && ka.langs.en.line === 'linie';
+  ok('Katalog: alle Galerie-Aliasse in Deutsch und Englisch, eigene Namen bleiben vorn, Gruppe und Limit gelten', kaOk, kaOk ? ka.woerter + ' Wörter in DE und EN, rangliste bleibt vorn' : JSON.stringify(ka).slice(0, 700));
+
   /* ---------------------------------------------------------------- Dialog */
   const dl = await p.evaluate(async () => {
     const out = {}, deutsch = (el) => [...el.querySelectorAll('h2, h3, p, label, button, small')].map((x) => x.textContent.trim()).filter((t) => /\b(und|der|die|das|Sie|für|nicht|mit|Werkzeuge|Aufruf|Ergebnis|Ausführen|Eintrag)\b/.test(t));

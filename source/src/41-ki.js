@@ -98,10 +98,10 @@
   ].join('\n\n');
   werkzeug('vizfoo_anleitung', 'Read this first. Returns the workflow, the format of a graphic, the content rules and the list of module keys for creating graphics in the studio. With thema "storyline": how to plan and build a whole deck in the style of a management presentation (governing message, one statement per slide, title sequence, slides with several parts).', { thema: { type: 'string', enum: ['grundlagen', 'storyline'], description: 'grundlagen (default) or storyline' } }, [], async (a) => ({ text: a.thema === 'storyline' ? KI.storyAnleitung() : KI.anleitung() }), { liest: true });
 
-  /* Suche: Wörter ohne Umlaute und Endungen vergleichen; Treffer nach Zahl der gefundenen Wörter, Schlüssel und Name zählen doppelt */
+  /* Suche: Wörter ohne Umlaute und Endungen vergleichen; Treffer nach Zahl der gefundenen Wörter, Schlüssel und Name zählen 4, Galerie-Aliasse 3, Beschreibung und Felder 1 */
   KI.norm = (t) => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\u00ad/g, '');
   KI.stamm = (w) => (w.length > 5 ? w.replace(/(ungen|ung|en|er|es|e|n|s)$/, '') : w);
-  werkzeug('vizfoo_katalog', 'Find modules (chart, diagram and slide types). Returns key, name, group and purpose. "suche" takes words in German or English describing content or form (for example "massnahmen verantwortlich termin", "anteil", "zeitverlauf", "entscheidung"); results are ranked by how many words match in key, name, purpose, field names and example. "gruppe" lists all modules of one group with their purpose. Without arguments: a short overview, only key and name of every module by group.', { suche: { type: 'string', description: 'search words; more words widen the search, best matches first' }, gruppe: { type: 'string', description: 'group from the overview (its key or name); alone or to narrow a search' }, limit: { type: 'integer', minimum: 1, maximum: 40, description: 'number of search results, default 8' } }, [], async (a) => {
+  werkzeug('vizfoo_katalog', 'Find modules (chart, diagram and slide types). Returns key, name, group and purpose. "suche" takes words in German or English describing content or form (for example "massnahmen verantwortlich termin", "anteil", "zeitverlauf", "entscheidung"); results are ranked by how many words match in key, name, common aliases, purpose, field names and example. "gruppe" lists all modules of one group with their purpose. Without arguments: a short overview, only key and name of every module by group.', { suche: { type: 'string', description: 'search words; more words widen the search, best matches first' }, gruppe: { type: 'string', description: 'group from the overview (its key or name); alone or to narrow a search' }, limit: { type: 'integer', minimum: 1, maximum: 40, description: 'number of search results, default 8' } }, [], async (a) => {
     const w = [...new Set(KI.norm(a.suche).split(/[^a-z0-9]+/).filter((x) => x.length > 1).map(KI.stamm))];
     const gruppe = (k) => { const gr = GS.GRUPPEN.find((x) => x[0] === GS.MODULE[k].gruppe); return gr ? GS.tg(gr[1]) : ''; };
     let nur = null;
@@ -118,8 +118,9 @@
       gruppen: GS.GRUPPEN.map((x) => ({ gruppe: x[0], name: GS.tg(x[1]), module: alle.filter((m) => GS.MODULE[m.modul].gruppe === x[0]).map((m) => m.modul + '=' + kurzname(m.name)).join('; ') })).filter((x) => x.module) } };
     if (!w.length) return { daten: { anzahl: alle.length, module: alle } };
     const treffer = alle.map((m) => {
-      const kopf = KI.norm(m.modul + ' ' + m.name), rest = KI.norm(m.zweck + ' ' + m.gruppe + ' ' + CP.signatur(m.modul) + ' ' + GS.MODULE[m.modul].name + ' ' + GS.MODULE[m.modul].kurz + ' ' + ((GS.beispielVon(m.modul, GS.inhalt) || {}).titel || ''));
-      let p = 0, n = 0; w.forEach((x) => { const k = kopf.includes(x), r = rest.includes(x); if (k || r) n++; p += (k ? 2 : 0) + (r ? 1 : 0); });
+      const kopf = KI.norm(m.modul + ' ' + m.name), alias = KI.norm(A.SUCH_SYN[m.modul] || '').split(/\s+/).filter(Boolean).map(KI.stamm),
+        rest = KI.norm(m.zweck + ' ' + m.gruppe + ' ' + CP.signatur(m.modul) + ' ' + GS.MODULE[m.modul].name + ' ' + GS.MODULE[m.modul].kurz + ' ' + ((GS.beispielVon(m.modul, GS.inhalt) || {}).titel || ''));
+      let p = 0, n = 0; w.forEach((x) => { const k = kopf.includes(x), s = alias.some((t) => t === x || (x.length > 3 && t.startsWith(x))), r = rest.includes(x); if (k || s || r) n++; p += (k ? 4 : 0) + (s ? 3 : r ? 1 : 0); });
       return { m, p, n };
     }).filter((x) => x.n).sort((x, y) => y.n - x.n || y.p - x.p);
     const mehr = treffer.length; treffer.length = Math.min(mehr, Math.max(1, Math.min(40, +a.limit || 8)));

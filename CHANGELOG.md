@@ -4,6 +4,10 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- `vizfoo_katalog` now matches the gallery's search aliases (such as “mindmap”, “speedometer”, “orgchart” and “chronology”) across all searches in both German and English, weighted below a form's own key and name so direct name matches stay first.
+
 ## [2.8.1] - 2026-12-28
 
 This release makes sure that your own numbers arrive where they belong. If you pasted tables with two text columns (Sankey, waterfall, heatmap, treemap, break-even), a column of years, or used one of the forms named below with 2.8.0 or earlier, please check those graphics.

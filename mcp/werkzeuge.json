@@ -23,7 +23,7 @@
     },
     {
       "name": "vizfoo_katalog",
-      "description": "Find modules (chart, diagram and slide types). Returns key, name, group and purpose. \"suche\" takes words in German or English describing content or form (for example \"massnahmen verantwortlich termin\", \"anteil\", \"zeitverlauf\", \"entscheidung\"); results are ranked by how many words match in key, name, purpose, field names and example. \"gruppe\" lists all modules of one group with their purpose. Without arguments: a short overview, only key and name of every module by group.",
+      "description": "Find modules (chart, diagram and slide types). Returns key, name, group and purpose. \"suche\" takes words in German or English describing content or form (for example \"massnahmen verantwortlich termin\", \"anteil\", \"zeitverlauf\", \"entscheidung\"); results are ranked by how many words match in key, name, common aliases, purpose, field names and example. \"gruppe\" lists all modules of one group with their purpose. Without arguments: a short overview, only key and name of every module by group.",
       "inputSchema": {
         "type": "object",
         "properties": {
