@@ -4,6 +4,10 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- `vizfoo_katalog` now matches the gallery's search aliases (such as “mindmap”, “speedometer”, “orgchart” and “chronology”) across all searches in both German and English, weighted below a form's own key and name so direct name matches stay first.
+
 ### Fixed
 
 - Free scenes: horizontal edge labels wider than the gap between adjacent nodes are placed above the connected nodes, or below them when another element or container heading is already above (found while reviewing the `mobilitaet` sample project in German and English).
