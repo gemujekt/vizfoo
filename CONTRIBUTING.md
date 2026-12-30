@@ -97,7 +97,7 @@ These tools and tests print German words: `ok` passed, `FEHLER` failed, `Überla
 
 The AI bridge p&c lists every form key in its instructions, which must stay below 7,900 characters. Each new form adds its key there, so a short key helps. `npm run new:form` and `tests/teil-pc.js` report the current length; if it reaches the limit, tell us in the pull request and we will make space.
 
-**7 Open a pull request (2 minutes).** Add one line under “Unreleased” in [CHANGELOG.md](CHANGELOG.md), commit with a sign-off and push to your fork:
+**7 Open a pull request (2 minutes).** Add one line under “Unreleased” in [CHANGELOG.md](CHANGELOG.md), commit with a sign-off and push to your fork. Commits must also be signed; [set this up once](#signed-commits) before your first commit.
 
 ```bash
 git checkout -b form-dotrank
@@ -128,7 +128,7 @@ Making the language selectable needs a few changes in the core (number formats, 
 2. Keep the change focused; one topic per pull request.
 3. `npm run build` and `npm run test:quick` must pass (on macOS also `npm test`). If a change intentionally alters the look of modules, regenerate the reference images with `npm run test:reference` and say so in the pull request.
 4. Add an entry under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) for user-visible changes.
-5. Sign off every commit (see below).
+5. Sign off and sign every commit (see the next two sections).
 
 ### Developer Certificate of Origin
 
@@ -139,6 +139,32 @@ git commit -s
 ```
 
 This appends a line `Signed-off-by: Your Name <your@email>` to the commit message. No separate contributor license agreement is needed.
+
+### Signed commits
+
+The `main` branch only accepts signed commits, and GitHub also checks the commits inside a pull request. This is not the same as the sign-off: `-s` adds a line of text, the signature proves with your key that the commit comes from you.
+
+If you already use an SSH key, setting this up takes a few minutes (Git 2.34 or later):
+
+1. Add your public key to GitHub as a **signing key** ([how to](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)). If you already use the same key to log in, add it a second time.
+2. Turn on signing in your clone, with the path to your public key:
+
+```bash
+git config gpg.format ssh
+git config user.signingkey ~/.ssh/id_ed25519.pub
+git config commit.gpgsign true
+```
+
+From now on, Git signs every commit in this clone, including merges. On GitHub, your commits show the label “Verified”. A GPG key works as well, see [Signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits).
+
+Your branch already has unsigned commits? These commands turn it into one signed commit with the same content. Commit all your changes first:
+
+```bash
+git fetch https://github.com/gemujekt/vizfoo.git main
+git reset --soft $(git merge-base HEAD FETCH_HEAD)
+git commit -s -m "Short description of your change"
+git push --force-with-lease
+```
 
 ### Third-party code
 
