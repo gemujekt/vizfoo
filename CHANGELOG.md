@@ -4,6 +4,10 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+
+- Free scenes: horizontal edge labels wider than the gap between adjacent nodes are placed above the connected nodes, or below them when another element or container heading is already above (found while reviewing the `mobilitaet` sample project in German and English).
+
 ## [2.8.1] - 2026-12-28
 
 This release makes sure that your own numbers arrive where they belong. If you pasted tables with two text columns (Sankey, waterfall, heatmap, treemap, break-even), a column of years, or used one of the forms named below with 2.8.0 or earlier, please check those graphics.
