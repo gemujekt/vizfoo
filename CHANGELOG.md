@@ -4,6 +4,10 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+
+- Free scenes: horizontal edge labels wider than the gap between adjacent nodes are placed above the connected nodes, or below them when another element or container heading is already above (found while reviewing the `mobilitaet` sample project in German and English).
+
 ### Changed
 
 - Improved English translations in the strategy module group (`source/src/i18n/en-15-m-strategie.js`) to follow `LANGUAGES.md` rules (`for example` instead of `e.g.`, no comma splice, and more natural phrasing).
