@@ -10,3 +10,4 @@
 - [ ] Reference images regenerated with `npm run test:reference`, if the look changed on purpose
 - [ ] Entry under "Unreleased" in CHANGELOG.md, if users notice the change
 - [ ] Every commit is signed off (`git commit -s`, Developer Certificate of Origin)
+- [ ] Every commit is signed (label “Verified” on GitHub, see “Signed commits” in CONTRIBUTING.md)
