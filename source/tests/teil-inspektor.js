@@ -295,7 +295,7 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
     const A = GS.App, N = GS.Inspektor, f = [];
     for (const lang of ['de', 'en']) {
       await __start(lang, lang);
-      /* Paare mit unterschiedlicher Schrittzahl, auch die Folge aus dem Prüfbericht (freie Szene → Lagebild) */
+      /* Paare mit unterschiedlicher Schrittzahl, auch freie Szene → Lagebild */
       const nach = (k) => A.p.grafiken.find((g) => g.modul === k);
       const paare = [['szene', 'lagebild'], ['lagebild', 'netzplan'], ['netzplan', 'topo'], ['topo', 'alluvial'], ['alluvial', 'blasenzeit']].map(([a, b]) => [nach(a), nach(b)]).filter(([a, b]) => a && b);
       if (paare.length < 4) f.push(lang + ': Beispielprojekt ohne passende Grafiken');

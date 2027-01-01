@@ -315,7 +315,7 @@
     kurz: 'Orte um einen Mittelpunkt nach Entfernung (Ringe) und Himmelsrichtung, berechnet auf der Kugel aus Ortsnamen oder Koordinaten oder direkt eingetragen. Eine Grenze (Mindest- oder Höchstabstand) wird als Zone gezeigt, Orte auf der falschen Seite werden gezählt und markiert; daneben die Liste nach Entfernung.',
     daten: { spalten: [{ k: 'name', label: 'Name', typ: 'text' }, { k: 'ort', label: 'Ort (für Koordinaten)', typ: 'text' }, { k: 'breite', label: 'Breite', typ: 'zahl' }, { k: 'laenge', label: 'Länge', typ: 'zahl' },
       { k: 'entfernung', label: 'Entfernung (sonst berechnet)', typ: 'zahl' }, { k: 'richtung', label: 'Richtung (Grad oder N, NO …)', typ: 'text' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }] },
-    felder: [{ k: 'mitte', typ: 'text', label: 'Mittelpunkt (Ort)', std: '', hilfe: 'Name aus der Ortstabelle, zum Beispiel Frankfurt am Main' },
+    felder: [{ k: 'mitte', typ: 'text', label: 'Mittelpunkt (Ort)', std: '', hilfe: 'Name aus der Ortstabelle, zum Beispiel Hannover' },
       { k: 'mitteName', typ: 'text', label: 'Beschriftung des Mittelpunkts', std: '' },
       { k: 'mitteBreite', typ: 'zahl', label: 'Mittelpunkt Breite', std: '', hilfe: 'nur, wenn der Ort nicht in der Tabelle steht' }, { k: 'mitteLaenge', typ: 'zahl', label: 'Mittelpunkt Länge', std: '' },
       { k: 'einheit', typ: 'text', label: 'Einheit', std: 'km', hilfe: 'km; bei mi rechnet die Grafik in Meilen um' }, F.dec,
@@ -327,11 +327,11 @@
     plaene: [['std', 'Mittelpunkt, Orte von innen nach außen, Grenze, Befund'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Vier der neun Ausweich- und Sicherungsstandorte liegen näher als 200 Kilometer am Hauptrechenzentrum',
-      untertitel: 'Standorte für Ausfallbetrieb und Datensicherung nach Luftlinie und Richtung vom Hauptrechenzentrum Frankfurt',
+      untertitel: 'Standorte für Ausfallbetrieb und Datensicherung nach Luftlinie und Richtung vom Hauptrechenzentrum Hannover',
       quelle: 'Standortverzeichnis, Beispieldaten; Mindestabstand nach den BSI-Kriterien für georedundante Rechenzentren',
-      felder: { mitte: 'Frankfurt am Main', mitteName: 'Hauptrechenzentrum', einheit: 'km', grenze: 200, grenzeArt: 'mindest', grenzeText: 'Mindestabstand für Georedundanz', skala: 'auto' },
+      felder: { mitte: 'Hannover', mitteName: 'Hauptrechenzentrum', einheit: 'km', grenze: 200, grenzeArt: 'mindest', grenzeText: 'Mindestabstand für Georedundanz', skala: 'auto' },
       daten: { spalten: [{ k: 'name', label: 'Standort', typ: 'text' }, { k: 'ort', label: 'Ort', typ: 'text' }, { k: 'breite', label: 'Breite', typ: 'zahl' }, { k: 'laenge', label: 'Länge', typ: 'zahl' }, { k: 'entfernung', label: 'Entfernung', typ: 'zahl' }, { k: 'richtung', label: 'Richtung', typ: 'text' }, { k: 'gruppe', label: 'Art', typ: 'text' }],
-        zeilen: [['Ausweich-RZ Offenbach', 'Offenbach am Main', '', '', '', '', 'Ausweichrechenzentrum'], ['Bandarchiv Darmstadt', 'Darmstadt', '', '', '', '', 'Datensicherung'], ['Druckzentrum Köln', 'Köln', '', '', '', '', 'Dienstleister'],
+        zeilen: [['Ausweich-RZ Magdeburg', 'Magdeburg', '', '', '', '', 'Ausweichrechenzentrum'], ['Bandarchiv Bremen', 'Bremen', '', '', '', '', 'Datensicherung'], ['Druckzentrum Kassel', 'Kassel', '', '', '', '', 'Dienstleister'],
           ['Ausweich-RZ Nürnberg', 'Nürnberg', '', '', '', '', 'Ausweichrechenzentrum'], ['Leipzig', 'Leipzig', '', '', '', '', 'Ausweichrechenzentrum'], ['Cloud-Region Berlin', 'Berlin', '', '', '', '', 'Cloud-Region'],
           ['Cloud-Region Amsterdam', 'Amsterdam', '', '', '', '', 'Cloud-Region'], ['Tresor München', 'München', '', '', '', '', 'Datensicherung'], ['Callcenter Hamburg', 'Hamburg', '', '', '', '', 'Dienstleister']] }
     },
@@ -453,11 +453,11 @@
       { k: 'bGrenzen', typ: 'text', label: 'Klassengrenzen B', std: '', hilfe: 'leer = Terzile' }, F.dec, { k: 'hebe', typ: 'text', label: 'Region hervorheben', std: '' }],
     plaene: [['aufbau', 'Merkmal A, Merkmal B, beide zusammen, Auffälligkeiten'], ['std', 'Karte, dann Auffälligkeiten'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Im Süden große Depots und viel Nachhaltigkeit, im Osten kleine Depots mit hohem Anteil nachhaltiger Fonds',
-      untertitel: 'Mittleres Depotvolumen in Tsd. Euro und Anteil nachhaltiger Fonds am Depot in % je Bundesland, Ende 2026',
+      titel: 'Im Süden große Aufträge und viel Nachhaltigkeit, im Osten kleine Aufträge mit hohem Anteil nachhaltiger Produkte',
+      untertitel: 'Mittleres Auftragsvolumen in Tsd. Euro und Anteil nachhaltiger Produkte in % je Bundesland, Ende 2026',
       quelle: 'Kundenbestand, Beispieldaten',
-      felder: { karte: 'de', aTitel: 'Depotvolumen', aEinheit: 'Tsd. Euro', bTitel: 'Anteil nachhaltig', bEinheit: '%', bGrenzen: '25; 32' },
-      daten: { spalten: [{ k: 'region', label: 'Bundesland', typ: 'text' }, { k: 'a', label: 'Depotvolumen', typ: 'zahl' }, { k: 'b', label: 'Anteil nachhaltig', typ: 'zahl' }],
+      felder: { karte: 'de', aTitel: 'Auftragsvolumen', aEinheit: 'Tsd. Euro', bTitel: 'Anteil nachhaltig', bEinheit: '%', bGrenzen: '25; 32' },
+      daten: { spalten: [{ k: 'region', label: 'Bundesland', typ: 'text' }, { k: 'a', label: 'Auftragsvolumen', typ: 'zahl' }, { k: 'b', label: 'Anteil nachhaltig', typ: 'zahl' }],
         zeilen: [['SH', 41, 24], ['HH', 58, 31], ['HB', 39, 26], ['MV', 27, 36], ['NI', 40, 22], ['NW', 44, 21], ['ST', 26, 35], ['BB', 30, 37], ['BE', 45, 33], ['HE', 52, 25], ['TH', 28, 34], ['SN', 31, 38], ['RP', 43, 19], ['SL', 37, 18], ['BW', 61, 39], ['BY', 63, 37]] }
     },
     build(g, B) {
@@ -537,7 +537,7 @@
   /* bekannte Höhen in Metern (Tiefen negativ); Form der Silhouette */
   const BEKANNT = [
     ['Mensch', 'Person', 1.8, 'person'], ['Einfamilienhaus', 'Family house', 10, 'haus'], ['Brandenburger Tor', 'Brandenburg Gate', 26, 'tor'], ['Kölner Dom', 'Cologne Cathedral', 157, 'dom'],
-    ['Commerzbank-Tower', 'Commerzbank Tower', 259, 'hochhaus'], ['Eiffelturm', 'Eiffel Tower', 330, 'eiffel'], ['Berliner Fernsehturm', 'Berlin TV Tower', 368, 'fernsehturm'],
+    ['Eiffelturm', 'Eiffel Tower', 330, 'eiffel'], ['Berliner Fernsehturm', 'Berlin TV Tower', 368, 'fernsehturm'], ['Empire State Building', 'Empire State Building', 381, 'hochhaus'],
     ['Burj Khalifa', 'Burj Khalifa', 828, 'nadel'], ['Zugspitze', 'Zugspitze', 2962, 'berg'], ['Mont Blanc', 'Mont Blanc', 4806, 'berg'], ['Mount Everest', 'Mount Everest', 8849, 'berg'],
     ['Bodensee, tiefste Stelle', 'Lake Constance, deepest point', -251, 'see'], ['Ostsee, tiefste Stelle', 'Baltic Sea, deepest point', -459, 'see'], ['Wrack der Titanic', 'Wreck of the Titanic', -3800, 'see']
   ];
@@ -575,8 +575,8 @@
       { k: 'faktor', typ: 'bool', label: 'Faktor zum Vergleich nennen', std: true }, { k: 'hebe', typ: 'text', label: 'Hervorheben', std: '' }],
     plaene: [['std', 'Bekannte Höhen, Werte nacheinander, Einordnung'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Auf Papier gestapelt wären die Depotauszüge von 2016 fast so hoch wie der Burj Khalifa, 2026 reicht es nur noch für den Kölner Dom',
-      untertitel: 'Gedruckte Depot- und Kontoauszüge je Jahr in Mio. Blatt, als Stapel bei 0,1 mm je Blatt',
+      titel: 'Auf Papier gestapelt wären die Rechnungen von 2016 fast so hoch wie der Burj Khalifa, 2026 reicht es nur noch für den Kölner Dom',
+      untertitel: 'Gedruckte Rechnungen und Lieferscheine je Jahr in Mio. Blatt, als Stapel bei 0,1 mm je Blatt',
       quelle: 'Druck- und Versanddienst, Beispieldaten; Höhen der Bauwerke ohne Antennen außer Fernsehturm und Eiffelturm',
       felder: { umrechnung: 100, werteinheit: 'Mio. Blatt', bezug: true, vergleich: '', faktor: true },
       daten: { spalten: [{ k: 'name', label: 'Jahr', typ: 'text' }, { k: 'hoehe', label: 'Mio. Blatt', typ: 'zahl' }, { k: 'form', label: 'Form', typ: 'text' }],
@@ -696,12 +696,12 @@
       { k: 'hebe', typ: 'text', label: 'Hervorheben', std: '' }],
     plaene: [['std', 'Form, dann Schicht für Schicht'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Von jedem Euro Verwaltungsvergütung gehen 41 Cent an den Vertrieb',
-      untertitel: 'Verwendung der laufenden Verwaltungsvergütung eines Aktienfonds 2026, in Cent je Euro',
-      quelle: 'Kostenrechnung Fondsgeschäft, Beispieldaten',
-      felder: { modus: 'anteile', form: 'muenze', einheit: 'Cent', hebe: 'Vertrieb' },
+      titel: 'Von jedem Euro Umsatz fließen 41 Cent ins Material',
+      untertitel: 'Verwendung des Umsatzes eines Maschinenbauers 2026, in Cent je Euro',
+      quelle: 'Kostenrechnung, Beispieldaten',
+      felder: { modus: 'anteile', form: 'muenze', einheit: 'Cent', hebe: 'Material' },
       daten: { spalten: [{ k: 'name', label: 'Verwendung', typ: 'text' }, { k: 'wert', label: 'Cent je Euro', typ: 'zahl' }],
-        zeilen: [['Vertrieb', 41], ['Fondsmanagement', 33], ['Verwaltung und Verwahrstelle', 12], ['Research und Daten', 9], ['Aufsicht und Prüfung', 5]] }
+        zeilen: [['Material', 41], ['Fertigung', 33], ['Verwaltung und Logistik', 12], ['Forschung und Entwicklung', 9], ['Vertrieb und Service', 5]] }
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan, ein = D.einheit(B), modus = B.f('modus', 'anteile'), fd = FORM[B.f('form', 'muenze')] || FORM.muenze;

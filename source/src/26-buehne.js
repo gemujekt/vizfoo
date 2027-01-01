@@ -1,4 +1,4 @@
-/* vizfoo · Bühne zuerst (Prototyp): Inhalte direkt in der Grafik ändern.
+/* vizfoo · Arbeiten auf der Bühne: Inhalte direkt in der Grafik ändern.
    1 Texte und Zahlen an Ort und Stelle tippen, die Grafik bricht live um; Tab springt weiter
    2 Werte ziehen, Reihenfolge ziehen, Zeile über das Plus anfügen (Säulen und Balken)
    3 Leiste am ausgewählten Element
@@ -234,7 +234,7 @@
   };
 
   /* ================================================================ 2: Werte ziehen, Reihenfolge, Plus */
-  Z.ordnenErlaubt = (g) => { const m = GS.MODULE[g.modul], f = (m.felder || []).find((x) => x.k === 'sortieren'); if (!f) return true; const v = g.felder.sortieren == null ? f.std : g.felder.sortieren; return !(v === true || v === 'true'); };
+  Z.ordnenErlaubt = (g) => { const m = GS.modulVon(g.modul), f = (m.felder || []).find((x) => x.k === 'sortieren'); if (!f) return true; const v = g.felder.sortieren == null ? f.std : g.felder.sortieren; return !(v === true || v === 'true'); };
   Z.wertGriff = (e) => {
     const g = A.g(); if (!g || !e || !Z.ZIEHBAR[g.modul] || e.t !== 'rect' || e.ef !== 'wachsen' || !e.bind) return null;
     const z = zelle(e.bind); if (!z || !istZahl(g, e.bind)) return null;
@@ -308,7 +308,7 @@
 
   /* ================================================================ 3: Leiste am Element */
   Z.kontext = (e) => {
-    const g = A.g(), m = GS.MODULE[g.modul], bind = Z.bindVon(e), z = zelle(bind), kc = katSpalte(g);
+    const g = A.g(), m = GS.modulVon(g.modul), bind = Z.bindVon(e), z = zelle(bind), kc = katSpalte(g);
     const ex = e.extra ? g.extras.find((x) => x.id === e.extra) : null, kat = z && kc >= 0 && g.daten.zeilen[z.r] ? String(g.daten.zeilen[z.r][kc]) : null;
     const hebeFeld = (m.felder || []).some((f) => f.k === 'hebe');
     return { e, bind, z, ex, kat, hebeFeld, zahl: bind ? istZahl(g, bind) : false, hebeAn: hebeFeld && kat != null && String(g.felder.hebe || '') === kat, ordnen: !!z && Z.ordnenErlaubt(g), art: ex ? 'extra' : z ? 'zelle' : bind ? 'text' : 'frei' };
@@ -649,7 +649,7 @@
   /* Zeilen einer Tabelle mit Überschrift in die Spaltenfolge der Grafik bringen (Reiter „Daten“). Ohne Treffer, ohne Beschriftung oder ohne eine
      Pflichtspalte bleibt die Folge der Tabelle. weg: Spalten ohne Platz, die Meldung nennt sie */
   Z.nachKopf = (g, rows) => {
-    const m = GS.MODULE[g.modul], so = { rows, weg: [] }; if (!m.daten || !m.daten.spalten || rows.length < 2) return so; const w = GS.max(rows.map((r) => r.length)), zl = rows.slice(1), kopf = GS.range(w).map((c) => String(rows[0][c] == null ? '' : rows[0][c]).trim()), voll = (c) => zl.some((r) => GS.isNum(r[c])) && zl.every((r) => GS.fehlt(r[c]) || GS.isNum(r[c]));
+    const m = GS.modulVon(g.modul), so = { rows, weg: [] }; if (!m.daten || !m.daten.spalten || rows.length < 2) return so; const w = GS.max(rows.map((r) => r.length)), zl = rows.slice(1), kopf = GS.range(w).map((c) => String(rows[0][c] == null ? '' : rows[0][c]).trim()), voll = (c) => zl.some((r) => GS.isNum(r[c])) && zl.every((r) => GS.fehlt(r[c]) || GS.isNum(r[c]));
     const marke = GS.range(w).map((c) => (voll(c) ? Z.marke(zl.map((r) => r[c]), kopf[c], c === 0) : null)), R = { kopf, zeilen: zl, marke, art: GS.range(w).map((c) => (zl.every((r) => GS.fehlt(r[c])) ? 'leer' : !voll(c) ? 'text' : marke[c] ? 'marke' : 'zahl')) }, Q = Z.zuordnung(g.modul, R, (g.daten || {}).spalten || [], true);
     if (!Q.treffer || Q.ort[0] < 0 || (m.daten.frei && Q.rest.length) || m.daten.spalten.some((s, i) => Q.ort[i] < 0 && (m.daten.pflicht || []).includes(s.k))) return so;
     const f = Q.ort.concat(Q.mehr); return { rows: rows.map((r) => f.map((c) => (c < 0 || r[c] == null ? '' : r[c]))), weg: Q.rest.map((c) => kopf[c]).filter(Boolean) };
@@ -662,14 +662,14 @@
     const quer = Z.zeitlich(za) && !(tx >= 0 && Z.zeitlich(g.daten.zeilen.map((z) => z[tx])));
     return (t.gedreht && !quer && Z.alsModul(g.modul, t, g)) || Z.direkt(g.modul, t, g, true) || Z.alsModul(g.modul, t, g) || (() => {
       /* Formen mit Zeitpunkten als Zahl (Regression, Streuung): Das Jahr ist dort ein Wert */
-      const m = GS.MODULE[g.modul], w = t.alsWerte && m.daten && (m.daten.spalten || []).some((s) => s.typ === 'zahl' && Z.ZEITPLATZ.test(s.label)) ? t.alsWerte() : null; return w && w.art === 'tabelle' ? Z.direkt(g.modul, w, g, true) || Z.alsModul(g.modul, w, g) : null;
+      const m = GS.modulVon(g.modul), w = t.alsWerte && m.daten && (m.daten.spalten || []).some((s) => s.typ === 'zahl' && Z.ZEITPLATZ.test(s.label)) ? t.alsWerte() : null; return w && w.art === 'tabelle' ? Z.direkt(g.modul, w, g, true) || Z.alsModul(g.modul, w, g) : null;
     })();
   };
   Z.taugt = async (ng) => {
     try { const sz = await GS.resolve(ng, { theme: A.p.meta.gestaltung, projekt: A.p }); return !sz.warn.some((w) => !GS.LUECKENTEXTE.has(w)) && sz.els.length > 4 && !sz.els.some((e) => e.t === 'text' && (e.overflow || (e.size < 19.5 && !e.hit))); } catch (e) { return false; }
   };
   /* Zeichnet die Form überhaupt etwas, auch wenn sie dazu Hinweise gibt? */
-  Z.zeichnet = async (g) => { try { return (await GS.resolve(g, { theme: A.p.meta.gestaltung, projekt: A.p })).els.length > 4; } catch (e) { return false; } };
+  Z.zeichnet = async (g) => { try { const sz = await GS.resolve(g, { theme: A.p.meta.gestaltung, projekt: A.p }); return sz.els.length > 4 && !sz.platzhalter; } catch (e) { return false; } };
   /* Meldungen der Form, etwa „Mindestens fünf Werte nötig“ */
   Z.meldungen = async (g) => { try { return (await GS.resolve(g, { theme: A.p.meta.gestaltung, projekt: A.p })).warn.slice(0, 2); } catch (e) { return []; } };
   Z._fc = new Map();
@@ -848,7 +848,7 @@
     return z.length && z[0] && z.every((x) => x === z[0]) ? z[0] : '';
   };
   Z.listeAus = (g, zeilen) => {
-    const m = GS.MODULE[g.modul], f = (m.felder || []).find((x) => x.typ === 'liste'); if (!f) return null;
+    const m = GS.modulVon(g.modul), f = (m.felder || []).find((x) => x.typ === 'liste'); if (!f) return null;
     const sub = f.sub || [], tk = (sub.find((s) => (!s.typ || s.typ === 'text' || s.typ === 'area') && !/^(id|von|nach)$/.test(s.k)) || {}).k; if (!tk) return null;
     const alt = Array.isArray(g.felder[f.k]) ? g.felder[f.k] : [], ng = GS.clone(g);
     ng.felder[f.k] = zeilen.map((t, i) => { const o = GS.clone(alt[i] || alt[alt.length - 1] || {}); if (i >= alt.length && sub.some((s) => s.k === 'id')) o.id = 'n' + (i + 1); o[tk] = t; return o; });
@@ -866,7 +866,7 @@
      Form. Eine Vorgabe mit Größenordnung („Mio. Euro“) entfällt ebenfalls. nurEinheit: allein das Feld „einheit“ */
   Z.GROESSE = /Tsd|Mio|Mrd|^k\s|\b(?:EUR|USD|GBP|CHF)\s?(?:k|m|bn|tn)\b|^(?:k|m|bn|tn)$|thousand|million|billion/i;
   Z.ohneBeispielangaben = (g, nurEinheit) => {
-    const m = GS.MODULE[g.modul], bs = [GS.beispielVon(g.modul), m.beispiel].map((b) => (b && b.felder) || {}), std = GS.neueGrafik(g.modul, false).felder || {}, f = Object.assign({}, g.felder), j = JSON.stringify;
+    const m = GS.modulVon(g.modul), bs = [GS.beispielVon(g.modul), m.beispiel].map((b) => (b && b.felder) || {}), std = (m.key && GS.neueGrafik(g.modul, false).felder) || {}, f = Object.assign({}, g.felder), j = JSON.stringify;
     (m.felder || []).forEach((d) => {
       const k = d.k, v = f[k]; if (d.typ === 'auswahl' || d.typ === 'bool' || k === 'dec' || (nurEinheit && k !== 'einheit') || v == null || v === '') return;
       if (bs.some((b) => b[k] !== undefined && j(b[k]) === j(v))) f[k] = std[k] === undefined ? (d.typ === 'liste' ? [] : '') : GS.clone(std[k]);
@@ -878,7 +878,7 @@
      Angaben nur zur Darstellung (Klassen, Höhenstufen, Startwert des Zufalls …) zählen nicht dazu */
   Z.DARSTELLUNG = new Set(['dec', 'topn', 'top', 'klassen', 'stufen', 'fokus', 'paare', 'lauf', 'basis', 'basiswert', 'baender', 'winkel', 'sonstigeAb', 'prognoseAb', 'glaettung', 'spalten', 'xMin', 'xMax', 'maxK', 'gruppen', 'einzeln', 'spuren', 'startwert', 'wiederholungen', 'varianten', 'partner', 'schnittKurz', 'schnittLang', 'extreme', 'plaetze', 'bruecken', 'groesse', 'anzahl']);
   Z.vorgaben = (g, einheit) => {
-    const m = GS.MODULE[g.modul], bs = [GS.beispielVon(g.modul), m.beispiel].map((b) => (b && b.felder) || {});
+    const m = GS.modulVon(g.modul), bs = [GS.beispielVon(g.modul), m.beispiel].map((b) => (b && b.felder) || {});
     return (m.felder || []).filter((d) => { const v = (g.felder || {})[d.k]; if (d.k === 'einheit' && d.typ === 'text') return !!v && v === d.std && v !== einheit && !(g.daten && g.daten.spalten.some((s) => String(s.label || '').includes(v))); return d.typ === 'zahl' && !Z.DARSTELLUNG.has(d.k) && GS.zahlLesen(v) != null && (String(v) === String(d.std) || bs.some((b) => String(b[d.k]) === String(v))); }).map((d) => GS.tm(g.modul, d.label) + '\u00a0' + (d.typ === 'zahl' ? GS.fmt(GS.num(g.felder[d.k])) : GS.tm(g.modul, g.felder[d.k])));
   };
   Z.kurzliste = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? ' ' + tt('und {n} weitere', { n: GS.fmt(l.length - n, 0) }) : '');
@@ -918,10 +918,11 @@
   };
   Z.dateiEinfuegen = async (f) => {
     const N = GS.Inspektor;
+    if (GS.Datei.istFassung(f)) return GS.Datei.einarbeiten(f);
     try {
       if (/\.xls[xm]$/i.test(f.name)) { const bl = await N.xlsxLesen(await f.arrayBuffer()), b = bl.find((x) => x.zeilen.length) || bl[0]; return Z.einfuegen(N.alsTabText(b.zeilen)); }
       if (/\.(csv|txt|tsv)$/i.test(f.name) || /^text\//.test(f.type)) { const txt = N.textAusBytes(await f.arrayBuffer()), r = N.parseTabelle(txt); return Z.einfuegen(r.length > 1 && r[0].length > 1 ? N.alsTabText(r) : txt); }
-      A.toast(tt('Dieses Dateiformat lässt sich nicht einfügen. Möglich sind Excel, CSV und Text.'));
+      A.toast(tt('Dieses Dateiformat lässt sich nicht einfügen. Möglich sind Excel, CSV, Text und Dateien aus vizfoo.'));
     } catch (e) { A.toast(tt('Datei nicht lesbar: {f}', { f: e.message })); }
   };
 
@@ -931,7 +932,7 @@
   Z.ALLGEMEIN = /^(?:(?:a|an|one|new|another|the|next)\s+)?(?:new\s+)?(?:rows?|lines?|entry|entries|items?|data)$|^(?:(?:eine?|neue?|weitere?|die|nächste)\s+)?(?:neue\s+)?(?:zeilen?|einträge?|eintrag|daten)$/i;
   Z.VORWORT = /^(?:(?:a|an|one|new|another|the|next)\s+)?(?:new\s+)?(?:row|line|entry|item)\s*:?\s+(?=\S)|^(?:(?:eine?|neue?|weitere?|die|nächste)\s+)?(?:neue\s+)?(?:zeile|eintrag)\s*:?\s+(?=\S)/i;
   Z.befehle = (q) => {
-    const g = A.g(), m = g && GS.MODULE[g.modul], out = [], add = (t, s, f, k) => out.push({ t, s: s || '', f, k: (k || '') });
+    const g = A.g(), m = g && GS.modulVon(g.modul), out = [], add = (t, s, f, k) => out.push({ t, s: s || '', f, k: (k || '') });
     const hat = (f) => !!(m && (m.felder || []).some((x) => x.k === f)), bearb = darf() && g;
     let mm;
     if (bearb) {
@@ -971,7 +972,7 @@
       add(tt('Prüfung öffnen'), '', () => { A.tab = 'pruefung'; A.inspektorRendern(); }, tt('befunde'));
     }
     add(tt('Präsentieren'), '', () => A.praesentieren(), tt('vorführen vollbild'));
-    if (A.studio()) { add(tt('Exportieren'), tt('PowerPoint, PDF, Bild, Video'), () => GS.Export.dialog(), 'pptx png pdf'); add(tt('Speichern'), '', () => A.speichern(false)); }
+    if (A.studio()) { add(tt('Exportieren'), tt('PowerPoint, PDF, Bild, Video'), () => GS.Export.dialog(), 'pptx png pdf'); add(tt('Speichern'), '', () => A.speichern(false)); GS.Fassungen.befehle().concat(GS.Datei.befehle()).forEach((b) => add(...b)); }
     A.p.grafiken.forEach((x, i) => { if (x.id !== A.cur) add(tt('Gehe zu {n}: {t}', { n: i + 1, t: x.titel || mname(x.modul) }), mname(x.modul), () => A.waehle(x.id), tt('grafik wechseln')); });
     const ws = q.toLowerCase().split(/\s+/).filter(Boolean);
     return out.filter((b) => { const t = (b.t + ' ' + b.s + ' ' + b.k).toLowerCase(); return ws.every((x) => t.indexOf(x) >= 0); }).sort((a, b) => (ws.length ? (b.k === q) - (a.k === q) || (b.t.toLowerCase().indexOf(ws[0]) === 0) - (a.t.toLowerCase().indexOf(ws[0]) === 0) : 0));

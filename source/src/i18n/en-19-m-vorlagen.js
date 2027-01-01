@@ -85,7 +85,7 @@ GS.I18N.module('en', {
     "Reifegrad je Fähigkeit": "Maturity per capability",
     "Wie steuern wir?": "How do we steer?",
     "Quartalsweise Lage mit Risikoappetit": "Quarterly review against risk appetite",
-    "Kennzahlen an Vorstand und Aufsichtsrat\nBudget nach Risikominderung": "Metrics to management and supervisory board\nBudget by risk reduction",
+    "Kennzahlen an Vorstand und Aufsichtsrat\nBudget nach Risikominderung": "Metrics to the management board and supervisory board\nBudget by risk reduction",
     "Kennzahlen im Appetit": "Metrics within appetite",
     "Keine Stufen.": "No levels.",
     "Stufe {n}": "Level {n}"

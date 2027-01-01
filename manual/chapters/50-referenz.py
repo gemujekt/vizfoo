@@ -52,7 +52,7 @@ kap('betrieb', 'Für Betreuende: Aufbau, Build, Tests, Handbuch und Verteilung',
 <div class="tab"><table><thead><tr><th>Befehl (im Ordner <code>vizfoo/source</code>)</th><th>Wirkung</th></tr></thead><tbody>
 <tr><td><code>''' + E(_ed_build) + '''</code></td><td>Baut <code>''' + _datei + '''</code> ohne Internet aus <code>src</code>, <code>assets</code>, der Bibliothekskopie in <code>vendor</code> und der Edition. Ohne esbuild bleibt der eigene Code unverdichtet und funktioniert gleich.</td></tr>
 <tr><td><code>npm ci</code>, dann <code>npx playwright install chromium</code></td><td>Einmalig: Bibliotheken, esbuild und Playwright für Tests, Abbildungen und Handbuch</td></tr>
-<tr><td><code>''' + E(_ed_test) + '''</code></td><td>47 Prüfungen in wenigen Minuten: Laden, alle Module in allen Gestaltungen und in Englisch, Bildvergleich gegen Referenzbilder, Textüberlauf, alle Exporte mit Dateisignatur, PowerPoint-Klickfolge, Empfänger-HTML unter Sicherheitsrichtlinie, Speichern und Wiederladen, p&c-Übernahme mit 73 Testantworten, Sprachwechsel, Excel-Import. Bericht in <code>tests/bericht.json</code>.</td></tr>
+<tr><td><code>''' + E(_ed_test) + '''</code></td><td>50 Prüfungen in wenigen Minuten: Laden, alle Module in allen Gestaltungen und in Englisch, Bildvergleich gegen Referenzbilder, Textüberlauf, alle Exporte mit Dateisignatur, PowerPoint-Klickfolge, Empfänger-HTML unter Sicherheitsrichtlinie, Speichern und Wiederladen, p&c-Übernahme mit 73 Testantworten, Sprachwechsel, Excel-Import. Bericht in <code>tests/bericht.json</code>.</td></tr>
 <tr><td>dasselbe mit <code>--schnell</code></td><td>Ohne Video, GIF und Bildvergleich</td></tr>
 <tr><td>dasselbe mit <code>--referenz</code></td><td>Referenzbilder nach gewollten Gestaltungsänderungen neu anlegen</td></tr>
 </tbody></table></div>
@@ -61,7 +61,7 @@ kap('betrieb', 'Für Betreuende: Aufbau, Build, Tests, Handbuch und Verteilung',
 <ol>
 <li>App bauen (siehe oben).</li>
 <li>Abbildungen aufnehmen: im Ordner <code>vizfoo/source</code> <code>''' + E(ed('bilder', 'node ../manual/bilder.js')) + '''</code>. Die Bilder landen im Ordner <code>manual/images</code> der Edition.</li>
-<li>Handbuch erzeugen: im Ordner <code>vizfoo/handbuch</code> <code>''' + E(ed('generator', 'python3 handbuch.py')) + '''</code> (braucht Pillow). Es entstehen <code>§HANDBUCH§</code> und <code>§ANLEITUNG§</code> neben der App.</li>
+<li>Handbuch erzeugen: im Ordner <code>manual</code> <code>''' + E(ed('generator', 'python3 handbuch.py')) + '''</code> (braucht Pillow). Es entstehen <code>§HANDBUCH§</code> und <code>§ANLEITUNG§</code> neben der App.</li>
 </ol>
 <p>Die Kapitel stehen in <code>vizfoo/manual/chapters/*.py</code>. Editionsspezifisches (Beschreibung der Gestaltungen, eigene Regeln, Farben des Handbuchs) steht in <code>manual/manual.json</code> der Edition. <code>--pruefen</code> meldet fehlende Abbildungen, unbekannte Verweise und Geviertstriche, ohne etwas zu schreiben.</p>
 <h3>Verteilen</h3>

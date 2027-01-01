@@ -194,6 +194,7 @@ GS.altText = (g) => {
     if (!g.alt && !fo) add('hinweis', 'Kein eigener Alternativtext; der automatische Text wird verwendet.', null, { pfad: 'alt', regel: 'alt', fix: () => GS.altText(Object.assign({}, g, { alt: '' })), fixAlt: true });
     let sz = null;
     try { sz = await GS.resolve(g, { theme: proj.meta.gestaltung, projekt: proj }); } catch (e) { add('fehler', 'Aufbau fehlgeschlagen: {f}', { f: e.message }, { regel: 'aufbau' }); }
+    if (sz && sz.platzhalter === 'fehler') { add('fehler', 'Aufbau fehlgeschlagen: {f}', { f: sz.warn[sz.warn.length - 1] }, { regel: 'aufbau' }); sz = null; }
     if (sz) {
       if (!fo) sz.warn.forEach((w) => add('warnung', null, null, { msg: w, regel: 'aufbau' }));
       const T = GS.theme(proj.meta.gestaltung); let klein = 0, kachel = 0;

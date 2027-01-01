@@ -106,7 +106,7 @@ GS.Beispiele.add({
     /* 10 Strategiehaus */
     const S = tx('strategiehaus');
     const sh = neu('strategiehaus', {
-      titel: 'Ein ERP, ein MES, eine Datenplattform: Vier Säulen tragen die IT-Strategie 2030', untertitel: 'Strategiehaus der IT 2027 bis 2030', quelle: 'IT-Strategie 2030, Entwurf für die Geschäftsführung',
+      titel: 'Ein ERP, ein MES, eine Datenplattform: Vier Säulen tragen die IT-Strategie 2030', untertitel: 'Strategiehaus der IT 2027 bis 2030', quelle: 'IT-Strategie 2030, Beispielinhalte',
       felder: { vision: S('Jede Pumpe vernetzt, die IT im Takt der Fabrik'), ambition: S('Bis 2030 ein ERP, ein MES und eine Datenplattform für alle vier Werke'),
         saeulen: [{ titel: S('Ein digitaler Kern'), inhalte: liste('strategiehaus', ['Standard-ERP für alle Werke', 'Stammdaten aus einer Hand', 'Altsystem abgeschaltet'], ';'), ziel: S('ERP-Altsystem Ende 2029 aus') },
           { titel: S('Vernetzte Werke'), inhalte: liste('strategiehaus', ['MES in allen Werken', 'Maschinendaten in Echtzeit', 'Qualität digital geprüft'], ';'), ziel: S('4 von 4 Werken am MES') },

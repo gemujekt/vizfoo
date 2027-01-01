@@ -363,7 +363,7 @@
       const zt = B.f('zielText', B.t('dem Ziel'));
       const big = B.fs(GS.FS.zahl), ausH = hatZiel ? big * 1.2 + sm * 1.7 : sm * 1.7, x0 = box.x + 30, x1 = box.x + box.w - 30, top = box.y + ausH + 24, bot = box.y + box.h - sm * 1.9, xsk = GS.lin(lo, hi, x0, x1);
       /* Klassen so legen, dass die Schwelle auf einer Klassengrenze liegt: kritische Punkte stehen sicher auf ihrer Seite */
-      const bwV = (Q[n - 1] - Q[0] || 1) / (n <= 20 ? 8 : n <= 50 ? 12 : 17), l0 = hatZiel ? ziel - Math.ceil((ziel - lo) / bwV) * bwV : lo, nb = Math.max(1, Math.ceil((hi - l0) / bwV));
+      const bwV = (Q[n - 1] - Q[0] || 1) / (n <= 20 ? 8 : n <= 50 ? 12 : 17), l0 = hatZiel ? ziel - Math.ceil((ziel - lo) / bwV) * bwV : lo, /* weit entfernte Schwelle: nicht mehr als 2.000 Klassen */ nb = GS.clamp(Math.ceil((hi - l0) / bwV), 1, 2000);
       const cnt = GS.range(nb).map(() => 0), wo = Q.map((q) => { const b = GS.clamp(Math.floor((q - l0) / bwV + (hatZiel && Math.abs(q - ziel) < 1e-9 ? (unter ? 0 : -1e-6) : 0)), 0, nb - 1); return [b, cnt[b]++]; });
       const d = Math.min(xsk(lo + bwV) - xsk(lo), (bot - top - 10) / GS.max(cnt), 110);
       B.line({ id: 'basis', role: 'achse', x1: x0, y1: bot, x2: x1, y2: bot, stroke: 'achse', sw: 2, st: 0, dim: false, ef: 'einblenden' });

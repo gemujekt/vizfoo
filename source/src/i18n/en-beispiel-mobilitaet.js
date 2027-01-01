@@ -43,7 +43,7 @@ GS.I18N.module('en', {
     'Haltestellen': 'Stops', 'Der Südhang bleibt mit 4.000 Fahrgästen ein Tal.': 'With 4,000 passengers, South Hill remains a valley.'
   },
   chord: {
-    'Das Bahnhofsviertel ist die Drehscheibe: Fast jeder zweite Pendelweg führt dorthin': 'The Station Quarter is the hub: almost every second commute leads there',
+    'Das Bahnhofsviertel ist die Drehscheibe: Fast jeder zweite Pendelweg führt dorthin': 'The Station Quarter is the hub: nearly half of all commutes lead there',
     'Pendelwege zwischen Stadtteilen je Werktag in Tausend, 2026': 'Commutes between districts per weekday in thousands, 2026',
     'Mobilfunkdaten, anonymisiert, Beispieldaten': 'Mobile network data, anonymized, sample data', 'Wohnort': 'Home', 'Wege in Tsd.': 'Trips in k',
     'Bahnhofsviertel': 'Station Quarter', 'Nordviertel': 'North End', 'Westpark': 'Westpark', 'Hafen': 'Harbor', 'Campus': 'Campus', 'Altstadt': 'Old Town', 'Südhang': 'South Hill',
@@ -87,15 +87,15 @@ GS.I18N.module('en', {
     'Die Fahrzeuge haben nur zwei Monate Puffer, die Haltestellen neun.': 'The vehicles have only two months of float, the stops nine.'
   },
   pfadbuendel: {
-    'Fast jeder zweite simulierte Verlauf reißt das Budget von 240 Mio. Euro vor der Eröffnung': 'Almost every second simulated path breaks the EUR 240m budget before opening',
+    'Fast jeder zweite simulierte Verlauf überschreitet das Budget von 240 Mio. Euro vor der Eröffnung': 'Nearly half of the simulated paths exceed the EUR 240m budget before opening',
     'Simulierte Gesamtkosten der Tramlinie 5 in Mio. Euro über 30 Monate, 100 Verläufe': 'Simulated total cost of tram line 5 in EUR m over 30 months, 100 paths',
     'Eigene Simulation mit Trend 0,3 % und Schwankung 1,8 % je Monat, Beispieldaten': 'Own simulation with a trend of 0.3% and volatility of 1.8% per month, sample data',
     'Gezeigt sind die Gesamtkosten der Tramlinie über 30 Monate.': 'The chart shows the total cost of the tram line over 30 months.',
     'Die Prognose beginnt bei 212 Mio. Euro, das Budget liegt bei 240 Mio. Euro.': 'The forecast starts at EUR 212m; the budget is EUR 240m.',
     'Simulierte Verläufe': 'Simulated paths', 'Jede Linie ist ein möglicher Verlauf der Kosten.': 'Each line is a possible path of the cost.',
     'Bandbreite': 'Range', '80 % der Verläufe liegen in diesem Band.': '80% of the paths lie within this band.',
-    'Budget gerissen': 'Budget broken', 'Rot sind die Verläufe, die das Budget mindestens einmal überschreiten.': 'Red marks the paths that exceed the budget at least once.',
-    '44 von 100 Verläufen reißen das Budget: Ein Puffer gehört in den Beschluss.': '44 of 100 paths break the budget, so the decision needs a contingency.'
+    'Budget überschritten': 'Budget exceeded', 'Rot sind die Verläufe, die das Budget mindestens einmal überschreiten.': 'Red marks the paths that exceed the budget at least once.',
+    '44 von 100 Verläufen überschreiten das Budget: Ein Puffer gehört in den Beschluss.': '44 of 100 paths exceed the budget, so the decision needs a contingency.'
   },
   liniennetz: {
     'Die Mobilitätsstation am Hauptbahnhof verknüpft ab 2028 Tram, Bus und Rad': 'From 2028, the mobility hub at Central Station links tram, bus and bike',

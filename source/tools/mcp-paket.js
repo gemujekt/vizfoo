@@ -10,7 +10,7 @@
 //   --check        prüft nur, ob die Versionen übereinstimmen (Fehlercode 1 bei Abweichung)
 // Ausgabe: je Datei eine Zeile „<sha256>  <pfad>“, mit --json ein Objekt { version, tgz, mcpb, sha256 }.
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os'), zlib = require('zlib'), crypto = require('crypto'), { spawnSync } = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), { spawnSync } = require('child_process'), { zip } = require('./zip.js');
 
 const WURZEL = path.join(__dirname, '..', '..'), MCP = path.join(WURZEL, 'mcp');
 const argv = process.argv.slice(2), opt = (n, std) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? path.resolve(argv[i + 1]) : std; };
@@ -79,33 +79,3 @@ const pruef = (d) => crypto.createHash('sha256').update(fs.readFileSync(d)).dige
 const erg = { version: V, tgz, mcpb, sha256: { [path.basename(tgz)]: pruef(tgz), [path.basename(mcpb)]: pruef(mcpb) } };
 if (argv.includes('--json')) console.log(JSON.stringify(erg));
 else { console.log(erg.sha256[path.basename(tgz)] + '  ' + tgz); console.log(erg.sha256[path.basename(mcpb)] + '  ' + mcpb); }
-
-/* ---------------------------------------------------------------- ZIP ohne Abhängigkeiten
-   Einträge in fester Reihenfolge, feste Zeit (DOS-Format, Ortszeit-unabhängig aus UTC), Rechte 0644, Deflate. */
-function zip(liste, epoche) {
-  const d = epoche ? new Date(epoche * 1000) : new Date(Date.UTC(1980, 0, 1));
-  const zeit = (d.getUTCHours() << 11) | (d.getUTCMinutes() << 5) | (d.getUTCSeconds() >> 1);
-  const datum = ((Math.max(d.getUTCFullYear(), 1980) - 1980) << 9) | ((d.getUTCMonth() + 1) << 5) | d.getUTCDate();
-  const teile = [], zentral = []; let pos = 0;
-  for (const [name, daten] of liste) {
-    const n = Buffer.from(name, 'utf8'), roh = zlib.deflateRawSync(daten, { level: 9 }), c = crc32(daten);
-    const kopf = Buffer.alloc(30);
-    kopf.writeUInt32LE(0x04034b50, 0); kopf.writeUInt16LE(20, 4); kopf.writeUInt16LE(0x0800, 6); kopf.writeUInt16LE(8, 8);
-    kopf.writeUInt16LE(zeit, 10); kopf.writeUInt16LE(datum, 12); kopf.writeUInt32LE(c, 14); kopf.writeUInt32LE(roh.length, 18); kopf.writeUInt32LE(daten.length, 22);
-    kopf.writeUInt16LE(n.length, 26); kopf.writeUInt16LE(0, 28);
-    const z = Buffer.alloc(46);
-    z.writeUInt32LE(0x02014b50, 0); z.writeUInt16LE(0x0314, 4); z.writeUInt16LE(20, 6); z.writeUInt16LE(0x0800, 8); z.writeUInt16LE(8, 10);
-    z.writeUInt16LE(zeit, 12); z.writeUInt16LE(datum, 14); z.writeUInt32LE(c, 16); z.writeUInt32LE(roh.length, 20); z.writeUInt32LE(daten.length, 24);
-    z.writeUInt16LE(n.length, 28); z.writeUInt16LE(0, 30); z.writeUInt16LE(0, 32); z.writeUInt16LE(0, 34); z.writeUInt16LE(0, 36);
-    z.writeUInt32LE((0o100644 << 16) >>> 0, 38); z.writeUInt32LE(pos, 42);
-    teile.push(kopf, n, roh); zentral.push(z, n); pos += kopf.length + n.length + roh.length;
-  }
-  const zl = zentral.reduce((s, b) => s + b.length, 0), ende = Buffer.alloc(22);
-  ende.writeUInt32LE(0x06054b50, 0); ende.writeUInt16LE(liste.length, 8); ende.writeUInt16LE(liste.length, 10); ende.writeUInt32LE(zl, 12); ende.writeUInt32LE(pos, 16);
-  return Buffer.concat([...teile, ...zentral, ende]);
-}
-function crc32(b) {
-  const t = crc32.t || (crc32.t = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
-  let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}

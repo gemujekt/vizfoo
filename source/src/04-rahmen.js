@@ -108,6 +108,10 @@ GS.ticks = (lo, hi, n) => {
   if (window.d3 && d3.ticks) return d3.ticks(lo, hi, n || 5);
   const step = (hi - lo) / (n || 5); return GS.range((n || 5) + 1).map((i) => lo + i * step);
 };
+/* Skalenstufen 1, 2, 3 bis hi, etwa Ringe einer Spinne; über 100 Stufen genügen runde Werte, sonst zeichnet eine große Zahl Millionen Linien */
+GS.stufen = (hi) => (hi <= 100 ? GS.range(hi).map((i) => i + 1) : GS.ticks(0, hi, 8).filter((v) => v > 0));
+/* Schrittweite einer Schleife über einen Bereich: s, solange höchstens 400 Schritte entstehen, sonst das nötige Zehnfache */
+GS.schrittweite = (spanne, s) => { while (spanne / s > 400) s *= 10; return s; };
 GS.lin = (d0, d1, r0, r1) => { const f = (v) => (d1 === d0 ? (r0 + r1) / 2 : r0 + (v - d0) / (d1 - d0) * (r1 - r0)); f.d = [d0, d1]; f.r = [r0, r1]; f.inv = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0); return f; };
 GS.logS = (d0, d1, r0, r1) => { const a = Math.log10(d0), b = Math.log10(d1); const f = (v) => r0 + (Math.log10(Math.max(v, 1e-12)) - a) / (b - a) * (r1 - r0); f.d = [d0, d1]; return f; };
 GS.band = (n, r0, r1, padIn, padOut) => {
@@ -180,7 +184,8 @@ GS.achsTitel = (B, text, x, y, opt) => {
 };
 
 /* Hinweis (Tooltip) für Werte */
-GS.tip = (titel, zeilen) => ({ titel: String(titel == null ? '' : titel), zeilen: (zeilen || []).filter((z) => z != null && z !== '') });
+/* Hinweis eines Elements; mehr als 100 Zeilen passen auf keinen Bildschirm, und bei vielen Elementen füllen sie den Speicher */
+GS.tip = (titel, zeilen) => { const z = (zeilen || []).filter((x) => x != null && x !== ''); return { titel: String(titel == null ? '' : titel), zeilen: z.length > 100 ? z.slice(0, 100).concat('…') : z }; };
 
 /* Schritt-Zuordnung je Plan: liefert für Index i den Schritt */
 GS.planStep = (plan, i, n, opt) => {

@@ -363,9 +363,9 @@
     felder: [{ k: 'einheit', typ: 'text', label: 'Einheit', std: '', hilfe: 'zum Beispiel Euro, Punkte' }, F.dec, { k: 'zeitEinheit', typ: 'text', label: 'Abstand der Zeitpunkte', std: 'Monate', hilfe: 'zum Beispiel Tage, Wochen, Monate' }],
     plaene: [['std', 'Verlauf, größter Verlust, Dauer'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Der Einbruch 2020 war tiefer, das Tal ab 2022 dauerte aber sechsmal so lang', untertitel: 'Anteilswert eines Aktienfonds zum Monatsende, Anfang 2018 = 100', quelle: 'Fondsgesellschaft, Beispieldaten',
+      titel: 'Der Einbruch 2020 war tiefer, das Tal ab 2022 dauerte aber sechsmal so lang', untertitel: 'Aktienindex zum Monatsende, Anfang 2018 = 100', quelle: 'Marktdaten, Beispieldaten',
       felder: { zeitEinheit: 'Monate' },
-      daten: { spalten: [{ k: 'datum', label: 'Monat', typ: 'text' }, { k: 'wert', label: 'Anteilswert', typ: 'zahl' }], zeilen: uwZeilen }
+      daten: { spalten: [{ k: 'datum', label: 'Monat', typ: 'text' }, { k: 'wert', label: 'Indexstand', typ: 'zahl' }], zeilen: uwZeilen }
     },
     build(g, B) {
       const T = B.T, ein = B.f('einheit', ''), lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan === 'std', st = (k) => (plan ? k : 0), ze = String(B.f('zeitEinheit', B.t('Monate')) || B.t('Zeitpunkte'));
@@ -526,7 +526,7 @@
       const fx0 = xd(fv - 0.5), fx1 = xd(fb + 0.5);
       B.rect({ id: 'fenster', x: plan ? xd(0) : fx0, y: top, w: plan ? 0 : fx1 - fx0, h: bot - top, fill: 'panel2', st: st(2), ord: 0, ef: 'einblenden', dim: false, zv: plan ? { 2: { x: fx0, w: fx1 - fx0 } } : undefined });
       yRaster(B, yd, rxa, rx1, ryt, fr, 'rg');
-      const dt = []; for (let d = Math.ceil(dmin / 5) * 5; d <= dmax; d += 5) dt.push(d);
+      const dt = [], ds = GS.schrittweite(dmax - dmin, 5); for (let d = Math.ceil(dmin / ds) * ds; d <= dmax; d += ds) dt.push(d);
       GS.xWertAchse(B, xd, bot, dt, { fmt: fT, id: 'rxa' });
       /* Zufallsbereich ohne Ereigniswirkung */
       const anker = xd(ev[0].d - 1 >= dmin - 0.6 ? ev[0].d - 1 : ev[0].d - 0.5);

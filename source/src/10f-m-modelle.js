@@ -578,7 +578,7 @@
       { k: 'rand', typ: 'auswahl', label: 'Ränder', std: 'auto', opt: [['auto', 'automatisch (Dichte bei Gruppen)'], ['histogramm', 'Histogramm'], ['dichte', 'Kerndichte']] }, { k: 'median', typ: 'bool', label: 'Medianlinien zeigen', std: true }],
     plaene: [['std', 'Ränder, Punkte, Mitte und Zusammenhang'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Ältere Kunden sparen mehr, Online-Kunden sind jünger und sparen bei gleichem Alter etwas mehr', untertitel: 'Kundinnen und Kunden mit Sparplan nach Alter und monatlicher Sparrate', quelle: 'Sparplanbestand, Stichprobe, Beispieldaten',
+      titel: 'Die Sparrate steigt mit dem Alter, im Onlinekanal liegt sie bei gleichem Alter etwas höher', untertitel: 'Kundinnen und Kunden mit Sparplan nach Alter und monatlicher Sparrate', quelle: 'Sparplanbestand, Stichprobe, Beispieldaten',
       felder: { xTitel: 'Alter', xEinheit: 'Jahre', yTitel: 'Sparrate', yEinheit: 'Euro' },
       daten: { spalten: [{ k: 'gruppe', label: 'Kanal', typ: 'text' }, { k: 'x', label: 'Alter', typ: 'zahl' }, { k: 'y', label: 'Sparrate', typ: 'zahl' }], zeilen: randBeispiel }
     },

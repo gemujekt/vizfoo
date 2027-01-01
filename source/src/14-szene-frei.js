@@ -1256,7 +1256,8 @@ GS.SZENE.bauen = async (S, B) => {
       } break;
       case 'diagramm': if (r) {
         const m = GS.MODULE[e.modul]; const g2 = { id: 'szene-' + e.id, modul: e.modul, felder: e.felder || {}, daten: e.daten || null };
-        if (m) { (m.felder || []).forEach((f) => { if (g2.felder[f.k] === undefined && f.std !== undefined) g2.felder[f.k] = GS.clone(f.std); }); const sb = B.sub(r, 'el:' + e.id + '/', g2, GS.clamp(Math.min(r.w / 1700, r.h / 800) * 1.3, 0.75, 1)); sb.plan = 'alles'; try { await m.build(g2, sb); } catch (err) { B.warnung('Diagramm {id}: {f}', { id: e.id, f: err.message }); } }
+        if (m) { (m.felder || []).forEach((f) => { if (g2.felder[f.k] === undefined && f.std !== undefined) g2.felder[f.k] = GS.clone(f.std); }); const sb = B.sub(r, 'el:' + e.id + '/', g2, GS.clamp(Math.min(r.w / 1700, r.h / 800) * 1.3, 0.75, 1)); sb.plan = 'alles'; try { await m.build(GS.Zeichenschutz.begrenze(g2).g, sb); } catch (err) { B.warnung('Diagramm {id}: {f}', { id: e.id, f: err.message }); } }
+        else GS.Zeichenschutz.kasten(B.sub(r, 'el:' + e.id + '/', g2, 1), r, GS.tg(GS.Zeichenschutz.TEXTE.unbekannt));
       } break;
       case 'legende': if (r) { let lx = r.x; (e.eintraege || []).forEach((it, j) => { const c = GS.farbe(T, it.farbe); sub.rect({ id: 'm' + j, x: lx, y: r.y + 6, w: 22, h: 22, fill: c }); const t = sub.text({ id: 't' + j, x: lx + 30, y: r.y + 4, text: it.text, size: B.fs('label'), color: 'muted' }); lx += 30 + t.w + 36; }); } break;
       case 'linie': case 'pfeil': case 'kante': {

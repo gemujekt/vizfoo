@@ -262,7 +262,7 @@ GS.I18N.module('en', {
     "Gruppe (optional)": "Group (optional)",
     "Merkmal waagerecht": "Horizontal variable",
     "Merkmal senkrecht": "Vertical variable",
-    "Ältere Kunden sparen mehr, Online-Kunden sind jünger und sparen bei gleichem Alter etwas mehr": "Older clients save more; online clients are younger and save slightly more at the same age",
+    "Die Sparrate steigt mit dem Alter, im Onlinekanal liegt sie bei gleichem Alter etwas höher": "The savings rate rises with age, and at the same age it is slightly higher in the online channel",
     "Kundinnen und Kunden mit Sparplan nach Alter und monatlicher Sparrate": "Clients with a savings plan by age and monthly savings rate",
     "Sparplanbestand, Stichprobe, Beispieldaten": "Savings plan portfolio, random sample, sample data",
     "Alter": "Age",

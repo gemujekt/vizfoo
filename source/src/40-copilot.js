@@ -209,7 +209,7 @@
       felder: [['thema', 'Thema', 'Wie eine Phishing-Mail zum Datenabfluss führt und wo wir sie stoppen'], ['zielgruppe', 'Zielgruppe', 'alle Mitarbeitenden'], ['dauer', 'Länge', 'fünf bis sieben Schritte'], ['modul', 'Modul', 'auto', 'modul']],
       text: 'Auftrag: Erstelle eine animierte Erklärgrafik für {produkt}.\n\nThema: {thema}\nZielgruppe: {zielgruppe}\nUmfang: {dauer}\n{modulzeile}\n\nVorgehen:\n1. Erkläre mit Alltagswörtern; Fachbegriffe nur mit kurzer Erklärung im Untertext.\n2. Jeder Schritt zeigt genau einen Gedanken; die Bildunterschrift sagt, was passiert und warum es wichtig ist.\n3. Wenn kein Modul passt, baue eine freie Szene: Knoten mit Symbol, rechtwinklige Kanten, Hervorhebung des entscheidenden Elements im passenden Schritt.\n4. Der letzte Schritt nennt, was die Zielgruppe tun soll.' },
     { id: 'management', gruppe: 'Erstellen', titel: 'Managementvorlage', wann: 'Eine Empfehlung, Entscheidung oder Strategie für Vorstand oder Gremium auf wenigen Seiten begründen.', danach: 'Grafiken übernehmen, Titel hintereinander lesen und als PowerPoint mit Animation oder als PDF exportieren.',
-      felder: [['material', 'Material', '/Konzept Ausweichbetrieb Fondsbuchhaltung.docx'], ['botschaft', 'Kernbotschaft oder gewünschte Entscheidung', 'Der Vorstand beschließt den Ausweichbetrieb an einem zweiten Cloud-Standort'], ['gremium', 'Gremium', 'Vorstand']],
+      felder: [['material', 'Material', '/Konzept Ausweichbetrieb Auftragsabwicklung.docx'], ['botschaft', 'Kernbotschaft oder gewünschte Entscheidung', 'Der Vorstand beschließt den Ausweichbetrieb an einem zweiten Cloud-Standort'], ['gremium', 'Gremium', 'Vorstand']],
       text: 'Auftrag: Erstelle aus dem Material eine Managementvorlage für {produkt} im Stil einer Strategieberatung.\n\nMaterial: {material}\nKernbotschaft oder Entscheidung: {botschaft}\nGremium: {gremium}\n\nVorgehen:\n1. Formuliere die Kernbotschaft als einen Satz (Pyramidenprinzip) und ordne zwei bis vier Argumente darunter, die sich nicht überschneiden und zusammen vollständig sind.\n2. Liefere drei bis fünf Grafiken in dieser Reihenfolge: "kernbotschaft" oder "scqa" für die Argumentation; je nach Material "optionen" (Bewertung), "businesscase", "potenzial" oder "tornado" (Wirkung), "roadmap" oder "phasen" (Umsetzung); zum Schluss "beschluss" mit Beschlussvorschlag.\n3. Jeder Titel ist eine Aussage, die allein trägt; hintereinander gelesen erzählen die Titel die Storyline.\n4. Zahlen nur aus dem Material; fehlende Werte als Annahme kennzeichnen.' },
     { id: 'steuerung', gruppe: 'Erstellen', titel: 'Programm- und Risikosteuerung', wann: 'Status eines Programms, Termin- und Kostenlage oder Risiken gegen den Appetit für Lenkungskreis oder Risikoausschuss aufbereiten.', danach: 'Grafiken übernehmen, Kennzahlen gegen die Quelle prüfen und als PowerPoint mit Animation exportieren.',
       felder: [['material', 'Material', '/Statusbericht Programm Identität September.xlsx'], ['gremium', 'Gremium', 'Lenkungskreis']],
@@ -261,7 +261,7 @@
     const v = (k) => { const f = a.felder.find((x) => x[0] === k); const val = werte[k] != null ? String(werte[k]).trim() : ''; return val || (f ? '[' + L(lang, f[1]) + ']' : ''); };
     let t = L(lang, a.text, P(lang)).replace(/\{(\w+)\}/g, (_, k) => {
       if (k === 'grafik') return g ? CP.kompakt(g) : L(lang, '[keine Grafik gewählt]');
-      if (k === 'plaene') return g ? (GS.MODULE[g.modul].plaene || []).map((p) => p[0] + ' (' + L(lang, p[1], null, g.modul) + ')').join(', ') : '';
+      if (k === 'plaene') return g ? GS.modulVon(g.modul).plaene.map((p) => p[0] + ' (' + L(lang, p[1], null, g.modul) + ')').join(', ') : '';
       if (k === 'szene') return CP.SZENE_KURZ(lang);
       if (k === 'projekt') return CP.projektListe();
       if (k === 'modulzeile') {
@@ -1042,7 +1042,7 @@
         h += '<div class="cp-liste">' + CP.GRUPPEN_A.map((gr) => '<h3>' + esc(GS.t(gr)) + '</h3>' + CP.AUFTRAEGE.filter((x) => x.gruppe === gr).map((x) => '<button class="option' + (x.id === a.id ? ' aktiv' : '') + '" data-a="' + x.id + '"><span><b>' + esc(GS.t(x.titel)) + '</b><span>' + esc(GS.t(x.wann)) + '</span></span></button>').join('')).join('') + '</div>';
         const w = Z.werte[a.id] = Z.werte[a.id] || {};
         const cur = A.g();
-        h += '<div><div class="hinweis-box">' + esc(GS.t(a.wann)) + (a.aktuell && cur ? ' ' + esc(GS.t('Bezieht sich auf die aktuelle Grafik „{t}“.', { t: (cur.titel || GS.tm(cur.modul, GS.MODULE[cur.modul].name)).slice(0, 60) })) : '') + '</div>' + sprachHinweis;
+        h += '<div><div class="hinweis-box">' + esc(GS.t(a.wann)) + (a.aktuell && cur ? ' ' + esc(GS.t('Bezieht sich auf die aktuelle Grafik „{t}“.', { t: (cur.titel || A.modulName(cur.modul)).slice(0, 60) })) : '') + '</div>' + sprachHinweis;
         h += a.felder.map((f) => {
           const val = w[f[0]] != null ? w[f[0]] : (f[3] === 'modul' ? 'auto' : '');
           if (f[3] === 'modul') return '<div class="feld"><label for="cp-w-' + f[0] + '">' + esc(GS.t(f[1])) + '</label><select id="cp-w-' + f[0] + '" data-w="' + f[0] + '">' + CP.modulOptionen().map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></div>';
@@ -1207,7 +1207,7 @@
           const sz = await GS.resolve(it.g, { theme: A.p.meta.gestaltung, projekt: A.p });
           it.vorschau.svg = GS.SVG.string(GS.endFrame(sz), T, { w: '100%', h: '100%' }).replace(/(id="|url\(#)(wc|sc-)/g, '$1cpv' + i + '-$2'); it.vorschau.ratio = sz.W + ' / ' + sz.H;
           const mel = (sev, v, p) => S.melde((s2, msg, v2, p2) => { if (!it.issues.some((x) => x.msg === msg)) it.issues.push({ sev: s2, msg, v: v2, p: p2 }); }, sev, v, p);
-          (sz.warn || []).forEach((w) => { if (!it.issues.some((x) => x.msg === w)) it.issues.push({ sev: 'warnung', msg: w }); });
+          (sz.warn || []).forEach((w) => { if (!it.issues.some((x) => x.msg === w)) it.issues.push({ sev: sz.platzhalter === 'fehler' ? 'fehler' : 'warnung', msg: w }); });
           const ueb = sz.els.filter((e) => e.t === 'text' && e.overflow).length;
           if (ueb) mel('warnung', ueb === 1 ? 'Ein Text ist zu lang für seinen Platz und wird gekürzt' : '{n} Texte sind zu lang für ihren Platz und werden gekürzt', { n: ueb });
           const ns = (it.g.schritte || []).length; if (it.g.modul !== 'szene' && ns > sz.steps.length) mel('hinweis', '{n} Bildunterschriften geliefert, die Grafik hat {m} Schritte; überzählige erscheinen nicht', { n: ns, m: sz.steps.length });

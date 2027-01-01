@@ -95,10 +95,10 @@
       { k: 'punkte', typ: 'bool', label: 'Messpunkte zeigen', std: true }, { k: 'beschriften', typ: 'bool', label: 'Punkte beschriften', std: true }, { k: 'hebe', typ: 'text', label: 'Punkt hervorheben', std: '' }],
     plaene: [['stufe', 'Höhenstufe für Höhenstufe, dann Punkte'], ['std', 'Landschaft, dann Punkte'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Je größer Angriffsfläche und Kritikalität, desto höher das Risiko: Kundenportal und Depotverwaltung liegen ganz oben', untertitel: 'Anwendungen nach Angriffsfläche und Kritikalität; Höhe = Risikowert aus Bewertung 2026', quelle: 'Anwendungsinventar und Risikobewertung, Beispieldaten',
+      titel: 'Je größer Angriffsfläche und Kritikalität, desto höher das Risiko: Kundenportal und Auftragsverwaltung liegen ganz oben', untertitel: 'Anwendungen nach Angriffsfläche und Kritikalität; Höhe = Risikowert aus Bewertung 2026', quelle: 'Anwendungsinventar und Risikobewertung, Beispieldaten',
       felder: { xTitel: 'Angriffsfläche (Punkte)', yTitel: 'Kritikalität (Punkte)', modus: 'mittel', stufen: 6, glaettung: 16, hebe: 'Kundenportal' },
       daten: { spalten: [{ k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'x', label: 'Angriffsfläche', typ: 'zahl' }, { k: 'y', label: 'Kritikalität', typ: 'zahl' }, { k: 'wert', label: 'Risikowert', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 86, 74, 92], ['Depotverwaltung', 72, 90, 88], ['Handelssystem', 44, 93, 61], ['Datenplattform', 63, 57, 58], ['Personalsystem', 34, 62, 37], ['Wiki', 58, 22, 24], ['Reisekosten', 28, 18, 12], ['Archiv', 16, 46, 21], ['CRM', 70, 48, 55], ['Zahlungsverkehr', 52, 82, 70], ['Intranet', 40, 30, 18], ['Berichtswesen', 24, 66, 30], ['E-Mail-Gateway', 90, 40, 64], ['Testumgebung', 78, 14, 33]] }
+        zeilen: [['Kundenportal', 86, 74, 92], ['Auftragsverwaltung', 72, 90, 88], ['Lagersystem', 44, 93, 61], ['Datenplattform', 63, 57, 58], ['Personalsystem', 34, 62, 37], ['Wiki', 58, 22, 24], ['Reisekosten', 28, 18, 12], ['Archiv', 16, 46, 21], ['CRM', 70, 48, 55], ['Zahlungsverkehr', 52, 82, 70], ['Intranet', 40, 30, 18], ['Berichtswesen', 24, 66, 30], ['E-Mail-Gateway', 90, 40, 64], ['Testumgebung', 78, 14, 33]] }
     },
     build(g, B) {
       const T = B.T; let rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
@@ -271,7 +271,7 @@
 
   /* ================================================================ 143 Einzelwerte je Gruppe (Bienenschwarm) */
   const SRNG = GS.rng(GS.FRUEHER + '-schwarm');
-  const SBEISPIEL = (() => { const z = []; let n = 1; [['Kernbank', 96, 2.2, 10], ['Vertrieb', 91, 4.5, 12], ['Zentrale Dienste', 88, 6, 11], ['Tochtergesellschaften', 79, 9, 9]].forEach((gr) => GS.range(gr[3]).forEach(() => { z.push([gr[0], 'System ' + String(n++).padStart(2, '0'), GS.round(GS.clamp(gr[1] + normal(SRNG) * gr[2], 40, 100), 1)]); })); z[z.length - 3][1] = 'Altsystem Kredit'; z[z.length - 3][2] = 48.5; return z; })();
+  const SBEISPIEL = (() => { const z = []; let n = 1; [['Warenwirtschaft', 96, 2.2, 10], ['Vertrieb', 91, 4.5, 12], ['Zentrale Dienste', 88, 6, 11], ['Tochtergesellschaften', 79, 9, 9]].forEach((gr) => GS.range(gr[3]).forEach(() => { z.push([gr[0], 'System ' + String(n++).padStart(2, '0'), GS.round(GS.clamp(gr[1] + normal(SRNG) * gr[2], 40, 100), 1)]); })); z[z.length - 3][1] = 'Altsystem Kredit'; z[z.length - 3][2] = 48.5; return z; })();
   GS.modul({
     key: 'schwarm', gruppe: 'verteilung', name: 'Einzelwerte je Gruppe (Bienenschwarm)', symbol: 'gruppe',
     kurz: 'Jeder Wert ein Punkt, ohne Überdeckung gestreut; Median als Linie, ein Fall hervorgehoben. Macht Ausreißer und Lücken sichtbar, die Mittelwerte verstecken.',
@@ -327,7 +327,7 @@
       titel: 'Die obersten 20 % der Dienstleister erhalten 79 % des Volumens und tragen damit das Konzentrationsrisiko', untertitel: 'IT-Dienstleister nach Auftragsvolumen 2026, kumuliert; Gini-Koeffizient als Maß der Konzentration', quelle: 'Einkauf, Beispieldaten',
       felder: { einheiten: 'Dienstleister', menge: 'Auftragsvolumen', top: 20, einheit: 'Mio. Euro' },
       daten: { spalten: [{ k: 'name', label: 'Dienstleister', typ: 'text' }, { k: 'wert', label: 'Volumen', typ: 'zahl' }],
-        zeilen: [['Cloud-Hyperscaler', 48.2], ['Rechenzentrumsbetrieb', 31.5], ['Netzbetreiber', 12.4], ['Softwarewartung Kernbank', 9.8], ['Beratung Sicherheit', 4.1], ['Endgeräteservice', 3.6], ['Druck und Versand', 2.2], ['Schulungen', 1.4], ['Lizenzhändler', 1.1], ['Telefonie', 0.9], ['Archivdienst', 0.6], ['Übersetzungen', 0.3], ['Kurierdienst', 0.2], ['Wartung Gebäudetechnik IT', 0.2], ['Sonstige', 0.5]] }
+        zeilen: [['Cloud-Hyperscaler', 48.2], ['Rechenzentrumsbetrieb', 31.5], ['Netzbetreiber', 12.4], ['Softwarewartung Warenwirtschaft', 9.8], ['Beratung Sicherheit', 4.1], ['Endgeräteservice', 3.6], ['Druck und Versand', 2.2], ['Schulungen', 1.4], ['Lizenzhändler', 1.1], ['Telefonie', 0.9], ['Archivdienst', 0.6], ['Übersetzungen', 0.3], ['Kurierdienst', 0.2], ['Wartung Gebäudetechnik IT', 0.2], ['Sonstige', 0.5]] }
     },
     build(g, B) {
       const T = B.T, rows = GS.D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, n: String(r.name || ''), v: Math.max(0, GS.num(r.wert)) })).sort((a, b) => a.v - b.v); if (!rows.length) return B.warnung('Keine Daten.');
@@ -385,7 +385,7 @@
       titel: 'Die Angriffsfläche hängt eng mit den Vorfällen zusammen, alle anderen Paare nur mäßig', untertitel: 'Zwölf Anwendungen mit vier Merkmalen; r = Korrelationskoeffizient nach Pearson', quelle: 'Anwendungsinventar und Vorfallregister, Beispieldaten',
       felder: { hebe: 'Kundenportal' },
       daten: { spalten: [{ k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'alter', label: 'Alter in Jahren', typ: 'zahl' }, { k: 'flaeche', label: 'Angriffsfläche', typ: 'zahl' }, { k: 'nutzer', label: 'Nutzer in Tsd.', typ: 'zahl' }, { k: 'vorfaelle', label: 'Vorfälle 2026', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 4, 86, 9.0, 14], ['Depotverwaltung', 14, 72, 2.4, 11], ['Handelssystem', 11, 44, 0.3, 6], ['Datenplattform', 3, 63, 0.6, 7], ['Personalsystem', 9, 34, 1.8, 2], ['Wiki', 6, 58, 3.0, 4], ['Reisekosten', 8, 28, 2.6, 1], ['Archiv', 19, 16, 0.2, 1], ['CRM', 7, 70, 1.5, 9], ['Zahlungsverkehr', 16, 52, 0.4, 8], ['Intranet', 5, 40, 4.1, 3], ['E-Mail-Gateway', 2, 90, 9.6, 12]] }
+        zeilen: [['Kundenportal', 4, 86, 9.0, 14], ['Auftragsverwaltung', 14, 72, 2.4, 11], ['Lagersystem', 11, 44, 0.3, 6], ['Datenplattform', 3, 63, 0.6, 7], ['Personalsystem', 9, 34, 1.8, 2], ['Wiki', 6, 58, 3.0, 4], ['Reisekosten', 8, 28, 2.6, 1], ['Archiv', 19, 16, 0.2, 1], ['CRM', 7, 70, 1.5, 9], ['Zahlungsverkehr', 16, 52, 0.4, 8], ['Intranet', 5, 40, 4.1, 3], ['E-Mail-Gateway', 2, 90, 9.6, 12]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = B.reihen().slice(0, 4); if (!rows.length || R.length < 2) return B.warnung('Mindestens zwei Zahlenspalten nötig.');
@@ -435,7 +435,7 @@
       titel: 'Vier Bereiche investieren fast nur in Prävention, Reaktion bleibt überall unter einem Fünftel', untertitel: 'Sicherheitsbudget je Bereich 2026 nach Prävention, Erkennung und Reaktion in %; Größe = Budget in Mio. Euro', quelle: 'Budgetplanung, Beispieldaten',
       felder: { hebe: 'Kundenportal', ziel: '50;30;20' },
       daten: { spalten: [{ k: 'name', label: 'Bereich', typ: 'text' }, { k: 'a', label: 'Prävention', typ: 'zahl' }, { k: 'b', label: 'Erkennung', typ: 'zahl' }, { k: 'c', label: 'Reaktion', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 3.1, 2.4, 1.2], ['Kernbank', 6.8, 1.2, 0.9], ['Zahlungsverkehr', 4.0, 1.8, 1.1], ['Vertrieb', 2.2, 1.1, 0.3], ['Zentrale Dienste', 1.9, 0.4, 0.7], ['Datenplattform', 1.4, 1.9, 0.4], ['Tochtergesellschaften', 2.6, 0.3, 0.2], ['Personal', 0.9, 0.5, 0.5]] }
+        zeilen: [['Kundenportal', 3.1, 2.4, 1.2], ['Warenwirtschaft', 6.8, 1.2, 0.9], ['Zahlungsverkehr', 4.0, 1.8, 1.1], ['Vertrieb', 2.2, 1.1, 0.3], ['Zentrale Dienste', 1.9, 0.4, 0.7], ['Datenplattform', 1.4, 1.9, 0.4], ['Tochtergesellschaften', 2.6, 0.3, 0.2], ['Personal', 0.9, 0.5, 0.5]] }
     },
     build(g, B) {
       const T = B.T, sp = B.spalten(), alle = B.zeilen(), rows = alle.filter((r) => !['a', 'b', 'c'].some((k) => GS.num(r[k]) < 0)); GS.D.meldeNegative(B, GS.sum(alle.map((r) => ['a', 'b', 'c'].filter((k) => GS.num(r[k]) < 0).length))); if (!rows.length) return B.warnung('Keine Daten.');
@@ -490,7 +490,7 @@
       titel: 'Jede zehn Prozentpunkte mehr Schulungsquote senken die Klickrate um gut zwei Punkte', untertitel: 'Bereiche nach Schulungsquote und Klickrate in Phishing-Übungen 2026, in %; Gerade nach kleinsten Quadraten', quelle: 'Awareness-Programm, Beispieldaten',
       felder: { xTitel: 'Schulungsquote in %', yTitel: 'Klickrate in %', xEinheit: '%', yEinheit: '%' },
       daten: { spalten: [{ k: 'name', label: 'Bereich', typ: 'text' }, { k: 'x', label: 'Schulungsquote', typ: 'zahl' }, { k: 'y', label: 'Klickrate', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 92, 4.1], ['Kernbank', 88, 6.2], ['Zahlungsverkehr', 81, 7.0], ['Vertrieb', 64, 12.8], ['Zentrale Dienste', 71, 9.4], ['Datenplattform', 95, 5.5], ['Tochter Nord', 52, 15.1], ['Tochter Süd', 58, 11.9], ['Personal', 77, 10.8], ['Marketing', 46, 17.6], ['Einkauf', 69, 8.1], ['Revision', 98, 3.0]] }
+        zeilen: [['Kundenportal', 92, 4.1], ['Warenwirtschaft', 88, 6.2], ['Zahlungsverkehr', 81, 7.0], ['Vertrieb', 64, 12.8], ['Zentrale Dienste', 71, 9.4], ['Datenplattform', 95, 5.5], ['Tochter Nord', 52, 15.1], ['Tochter Süd', 58, 11.9], ['Personal', 77, 10.8], ['Marketing', 46, 17.6], ['Einkauf', 69, 8.1], ['Revision', 98, 3.0]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (rows.length < 3) return B.warnung('Mindestens drei Punkte nötig.');

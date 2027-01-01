@@ -89,6 +89,12 @@ Other applications use the command `npx` with the arguments `-y vizfoo-mcp` (Nod
 
 No MCP at work? **p&c** gives Microsoft Copilot or any chat assistant an instruction and the form catalog. Paste its answer back, vizfoo repairs what does not fit and shows you each fix. [More about the AI connection](mcp/README.md)
 
+## Work together with files
+
+Two people changed the same presentation? vizfoo merges both versions when you save, or when you drag the second file into the window. Where the entries differ, both are kept as finished slides until you decide. Removed slides can be brought back, and a clean copy for sharing leaves out earlier values.
+
+Mehrere Personen bearbeiten dieselbe Präsentation mit Dateien: vizfoo führt die Fassungen beim Speichern oder beim Hineinziehen zusammen. Weichen Eingaben voneinander ab, bleiben beide bis zur Auswahl erhalten.
+
 ## Your brand, without code
 
 Take colors from a PowerPoint template, a logo or a list of color codes. vizfoo adds shades, chart colors and a dark variant, checks contrast and color vision, and keeps the design with the project. Teams that want fonts, icons and interface in their own look build an [edition](DEVELOPMENT.md#editionen).

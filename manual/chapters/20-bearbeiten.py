@@ -1,4 +1,4 @@
-# Teil B des Benutzerhandbuchs 2.1: Kapitel inhalt, direkt, daten, animation, element, grafik
+# Teil B des Benutzerhandbuchs: Kapitel inhalt, direkt, daten, animation, element, grafik
 # erwartet: kap(), bild(), zwei(); Platzhalter §NAME§, §SYMBOLE§ usw. ersetzt der Generator.
 
 # ---------------------------------------------------------------- Inhalt
@@ -7,7 +7,7 @@ bild('10-inhalt', 'Reiter Inhalt beim Netzplan', breite=404, cap='Reiter „Inha
 '''<div>
 <h3>Texte der Grafik</h3>
 <ul>
-<li><b>Aussage-Titel:</b> ein vollständiger Satz mit der Kernaussage, etwa „Das Kundenportal erreicht die Depotverwaltung nur über eine geprüfte Schnittstelle“. Kein Themenwort wie „Übersicht“. Der Titel steht in höchstens zwei Zeilen; wird es eng, verkleinert das Studio die Schrift bis zu einer Mindestgröße. Fehlt der Titel, meldet die Prüfung einen Fehler, bei weniger als fünf Wörtern eine Warnung.</li>
+<li><b>Aussage-Titel:</b> ein vollständiger Satz mit der Kernaussage, etwa „Das Kundenportal erreicht die Auftragsverwaltung nur über eine geprüfte Schnittstelle“. Kein Themenwort wie „Übersicht“. Der Titel steht in höchstens zwei Zeilen; wird es eng, verkleinert das Studio die Schrift bis zu einer Mindestgröße. Fehlt der Titel, meldet die Prüfung einen Fehler, bei weniger als fünf Wörtern eine Warnung.</li>
 <li><b>Untertitel:</b> was gezeigt wird, mit Einheit und Zeitraum; ebenfalls höchstens zwei Zeilen.</li>
 <li><b>Quelle:</b> erscheint in der Fußzeile. Das Wort „Quelle:“ setzt das Studio selbst davor; steht es schon im Feld, wird es nicht verdoppelt. Zeigt die Grafik Zahlen und fehlen Quelle und Kennzeichnung, warnt die Prüfung.</li>
 <li><b>Kennzeichnung:</b> „keine“, „Beispielwerte“, „Annahme“, „Vorschlag“ oder „Eigene Einordnung“. Sie erscheint als Chip in der Fußzeile. Bei belegten Zahlen „keine“ wählen.</li>
@@ -202,7 +202,7 @@ kap('daten', 'Zahlen stehen in der Datentabelle und kommen am schnellsten aus Ex
 <li>In der Steuerleiste die Auswahl von „Schritte“ auf „Zeitregler“ stellen. Die Chips zeigen nun die Perioden; „Abspielen“ geht weich von Periode zu Periode über, die Pfeiltasten springen um eine Periode. Die Auswahl wird mit der Grafik gespeichert.</li>
 </ol>
 <p>Die Auswahl erscheint erst, wenn die Tabelle mindestens zwei Perioden enthält. Der Reiter „Grafik“ zeigt die erkannten Perioden. Ohne Zeitregler zeigen Grafik, Vorschau, Prüfung und Exporte den Stand der letzten Periode.</p>
-<p>Den Zeitregler unterstützen heute zehn Module: Säulen gruppiert und gestapelt, Balken als Rangfolge, Zusammenhang zweier Größen (Streuung, Blasen), Werte als Farbmatrix (Heatmap), Anteile als Flächen (Treemap), Vier-Felder-Matrix mit Positionen, Rangliste Top N, Altersstruktur, Bewegte Blasen über die Zeit und Zinsstrukturkurve im Zeitverlauf. In der <a href="#module">Modulübersicht</a> sind sie mit „Zeitregler möglich“ gekennzeichnet.</p>
+<p>Den Zeitregler unterstützen zwölf Module: Säulen gruppiert und gestapelt, Balken als Rangfolge, Zusammenhang zweier Größen (Streuung, Blasen), Werte als Farbmatrix (Heatmap), Anteile als Flächen (Treemap), Vier-Felder-Matrix mit Positionen, Rangliste Top N, Altersstruktur, Bewegte Blasen über die Zeit, Zinsstrukturkurve im Zeitverlauf, Werte je Land als Flächenkarte und Mengen je Land als Kreise auf der Karte. In der <a href="#module">Modulübersicht</a> sind sie mit „Zeitregler möglich“ gekennzeichnet.</p>
 <p>Im Export wählen Sie bei Video „Ablauf: Zeitregler (Perioden)“, bei GIF „Ablauf: Zeitregler“; bei PowerPoint mit animiertem Ablauf macht „Zeitregler als Animation: jede Periode ein Schritt“ aus den Perioden Klickschritte.</p>
 ''')
 

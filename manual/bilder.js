@@ -248,6 +248,20 @@ const D = (de, en) => (SPRACHE === 'de' ? de : en);
     await p.waitForTimeout(400); await shot('57-storyline', '.dlg');
     await p.evaluate(() => { GS.App.allesSchliessen(); delete GS.App.p.meta.storyline; });
   });
+  /* Zwei Fassungen: eine zweite Datei derselben Präsentation mit anderem Titel einarbeiten, danach alles zurücknehmen */
+  await schritt('58-zwei-fassungen', async () => {
+    await waehle('saeulen');
+    const n = await p.evaluate(([hier, dort]) => {
+      const A = GS.App, R = GS.Regelwerk, D = GS.Datei, n = A.undoS.length, id = A.cur;
+      const l = D.ausStand(JSON.parse(JSON.stringify(A.standDatei()))), q = R.klon(l.buch.S.p); q.grafiken.find((g) => g.id === id).titel = dort;
+      GS.Buch.anhaengen(l.buch, GS.Buch.neuesFenster(), R.jklon(R.ableiten(l.buch.S.p, q)));
+      A.commit(() => { A.g().titel = hier; });
+      D.uebernehmen(D.pruefe(l), l); GS.Fassungen.oeffnen({ gid: id }); return n;
+    }, D(['Das Team schließt jetzt 78 kritische Schwachstellen im Quartal', 'Kritische Schwachstellen: Im vierten Quartal wurden fast doppelt so viele geschlossen wie im ersten'],
+      ['The team now closes 78 critical vulnerabilities per quarter', 'Critical vulnerabilities: almost twice as many were closed in the fourth quarter as in the first']));
+    await shot('58-zwei-fassungen', '.dlg', p, { warte: 1500 });
+    await p.evaluate((n) => { GS.App.allesSchliessen(); while (GS.App.undoS.length > n) GS.App.undo(); }, n);
+  });
 
   await schritt('60-pc-auftrag', async () => { await waehle('alluvial'); await p.click('[data-act="copilot"]'); await p.waitForTimeout(500); await shot('60-pc-auftrag'); });
   await schritt('61-pc-antwort', async () => {

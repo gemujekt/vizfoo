@@ -646,7 +646,7 @@
     const satz = (s) => (s && s.titel || '') + (s && s.text ? '. ' + s.text : '');
     for (const g of E.ausgewaehlt(o.welche)) {
       const { sz, kamera, art } = await E.pptxSzene(g, o, ablauf);
-      if (ablauf === 'anim' && kamera) hinweise.push(E.kurz(g.titel || GS.MODULE[g.modul].name, 40));
+      if (ablauf === 'anim' && kamera) hinweise.push(E.kurz(g.titel || E.modulName(g), 40));
       if (art === 'anim') {
         const lg = lage(g), plan = E.animPlan(sz, g, { start, folie: lg.folie });
         const slide = pptx.addSlide(); nr++;
@@ -755,7 +755,7 @@
     const projekt = welche === true || welche === 'alle', m = A.p.meta, eigen = (m.designs || []).filter((d) => d && d.id === m.gestaltung);
     const gs = projekt ? A.p.grafiken : E.ausgewaehlt(welche === 'auswahl' ? 'auswahl' : 'aktuell');
     const meta = projekt ? Object.assign({}, m, { sprache: GS.inhalt }) : Object.assign({ titel: m.titel, sprache: GS.inhalt, klassifizierung: m.klassifizierung, vermerk: m.vermerk, gestaltung: m.gestaltung }, eigen.length ? { designs: eigen } : {});
-    const o = { format: GS.FORMAT, schema: GS.SCHEMA, version: 1, meta, grafiken: gs };
+    const o = { format: GS.FORMAT, schema: GS.SCHEMA, version: 1, meta, grafiken: gs.map((g) => { if (!g.ki) return g; const c = Object.assign({}, g); delete c.ki; return c; }) }; delete meta.ki;
     A.download(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' }), projekt || gs.length > 1 ? E.pname('', '.' + GS.FORMAT + '.json') : E.gname(gs[0], '', '.json'));
     A.toast(ui('JSON exportiert'));
     return o;
@@ -846,7 +846,7 @@
     return out;
   };
   /* Notizen der Schritte sind für den Vortragenden; die Empfängerfassung zeigt sie nirgends */
-  E.empfGrafik = (g) => { [g].concat(GS.teile(g)).forEach((x) => (x.schritte || []).forEach((s) => { if (s) delete s.notiz; })); return g; };
+  E.empfGrafik = (g) => { delete g.ki; [g].concat(GS.teile(g)).forEach((x) => (x.schritte || []).forEach((s) => { if (s) delete s.notiz; })); return g; };
   E.html = async (o) => {
     const ids = E.ausgewaehlt(o.welche).map((g) => g.id);
     const ref = new Set(ids); A.p.grafiken.filter((g) => ids.includes(g.id) && g.modul === 'lagebild').forEach((g) => (g.felder.kacheln || []).forEach((k) => k.grafik && ref.add(k.grafik)));

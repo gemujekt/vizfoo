@@ -69,7 +69,7 @@
   GS.modul({
     key: 'alluvial', gruppe: 'anteile', name: 'Wanderung zwischen Gruppen (Alluvial)', symbol: 'prozess',
     kurz: 'Mehrere Stufen mit gestapelten Gruppen, dazwischen Bänder, die zeigen, wie viel von einer Gruppe in welche nächste wandert; Farbe folgt der Gruppe. Für Status-, Segment- und Klassenwechsel über die Zeit.',
-    daten: { spalten: [{ k: 'schritt', label: 'Übergang (1 = erste zur zweiten Stufe)', typ: 'zahl' }, { k: 'von', label: 'Von Gruppe', typ: 'text' }, { k: 'nach', label: 'Nach Gruppe', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }], pflicht: ['wert'] },
+    daten: { spalten: [{ k: 'schritt', label: 'Übergang (1 = erste zur zweiten Stufe)', typ: 'zahl', grenze: [0, 60] }, { k: 'von', label: 'Von Gruppe', typ: 'text' }, { k: 'nach', label: 'Nach Gruppe', typ: 'text' }, { k: 'wert', label: 'Menge', typ: 'zahl' }], pflicht: ['wert'] },
     felder: [{ k: 'stufen', typ: 'strs', label: 'Namen der Stufen (durch ; getrennt)', std: '' }, F.einheit, { k: 'hebe', typ: 'text', label: 'Gruppe hervorheben', std: '' }],
     plaene: [['stufe', 'Übergang für Übergang'], ['alles', 'Alles auf einmal']],
     beispiel: {
@@ -138,10 +138,10 @@
     felder: [F.einheit, F.dec, { k: 'wurzel', typ: 'text', label: 'Bezeichnung der Wurzel', std: 'Gesamt' }, { k: 'tiefe', typ: 'zahl', label: 'Ebenen zeigen (leer = alle)', std: '' }],
     plaene: [['ebene', 'Ebene für Ebene'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Drei Fünftel der Betriebskosten entfallen auf die Kernbank, dort vor allem auf die Depotverwaltung', untertitel: 'IT-Betriebskosten 2026 in Mio. Euro nach Bereich, Domäne und Anwendung', quelle: 'IT-Controlling, Beispieldaten',
+      titel: 'Drei Fünftel der Betriebskosten entfallen auf die Warenwirtschaft, dort vor allem auf die Auftragsverwaltung', untertitel: 'IT-Betriebskosten 2026 in Mio. Euro nach Bereich, Domäne und Anwendung', quelle: 'IT-Controlling, Beispieldaten',
       felder: { einheit: 'Mio. Euro', wurzel: 'IT-Betrieb' },
       daten: { spalten: [{ k: 'pfad', label: 'Pfad', typ: 'text' }, { k: 'wert', label: 'Kosten', typ: 'zahl' }],
-        zeilen: [['Kernbank / Wertpapier / Depotverwaltung', 9.8], ['Kernbank / Wertpapier / Handelssystem', 5.1], ['Kernbank / Zahlungsverkehr / Zahlungssystem', 6.2], ['Kernbank / Zahlungsverkehr / Clearing', 2.4], ['Kernbank / Kredit / Kreditsystem', 4.0], ['Vertrieb / Kundenportal', 4.6], ['Vertrieb / CRM', 2.1], ['Vertrieb / Kampagnen', 0.9], ['Zentrale Dienste / Personal', 1.3], ['Zentrale Dienste / Finanzen', 1.7], ['Zentrale Dienste / Arbeitsplatz / E-Mail', 1.4], ['Zentrale Dienste / Arbeitsplatz / Kollaboration', 1.9], ['Daten / Datenplattform', 3.2], ['Daten / Berichtswesen', 1.1]] }
+        zeilen: [['Warenwirtschaft / Bestellung / Auftragsverwaltung', 9.8], ['Warenwirtschaft / Bestellung / Lagersystem', 5.1], ['Warenwirtschaft / Zahlungsverkehr / Zahlungssystem', 6.2], ['Warenwirtschaft / Zahlungsverkehr / Abgleich', 2.4], ['Warenwirtschaft / Rechnung / Rechnungssystem', 4.0], ['Vertrieb / Kundenportal', 4.6], ['Vertrieb / CRM', 2.1], ['Vertrieb / Kampagnen', 0.9], ['Zentrale Dienste / Personal', 1.3], ['Zentrale Dienste / Finanzen', 1.7], ['Zentrale Dienste / Arbeitsplatz / E-Mail', 1.4], ['Zentrale Dienste / Arbeitsplatz / Kollaboration', 1.9], ['Daten / Datenplattform', 3.2], ['Daten / Berichtswesen', 1.1]] }
     },
     build(g, B) {
       const T = B.T, alle = B.zeilen(), teile = (r) => String(r.pfad || '').split('/').map((s) => s.trim()).filter(Boolean).join('/'), P = alle.map(teile);
@@ -180,9 +180,9 @@
     plaene: [['gruppe', 'Je Gruppe ein Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Drei Anwendungen halten zusammen fast die Hälfte aller privilegierten Konten', untertitel: 'Privilegierte Konten je Anwendung, gruppiert nach Plattform, Oktober 2026', quelle: 'Berechtigungsmanagement, Beispieldaten',
-      felder: { hebe: 'Depotverwaltung' },
+      felder: { hebe: 'Auftragsverwaltung' },
       daten: { spalten: [{ k: 'gruppe', label: 'Plattform', typ: 'text' }, { k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'wert', label: 'Konten', typ: 'zahl' }],
-        zeilen: [['Großrechner', 'Depotverwaltung', 310], ['Großrechner', 'Zahlungsverkehr', 190], ['Großrechner', 'Kreditsystem', 120], ['Cloud', 'Kundenportal', 260], ['Cloud', 'Datenplattform', 140], ['Cloud', 'CRM', 90], ['Cloud', 'Kollaboration', 70], ['Cloud', 'Kampagnen', 20], ['Rechenzentrum', 'Handelssystem', 150], ['Rechenzentrum', 'Personalsystem', 60], ['Rechenzentrum', 'Finanzen', 80], ['Rechenzentrum', 'Archiv', 25], ['Rechenzentrum', 'Intranet', 40]] }
+        zeilen: [['Großrechner', 'Auftragsverwaltung', 310], ['Großrechner', 'Zahlungsverkehr', 190], ['Großrechner', 'Rechnungssystem', 120], ['Cloud', 'Kundenportal', 260], ['Cloud', 'Datenplattform', 140], ['Cloud', 'CRM', 90], ['Cloud', 'Kollaboration', 70], ['Cloud', 'Kampagnen', 20], ['Rechenzentrum', 'Lagersystem', 150], ['Rechenzentrum', 'Personalsystem', 60], ['Rechenzentrum', 'Finanzen', 80], ['Rechenzentrum', 'Archiv', 25], ['Rechenzentrum', 'Intranet', 40]] }
     },
     build(g, B) {
       const T = B.T, rows = D.ohneNegative(B, B.zeilen(), 'wert'); if (!rows.some((r) => GS.num(r.wert) > 0)) return B.warnung('Keine Daten.');

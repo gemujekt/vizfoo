@@ -63,7 +63,7 @@ const pruefer = () => {
     await teil('formate', async () => { for (const f of Object.keys(GS.FORMATE)) for (const k of F.concat('umrisse')) await __K.bau(k, k === 'landprofil' ? 'Deutschland' : 'Europa', { format: f }); });
     await teil('designs', async () => { for (const t of Object.keys(GS.THEMES)) for (const k of F.concat('umrisse')) await __K.bau(k, k === 'landprofil' ? 'Frankreich' : 'Asien', { theme: t }); });
     await teil('daten', async () => { for (const art of ['gross', 'klein', 'gleich', 'null', 'negativ', 'luecken']) for (const k of F) await __K.bau(k, k === 'landprofil' ? 'Italien' : 'Europa', { art });
-      for (const k of F) { await __K.bau(k, 'Italien', { zeilen: [], name: 'leer' }); await __K.bau(k, 'Italien', { zeilen: [['Sizilien', 5, 5, 5, 5, 5, 5, 5]], name: 'eine Zeile' }); await __K.bau(k, 'Italien', { zeilen: [['Quatsch', 5, 5, 5], ['', 1, 1], ['Deutschland', 4, 4, 4]], name: 'unbekannt' }); await __K.bau(k, 'Atlantis', { name: 'Gebiet unbekannt' }); }
+      for (const k of F) { await __K.bau(k, 'Italien', { zeilen: [], name: 'leer' }); await __K.bau(k, 'Italien', { zeilen: [['Sizilien', 5, 5, 5, 5, 5, 5, 5]], name: 'eine Zeile' }); await __K.bau(k, 'Italien', { zeilen: [['Unbekannt', 5, 5, 5], ['', 1, 1], ['Deutschland', 4, 4, 4]], name: 'unbekannt' }); await __K.bau(k, 'Atlantis', { name: 'Gebiet unbekannt' }); }
       await __K.bau('umrisse', 'Welt', { zeilen: [['EU', 5, '', 2], ['Atlantis', 1, 1, 1], ['Kenia', -5, 3, 3]], name: 'gemischt' }); await __K.bau('umrisse', 'Welt', { zeilen: ['Monaco', 'Russland', 'Kiribati', 'USA', 'Chile', 'Vatikanstadt', 'Welt', 'Antarktis'].map((x) => [x, 1, 2, 3]), name: 'extrem' }); });
     return out;
   }, ALLES);

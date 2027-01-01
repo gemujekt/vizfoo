@@ -64,9 +64,9 @@
       { k: 'marge', typ: 'text', label: 'Beschriftung der Spitze', std: 'Marge' }],
     plaene: [['primaer', 'Primäraktivitäten, Unterstützung, Schwerpunkte'], ['einzeln', 'Aktivität für Aktivität'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'KI wirkt am stärksten im Vertrieb und in der Kundenbetreuung der Fondsgesellschaft', untertitel: 'Wertkette einer Kapitalverwaltungsgesellschaft mit Schwerpunkten für KI-Anwendungsfälle', quelle: 'KI-Potenzialanalyse, Beispiel', kennzeichnung: 'einordnung',
+      titel: 'KI wirkt am stärksten im Vertrieb und in der Kundenbetreuung des Maschinenbauers', untertitel: 'Wertkette eines Maschinenbauers mit Schwerpunkten für KI-Anwendungsfälle', quelle: 'KI-Potenzialanalyse, Beispiel', kennzeichnung: 'einordnung',
       felder: { unterstuetzend: [{ titel: 'Unternehmensführung und Aufsicht', text: 'Strategie, Risiko, Compliance' }, { titel: 'Personal und Kompetenzen', text: 'Rekrutierung, Weiterbildung' }, { titel: 'IT und Informationssicherheit', text: 'Plattformen, Daten, Schutz', fokus: true }, { titel: 'Einkauf und Dienstleister', text: 'Auslagerungen, Verträge' }],
-        primaer: [{ titel: 'Produkt­entwicklung', text: 'Fondskonzepte, Strategien' }, { titel: 'Portfolio­management', text: 'Research, Anlageentscheidungen' }, { titel: 'Vertrieb', text: 'Partnerbanken, Kampagnen', fokus: true }, { titel: 'Fonds­verwaltung', text: 'Preise, Abrechnung, Berichte' }, { titel: 'Kunden­betreuung', text: 'Anfragen, Beschwerden', fokus: true }] }
+        primaer: [{ titel: 'Produkt­entwicklung', text: 'Konzepte, Prototypen' }, { titel: 'Produktion', text: 'Planung, Montage' }, { titel: 'Vertrieb', text: 'Handelspartner, Kampagnen', fokus: true }, { titel: 'Logistik', text: 'Lager, Versand, Zoll' }, { titel: 'Kunden­betreuung', text: 'Anfragen, Beschwerden', fokus: true }] }
     },
     build(g, B) {
       const T = B.T, box = B.box, ua = B.liste('unterstuetzend'), pa = B.liste('primaer'); if (!pa.length) return B.warnung('Keine Primäraktivitäten.');
@@ -108,13 +108,13 @@
     felder: [{ k: 'kraefte', typ: 'liste', label: 'Kräfte (Mitte, oben, links, rechts, unten)', sub: [{ k: 'titel', typ: 'text', label: 'Kraft' }, { k: 'text', typ: 'area', label: 'Begründung' }, { k: 'staerke', typ: 'zahl', label: 'Stärke (1 bis 5)' }] }],
     plaene: [['einzeln', 'Mitte, dann Kraft für Kraft'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Der Druck kommt weniger von Wettbewerbern als von digitalen Ersatzangeboten', untertitel: 'Wettbewerbskräfte im Markt für Publikumsfonds, Einschätzung 2026', quelle: 'Strategieklausur, Beispiel', kennzeichnung: 'einordnung',
+      titel: 'Der Druck kommt weniger von Wettbewerbern als von digitalen Ersatzangeboten', untertitel: 'Wettbewerbskräfte im Markt für Bürosoftware, Einschätzung 2026', quelle: 'Strategieklausur, Beispiel', kennzeichnung: 'einordnung',
       felder: { kraefte: [
         { titel: 'Rivalität im Markt', text: 'Wenige große Anbieter, Preisdruck bei Standardprodukten', staerke: 3 },
-        { titel: 'Neue Anbieter', text: 'Neobroker gewinnen junge Anleger mit niedrigen Gebühren', staerke: 4 },
-        { titel: 'Macht der Lieferanten', text: 'Index- und Datenanbieter erhöhen Lizenzpreise', staerke: 3 },
+        { titel: 'Neue Anbieter', text: 'Junge Anbieter gewinnen kleine Firmen mit niedrigen Preisen', staerke: 4 },
+        { titel: 'Macht der Lieferanten', text: 'Cloud- und Datenanbieter erhöhen Lizenzpreise', staerke: 3 },
         { titel: 'Macht der Kunden', text: 'Vergleichsportale machen Kosten sofort sichtbar', staerke: 4 },
-        { titel: 'Ersatzangebote', text: 'Indexfonds und Sparpläne in Apps ersetzen aktive Fonds', staerke: 5 }] }
+        { titel: 'Ersatzangebote', text: 'Kostenlose Web-Apps ersetzen installierte Programme', staerke: 5 }] }
     },
     build(g, B) {
       const T = B.T, box = B.box, kr = B.liste('kraefte'); if (!kr.length) return B.warnung('Keine Kräfte.');
@@ -146,9 +146,9 @@
     felder: BMC.map((b) => ({ k: b[0], typ: 'strs', label: b[1] + ' (; getrennt)', std: '' })).concat([{ k: 'fokus', typ: 'auswahl', label: 'Hervorgehobener Baustein', opt: [['', 'keiner']].concat(BMC.map((b) => [b[0], b[1]])) }]),
     plaene: [['logik', 'Vom Kunden zur Kostenseite'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Der KI-Assistent für Berater finanziert sich über Lizenzen der Partnerbanken', untertitel: 'Geschäftsmodell des geplanten Beratungsassistenten, Entwurf', quelle: 'Innovationsprogramm, Beispiel', kennzeichnung: 'vorschlag',
-      felder: { fokus: 'nutzen', partner: 'Partnerbanken;Cloud-Anbieter in der EU;Datenanbieter', aktivitaeten: 'Modelle anpassen;Antworten prüfen;Betrieb und Schutz', ressourcen: 'Fondsdaten;Fachwissen der Analysten;Plattform', nutzen: 'Beratung in halber Zeit vorbereitet;Aussagen geprüft und belegbar;Aufsichtskonform dokumentiert',
-        beziehungen: 'Betreuung je Partnerbank;Lernplattform', kanaele: 'Beratungsoberfläche der Bank;Schnittstelle', segmente: 'Anlageberater in Partnerbanken;Vermögensverwalter', kosten: 'Rechenleistung;Fachprüfung;Lizenzen der Datenanbieter', erloese: 'Lizenz je Berater;Gebühr je Auswertung' }
+      titel: 'Der KI-Assistent für den Kundendienst finanziert sich über Lizenzen der Servicepartner', untertitel: 'Geschäftsmodell des geplanten Serviceassistenten', quelle: 'Innovationsprogramm, Beispiel', kennzeichnung: 'vorschlag',
+      felder: { fokus: 'nutzen', partner: 'Servicepartner;Cloud-Anbieter in der EU;Datenanbieter', aktivitaeten: 'Modelle anpassen;Antworten prüfen;Betrieb und Schutz', ressourcen: 'Produktdaten;Fachwissen der Technik;Plattform', nutzen: 'Beratung in halber Zeit vorbereitet;Aussagen geprüft und belegbar;Aufsichtskonform dokumentiert',
+        beziehungen: 'Betreuung je Servicepartner;Lernplattform', kanaele: 'Oberfläche im Serviceportal;Schnittstelle', segmente: 'Kundendienst der Servicepartner;Werkstätten', kosten: 'Rechenleistung;Fachprüfung;Lizenzen der Datenanbieter', erloese: 'Lizenz je Arbeitsplatz;Gebühr je Auswertung' }
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), fok = B.f('fokus', '');
@@ -180,8 +180,8 @@
       { k: 'befaehiger', typ: 'strs', label: 'Befähiger (; getrennt)', std: '' }, { k: 'werte', typ: 'strs', label: 'Werte (; getrennt)', std: '' }, { k: 'befaehigerTitel', typ: 'text', label: 'Beschriftung Befähiger', std: 'Befähiger' }, { k: 'werteTitel', typ: 'text', label: 'Beschriftung Werte', std: 'Werte' }],
     plaene: [['oben', 'Vom Dach zum Fundament'], ['unten', 'Vom Fundament zum Dach'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Vier Säulen tragen die Sicherheitsstrategie 2030 auf einem gemeinsamen Fundament', untertitel: 'Strategiehaus Informationssicherheit 2027 bis 2030', quelle: 'Sicherheitsstrategie 2030, Entwurf', kennzeichnung: 'vorschlag',
-      felder: { vision: 'Wir schützen das Vertrauen unserer Anleger, auch wenn Angreifer KI nutzen.', ambition: 'Bis 2030 jeder Angriff in Minuten erkannt und jeder Kernprozess in Stunden wieder verfügbar',
+      titel: 'Vier Säulen tragen die Sicherheitsstrategie 2030 auf einem gemeinsamen Fundament', untertitel: 'Strategiehaus Informationssicherheit 2027 bis 2030', quelle: 'Sicherheitsstrategie 2030, Beispielinhalte', kennzeichnung: 'vorschlag',
+      felder: { vision: 'Wir schützen das Vertrauen unserer Kundschaft, auch wenn Angreifer KI nutzen.', ambition: 'Bis 2030 jeder Angriff in Minuten erkannt und jeder Kernprozess in Stunden wieder verfügbar',
         saeulen: [{ titel: 'Identität zuerst', inhalte: 'Passkeys für alle;Rechte nur auf Zeit;Agenten mit eigener Identität', ziel: '100 % phishing-resistent' }, { titel: 'Erkennen und reagieren', inhalte: 'Lagebild in Echtzeit;Automatisierte Abwehr;Übungen mit dem Vorstand', ziel: 'unter 15 min bis zur Erkennung' },
           { titel: 'Resilienz', inhalte: 'Getestete Wiederanläufe;Isolierte Sicherungen;Ausstiegspläne', ziel: '12 von 12 Kernprozessen getestet' }, { titel: 'Sichere KI', inhalte: 'KI-Inventar;Freigabe je Anwendungsfall;Prüfung der Modelle', ziel: 'jeder Agent mit Eigentümer' }],
         befaehiger: 'Kompetenzen und Rollen;Architektur und Plattform;Kennzahlen und Lagebild;Partner und Dienstleister', werte: 'Verantwortung;Transparenz;Pragmatismus' }
@@ -229,7 +229,7 @@
     felder: [{ k: 'legende', typ: 'bool', label: 'Legende zeigen', std: true }, { k: 'hebe', typ: 'text', label: 'Rolle hervorheben (Spaltenname)', std: '' }],
     plaene: [['zeile', 'Aufgabe für Aufgabe'], ['rolle', 'Rolle für Rolle'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Für jede Aufgabe der KI-Steuerung ist genau eine Rolle rechenschaftspflichtig', untertitel: 'Verantwortungsmatrix KI-Steuerung: R verantwortlich, A rechenschaftspflichtig, C konsultiert, I informiert', quelle: 'Rahmenwerk KI-Steuerung, Entwurf', kennzeichnung: 'vorschlag',
+      titel: 'Für jede Aufgabe der KI-Steuerung ist genau eine Rolle rechenschaftspflichtig', untertitel: 'Verantwortungsmatrix KI-Steuerung: R verantwortlich, A rechenschaftspflichtig, C konsultiert, I informiert', quelle: 'Rahmenwerk KI-Steuerung, Beispielinhalte', kennzeichnung: 'vorschlag',
       felder: { hebe: 'Fachbereich' },
       daten: { spalten: [{ k: 'aufgabe', label: 'Aufgabe', typ: 'text' }, { k: 'vorstand', label: 'Vorstand', typ: 'text' }, { k: 'fach', label: 'Fachbereich', typ: 'text' }, { k: 'it', label: 'IT-Betrieb', typ: 'text' }, { k: 'sicherheit', label: 'Informations­sicherheit', typ: 'text' }, { k: 'datenschutz', label: 'Datenschutz', typ: 'text' }, { k: 'revision', label: 'Revision', typ: 'text' }],
         zeilen: [['KI-Leitlinie beschließen', 'A', 'C', 'C', 'R', 'C', 'I'], ['Anwendungsfall beantragen', 'I', 'A, R', 'C', 'C', 'C', ''], ['Risiko bewerten', '', 'C', 'C', 'A, R', 'C', 'I'], ['Agent betreiben', '', 'A', 'R', 'C', '', ''], ['Berechtigungen prüfen', '', 'A', 'R', 'C', '', 'I'], ['Wirksamkeit prüfen', 'I', 'I', 'C', 'C', 'C', 'A, R']] }
@@ -283,8 +283,8 @@
       { k: 'titel1', typ: 'text', label: 'Überschrift links', std: 'Ausgangslage' }, { k: 'titel2', typ: 'text', label: 'Überschrift Mitte', std: 'Optionen' }, { k: 'titel3', typ: 'text', label: 'Überschrift rechts', std: 'Beschlussvorschlag' }],
     plaene: [['einzeln', 'Ausgangslage, Optionen, Beschluss'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Der Vorstand soll den Notfallbetrieb mit einem zweiten Cloud-Standort beschließen', untertitel: 'Entscheidungsvorlage Ausweichbetrieb für die Fondsbuchhaltung', quelle: 'Vorlage für die Vorstandssitzung, Entwurf', kennzeichnung: 'vorschlag',
-      felder: { anlass: 'Die Fondsbuchhaltung läuft in einem einzigen Rechenzentrum. Fällt es aus, können Anteilspreise nicht berechnet werden. DORA verlangt einen getesteten Ausweichbetrieb bis Mitte 2027.',
+      titel: 'Der Vorstand soll den Notfallbetrieb mit einem zweiten Cloud-Standort beschließen', untertitel: 'Entscheidungsvorlage Ausweichbetrieb für die Auftragsabwicklung', quelle: 'Vorlage für die Vorstandssitzung, Beispielinhalte', kennzeichnung: 'vorschlag',
+      felder: { anlass: 'Die Auftragsabwicklung läuft in einem einzigen Rechenzentrum. Fällt es aus, können keine Bestellungen ausgeliefert werden. Die interne Vorgabe verlangt einen getesteten Ausweichbetrieb bis Mitte 2027.',
         optionen: [{ titel: 'Zweites eigenes Rechenzentrum', text: 'Höchste Kontrolle, aber 4,8 Mio. Euro Investition und 24 Monate Aufbau' }, { titel: 'Zweiter Cloud-Standort', text: 'Ausweichbetrieb in 9 Monaten, 1,2 Mio. Euro jährlich, Ausstieg vertraglich gesichert', empfohlen: true }, { titel: 'Dienstleister übernimmt im Notfall', text: 'Günstig, aber Abhängigkeit und kein Test vor 2028 möglich' }],
         beschluss: 'Der Vorstand beauftragt den Aufbau eines Ausweichbetriebs an einem zweiten Cloud-Standort und gibt 1,2 Mio. Euro jährlich frei.', schritte: 'Vertrag bis Januar 2027 verhandeln;Erster Umschalttest im Juni 2027;Bericht an den Aufsichtsrat im Juli 2027', frist: 'Sitzung am 18. November 2026' }
     },
@@ -480,8 +480,8 @@
     felder: [{ k: 'gruppe', typ: 'text', label: 'Name der Vergleichsgruppe', std: 'Vergleichsgruppe' }],
     plaene: [['zeile', 'Kennzahl für Kennzahl'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Bei Erkennung und Patchen liegt das Haus im besten Viertel, beim Budget im unteren', untertitel: 'Eigene Werte im Vergleich zu 14 Kapitalverwaltungsgesellschaften, 2026', quelle: 'Branchenumfrage Informationssicherheit, Beispieldaten',
-      felder: { gruppe: '14 Gesellschaften' },
+      titel: 'Bei Erkennung und Patchen liegt das Unternehmen im besten Viertel, beim Budget im unteren', untertitel: 'Eigene Werte im Vergleich zu 14 Unternehmen der Branche, 2026', quelle: 'Branchenumfrage Informationssicherheit, Beispieldaten',
+      felder: { gruppe: '14 Unternehmen' },
       daten: { spalten: [{ k: 'kennzahl', label: 'Kennzahl', typ: 'text' }, { k: 'einheit', label: 'Einheit', typ: 'text' }, { k: 'eigen', label: 'Eigener Wert', typ: 'zahl' }, { k: 'min', label: 'Minimum', typ: 'zahl' }, { k: 'q1', label: 'Unteres Quartil', typ: 'zahl' }, { k: 'median', label: 'Median', typ: 'zahl' }, { k: 'q3', label: 'Oberes Quartil', typ: 'zahl' }, { k: 'max', label: 'Maximum', typ: 'zahl' }, { k: 'besser', label: 'Besser ist', typ: 'auswahl' }],
         zeilen: [['Zeit bis zur Erkennung', 'min', 18, 12, 31, 54, 96, 240, 'niedrig'], ['Kritische Patches in Frist', '%', 96, 61, 78, 86, 93, 99, 'hoch'], ['Sicherheitsbudget je Beschäftigten', 'Euro', 1450, 1200, 1680, 2100, 2650, 3900, 'hoch'], ['Phishing-Klickrate', '%', 3.1, 1.2, 2.4, 4.5, 7.8, 14, 'niedrig'], ['Getestete Wiederanläufe', '%', 50, 10, 35, 55, 75, 100, 'hoch']] }
     },
@@ -583,8 +583,8 @@
     felder: [F.einheit, F.dec, { k: 'prognoseText', typ: 'text', label: 'Beschriftung Prognose', std: 'Prognose' }, { k: 'null', typ: 'bool', label: 'Achse bei null beginnen', std: false }],
     plaene: [['std', 'Verlauf, Basis, Bandbreite'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Selbst im Risikoszenario wächst das verwaltete Vermögen bis 2030 um ein Fünftel', untertitel: 'Verwaltetes Vermögen in Mrd. Euro, Ist bis 2026 und Szenarien bis 2030', quelle: 'Mittelfristplanung, Beispieldaten', kennzeichnung: 'annahme',
-      felder: { einheit: 'Mrd. Euro' },
+      titel: 'Selbst im Risikoszenario wächst der Umsatz bis 2030 um ein Fünftel', untertitel: 'Umsatz in Mio. Euro, Ist bis 2026 und Szenarien bis 2030', quelle: 'Mittelfristplanung, Beispieldaten', kennzeichnung: 'annahme',
+      felder: { einheit: 'Mio. Euro' },
       daten: { spalten: [{ k: 'x', label: 'Jahr', typ: 'text' }, { k: 'ist', label: 'Ist', typ: 'zahl' }, { k: 'basis', label: 'Basisszenario', typ: 'zahl' }, { k: 'hoch', label: 'Chancenszenario', typ: 'zahl' }, { k: 'niedrig', label: 'Risikoszenario', typ: 'zahl' }],
         zeilen: [['2021', 412, '', '', ''], ['2022', 386, '', '', ''], ['2023', 421, '', '', ''], ['2024', 455, '', '', ''], ['2025', 478, '', '', ''], ['2026', 497, '', '', ''], ['2027', '', 535, 550, 506], ['2028', '', 576, 610, 525], ['2029', '', 610, 668, 560], ['2030', '', 640, 720, 596]] }
     },
@@ -634,7 +634,7 @@
     beispiel: {
       titel: 'Die kritischen Stimmen sitzen nah an der Entscheidung und brauchen zuerst Aufmerksamkeit', untertitel: 'Beteiligte am Programm KI-Steuerung nach Einfluss und Haltung, Einschätzung Oktober 2026', quelle: 'Programmleitung, Beispiel', kennzeichnung: 'einordnung',
       daten: { spalten: [{ k: 'name', label: 'Beteiligte', typ: 'text' }, { k: 'gruppe', label: 'Gruppe', typ: 'text' }, { k: 'einfluss', label: 'Einfluss', typ: 'zahl' }, { k: 'haltung', label: 'Haltung', typ: 'auswahl' }],
-        zeilen: [['Vorstand IT', 'Leitung', 92, 'unterstuetzend'], ['Vorstand Vertrieb', 'Leitung', 85, 'kritisch'], ['Betriebsrat', 'Mitbestimmung', 78, 'kritisch'], ['Datenschutz', 'Kontrolle', 70, 'neutral'], ['Revision', 'Kontrolle', 64, 'neutral'], ['Fachbereich Vertrieb', 'Fachbereiche', 52, 'unterstuetzend'], ['Portfoliomanagement', 'Fachbereiche', 40, 'neutral'], ['IT-Betrieb', 'Fachbereiche', 46, 'unterstuetzend'], ['Mitarbeitende', 'Mitbestimmung', 22, 'neutral'], ['Aufsicht', 'Kontrolle', 88, 'neutral']] }
+        zeilen: [['Vorstand IT', 'Leitung', 92, 'unterstuetzend'], ['Vorstand Vertrieb', 'Leitung', 85, 'kritisch'], ['Betriebsrat', 'Mitbestimmung', 78, 'kritisch'], ['Datenschutz', 'Kontrolle', 70, 'neutral'], ['Revision', 'Kontrolle', 64, 'neutral'], ['Fachbereich Vertrieb', 'Fachbereiche', 52, 'unterstuetzend'], ['Produktmanagement', 'Fachbereiche', 40, 'neutral'], ['IT-Betrieb', 'Fachbereiche', 46, 'unterstuetzend'], ['Mitarbeitende', 'Mitbestimmung', 22, 'neutral'], ['Aufsicht', 'Kontrolle', 88, 'neutral']] }
     },
     build(g, B) {
       const T = B.T, box = B.box, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
@@ -687,8 +687,8 @@
     felder: [{ k: 'ebenen', typ: 'liste', label: 'Ebenen von außen nach innen', sub: [{ k: 'titel', typ: 'text', label: 'Ebene' }, { k: 'wert', typ: 'zahl', label: 'Wert' }, { k: 'text', typ: 'text', label: 'Abgrenzung' }] }, F.einheit, F.dec],
     plaene: [['einzeln', 'Von außen nach innen'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Erreichbar sind 1,4 Mrd. Euro Fondsvolumen jährlich, ein Achtel des adressierbaren Markts', untertitel: 'Marktpotenzial für digitale Fondssparpläne in Deutschland, Mrd. Euro neue Mittel je Jahr', quelle: 'Marktstudie, Beispieldaten', kennzeichnung: 'annahme',
-      felder: { einheit: 'Mrd. Euro', dec: 1, ebenen: [{ titel: 'Gesamtmarkt', wert: 38, text: 'Neue Mittel in Fondssparplänen insgesamt' }, { titel: 'Adressierbarer Markt', wert: 11.2, text: 'Sparpläne, die digital abgeschlossen werden' }, { titel: 'Erreichbarer Markt', wert: 1.4, text: 'Über Partnerbanken und eigene App bis 2029' }] }
+      titel: 'Erreichbar sind 1,4 Mrd. Euro Umsatz jährlich, ein Achtel des adressierbaren Markts', untertitel: 'Marktpotenzial für Wärmepumpen im Bestand in Deutschland, Mrd. Euro Umsatz je Jahr', quelle: 'Marktstudie, Beispieldaten', kennzeichnung: 'annahme',
+      felder: { einheit: 'Mrd. Euro', dec: 1, ebenen: [{ titel: 'Gesamtmarkt', wert: 38, text: 'Umsatz mit Heizungen insgesamt' }, { titel: 'Adressierbarer Markt', wert: 11.2, text: 'Wärmepumpen in bestehenden Häusern' }, { titel: 'Erreichbarer Markt', wert: 1.4, text: 'Über Fachbetriebe und eigenen Onlineshop bis 2029' }] }
     },
     build(g, B) {
       const T = B.T, box = B.box, eb = B.liste('ebenen'); if (!eb.length) return B.warnung('Keine Ebenen.');

@@ -15,7 +15,7 @@ For the architecture see [DEVELOPMENT.md](DEVELOPMENT.md); for languages and dic
 | `D` | Data helpers for modules (`GS.D`): numbers with unit, decimals, legend of series, `D.cellBind` | `10-m-daten.js` |
 | `S` | Building blocks for templates (`GS.S`): numbered circles, headers, Harvey balls, chevrons | `15-m-strategie.js` |
 | `E` | Export (`GS.Export`) in `30-export.js`; in decision modules also `GS.E`, shared building blocks | `30-export.js`, `19f-m-entscheiden.js` |
-| `N` | The inspector, the panel on the right (`GS.Inspektor`) | `22-inspektor.js` |
+| `N` | The inspector, the panel on the right (`GS.Inspektor`); in the files for working together `GS.Anschluss`, see [Working together](#working-together) | `22-inspektor.js`, `21d-anschluss.js` |
 | `P` | The check (`GS.Pruefung`): writing rules, contrast, minimum size, overflow | `23-pruefung.js` |
 | `CP` | The AI bridge “p&c” (`GS.CP`, public part `GS.Copilot`): instructions, knowledge file, briefs, tolerant import `CP.lesen` | `40-copilot.js` |
 | `KI` | The AI connection (`GS.KI`, KI = AI): tools for MCP, `window.vizfoo`, WebMCP | `41-ki.js`, `mcp/vizfoo-mcp.js` |
@@ -80,6 +80,25 @@ A module is one kind of graphic, shown as a “form” in the library. It is reg
 | `GS.Beispiele`, `examples/` | sample projects |
 | `A.VORLAGEN` | project templates |
 | `empfaenger` | recipient version: the saved HTML for people who only view |
+
+## Working together
+
+| Name | Meaning | Where |
+|---|---|---|
+| `Regelwerk`, `GS.Regelwerk`, `NUMMER` | rule set: derives small changes from two states and applies them by fixed rules; its number | `20b-regelwerk.js` |
+| `Annahme`, `GS.Annahme` | acceptance check for changes and states from others | `20a-annahme.js` |
+| `Buch`, `GS.Buch`, `A.buch` | book: starting state plus all packets since; stored in the studio file next to the project | `20c-buch.js` |
+| `basis`, `pakete`, `ges`, `uhr` | starting state, packets, “seen from each window up to”, logical clock | `20c-buch.js` |
+| `ops`, `paket` | single changes; a packet of changes with the stamp (`fenster` window, `n` counter) | `20b-regelwerk.js` |
+| `Stand`, `S` | state: project `S.p`, removed items `S.korb`, second versions `S.fass` | `20b-regelwerk.js` |
+| `kennung`, `form` | invisible identifier of rows, columns, entries and steps; number of the form of a graphic | `20b-regelwerk.js` |
+| `falten` | fold: move older packets into the starting state | `20c-buch.js` |
+| `vereinen`, `einarbeiten` | merge two books; merge a file into the open presentation | `20c-buch.js`, `29b-datei.js` |
+| `Anschluss`, `GS.Anschluss` (`N` in these files) | connection between the application and the rule set: every `A.commit` becomes a packet, undo is its reversal | `21d-anschluss.js` |
+| `schatten`, `halten` | shadow: what this window has last seen; hold: leave a graphic untouched while someone types or drags | `21d-anschluss.js` |
+| `Fassungen`, “Zwei Fassungen” | two versions of the same place; interface for deciding | `29-fassungen.js` |
+| `korb`, “Entfernt” | basket: removed items that can be brought back | `20b-regelwerk.js`, `29-fassungen.js` |
+| `bereinigte Kopie`, `uebergeben`, `ueb` | clean copy; hand over; mark that lets an edited copy be merged later | `29b-datei.js`, `20c-buch.js` |
 
 ## Design, edition, language
 

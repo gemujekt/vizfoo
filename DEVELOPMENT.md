@@ -73,6 +73,7 @@ node tests/testsuite.js --edition ../../my-edition
 npm run test:quick                         # without video, GIF and image comparison (the check the CI runs)
 npm run test:reference                     # regenerate reference images after intended design changes
 node tests/teil-m1.js                      # a single sub-test
+node tests/teil-regelwerk.js --lang        # rule set with ten times as many random runs
 ```
 
 Every npm command has an English name next to the German one; both work: `test:quick` (`test:schnell`), `test:reference` (`test:referenz`), `check:vendor` (`pruefen:vendor`), `symbols:lucide` (`symbole:lucide`), plus `new:form` for new forms.
@@ -212,7 +213,7 @@ Bundled projects with ten graphics each; the one with the lowest rank appears at
 - A project is a file `source/src/examples/<id>.js` that registers with `GS.Beispiele.add({ id, rang, titel, kurz, module, grafiken(H) })` (`source/src/27-beispiele.js`). The helpers `H.neu(modul, { titel, untertitel, quelle, felder, daten, perioden })` and `H.ut(grafik, [[titel, text], …])` create graphics and captions; texts go through the module dictionary.
 - English texts are in `source/src/i18n/en-beispiel-<id>.js`: title and short text in general, all texts of the graphics per module. Identical German texts must be translated identically in all projects.
 - Check: `node tools/beispielbild.js <id> [de,en] [folder] [html]` draws every graphic as PNG and reports steps, warnings, overflow, missing translations and a wrong number of captions. Also look at small tiles in the situation report in the image; not every overlap counts as overflow.
-- `VP_BEISPIELE=<id>,<id> python3 build.py` builds only these projects, for example to develop several projects side by side (with `--ausgabe` into separate files).
+- `VIZFOO_BEISPIELE=<id>,<id> python3 build.py` builds only these projects, for example to develop several projects side by side (with `--ausgabe` into separate files).
 - Titles and captions must match the data; recalculate the numbers in them. All data is invented and carries “Beispieldaten” (sample data) in the source.
 
 <a id="benutzerhandbuch"></a>
@@ -250,25 +251,30 @@ The HTML file contains gzip-compressed parts in `<script type="application/x-gs-
 | `03-anim.js` | Animation schedule (`GS.Zeitplan`), step and end frames |
 | `04-rahmen.js` | Axes and scales (`GS.lin`, `GS.band`, `GS.nice`, `GS.wertAchse`, `GS.katAchse`), cards and badges |
 | `10-…19b-m-*.js` | Modules, spread over files by topic; every module sets its group in the library itself (`gruppe`, see `GS.GRUPPEN`) |
-| `10b-m-verlaeufe.js`, `10c-m-anteile.js`, `17b-m-topo.js`, `19c-m-vorlagen.js` | Extension by 35 modules (see `EXTENSIONS.md`): data landscape with contour lines (`topo`, marching squares in `GS.A.konturen`), distribution shapes, detailed trends, shares and flows, networks, status and assessment |
+| `10b-m-verlaeufe.js`, `10c-m-anteile.js`, `17b-m-topo.js`, `19c-m-vorlagen.js` | Extension by 35 modules: data landscape with contour lines (`topo`, marching squares in `GS.A.konturen`), distribution shapes, detailed trends, shares and flows, networks, status and assessment |
 | `10d-m-einblicke.js`, `19d-m-einblicke.js` | 15 modules with their own analysis: topic flow, return triangle (annualized return per period), UpSet, conversion funnel, balance sheet structure with ratios, quantile dot plot (inverse of the normal distribution), survival (Kaplan-Meier), connected scatter, cluster heatmap (hierarchical clustering with average distance), tile map (`KARTEN`: German states, EU), fishbone, value stream, lead times with percentiles, fault tree (AND/OR computed), Wardley map. The data column `periode` is reserved in the core for periods and must not be used differently in your own modules |
-| `10e-m-evidenz.js`, `10f-m-modelle.js`, `10g-m-erklaeren.js`, `10h-m-produkt.js`, `10i-m-wachstum.js`, `19e-m-entscheiden.js` | 30 modules from research and product presentation (see `EXTENSIONS.md` section 7): evidence and uncertainty, model quality, explaining with morphing shapes, product and growth, markets, processes and committees |
-| `19f-m-entscheiden.js`, `19g-m-abwaegen.js`, `19h-m-beschliessen.js` | 15 modules for decision papers (see `EXTENSIONS.md` section 8): derivation, profile, must criteria, criteria weights, recommendation, assumptions, tipping points, risks per option, cost and benefit, scenarios, cost of waiting, dependencies, motion, sign-off, next steps. Shared building blocks in `GS.E` (`pille`, `kern`, `haken`, `kreuz`, `kopf`) |
-| `10j-m-maerkte.js`, `10k-m-zeitraffer.js`, `17c-m-muster.js`, `19j-m-netze.js`, `19k-m-steuern.js` | 10 special forms (see `EXTENSIONS.md` section 9): candlesticks with moving averages, Q-Q plot, bar chart race, Marey chart, Nightingale rose, influence matrix after Vester, network analysis (Louvain, betweenness, cut vertices), circle cartogram, fever chart of the critical chain, morphological box. Force layouts with d3-force, deterministic through their own pseudo random numbers |
-| `10l-m-karten.js`, `10m-m-zeit.js` | 10 modules of editorial infographics (see `EXTENSIONS.md` section 10): flows between places, distance rings (great circle), bivariate tile map, height comparison, fill shape, forecasts against actuals, beat, time lapse onto one day, 24-hour clock, bubble strip. Shared table of places `ORTE` with coordinates in `10l`, time helpers (`uhr`, `datum`, `sig`) in `10m` |
-| `09-geo.js`, `09b-geo-daten.js`, `10n-m-laender.js` | Countries and continents (see `EXTENSIONS.md` section 11): map core `GS.GEO` (areas, name recognition with suggestions, equal-area projections, extents with inset maps, outlines, globe), geodata from `tools/geodaten.js`, six modules: choropleth map, quantities, shares, trends, outlines, country profile. New map forms use `GS.GEO.karte(gebiet, box)` and draw one shape per country |
-| `19l-m-felder.js`, `19n-m-betrieb.js`, `19o-m-nachhaltigkeit.js` | Operations and supply chain, sustainability and energy (see `EXTENSIONS.md` section 12): shared building blocks `GS.TF` (axes that thin out their labels, hatching, key sentence) and 30 modules |
+| `10e-m-evidenz.js`, `10f-m-modelle.js`, `10g-m-erklaeren.js`, `10h-m-produkt.js`, `10i-m-wachstum.js`, `19e-m-entscheiden.js` | 30 modules from research and product presentation: evidence and uncertainty, model quality, explaining with morphing shapes, product and growth, markets, processes and committees |
+| `19f-m-entscheiden.js`, `19g-m-abwaegen.js`, `19h-m-beschliessen.js` | 15 modules for decision papers: derivation, profile, must criteria, criteria weights, recommendation, assumptions, tipping points, risks per option, cost and benefit, scenarios, cost of waiting, dependencies, motion, sign-off, next steps. Shared building blocks in `GS.E` (`pille`, `kern`, `haken`, `kreuz`, `kopf`) |
+| `10j-m-maerkte.js`, `10k-m-zeitraffer.js`, `17c-m-muster.js`, `19j-m-netze.js`, `19k-m-steuern.js` | 10 special forms: candlesticks with moving averages, Q-Q plot, bar chart race, Marey chart, Nightingale rose, influence matrix after Vester, network analysis (Louvain, betweenness, cut vertices), circle cartogram, fever chart of the critical chain, morphological box. Force layouts with d3-force, deterministic through their own pseudo random numbers |
+| `10l-m-karten.js`, `10m-m-zeit.js` | 10 modules of editorial infographics: flows between places, distance rings (great circle), bivariate tile map, height comparison, fill shape, forecasts against actuals, beat, time lapse onto one day, 24-hour clock, bubble strip. Shared table of places `ORTE` with coordinates in `10l`, time helpers (`uhr`, `datum`, `sig`) in `10m` |
+| `09-geo.js`, `09b-geo-daten.js`, `10n-m-laender.js` | Countries and continents: map core `GS.GEO` (areas, name recognition with suggestions, equal-area projections, extents with inset maps, outlines, globe), geodata from `tools/geodaten.js`, six modules: choropleth map, quantities, shares, trends, outlines, country profile. New map forms use `GS.GEO.karte(gebiet, box)` and draw one shape per country |
+| `19l-m-felder.js`, `19n-m-betrieb.js`, `19o-m-nachhaltigkeit.js` | Operations and supply chain, sustainability and energy: shared building blocks `GS.TF` (axes that thin out their labels, hatching, key sentence) and 30 modules |
 | `14-szene-frei.js` | Free scene and situation report composition |
 | `forms/*.js` | New forms, one per file; their dictionaries next to them as `<key>.en.js`; the build includes them without an entry in `KERN` |
 | `20-player.js` | Playback, steps, time slider |
-| `21-app.js` | Interface, project, project templates (`A.VORLAGEN`), save in place |
+| `20d-zeichenschutz.js` | Upper limits right before drawing (numbers, texts, rows, lists), placeholder for unknown types, marker against freezes |
+| `20a-annahme.js`, `20b-regelwerk.js`, `20c-buch.js` | Acceptance, rule set and book for [working together](#gemeinsam-arbeiten); pure calculation, also runs in Node |
+| `21-app.js` | Interface, project, project templates (`A.VORLAGEN`), contents of the saved file (`A.standDatei`, `A.serialisieren`) |
 | `21b-sprache.js` | Language switch of the application: interface and language of the graphics together or separately, one undo step |
+| `21c-sicherung.js` | Automatic backup in the browser (IndexedDB); restoring merges |
+| `21d-anschluss.js` | Turns every `A.commit` into a packet, undo and redo, works in changes by others |
 | `i18n/*.js` | Dictionaries (English) per area and module file; templates with `node tools/sprache.js vorlage <module-file.js>` |
 | `styles/*.css` | Additional style sheets per area, loaded after `app.css` |
 | `22-inspektor.js` | Inspector tabs Content, Data, Steps, Design, icon picker |
 | `24-sammel.js` | Edit multiple graphics: kinds of change (`GS.Sammel.ARTEN`), find and replace in free texts only, assistant in three steps, apply as one undo step |
 | `25-design.js` | Own designs: generator from brand colors (`GS.Design.erzeugen`, readability through OKLCH lightness at the same hue), check (contrast, distinctness, color vision deficiency), import from color codes, PowerPoint template, image and design file (`vizfoo-design/1`), selection menu and editor. Designs live in `meta.designs` of the project, `GS.theme()` finds them through `GS.designQuelle`; the browser also keeps them under “My designs” |
 | `23-pruefung.js` | Check rules (writing rules, contrast, minimum size, overflow, slanted connectors, list of abbreviations `P.ABK`) |
+| `29-fassungen.js`, `29b-datei.js` | Two versions and removed items; saving with merging, merging a version, shared file, clean copy |
 | `30-export.js` | SVG, PNG, PDF, PowerPoint (animation on one slide or morph per step), draw.io, CSV, Excel, JSON, HTML, GIF, WebM, MP4 |
 | `40-copilot.js` | AI bridge p&c: instructions, knowledge file, briefs, import with report |
 | `41-ki.js` | AI connection: tools (`GS.KI.WERKZEUGE`) for AI applications you bring along, reachable through the local MCP server (bridge), `window.vizfoo`, WebMCP and the dialog “AI connection” |
@@ -287,6 +293,47 @@ Rules for changes:
 - After changes to tools: `npm run build`, then `node tools/ki-werkzeuge.js`; `node tests/teil-ki.js` checks that they match, the tools in the page and the server all the way into the opened page.
 - The server gets no tools for files, commands or the network; it only writes exports into the export folder and checks `Host` and `Origin` of every request.
 - The file opened directly makes no connection: the bridge starts only with the meta element and under `http:`; without the replacement by the server (`connect-src 'self'`) the security policy of the file allows no request.
+
+<a id="gemeinsam-arbeiten"></a>
+## Working together
+
+One set of rules merges files of the same presentation, without a server.
+
+| Part | Task |
+|---|---|
+| **Rule set** (`20b-regelwerk.js`) | `R.ableiten(before, after)` derives small changes (`ops`) from two projects, `R.anwenden(S, packet)` applies them. The same packets in the same order give the same state everywhere. |
+| **Acceptance** (`20a-annahme.js`) | Checks packets and states from others roughly: paths, sizes, kinds of values. Value ranges of single forms belong in the drawing guard (`20d-zeichenschutz.js`), which never changes the state. |
+| **Book** (`20c-buch.js`) | Starting state plus packets, each with a stamp (window, counter) and a logical clock. `B.vereinen` puts the packets of two files together, sorts them by clock and window and replays them. Beyond 4,000 packets, or about 2 million characters, the older half is folded into the starting state. |
+| **Connection to the app** (`21d-anschluss.js`) | `A.commit` stays the only way to change the project. The packet is derived from the difference, so modules and dialogs need nothing of their own. |
+
+**The rules in short**
+
+- Every change names the value the person has seen. If it still applies, the change takes effect. If not, text and numbers become a second version (`S.fass`), and settings such as color or position take the last value (`R.istInhalt` decides which is which).
+- Removed items go to the basket (`S.korb`) and still accept changes that arrive later.
+- A change of form applies as a whole or not at all; every form of a graphic has its own number.
+- Undo is the reversal of your own change and leaves alone what others have changed since.
+- Without a shared book (files from 2.8.1 and earlier, recipient versions), every difference is kept as a second version, and nothing counts as deleted.
+
+**The book in the file:** `app-state` contains `buch` next to `projekt`. If the project was changed by hand or by a tool, the project counts, and the difference is added to the book. Earlier releases ignore the field and drop it when saving. The book contains earlier values and removed items; `B.uebergeben` creates the clean copy without them.
+
+**Rules for changes to the code**
+
+- Change `A.p` only inside `A.commit`. Pass `neuesProjekt: true` when a different project takes its place; otherwise everything old would count as deleted when merging.
+- Do not remember row or slide numbers across a pause; others may have moved them. Use the identifiers.
+- Changes by others are worked into the existing objects of `A.p`, so contents can change between two events. Look a graphic up again with `A.g()` instead of keeping it. The graphic someone is typing or dragging in stays untouched for that time (`N.gehalten`).
+- Applying and accepting must give the same result in every release with the same number: no dates, no random numbers, no language in there.
+
+**Number of the rule set:** `NUMMER` in `20b-regelwerk.js` (now 1) rises as soon as the same packets would give a different state, or acceptance would decide differently. It does not rise for new forms, texts, the interface or the drawing guard. What the number does:
+
+- A file with a higher number is not merged and not overwritten. vizfoo asks the person to open the newer file and merge there.
+
+**Tests**
+
+| Sub-test | Checks |
+|---|---|
+| `teil-regelwerk.js` | Rule set and book in Node: random runs with an independent referee (`hilfen/zufall-gemeinsam.js`), counter-checks that must fail, single cases. Needs no build. |
+| `teil-anschluss.js` | Every change in the app gives a packet that reproduces the project exactly, for every form |
+| `teil-fassungen.js` | Saving, merging, two versions, removed items, clean copy and backup with real files in several windows |
 
 <a id="folienanteile"></a>
 ## Slide parts
@@ -333,6 +380,8 @@ GS.modul({
 **Numbers and gaps:** `GS.num(v)` returns 0 for anything it cannot read. An empty cell is not 0, though. Name the required number columns in the module definition (`daten: { spalten: […], pflicht: ['wert'] }`); `B.zeilen()` then leaves out rows without that value and reports how many. With several series, check each cell with `GS.zahlLesen(v)` (a number or `null`), leave out missing values and report them with `B.luecke(n)`.
 
 In words: `key` is the unique key, `gruppe` the group, `name` and `kurz` (short text) appear in the library, `daten.spalten` defines the data columns (`k` key, `label`, `typ` type: `text` or `zahl` = number), `felder` the fields of the Content tab (`std` default value), `plaene` the animation plans, `beispiel` the sample content, and `build(g, B)` draws the graphic with the builder `B`. The template in `tools/form-template/form.js` explains every line.
+
+**Large numbers:** If a number field controls how often a loop runs (steps, levels, years), give the sensible range with `grenze: [from, to]` in the field or column description; the drawing guard (`20d-zeichenschutz.js`) limits the value for drawing only. For scales use `GS.stufen(hi)`. If drawing time grows quickly with the number of rows or entries, add the module to `Z.JE_FORM`; `tests/teil-schutz.js` checks every module with 5,000 rows and very large numbers.
 
 Text fields with `vorschlag: 'gebiet'` get a suggestion list (`N.VORSCHLAEGE` in `22-inspektor.js`), `daten.orte: '<column>'` shows “Fill in countries”.
 
@@ -391,6 +440,6 @@ A release is created only in GitHub Actions from a version tag (signed if a key 
 2. Add to `CHANGELOG.md` (section `## [x.y.z] - date`, links at the end) and `RELEASE-NOTES.md`.
 3. Build, then `node tools/ki-werkzeuge.js` (writes `mcp/werkzeuge.json` with the new version), `npm run mcp:pack -- --set-version` (version in `mcp/package.json`, `server.json`, `manifest.json`), `npm run mcp:pack -- --check` and `npm test`.
 4. `git tag -s vx.y.z -m "vizfoo x.y.z"` (without a key `git tag -a`) and `git push origin vx.y.z`.
-5. `.github/workflows/release.yml` checks that tag and version match, checks `vendor/`, builds, tests, generates user guide, quick guide and p&c files, writes `SHA256SUMS` and the bill of materials, creates the provenance attestation (`actions/attest-build-provenance`), publishes the release with the section from `CHANGELOG.md` deploys the app as live demo on GitHub Pages together with the form pages (`forms/`, `de/forms/`, `sitemap.xml`), and attaches the MCP package (`vizfoo-mcp-x.y.z.tgz`) and bundle (`.mcpb`). With the repository variables `NPM_PUBLISH` and `MCP_REGISTRY_PUBLISH` set to `true`, it also publishes the package to npm (trusted publishing with provenance) and to the official MCP Registry; see [mcp/README.md](mcp/README.md).
+5. `.github/workflows/release.yml` checks that tag and version match, checks `vendor/`, builds, tests, generates user guide, quick guide and p&c files, writes `SHA256SUMS` and the bill of materials, creates the provenance attestation (`actions/attest-build-provenance`), publishes the release with the section from `CHANGELOG.md`, deploys the app as live demo on GitHub Pages together with the form pages (`forms/`, `de/forms/`, `sitemap.xml`), and attaches the MCP package (`vizfoo-mcp-x.y.z.tgz`) and bundle (`.mcpb`). With the repository variables `NPM_PUBLISH` and `MCP_REGISTRY_PUBLISH` set to `true`, it also publishes the package to npm (trusted publishing with provenance) and to the official MCP Registry; see [mcp/README.md](mcp/README.md).
 
 The build is reproducible: `npm ci && npm run build` from the tag gives the same `vizfoo.html` as the release. CI builds twice on every change and compares. The image comparison of the test suite runs only locally because fonts rasterize differently on Linux; CI runs the quick suite (`npm run test:quick`, the same as `npm run test:schnell`).

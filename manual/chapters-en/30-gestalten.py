@@ -150,7 +150,7 @@ kap('pruefung', 'The check finds rule violations before others see them', zwei(b
 </tbody></table></div>
 <p>The title rules apply when the graphic has the frame “With title, subtitle and source” in the “Graphic” tab; situation reports are exempt. You choose the tag (“Sample values”, “Assumption”, “Proposal”, “Own assessment”) in the “Content” tab.</p>
 <h3>Your own abbreviations</h3>
-<p>The all-caps rule already knows many technical abbreviations (such as GDPR, CISO, OWASP, SIEM). Add more in the <a href="#projekt">project settings</a> under “Additional abbreviations for the check”, separated by spaces or commas, for example “KAGB SFDR”. They apply to this project only. The help text below the field reminds you of the rule: the check reports words with four or more capital letters as all caps, and it never reports words with up to three capital letters.</p>
+<p>The all-caps rule already knows many technical abbreviations (such as GDPR, CISO, OWASP, SIEM). Add more in the <a href="#projekt">project settings</a> under “Additional abbreviations for the check”, separated by spaces or commas, for example “MINT UNESCO”. They apply to this project only. The help text below the field reminds you of the rule: the check reports words with four or more capital letters as all caps, and it never reports words with up to three capital letters.</p>
 ''')
 
 # ------------------------------------------------------------------ praesentieren
@@ -189,8 +189,12 @@ kap('projekt', 'Settings, versions and saving keep your work safe', bild('56-meh
 <tr><td><b>“Export project as JSON”</b></td><td>The whole project as a JSON file, to share, archive or use as a basis for p&amp;c.</td></tr>
 <tr><td><b>“Load project or graphic from JSON”</b></td><td>Reads a JSON file. For a project, the “Load project” dialog asks: “Add graphics” appends the graphics, “Replace project” swaps project and graphics; saved versions stay. The studio opens a JSON file that is not a project as a response in the <a href="#pc">p&amp;c</a> dialog.</td></tr>
 <tr><td><b>“Import from another studio file”</b></td><td>Reads the project from another §NAME§ file, even from an older version or a recipient export (see below).</td></tr>
-<tr><td><b>“Save as …”</b></td><td>Creates a new file, for example for a variant (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</td></tr>
-<tr><td><b>“Create sample catalog”</b></td><td>Appends all modules with sample content to the project (235 graphics, all modules except the situation report). You can take it back with “Undo”.</td></tr>
+<tr><td><b>“Merge a version …”</b></td><td>Merges a second file of the same presentation with the open one (<a href="#gemeinsam">working together</a>).</td></tr>
+<tr><td><b>“Save as …”</b></td><td>Creates a new file of the same presentation (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). Both can be merged again later.</td></tr>
+<tr><td><b>“Save as separate presentation …”</b></td><td>Turns a template into something of your own that is no longer merged with it.</td></tr>
+<tr><td><b>“Save clean copy …”</b></td><td>Copy for sharing without removed items and earlier values (<a href="#gemeinsam">working together</a>).</td></tr>
+<tr><td><b>“Turn off automatic backup”</b></td><td>Ends the backup in this browser and deletes existing backups. The entry then reads “Turn on automatic backup”.</td></tr>
+<tr><td><b>“Create sample catalog”</b></td><td>Appends all modules with sample content to the project (291 graphics, all modules except the situation report). You can take it back with “Undo”.</td></tr>
 <tr><td><b>“Quick guide”</b></td><td>How it works and keyboard shortcuts at a glance (<a href="#tasten">keyboard shortcuts</a>).</td></tr>
 <tr><td><b>“Storyline …”</b></td><td>Plan of the slide deck: key message, audience and, for each slide, a statement with role, evidence and visualization. The status shows which slides are already done (see below).</td></tr>
 <tr><td><b>“AI connection …”</b></td><td>Work with your own AI application: setup of the local MCP server, access for browser agents and calling a tool as text.</td></tr>
@@ -207,7 +211,7 @@ kap('projekt', 'Settings, versions and saving keep your work safe', bild('56-meh
 <tr><td><b>“Design”</b></td><td>Standard designs and, under “Custom designs”, your own designs (<a href="#gestaltung">design</a>).</td></tr>
 <tr><td><b>“Graphics language”</b></td><td>“Deutsch” or “English”: number format, labels and unchanged sample texts; your own texts stay (<a href="#sprache">languages</a>).</td></tr>
 <tr><td><b>“Show classification in the footer of every graphic”</b></td><td>Switch for the note at the bottom of every graphic.</td></tr>
-<tr><td><b>“Additional abbreviations for the check”</b></td><td>Words in capital letters that the <a href="#pruefung">check</a> should not report as all caps, separated by spaces or commas, for example “KAGB SFDR”. The help text explains that the check reports words with four or more capital letters.</td></tr>
+<tr><td><b>“Additional abbreviations for the check”</b></td><td>Words in capital letters that the <a href="#pruefung">check</a> should not report as all caps, separated by spaces or commas, for example “MINT UNESCO”. The help text explains that the check reports words with four or more capital letters.</td></tr>
 </tbody></table></div>
 <p>“Apply” sets all changes together. This is one undo step, even if the graphics language changes.</p>
 <h3>Versions</h3>
@@ -220,16 +224,16 @@ kap('projekt', 'Settings, versions and saving keep your work safe', bild('56-meh
 <li>The snapshots are stored in the file and saved with it. They are not included in recipient exports.</li>
 </ul>
 <h3>How saving works</h3>
-<p>“Save” (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes the program and the current state together into one HTML file of just under 3 MB plus your content. The studio suggests the project title as the file name.</p>
+<p>“Save” (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes the program and the current state together into one HTML file of just over 4 MB plus your content. The studio suggests the project title as the file name.</p>
 <div class="tab"><table><thead><tr><th>Browser</th><th>Behavior</th></tr></thead><tbody>
-<tr><td><b>Chrome, Edge</b></td><td>The first time you save after opening, the browser asks for the location. Choose the file you opened to replace it. After that, “Save” overwrites the same file without asking until you close or reload the window. The message reads “Saved: …”.</td></tr>
-<tr><td><b>Firefox, Safari</b></td><td>The studio downloads the file (“Saved as download: …”). Use it to replace your previous file.</td></tr>
+<tr><td><b>Chrome, Edge</b></td><td>If you opened the file with a double-click, click “Choose file” the first time you save, choose the same file and allow writing. After that, “Save” writes there without asking until you close or reload the window. Before every write, the studio reads the file and merges changes by others with yours. The message reads “Saved: …”.</td></tr>
+<tr><td><b>Firefox, Safari</b></td><td>The studio downloads the file (“Saved as download: …”). Open this file from now on.</td></tr>
 </tbody></table></div>
 <ul>
 <li>The colored dot next to the project title shows unsaved changes. If you close with unsaved changes, the browser asks first.</li>
 <li>“Save as …” always asks for a new location in Chrome and Edge; in other browsers it downloads a file.</li>
 </ul>
-<div class="box warn"><b>Important:</b> Your project exists only in the saved file. Anything not saved is lost when you close. In the browser, the studio remembers only the interface language and “My designs”. Save a snapshot under “Versions” before larger changes.</div>
+<div class="box warn"><b>Important:</b> Rely on the saved file. The automatic backup exists only in this browser on this device and helps after a crash or if you close the window by mistake. Save a snapshot under “Versions” before larger changes.</div>
 <h3>Undo and redo</h3>
 <ul>
 <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redoes. The same commands are available as arrow icons in the header bar.</li>
@@ -237,7 +241,7 @@ kap('projekt', 'Settings, versions and saving keep your work safe', bild('56-meh
 <li>Many messages, for example after you delete a graphic, offer “Undo” directly.</li>
 <li>In an open dialog, <kbd>Ctrl</kbd>+<kbd>Z</kbd> outside input fields works only while a message with “Undo” is showing, for example after you remove a building block or delete a snapshot. It then triggers that message’s “Undo”.</li>
 <li>In input fields, <kbd>Ctrl</kbd>+<kbd>Z</kbd> applies to the text in the field.</li>
-<li>The history lasts until you close; it is not saved in the file.</li>
+<li>The history lasts until you close. The studio file still contains earlier values so that it can be merged; for sharing, there is the clean copy (<a href="#gemeinsam">working together</a>).</li>
 </ul>
 <h3>Switch from an older version</h3>
 <ol class="schritte">

@@ -180,7 +180,9 @@ const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ok('Der gewählte Stand ist da, der andere bleibt gesichert', await n.evaluate(() => GS.App.p.meta.titel === 'Fenster A') && l.includes('Fenster B') && l.filter((x) => x === 'Fenster A').length === 1, l.join(', '));
     await n.evaluate(() => { GS.App.handle = { name: 'x.html', createWritable: async () => ({ write: async () => {}, close: async () => {} }) }; GS.App.speichern(false); }); await n.waitForTimeout(400); await n.close();
     const m = await c.newPage(); await laden(m); await m.waitForSelector('.dlg-hg', { timeout: 15000 }).catch(() => {}); const d2 = await m.evaluate(() => (document.querySelector('.dlg-hg') || {}).textContent || ''); ok('Der andere Stand kommt beim nächsten Öffnen wieder', /Fenster B/.test(d2) && !/Fenster A/.test(d2), d2.slice(0, 200));
-    await m.getByRole('button', { name: 'Verwerfen' }).click({ timeout: 3000 }).catch(() => {}); await m.waitForTimeout(300); ok('Verwerfen räumt auf', !(await titel(m)).length, (await titel(m)).join(', ')); await c.close(); }
+    await m.getByRole('button', { name: 'Verwerfen' }).click({ timeout: 3000 }).catch(() => {}); await m.waitForTimeout(300); 
+    /* der gespeicherte Stand bleibt als Rückhalt, bis die Datei wieder geöffnet wird; angeboten wird er hier nicht */
+    const offen = await m.evaluate(async () => (await GS.Sicherung.alle()).filter((x) => !x.gespeichert).map((x) => x.titel)); ok('Verwerfen räumt auf', !offen.length, offen.join(', ')); await c.close(); }
 
   // 9c Viele Stände: sieben geschlossene Fenster, daneben offene Fenster und eine andere Datei mit neueren Ständen
   p = await seite(); { const viele = await p.evaluate(async () => {

@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const ED = path.resolve(arg('--edition', path.join(__dirname, '..', '..', 'editions', 'neutral')));
 const APP = process.argv[2] && !process.argv[2].startsWith('--') ? path.resolve(process.argv[2]) : path.resolve(ED, JSON.parse(fs.readFileSync(path.join(ED, 'edition.json'), 'utf8')).ausgabe);
-/* Titel und Quelle in halber Breite: nur in der neutralen Edition streng; Editionen mit breiterer Schrift kürzen die Quelle dort auch bei vielen bestehenden Formen */
+/* Titel und Quelle in halber Breite: nur in der neutralen Edition streng, weil die Breite von der Schrift abhängt */
 const STRENG = JSON.parse(fs.readFileSync(path.join(ED, 'edition.json'), 'utf8')).id === 'neutral';
 let fehler = 0; const ok = (n, b, d) => { console.log((b ? '  ok      ' : '  FEHLER  ') + n + (d ? '  ·  ' + d : '')); if (!b) fehler++; };
 

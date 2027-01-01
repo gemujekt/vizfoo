@@ -15,7 +15,7 @@ GS.P = {
   /* Bogen als kubische Bézier-Segmente (Winkel in Grad, 0 = oben, im Uhrzeigersinn) */
   arc(cx, cy, r, a0, a1, first) {
     const segs = []; const rad = (a) => (a - 90) * Math.PI / 180;
-    const n = Math.max(1, Math.ceil(Math.abs(a1 - a0) / 90));
+    const n = Math.min(64, Math.max(1, Math.ceil(Math.abs(a1 - a0) / 90)));   /* ein Kreis braucht vier; die Grenze fängt riesige Winkel ab */
     const step = (a1 - a0) / n;
     const P = (a) => [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))];
     const p0 = P(a0); if (first !== false) segs.push(['M', p0[0], p0[1]]); else segs.push(['L', p0[0], p0[1]]);
@@ -123,6 +123,8 @@ GS.cleanPts = (pts) => {
 };
 
 /* ---------------------------------------------------------------- Baukasten */
+/* mehr Elemente legt keine Grafik an; die größten Beispiele kommen auf wenige tausend */
+GS.ELEMENTE_MAX = 40000;
 GS.B = class {
   constructor(o) {
     this.g = o.g; this.T = o.T; this.W = o.W; this.H = o.H; this.ctx = o.ctx || {};
@@ -181,6 +183,8 @@ GS.B = class {
   hebe(n, ids) { (this.root.stepHebe[n] = this.root.stepHebe[n] || []).push(...ids); }
   /* Element hinzufügen */
   add(e) {
+    /* Schutz vor Schleifen, die über eine riesige Zahl laufen: abbrechen, statt das Fenster anzuhalten (siehe 20d-zeichenschutz.js) */
+    if (this.root.els.length >= GS.ELEMENTE_MAX) throw new Error(GS.t('zu viele Elemente; bitte die Zahlen und die Menge der Daten prüfen'));
     let id = this.prefix + (e.id != null ? e.id : ('e' + (this.n++)));
     if (this.root.ids.has(id)) { let i = 2; while (this.root.ids.has(id + '~' + i)) i++; id = id + '~' + i; }
     this.root.ids.add(id); e.id = id;
@@ -277,7 +281,10 @@ GS.B = class {
 };
 
 /* ---------------------------------------------------------------- Modulregister */
-GS.MODULE = {};
+GS.MODULE = GS.nachschlagewerk();
+/* Form einer Grafik; unbekannte Formen (Datei aus einer neueren Fassung) ergeben eine leere Beschreibung statt undefined */
+GS.UNBEKANNT = { key: '', name: 'Unbekannte Form', kurz: '', gruppe: '', felder: [], plaene: [], daten: null, beispiel: null };
+GS.modulVon = (key) => GS.MODULE[key] || GS.UNBEKANNT;
 GS.MODUL_ORDER = [];
 GS.GRUPPEN = [
   /* nach Zweck: was soll die Grafik zeigen? */
@@ -324,12 +331,24 @@ GS.neueGrafik = (key, mitBeispiel) => {
 };
 
 /* ---------------------------------------------------------------- Auflösen */
-/* opt: { theme, ctx: {periode, filter, aus:{grp:true}}, projekt } → Promise<Szene> */
+/* opt: { theme, ctx: {periode, filter, aus:{grp:true}}, projekt } → Promise<Szene>
+   Jede Zeichnung läuft hier durch (Bühne, Vorschaubilder, Präsentation, Prüfung, Exporte). Statt eines Fehlers kommt ein Platzhalter
+   zurück; Szenen mit `platzhalter` zeigen nicht die Grafik selbst (siehe 20d-zeichenschutz.js). */
 GS.resolve = async (g, opt) => {
   opt = opt || {};
   /* Teil einer Folie: Die Szene zeigt die ganze Folie; der Teil behält Kennungen, Bindungen und Schritte, die Nachbarn stehen fertig daneben */
   const folie = opt.projekt && GS.folieVon && g && g.modul !== 'folie' ? GS.folieVon(opt.projekt, g.id) : null;
   if (folie) { const sz = await GS.resolve(folie, Object.assign({}, opt, { ctx: Object.assign({}, opt.ctx || {}, { teilAktiv: g.id }) })); sz.gid = g.id; sz.folie = folie.id; return sz; }
+  const Z = GS.Zeichenschutz, ph = { theme: opt.theme, projekt: opt.projekt };
+  if (!GS.MODULE[g.modul]) return Z.platzhalter(g, Object.assign(ph, { art: 'unbekannt', zusatz: g.modul ? GS.tg('Form: {m}', { m: String(g.modul).slice(0, 60) }) : '' }));
+  if (Z.gesperrt(g)) return Z.platzhalter(g, Object.assign(ph, { art: 'gesperrt' }));
+  try {
+    const f = Z.begrenze(g), sz = await GS.aufbauen(f.g, opt);
+    Z.meldungen(f.n).forEach((x) => sz.warn.push(x));
+    return sz;
+  } catch (e) { console.error(e); return Z.platzhalter(g, Object.assign(ph, { art: 'fehler', zusatz: String((e && e.message) || e).slice(0, 200) })); }
+};
+GS.aufbauen = async (g, opt) => {
   const tA = g.modul === 'folie' && opt.ctx && opt.ctx.teilAktiv ? GS.teile(g).find((t) => t.id === opt.ctx.teilAktiv) || null : null;
   const T = GS.theme(opt.theme), dim = GS.formatGr(g);
   const B = new GS.B({ g, T, W: dim.w, H: dim.h, ctx: Object.assign({ projekt: opt.projekt }, opt.ctx || {}) });
@@ -341,10 +360,12 @@ GS.resolve = async (g, opt) => {
   const box = GS.rahmen(gR, B, m);
   if (tA) { B.els.forEach((e) => { B.ids.delete(e.id); e.id = 'f:' + e.id; B.ids.add(e.id); delete e.bind; e.teil = g.id; e.kontext = true; }); B.plan = 'std'; }
   B.box = box; B.inhalt = box;
-  if (!m) B.warnung('Unbekanntes Modul „{m}“.', { m: g.modul });
-  else {
+  {
+    const i0 = B.els.length;
     try { await m.build(g, B); }
-    catch (e) { console.error(e); B.warnung('Fehler beim Aufbau: {f}', { f: e.message }); B.text({ id: 'fehler', x: box.x, y: box.y, w: box.w, text: GS.tg('Diese Grafik konnte nicht aufgebaut werden: {f}', { f: e.message }), color: 'neg' }); }
+    catch (e) {
+      /* Bruchstücke wegwerfen: Der Satz steht allein, und ein Abbruch wegen zu vieler Elemente darf sie nicht doch zeichnen */
+      console.error(e); B.els.splice(i0).forEach((x) => B.ids.delete(x.id)); B.clips = {}; B.stepTitles = []; B.stepHebe = {}; B.stepKamera = {}; B.warnung('Fehler beim Aufbau: {f}', { f: e.message }); B.text({ id: 'fehler', x: box.x, y: box.y, w: box.w, text: GS.tg('Diese Grafik konnte nicht aufgebaut werden: {f}', { f: e.message }), color: 'neg' }); }
   }
   if (!tA) { GS.extrasBauen(g, B); GS.anpassungenAnwenden(g, B); }
   if (B.plan === 'alles') B.els.forEach((e) => { if (e.role !== 'extra' || e.st == null) e.st = 0; });
@@ -407,9 +428,16 @@ GS.perioden = (g) => {
   const out = []; (d.zeilen || []).forEach((z) => { const v = z[i]; if (v != null && v !== '' && !out.includes(String(v))) out.push(String(v)); });
   return out;
 };
+/* so viele Perioden spielt der Zeitregler höchstens ab, bei mehr die letzten */
+GS.PERIODEN_MAX = 400;
 GS.resolvePerioden = async (g, opt) => {
   const ps = GS.perioden(g); const out = [];
-  for (const p of ps) out.push({ periode: p, szene: await GS.resolve(g, Object.assign({}, opt, { ctx: Object.assign({}, opt.ctx || {}, { periode: p }) })) });
+  let t = performance.now();
+  for (const p of ps.slice(-GS.PERIODEN_MAX)) {
+    out.push({ periode: p, szene: await GS.resolve(g, Object.assign({}, opt, { ctx: Object.assign({}, opt.ctx || {}, { periode: p }) })) });
+    /* viele Perioden: zwischendurch dem Fenster Luft lassen, damit es bedienbar bleibt */
+    if (performance.now() - t > 200) { await new Promise((w) => setTimeout(w, 0)); t = performance.now(); }
+  }
   return out;
 };
 

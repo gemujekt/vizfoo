@@ -4,8 +4,8 @@ Antwort:
   "antwort": {
     "format": "vizfoo",
     "grafiken": [
-      { "modul": "scqa", "titel": "Ein zweiter Standort sichert den Betrieb der Fondsbuchhaltung", "quelle": "Konzept Ausweichbetrieb",
-        "felder": { "situation": "Die Fondsbuchhaltung läuft in einem Rechenzentrum.", "komplikation": "Ein Ausfall stoppt die Bewertung der Fonds.", "frage": "Wie sichern wir den Betrieb?", "antwort": "Ein zweiter Cloud-Standort übernimmt binnen vier Stunden." } }
+      { "modul": "scqa", "titel": "Ein zweiter Standort sichert den Betrieb der Auftragsabwicklung", "quelle": "Konzept Ausweichbetrieb",
+        "felder": { "situation": "Die Auftragsabwicklung läuft in einem Rechenzentrum.", "komplikation": "Ein Ausfall stoppt die Auslieferung der Bestellungen.", "frage": "Wie sichern wir den Betrieb?", "antwort": "Ein zweiter Cloud-Standort übernimmt binnen vier Stunden." } }
     ]
   }
 }

@@ -52,7 +52,7 @@ kap('betrieb', 'For maintainers: structure, build, tests, manual and distributio
 <div class="tab"><table><thead><tr><th>Command (in the <code>vizfoo/source</code> folder)</th><th>Effect</th></tr></thead><tbody>
 <tr><td><code>''' + E(_ed_build) + '''</code></td><td>Builds <code>''' + _datei + '''</code> without internet access from <code>src</code>, <code>assets</code>, the library copy in <code>vendor</code> and the edition. Without esbuild, the project's own code stays unminified and works the same.</td></tr>
 <tr><td><code>npm ci</code>, then <code>npx playwright install chromium</code></td><td>One time only: libraries, esbuild and Playwright for tests, images and the manual</td></tr>
-<tr><td><code>''' + E(_ed_test) + '''</code></td><td>47 checks in a few minutes: loading, all modules in all designs and in English, image comparison against reference images, text overflow, all exports with file signature, PowerPoint click sequence, recipient HTML under the security policy, saving and reloading, p&c import with 73 test responses, language switch, Excel import. Report in <code>tests/bericht.json</code>.</td></tr>
+<tr><td><code>''' + E(_ed_test) + '''</code></td><td>50 checks in a few minutes: loading, all modules in all designs and in English, image comparison against reference images, text overflow, all exports with file signature, PowerPoint click sequence, recipient HTML under the security policy, saving and reloading, p&c import with 73 test responses, language switch, Excel import. Report in <code>tests/bericht.json</code>.</td></tr>
 <tr><td>the same with <code>--schnell</code></td><td>Without video, GIF and image comparison</td></tr>
 <tr><td>the same with <code>--referenz</code></td><td>Recreates the reference images after intended design changes</td></tr>
 </tbody></table></div>
@@ -61,7 +61,7 @@ kap('betrieb', 'For maintainers: structure, build, tests, manual and distributio
 <ol>
 <li>Build the app (see above).</li>
 <li>Capture the images: in the <code>vizfoo/source</code> folder, run <code>''' + E(ed('bilder', 'node ../manual/bilder.js')) + '''</code>. The images go into the edition's <code>manual/images</code> folder.</li>
-<li>Generate the manual: in the <code>vizfoo/handbuch</code> folder, run <code>''' + E(ed('generator', 'python3 handbuch.py')) + '''</code> (requires Pillow). This creates <code>§HANDBUCH§</code> and <code>§ANLEITUNG§</code> next to the app.</li>
+<li>Generate the manual: in the <code>manual</code> folder, run <code>''' + E(ed('generator', 'python3 handbuch.py')) + '''</code> (requires Pillow). This creates <code>§HANDBUCH§</code> and <code>§ANLEITUNG§</code> next to the app.</li>
 </ol>
 <p>The chapters are in <code>vizfoo/manual/chapters/*.py</code>. Edition-specific content (description of the designs, custom rules, colors of the manual) is in the edition's <code>manual/manual.json</code>. <code>--pruefen</code> reports missing images, unknown links and em dashes without writing anything.</p>
 <h3>Distribution</h3>

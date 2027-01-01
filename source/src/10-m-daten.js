@@ -406,7 +406,7 @@
       titel: 'Zwei Fachanwendungen vereinen hohe Kritikalität mit hoher Angriffsfläche', untertitel: 'Anwendungen nach Kritikalität und Angriffsfläche; Größe = Anzahl Nutzer', quelle: 'Anwendungsinventar, Beispieldaten',
       felder: { xTitel: 'Angriffsfläche (Punkte)', yTitel: 'Kritikalität (Punkte)', quadranten: true, xTeiler: 50, yTeiler: 50, qTexte: 'Schützen;Sofort handeln;Beobachten;Angriffsfläche senken' },
       daten: { spalten: [{ k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'x', label: 'Angriffsfläche', typ: 'zahl' }, { k: 'y', label: 'Kritikalität', typ: 'zahl' }, { k: 'groesse', label: 'Nutzer', typ: 'zahl' }, { k: 'gruppe', label: 'Betrieb', typ: 'text' }],
-        zeilen: [['Depotverwaltung', 78, 88, 2400, 'Rechenzentrum'], ['Kundenportal', 86, 74, 9000, 'Cloud'], ['Personalsystem', 34, 62, 1800, 'Cloud'], ['Wiki', 58, 22, 3000, 'Cloud'], ['Handelssystem', 41, 92, 300, 'Rechenzentrum'], ['Reisekosten', 28, 18, 2600, 'Cloud'], ['Datenplattform', 63, 57, 600, 'Cloud'], ['Archiv', 16, 46, 200, 'Rechenzentrum']] }
+        zeilen: [['Auftragsverwaltung', 78, 88, 2400, 'Rechenzentrum'], ['Kundenportal', 86, 74, 9000, 'Cloud'], ['Personalsystem', 34, 62, 1800, 'Cloud'], ['Wiki', 58, 22, 3000, 'Cloud'], ['Lagersystem', 41, 92, 300, 'Rechenzentrum'], ['Reisekosten', 28, 18, 2600, 'Cloud'], ['Datenplattform', 63, 57, 600, 'Cloud'], ['Archiv', 16, 46, 200, 'Rechenzentrum']] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
@@ -739,7 +739,7 @@
       titel: 'Die Abdeckung mit phishing-resistenter Anmeldung steigt in allen Bereichen, am stärksten in der IT', untertitel: 'Anteil der Konten mit phishing-resistenter Anmeldung in %', quelle: 'Identitätsverzeichnis, Beispieldaten',
       felder: { vorherText: 'Januar 2026', nachherText: 'September 2026', einheit: '%', hebe: 'IT' },
       daten: { spalten: [{ k: 'name', label: 'Bereich', typ: 'text' }, { k: 'vorher', label: 'Januar', typ: 'zahl' }, { k: 'nachher', label: 'September', typ: 'zahl' }],
-        zeilen: [['IT', 31, 92], ['Fondsmanagement', 22, 68], ['Vertrieb', 12, 51], ['Verwaltung', 18, 44], ['Personal', 9, 37]] }
+        zeilen: [['IT', 31, 92], ['Produktmanagement', 22, 68], ['Vertrieb', 12, 51], ['Verwaltung', 18, 44], ['Personal', 9, 37]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), ein = D.einheit(B), gut = B.fb('mehrIstGut', true); let hebe = B.f('hebe', ''); if (!rows.length) return B.warnung('Keine Daten.');
@@ -787,7 +787,7 @@
       titel: 'Beim Wiederanlauf fehlen vor allem der Datenplattform noch 14 Stunden zum Ziel', untertitel: 'Gemessene Wiederanlaufzeit im Test gegen das Wiederanlaufziel (RTO) in Stunden', quelle: 'Wiederanlauftests 2026, Beispieldaten',
       felder: { name1: 'Ziel (RTO)', name2: 'Gemessen im Test', einheit: 'h' },
       daten: { spalten: [{ k: 'name', label: 'System', typ: 'text' }, { k: 'wert1', label: 'Ziel', typ: 'zahl' }, { k: 'wert2', label: 'Gemessen', typ: 'zahl' }],
-        zeilen: [['Depotverwaltung', 4, 6], ['Handelssystem', 2, 2.5], ['Datenplattform', 8, 22], ['Kundenportal', 4, 9], ['E-Mail', 8, 7]] }
+        zeilen: [['Auftragsverwaltung', 4, 6], ['Lagersystem', 2, 2.5], ['Datenplattform', 8, 22], ['Kundenportal', 4, 9], ['E-Mail', 8, 7]] }
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B); let it = B.zeilen().map((r) => ({ r, n: String(r.name), a: GS.num(r.wert1), b: GS.num(r.wert2) })); if (!it.length) return B.warnung('Keine Daten.');
@@ -879,7 +879,7 @@
       const R = Math.max(80, Math.min(B.box.h / 2 - lab * 2.6, (box.w / 2) - lw - 30));
       const ang = (i) => (i / n) * 360, P = (i, v) => { const a = (ang(i) - 90) * Math.PI / 180, r = R * v / mx; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
       const s2 = B.plan === 'alles' ? 0 : 1, s3 = B.plan === 'alles' ? 0 : 2; B.schritt(0, B.t('Dimensionen')); B.schritt(1, it); B.schritt(2, so);
-      GS.range(Math.round(mx)).forEach((l) => B.poly({ id: 'ring:' + l, pts: rows.map((_, i) => P(i, l + 1)), closed: true, stroke: 'line', sw: 2, st: 0, dim: false, ef: 'einblenden', role: 'achse' }));
+      GS.stufen(Math.round(mx)).forEach((l) => B.poly({ id: 'ring:' + (l - 1), pts: rows.map((_, i) => P(i, l)), closed: true, stroke: 'line', sw: 2, st: 0, dim: false, ef: 'einblenden', role: 'achse' }));
       rows.forEach((r, i) => {
         const p = P(i, mx);
         B.line({ id: 'sp:' + i, x1: cx, y1: cy, x2: p[0], y2: p[1], stroke: 'line', sw: 2, st: 0, dim: false, role: 'achse' });
@@ -890,7 +890,7 @@
         B.text({ id: 'dl:' + i, x: lx, y: yy, anchor, text: String(r.dimension), size: lab, weight: 700, st: 0, ord: i, tip, bind: D.cellBind(r, B, 'dimension') });
         B.text({ id: 'dv:' + i, x: lx, y: yy + lab * 1.2, anchor, text: B.t('{a} von {b}', { a: z1(r.ist), b: z1(r.soll) }), size: B.fs('klein'), color: 'muted', st: s2, ord: i, dl: 0.5, tip });
       });
-      GS.range(Math.round(mx) + 1).forEach((l) => { if (l > 0) B.text({ id: 'rl:' + l, x: cx + 6, y: cy - R * l / mx - B.fs('klein') * 1.2, text: String(l), size: B.fs('klein'), color: 'muted', st: 0, dim: false, role: 'achse' }); });
+      GS.stufen(Math.round(mx)).forEach((l) => B.text({ id: 'rl:' + l, x: cx + 6, y: cy - R * l / mx - B.fs('klein') * 1.2, text: String(l), size: B.fs('klein'), color: 'muted', st: 0, dim: false, role: 'achse' }));
       const punkte = (k) => rows.map((r, i) => (D.fehlt(r[k]) ? null : P(i, GS.clamp(GS.num(r[k]), 0, mx)))), ip = punkte('ist'), sp = punkte('soll');
       /* mit Lücke: offener Linienzug, der hinter der Lücke beginnt, statt eines Netzes, das über die Dimension hinweg schließt */
       const netz = (o, pts) => { const l = pts.indexOf(null); if (l < 0) return B.poly(Object.assign(o, { pts, closed: true })); delete o.ankerX; delete o.ankerY; D.linienzug(B, Object.assign(o, { ef: 'aufdecken' }), pts.slice(l).concat(pts.slice(0, l))); };
@@ -958,7 +958,7 @@
     beispiel: {
       titel: 'Zwischen einem Phishing-Klick und einem Großausfall liegen fünf Zehnerpotenzen Schaden', untertitel: 'Typischer Schaden je Ereignis in Euro, logarithmische Skala', quelle: 'Schadenfälle und Branchenstudien, Beispieldaten', felder: { einheit: 'Euro', achsTitel: 'Schaden je Ereignis in Euro' },
       daten: { spalten: [{ k: 'name', label: 'Ereignis', typ: 'text' }, { k: 'wert', label: 'Schaden', typ: 'zahl' }, { k: 'gruppe', label: 'Art', typ: 'text' }],
-        zeilen: [['Gemeldeter Phishing-Klick', 800, 'Häufig'], ['Kompromittiertes Postfach', 18000, 'Häufig'], ['Betrug durch Chef-Masche', 240000, 'Selten'], ['Ransomware an einem Standort', 2600000, 'Selten'], ['Großausfall Kernsystem', 41000000, 'Sehr selten']] }
+        zeilen: [['Gemeldeter Phishing-Klick', 800, 'Häufig'], ['Kompromittiertes Postfach', 18000, 'Häufig'], ['Betrug mit falscher Chefidentität', 240000, 'Selten'], ['Ransomware an einem Standort', 2600000, 'Selten'], ['Großausfall Kernsystem', 41000000, 'Sehr selten']] }
     },
     build(g, B) {
       const T = B.T, ein = D.einheit(B); const alle = B.zeilen(), rows = alle.filter((r) => GS.num(r.wert) > 0).map((r) => ({ r, n: String(r.name), v: GS.num(r.wert), gname: String(r.gruppe || '') })).sort((a, b) => a.v - b.v), weg = alle.length - rows.length;

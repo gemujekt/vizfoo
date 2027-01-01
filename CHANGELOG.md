@@ -4,17 +4,41 @@ All notable changes to vizfoo are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.9.0] - 2027-01-01
+
+Several people can now work on one presentation with files: vizfoo merges their changes instead of overwriting them, keeps both entries where they differ, and brings back what was removed. Everything still happens in one HTML file without a server or a network connection.
+
 ### Added
 
+- **Saving merges instead of overwriting.** In Chrome and Edge, vizfoo reads the file again before it writes. If someone else has saved in the meantime, both states are merged, and a message lists what came from the file, with “View” and “Take back”. While the window is open, vizfoo also notices changes to the file and offers to merge them.
+- **Merge a version.** Drag a second file of the same presentation into the window or choose it in the menu. vizfoo first shows what will change. This works in every browser, for example with files sent by email or with conflict copies from a shared folder.
+- **Two versions.** If two people changed the same text or number, both entries are kept. vizfoo shows them side by side as finished slides, and you decide when it suits you.
+- **Removed.** Removed slides are listed below the slide list and can be brought back, also after saving. “Remove permanently” deletes them from the file.
+- **Save clean copy.** A copy for sharing without removed slides, second versions and earlier values. You choose whether notes, storyline, building blocks and saved snapshots are left out as well. If someone edits the copy, you can merge it later.
+- **Save as separate presentation**, for example from a template. It is no longer merged with the original.
 - `vizfoo_katalog` now matches the gallery's search aliases (such as “mindmap”, “speedometer”, “orgchart” and “chronology”) across all searches in both German and English, weighted below a form's own key and name so direct name matches stay first.
 
 ### Fixed
 
-- Free scenes: horizontal edge labels wider than the gap between adjacent nodes are placed above the connected nodes, or below them when another element or container heading is already above (found while reviewing the `mobilitaet` sample project in German and English).
+- Free scenes: horizontal edge labels wider than the gap between adjacent nodes are placed above the connected nodes, or below them when another element or container heading is already above.
+- Very large numbers, tables and texts no longer freeze the window (for example an end of scale of 1,000,000 in the radar chart, or 5,000 rows in a matrix). vizfoo limits them for drawing only and says so; the project keeps every value. The affected charts choose round steps for a large scale.
+- If a graphic did freeze the window, vizfoo shows a placeholder with “Draw anyway” for it after reloading, so the rest of the project stays accessible.
+- Graphics of a type that this version does not know are kept with all their content and shown as a placeholder. Until now they were dropped when the file was opened.
+- A project file that names its type, design or format `constructor` (or another name every JavaScript object inherits) opens.
+- Colors in symbols accept color codes only.
+- “Reserved areas” in the “Graphic” tab takes effect again.
+- A file saved from the studio of the MCP server equals an ordinary one: no path of the connection, the usual security policy, and the automatic backup is on. Files saved with earlier versions are repaired when you save them again.
+- The top bar fits between 1361 and 1439 pixels, where it ran over the right edge.
+- In the data table, an entry always reaches the row it was started in, also when a row is added above it in the meantime, for example by merging a file.
 
 ### Changed
 
+- Undo takes back your own changes only. Whatever others have changed in the meantime stays.
+- A studio file now also contains earlier values and removed items, so that files can be merged. Use “Save clean copy” before you share it. Recipient versions and all other exports do not contain them.
+- The first time you save a file you opened with a double-click, vizfoo asks you to choose that file in the “Open” dialog, because it has to read the file before writing. This is needed once per window.
+- The automatic backup stays after saving until vizfoo finds your work in the file the next time you open it. If someone saved at the same moment and your work is missing, vizfoo offers to merge it.
 - Improved English translations in the strategy module group (`source/src/i18n/en-15-m-strategie.js`) to follow `LANGUAGES.md` rules (`for example` instead of `e.g.`, no comma splice, and more natural phrasing).
+- Sample content is neutral and consistent, and the wording in German and English is clearer.
 
 ## [2.8.1] - 2026-12-28
 
@@ -142,7 +166,8 @@ First public release. vizfoo turns a message and its numbers into animated graph
 - Five sample projects with ten graphics each, 23 project templates, and entry links: `#module=<key>`, `#example=<id>`, `#gallery`, `?lang=en` and `?lang=de`.
 - Reproducible build: building from source with `npm ci && npm run build` gives the same `vizfoo.html` as the release, with SHA256SUMS, a software bill of materials and a build provenance attestation.
 
-[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.8.1...HEAD
+[Unreleased]: https://github.com/gemujekt/vizfoo/compare/v2.9.0...main
+[2.9.0]: https://github.com/gemujekt/vizfoo/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/gemujekt/vizfoo/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/gemujekt/vizfoo/compare/v2.7.2...v2.8.0
 [2.7.2]: https://github.com/gemujekt/vizfoo/compare/v2.7.1...v2.7.2

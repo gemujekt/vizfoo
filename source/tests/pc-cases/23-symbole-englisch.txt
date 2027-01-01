@@ -18,7 +18,7 @@
     },
     {
       "modul": "c4",
-      "titel": "Das Portal erreicht die Depotverwaltung nur über eine geprüfte Schnittstelle",
+      "titel": "Das Portal erreicht die Auftragsverwaltung nur über eine geprüfte Schnittstelle",
       "quelle": "Architekturdokumentation",
       "felder": {
         "knoten": [

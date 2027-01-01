@@ -1,4 +1,4 @@
-# Teil C des Benutzerhandbuchs 2.1: sprache, gestaltung, pruefung, praesentieren, projekt
+# Teil C des Benutzerhandbuchs: sprache, gestaltung, pruefung, praesentieren, projekt
 # erwartet: kap(), bild(), zwei()
 
 # ------------------------------------------------------------------ sprache
@@ -150,7 +150,7 @@ kap('pruefung', 'Die Prüfung findet Regelverstöße, bevor andere sie sehen', z
 </tbody></table></div>
 <p>Die Regeln zum Titel gelten, wenn die Grafik im Reiter „Grafik“ den Rahmen „Mit Titel, Untertitel und Quelle“ hat; Lagebilder sind ausgenommen. Die Kennzeichnung („Beispielwerte“, „Annahme“, „Vorschlag“, „Eigene Einordnung“) wählen Sie im Reiter „Inhalt“.</p>
 <h3>Eigene Abkürzungen</h3>
-<p>Die Regel zur Versalschreibung kennt bereits viele Fachabkürzungen (etwa DSGVO, CISO, OWASP, SIEM). Weitere tragen Sie in den <a href="#projekt">Projekt-Einstellungen</a> unter „Zusätzliche Abkürzungen für die Prüfung“ ein, getrennt durch Leerzeichen oder Komma, zum Beispiel „KAGB SFDR“. Sie gelten nur für dieses Projekt. Der Hilfetext unter dem Feld erinnert an die Regel: Die Prüfung meldet Wörter ab vier Großbuchstaben als Versalschreibung; Wörter mit bis zu drei Großbuchstaben meldet sie nie.</p>
+<p>Die Regel zur Versalschreibung kennt bereits viele Fachabkürzungen (etwa DSGVO, CISO, OWASP, SIEM). Weitere tragen Sie in den <a href="#projekt">Projekt-Einstellungen</a> unter „Zusätzliche Abkürzungen für die Prüfung“ ein, getrennt durch Leerzeichen oder Komma, zum Beispiel „MINT UNESCO“. Sie gelten nur für dieses Projekt. Der Hilfetext unter dem Feld erinnert an die Regel: Die Prüfung meldet Wörter ab vier Großbuchstaben als Versalschreibung; Wörter mit bis zu drei Großbuchstaben meldet sie nie.</p>
 ''')
 
 # ------------------------------------------------------------------ praesentieren
@@ -189,8 +189,12 @@ kap('projekt', 'Einstellungen, Versionen und Speichern sichern Ihre Arbeit', bil
 <tr><td><b>„Projekt als JSON exportieren“</b></td><td>Das ganze Projekt als JSON-Datei, zum Weitergeben, Archivieren oder als Grundlage für p&amp;c.</td></tr>
 <tr><td><b>„Projekt oder Grafik aus JSON laden“</b></td><td>Liest eine JSON-Datei. Bei einem Projekt fragt der Dialog „Projekt laden“: „Grafiken ergänzen“ hängt die Grafiken an, „Projekt ersetzen“ tauscht Projekt und Grafiken aus; gesicherte Versionen bleiben. Eine JSON-Datei, die kein Projekt ist, öffnet das Studio als Antwort im <a href="#pc">p&amp;c</a>-Dialog.</td></tr>
 <tr><td><b>„Aus anderer Studio-Datei übernehmen“</b></td><td>Liest das Projekt aus einer anderen §NAME§-Datei, auch aus einer älteren Version oder einem Empfänger-Export (siehe unten).</td></tr>
-<tr><td><b>„Speichern unter …“</b></td><td>Legt eine neue Datei an, etwa für eine Variante (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>).</td></tr>
-<tr><td><b>„Musterkatalog anlegen“</b></td><td>Hängt alle Module mit Beispielinhalt an das Projekt an (235 Grafiken, alle Module außer dem Lagebild). Mit „Rückgängig“ zurückzunehmen.</td></tr>
+<tr><td><b>„Fassung einarbeiten …“</b></td><td>Führt eine zweite Datei derselben Präsentation mit der geöffneten zusammen (<a href="#gemeinsam">Gemeinsam arbeiten</a>).</td></tr>
+<tr><td><b>„Speichern unter …“</b></td><td>Legt eine neue Datei derselben Präsentation an (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>). Beide lassen sich später wieder zusammenführen.</td></tr>
+<tr><td><b>„Als eigene Präsentation speichern …“</b></td><td>Macht aus einer Vorlage etwas Eigenes, das nicht mehr mit ihr zusammengeführt wird.</td></tr>
+<tr><td><b>„Bereinigte Kopie speichern …“</b></td><td>Kopie zum Weitergeben ohne Entferntes und frühere Werte (<a href="#gemeinsam">Gemeinsam arbeiten</a>).</td></tr>
+<tr><td><b>„Automatische Sicherung ausschalten“</b></td><td>Beendet die Sicherung in diesem Browser und löscht vorhandene Sicherungen. Danach heißt der Eintrag „Automatische Sicherung einschalten“.</td></tr>
+<tr><td><b>„Musterkatalog anlegen“</b></td><td>Hängt alle Module mit Beispielinhalt an das Projekt an (291 Grafiken, alle Module außer dem Lagebild). Mit „Rückgängig“ zurückzunehmen.</td></tr>
 <tr><td><b>„Kurzanleitung“</b></td><td>Arbeitsweise und Tastenkürzel im Überblick (<a href="#tasten">Tastenkürzel</a>).</td></tr>
 <tr><td><b>„Storyline …“</b></td><td>Plan des Foliensatzes: Kernbotschaft, Zielgruppe und je Folie eine Aussage mit Rolle, Beleg und Darstellung; der Stand zeigt, welche Folien schon umgesetzt sind (siehe unten).</td></tr>
 <tr><td><b>„KI-Anbindung …“</b></td><td>Mit der eigenen KI-Anwendung arbeiten: Einrichtung des lokalen MCP-Servers, Zugang für Browser-Agenten und Aufruf eines Werkzeugs als Text.</td></tr>
@@ -207,7 +211,7 @@ kap('projekt', 'Einstellungen, Versionen und Speichern sichern Ihre Arbeit', bil
 <tr><td><b>„Design“</b></td><td>Standarddesigns und, unter „Eigene Designs“, Ihre Designs (<a href="#gestaltung">Design</a>).</td></tr>
 <tr><td><b>„Sprache der Grafiken“</b></td><td>„Deutsch“ oder „English“: Zahlenformat, Beschriftungen und unveränderte Beispieltexte; eigene Texte bleiben (<a href="#sprache">Sprachen</a>).</td></tr>
 <tr><td><b>„Klassifizierung in der Fußzeile jeder Grafik zeigen“</b></td><td>Schalter für den Vermerk unten in jeder Grafik.</td></tr>
-<tr><td><b>„Zusätzliche Abkürzungen für die Prüfung“</b></td><td>Wörter in Großbuchstaben, die die <a href="#pruefung">Prüfung</a> nicht als Versalschreibung melden soll, getrennt durch Leerzeichen oder Komma, zum Beispiel „KAGB SFDR“. Der Hilfetext erklärt, dass die Prüfung Wörter ab vier Großbuchstaben meldet.</td></tr>
+<tr><td><b>„Zusätzliche Abkürzungen für die Prüfung“</b></td><td>Wörter in Großbuchstaben, die die <a href="#pruefung">Prüfung</a> nicht als Versalschreibung melden soll, getrennt durch Leerzeichen oder Komma, zum Beispiel „MINT UNESCO“. Der Hilfetext erklärt, dass die Prüfung Wörter ab vier Großbuchstaben meldet.</td></tr>
 </tbody></table></div>
 <p>„Übernehmen“ setzt alle Änderungen zusammen; das ist ein Rückgängig-Schritt, auch wenn dabei die Sprache der Grafiken wechselt.</p>
 <h3>Versionen</h3>
@@ -220,16 +224,16 @@ kap('projekt', 'Einstellungen, Versionen und Speichern sichern Ihre Arbeit', bil
 <li>Die Stände liegen in der Datei und werden mitgespeichert. In Empfänger-Exporte gehen sie nicht mit.</li>
 </ul>
 <h3>So funktioniert das Speichern</h3>
-<p>„Speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>) schreibt Programm und aktuellen Stand zusammen in eine HTML-Datei von knapp 3 MB plus Ihren Inhalten. Als Dateiname schlägt das Studio den Projekttitel vor.</p>
+<p>„Speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>) schreibt Programm und aktuellen Stand zusammen in eine HTML-Datei von gut 4 MB plus Ihren Inhalten. Als Dateiname schlägt das Studio den Projekttitel vor.</p>
 <div class="tab"><table><thead><tr><th>Browser</th><th>Verhalten</th></tr></thead><tbody>
-<tr><td><b>Chrome, Edge</b></td><td>Beim ersten Speichern nach dem Öffnen fragt der Browser nach dem Speicherort. Wählen Sie die geöffnete Datei, um sie zu ersetzen. Danach überschreibt „Speichern“ dieselbe Datei ohne Rückfrage, bis Sie das Fenster schließen oder neu laden. Die Meldung lautet „Gespeichert: …“.</td></tr>
-<tr><td><b>Firefox, Safari</b></td><td>Das Studio lädt die Datei herunter („Als Download gespeichert: …“). Ersetzen Sie damit die bisherige Datei.</td></tr>
+<tr><td><b>Chrome, Edge</b></td><td>Haben Sie die Datei per Doppelklick geöffnet, klicken Sie beim ersten Speichern auf „Datei auswählen“, wählen dieselbe Datei und erlauben das Schreiben. Danach schreibt „Speichern“ ohne Rückfrage dorthin, bis Sie das Fenster schließen oder neu laden. Vor jedem Schreiben liest das Studio die Datei und führt fremde Änderungen mit Ihren zusammen. Die Meldung lautet „Gespeichert: …“.</td></tr>
+<tr><td><b>Firefox, Safari</b></td><td>Das Studio lädt die Datei herunter („Als Download gespeichert: …“). Öffnen Sie künftig diese Datei.</td></tr>
 </tbody></table></div>
 <ul>
 <li>Der farbige Punkt neben dem Projekttitel zeigt ungespeicherte Änderungen. Beim Schließen mit ungespeicherten Änderungen fragt der Browser nach.</li>
 <li>„Speichern unter …“ fragt in Chrome und Edge immer nach einem neuen Speicherort; in anderen Browsern lädt es eine Datei herunter.</li>
 </ul>
-<div class="box warn"><b>Wichtig:</b> Ihr Projekt steht nur in der gespeicherten Datei. Was nicht gespeichert ist, geht beim Schließen verloren. Im Browser merkt sich das Studio lediglich die Sprache der Oberfläche und „Meine Designs“. Sichern Sie vor größeren Änderungen einen Stand unter „Versionen“.</div>
+<div class="box warn"><b>Wichtig:</b> Verlassen Sie sich auf die gespeicherte Datei. Die automatische Sicherung liegt nur in diesem Browser auf diesem Gerät und hilft nach einem Absturz oder versehentlichem Schließen. Sichern Sie vor größeren Änderungen einen Stand unter „Versionen“.</div>
 <h3>Rückgängig und Wiederholen</h3>
 <ul>
 <li><kbd>Strg</kbd>+<kbd>Z</kbd> nimmt zurück, <kbd>Strg</kbd>+<kbd>Y</kbd> oder <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Z</kbd> wiederholt. Dieselben Befehle liegen als Pfeilsymbole in der Kopfleiste.</li>
@@ -237,7 +241,7 @@ kap('projekt', 'Einstellungen, Versionen und Speichern sichern Ihre Arbeit', bil
 <li>Viele Meldungen, etwa nach dem Löschen einer Grafik, bieten „Rückgängig“ direkt an.</li>
 <li>In einem offenen Dialog wirkt <kbd>Strg</kbd>+<kbd>Z</kbd> außerhalb von Eingabefeldern nur, solange eine Meldung mit „Rückgängig“ steht, etwa nach dem Entfernen eines Bausteins oder dem Löschen eines Stands; es löst dann deren „Rückgängig“ aus.</li>
 <li>In Eingabefeldern gilt <kbd>Strg</kbd>+<kbd>Z</kbd> für den Text im Feld.</li>
-<li>Der Verlauf gilt bis zum Schließen; er wird nicht in der Datei gespeichert.</li>
+<li>Der Verlauf gilt bis zum Schließen. Frühere Werte stehen trotzdem in der Studio-Datei, damit sie sich zusammenführen lässt; zum Weitergeben gibt es die bereinigte Kopie (<a href="#gemeinsam">Gemeinsam arbeiten</a>).</li>
 </ul>
 <h3>Von einer älteren Version umsteigen</h3>
 <ol class="schritte">

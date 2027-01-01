@@ -45,14 +45,14 @@ GS.I18N.module('en', {
     'Quellen': 'Sources', 'Größte einzelne Quelle sind die Pkw mit 520 kt, ein Fünftel aller Emissionen.': 'The largest single source is cars with 520 kt, one fifth of all emissions.'
   },
   kalender: {
-    'Zehn Tage Dunkelflaute im Januar: Wind und Sonne decken weniger als ein Fünftel des Stroms': 'Ten days of “dark doldrums” in January: wind and solar cover less than a fifth of electricity',
+    'Zehn Tage Dunkelflaute im Januar: Wind und Sonne decken weniger als ein Fünftel des Stroms': 'Ten days with little wind and sun in January: wind and solar cover less than a fifth of electricity',
     'Anteil von Wind und Sonne am Stromverbrauch der Region Nordtal je Tag in %, Oktober 2025 bis März 2026': 'Share of wind and solar in electricity consumption in the Nordtal region per day in %, October 2025 to March 2026',
     'Netzbetreiber, Einspeise- und Lastdaten, Beispieldaten': 'Grid operator, feed-in and load data, sample data', 'Anteil in %': 'Share in %',
     'Jedes Feld ist ein Tag: Je dunkler, desto größer der Anteil von Wind und Sonne.': 'Each cell is a day: the darker, the larger the share of wind and solar.',
     'Im Oktober decken Wind und Sonne im Mittel 93 % des Verbrauchs.': 'In October, wind and solar cover 93% of consumption on average.',
     'Im November liegen elf Tage bei 100 % oder mehr.': 'In November, eleven days reach 100% or more.',
     'Der Dezember ist mit im Mittel 58 % der schwächste Monat.': 'December is the weakest month with an average of 58%.',
-    'Vom 13. bis 22. Januar herrscht Dunkelflaute: Nur 9 bis 16 % kommen aus Wind und Sonne.': 'From January 13 to 22, dark doldrums prevail: only 9 to 16% comes from wind and solar.',
+    'Vom 13. bis 22. Januar herrscht Dunkelflaute: Nur 9 bis 16 % kommen aus Wind und Sonne.': 'From January 13 to 22, there is little wind and sun: only 9 to 16% comes from wind and solar.',
     'Der Februar ist mit im Mittel 97 % der stärkste Monat.': 'February is the strongest month with an average of 97%.',
     'Über das Halbjahr decken Wind und Sonne an 51 von 182 Tagen den ganzen Verbrauch.': 'Over the half year, wind and solar cover all consumption on 51 of 182 days.'
   },

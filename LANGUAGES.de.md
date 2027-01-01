@@ -99,6 +99,8 @@ GS.I18N.module('en', { saeulen: { 'Säulen gruppiert und gestapelt': 'Grouped an
 | Freie Szene, Szenensprache | free scene, scene language |
 | Kachel, Ampel | tile, traffic light (RAG) |
 | Lagebild | situation report |
+| Zwei Fassungen, Entfernt | two versions, removed |
+| Fassung einarbeiten, bereinigte Kopie | merge a version, clean copy |
 | Mehrere Grafiken ändern | Edit multiple graphics |
 | Auftrag (an p&c) | brief |
 | Antwort übernehmen | import response |
@@ -121,7 +123,7 @@ GS.I18N.module('en', { saeulen: { 'Säulen gruppiert und gestapelt': 'Grouped an
 | im Plan, gefährdet, kritisch, offen (Status) | on track, at risk, critical, open |
 | Aufsicht (Behörde), aufsichtlich | regulator, regulatory (Aufsichtsrat: supervisory board) |
 | Zeit bis zur Erkennung, mittlere Zeit bis zur Eindämmung | time to detect (MTTD), mean time to contain (MTTC) |
-| eigenes Rechenzentrum, Depotverwaltung, Onlinedepot | in-house data center, securities custody, online brokerage account |
+| eigenes Rechenzentrum, Auftragsverwaltung, Onlineshop | in-house data center, order management, online shop |
 | Schutzbedarf, Ziel (Sollwert), Aussage (Schritt) | protection level, target, key message |
 | Prozentpunkte, Pkt. | percentage points, pp |
 | Nebenbei mitnehmen (Quadrant) | fill-ins |

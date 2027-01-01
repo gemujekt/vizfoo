@@ -7,7 +7,7 @@ bild('10-inhalt', 'Content tab for the network diagram', breite=404, cap='The �
 '''<div>
 <h3>Graphic text</h3>
 <ul>
-<li><b>Action title:</b> a complete sentence with the key message, for example “The customer portal reaches securities custody only through a verified interface”. Not a topic word like “Overview”. The title takes up at most two lines; if space gets tight, the studio scales the type down to a minimum size. If the title is missing, the check reports an error; with fewer than five words, it shows a warning.</li>
+<li><b>Action title:</b> a complete sentence with the key message, for example “The customer portal reaches order management only through a verified interface”. Not a topic word like “Overview”. The title takes up at most two lines; if space gets tight, the studio scales the type down to a minimum size. If the title is missing, the check reports an error; with fewer than five words, it shows a warning.</li>
 <li><b>Subtitle:</b> what is shown, with unit and time period; also at most two lines.</li>
 <li><b>Source:</b> appears in the footer. The studio adds the word “Source:” in front by itself; if it is already in the field, it is not doubled. If the graphic shows numbers and both source and tag are missing, the check shows a warning.</li>
 <li><b>Tag:</b> “None”, “Sample values”, “Assumption”, “Proposal” or “Own assessment”. It appears as a chip in the footer. For verified numbers, choose “None”.</li>
@@ -202,7 +202,7 @@ kap('daten', 'Numbers live in the data table and come fastest from Excel', bild(
 <li>In the playback bar, switch the selection from “Steps” to “Time slider”. The chips now show the periods; “Play” transitions smoothly from period to period, and the arrow keys jump by one period. The setting is saved with the graphic.</li>
 </ol>
 <p>The selection only appears once the table contains at least two periods. The “Graphic” tab shows the detected periods. Without the time slider, the graphic, preview, check and exports show the state of the last period.</p>
-<p>Ten modules support the time slider today: Grouped and stacked columns, Bars as a ranking, Relationship of two measures (scatter, bubbles), Values as a color matrix (heatmap), Shares as areas (treemap), 2×2 matrix with positions, Top N ranking, Age structure, Moving bubbles over time and Yield curve over time. In the <a href="#module">module overview</a>, they are marked “Time slider available”.</p>
+<p>Twelve modules support the time slider: Grouped and stacked columns, Bars as a ranking, Relationship of two measures (scatter, bubbles), Values as a color matrix (heatmap), Shares as areas (treemap), 2×2 matrix with positions, Top N ranking, Age structure, Moving bubbles over time, Yield curve over time, Values per country (choropleth map) and Quantities per country as circles on the map. In the <a href="#module">module overview</a>, they are marked “Time slider available”.</p>
 <p>When you export, choose “Sequence: Time slider (periods)” for video and “Sequence: Time slider” for GIF; for PowerPoint with an animated sequence, “Time slider as animation: one step per period” turns the periods into click steps.</p>
 ''')
 

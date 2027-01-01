@@ -676,7 +676,7 @@ GS.I18N.module('en', {
     "Gefahr": "Hazard",
     "Heute (1 bis 5)": "Today (1 to 5)",
     "Später (1 bis 5)": "Later (1 to 5)",
-    "Hitze und Starkregen nehmen überall zu, Brescia und Valencia werden zu den Sorgenkindern": "Heat and heavy rain increase everywhere, and Brescia and Valencia become the sites of concern",
+    "Hitze und Starkregen nehmen überall zu, Brescia und Valencia sind am stärksten betroffen": "Heat and heavy rain increase everywhere, Brescia and Valencia are affected most",
     "Physische Klimarisiken je Werk vor Anpassung, Stufen von 1 (gering) bis 5 (sehr hoch), heute und 2050": "Physical climate risks per plant before adaptation, levels from 1 (low) to 5 (very high), today and in 2050",
     "Standortanalyse, Beispieldaten": "Site analysis, sample data",
     "SSP3-7.0 (hohe Emissionen)": "SSP3-7.0 (high emissions)",

@@ -247,8 +247,8 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
 
   // 6 Copilot-Übernahme
   const cp = await p.evaluate(() => {
-    const t = 'Antwort:\n```json\n{ "format": "' + GS.FORMAT + '", "auftrag": "VP-TEST", "grafiken": [ { "modul": "balkendiagramm", "titel": "Drei von fünf Bereichen erreichen die Patchquote von 95 %", "quelle": "Test", "felder": { "einheit": "%" }, "daten": [ {"Bereich":"A","Quote":97.5}, {"Bereich":"B","Quote":81} ] }, { "modul": "szene", "titel": "Eine freie Szene mit zwei Knoten und einer Kante", "szene": { "layout": { "art": "graph" }, "elemente": [ {"id":"a","typ":"knoten","text":"A"}, {"id":"b","typ":"knoten","text":"B"}, {"id":"k","typ":"kante","von":"a","nach":"b"} ] } }, { "modul": "gibtsnicht" } ] }\n```';
-    const r = GS.CP.lesen(t, 'VP-TEST'); return { n: r.list.length, abgelehnt: r.bericht.length, rep: GS.CP.reparaturAuftrag(r).length, an: GS.CP.anweisung().length };
+    const t = 'Antwort:\n```json\n{ "format": "' + GS.FORMAT + '", "auftrag": "TEST-1", "grafiken": [ { "modul": "balkendiagramm", "titel": "Drei von fünf Bereichen erreichen die Patchquote von 95 %", "quelle": "Test", "felder": { "einheit": "%" }, "daten": [ {"Bereich":"A","Quote":97.5}, {"Bereich":"B","Quote":81} ] }, { "modul": "szene", "titel": "Eine freie Szene mit zwei Knoten und einer Kante", "szene": { "layout": { "art": "graph" }, "elemente": [ {"id":"a","typ":"knoten","text":"A"}, {"id":"b","typ":"knoten","text":"B"}, {"id":"k","typ":"kante","von":"a","nach":"b"} ] } }, { "modul": "gibtsnicht" } ] }\n```';
+    const r = GS.CP.lesen(t, 'TEST-1'); return { n: r.list.length, abgelehnt: r.bericht.length, rep: GS.CP.reparaturAuftrag(r).length, an: GS.CP.anweisung().length };
   });
   ok('Copilot: Antwort lesen und prüfen', cp.n === 2 && cp.abgelehnt === 1, cp.n + ' Grafiken übernommen, ' + cp.abgelehnt + ' abgelehnt');
   ok('Copilot: Anweisung unter 8.000 Zeichen', cp.an < 8000, cp.an + ' Zeichen');

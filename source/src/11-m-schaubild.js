@@ -247,7 +247,7 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
     felder: [KN, KA, ZO, { k: 'richtung', typ: 'auswahl', label: 'Richtung', std: 'RIGHT', opt: [['RIGHT', 'Von links nach rechts'], ['DOWN', 'Von oben nach unten']] }],
     plaene: PL_GRAPH,
     beispiel: {
-      titel: 'Das Kundenportal erreicht die Depotverwaltung nur über eine geprüfte Schnittstelle', untertitel: 'Container-Sicht Kundenportal nach C4-Modell', quelle: 'Architekturdokumentation, Beispiel',
+      titel: 'Das Kundenportal erreicht die Auftragsverwaltung nur über eine geprüfte Schnittstelle', untertitel: 'Container-Sicht Kundenportal nach C4-Modell', quelle: 'Architekturdokumentation, Beispiel',
       felder: {
         knoten: [
           { id: 'kunde', text: 'Kundin oder Kunde', untertext: 'Person, nutzt das Portal im Browser', art: 'person', symbol: 'mensch' },
@@ -255,7 +255,7 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
           { id: 'api', text: 'Portal-API', untertext: 'Container: REST-Dienst', art: 'fokus', symbol: 'schnittstelle', zone: 'portal' },
           { id: 'db', text: 'Portal-Datenbank', untertext: 'Container: Sitzungen und Einstellungen', art: 'datenspeicher', symbol: 'daten', zone: 'portal' },
           { id: 'idp', text: 'Identitätsanbieter', untertext: 'Externes System: Anmeldung mit MFA', art: 'extern', symbol: 'identitaet' },
-          { id: 'depot', text: 'Depotverwaltung', untertext: 'Bestandssystem im Rechenzentrum', art: 'extern', symbol: 'server' }
+          { id: 'depot', text: 'Auftragsverwaltung', untertext: 'Bestandssystem im Rechenzentrum', art: 'extern', symbol: 'server' }
         ],
         kanten: [{ von: 'kunde', nach: 'web', text: 'nutzt (HTTPS)' }, { von: 'web', nach: 'idp', text: 'Anmeldung (OIDC)' }, { von: 'web', nach: 'api', text: 'ruft auf (JSON)' }, { von: 'api', nach: 'db', text: 'liest und schreibt' }, { von: 'api', nach: 'depot', text: 'Bestände (mTLS)' }],
         zonen: [{ id: 'portal', text: 'Kundenportal', art: 'grenze' }]
@@ -277,7 +277,7 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
       titel: 'Vom Internet führt kein direkter Weg in die Zone mit sehr hohem Schutzbedarf', untertitel: 'Netzzonen und erlaubte Verbindungen der Handelsplattform', quelle: 'Netzsicherheitskonzept, Beispiel',
       felder: {
         zonen: [{ id: 'inet', text: 'Internet', schutz: 'niedrig' }, { id: 'dmz', text: 'Grenznetz', schutz: 'normal' }, { id: 'app', text: 'Anwendungszone', schutz: 'hoch' }, { id: 'kern', text: 'Kernzone', schutz: 'sehrhoch' }],
-        knoten: [{ id: 'nutzer', text: 'Nutzer', zone: 'inet', symbol: 'gruppe' }, { id: 'waf', text: 'Web Application Firewall', zone: 'dmz', symbol: 'schutz' }, { id: 'proxy', text: 'Reverse Proxy', zone: 'dmz', symbol: 'netz' }, { id: 'app1', text: 'Handels-API', zone: 'app', symbol: 'schnittstelle' }, { id: 'app2', text: 'Ordermanagement', zone: 'app', symbol: 'prozess' }, { id: 'db', text: 'Orderdatenbank', zone: 'kern', symbol: 'daten' }, { id: 'hsm', text: 'Schlüsseltresor (HSM)', zone: 'kern', symbol: 'tresor' }],
+        knoten: [{ id: 'nutzer', text: 'Nutzer', zone: 'inet', symbol: 'gruppe' }, { id: 'waf', text: 'Web Application Firewall', zone: 'dmz', symbol: 'schutz' }, { id: 'proxy', text: 'Reverse Proxy', zone: 'dmz', symbol: 'netz' }, { id: 'app1', text: 'Handels-API', zone: 'app', symbol: 'schnittstelle' }, { id: 'app2', text: 'Lagerverwaltung', zone: 'app', symbol: 'prozess' }, { id: 'db', text: 'Lagerdatenbank', zone: 'kern', symbol: 'daten' }, { id: 'hsm', text: 'Schlüsseltresor (HSM)', zone: 'kern', symbol: 'tresor' }],
         kanten: [{ von: 'nutzer', nach: 'waf', text: 'HTTPS 443' }, { von: 'waf', nach: 'proxy', text: 'HTTPS 443' }, { von: 'proxy', nach: 'app1', text: 'HTTPS 8443' }, { von: 'app1', nach: 'app2', text: 'gRPC 9090' }, { von: 'app2', nach: 'db', text: 'SQL 1433' }, { von: 'app1', nach: 'hsm', text: 'PKCS#11' }]
       }
     },
@@ -513,7 +513,7 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
     beispiel: {
       titel: 'Der Identitätsdienst ist der zentrale Knoten: Fällt er aus, stehen elf Anwendungen still', untertitel: 'Technische Abhängigkeiten der Kernanwendungen; Größe = Anzahl abhängiger Elemente', quelle: 'CMDB, Beispieldaten',
       felder: {
-        knoten: [['idp', 'Identitätsdienst', 'Basisdienst'], ['dns', 'DNS', 'Basisdienst'], ['pki', 'PKI', 'Basisdienst'], ['siem', 'SIEM', 'Sicherheit'], ['pam', 'PAM-Tresor', 'Sicherheit'], ['depot', 'Depotverwaltung', 'Fachanwendung'], ['handel', 'Handelssystem', 'Fachanwendung'], ['portal', 'Kundenportal', 'Fachanwendung'], ['crm', 'CRM', 'Fachanwendung'], ['dwh', 'Datenplattform', 'Fachanwendung'], ['mail', 'E-Mail', 'Arbeitsplatz'], ['teams', 'Zusammenarbeit', 'Arbeitsplatz'], ['hr', 'Personalsystem', 'Fachanwendung'], ['erp', 'Finanzbuchhaltung', 'Fachanwendung']].map((x) => ({ id: x[0], text: x[1], gruppe: x[2] })),
+        knoten: [['idp', 'Identitätsdienst', 'Basisdienst'], ['dns', 'DNS', 'Basisdienst'], ['pki', 'PKI', 'Basisdienst'], ['siem', 'SIEM', 'Sicherheit'], ['pam', 'PAM-Tresor', 'Sicherheit'], ['depot', 'Auftragsverwaltung', 'Fachanwendung'], ['handel', 'Lagersystem', 'Fachanwendung'], ['portal', 'Kundenportal', 'Fachanwendung'], ['crm', 'CRM', 'Fachanwendung'], ['dwh', 'Datenplattform', 'Fachanwendung'], ['mail', 'E-Mail', 'Arbeitsplatz'], ['teams', 'Zusammenarbeit', 'Arbeitsplatz'], ['hr', 'Personalsystem', 'Fachanwendung'], ['erp', 'Finanzbuchhaltung', 'Fachanwendung']].map((x) => ({ id: x[0], text: x[1], gruppe: x[2] })),
         kanten: [['depot', 'idp'], ['handel', 'idp'], ['portal', 'idp'], ['crm', 'idp'], ['dwh', 'idp'], ['mail', 'idp'], ['teams', 'idp'], ['hr', 'idp'], ['erp', 'idp'], ['pam', 'idp'], ['siem', 'idp'], ['depot', 'dns'], ['portal', 'dns'], ['mail', 'dns'], ['portal', 'pki'], ['handel', 'pki'], ['pam', 'pki'], ['depot', 'siem'], ['handel', 'siem'], ['dwh', 'depot'], ['dwh', 'crm'], ['portal', 'depot'], ['handel', 'depot'], ['hr', 'erp']].map((x) => ({ von: x[0], nach: x[1] }))
       }
     },
@@ -787,14 +787,14 @@ GS.listeIds = (arr, pre) => { const seen = new Set(); return arr.map((x, i) => {
     key: 'lieferkette', gruppe: 'struktur', name: 'Liefer- und Dienstleisterkette', symbol: 'lieferkette',
     kurz: 'Dienstleister und Unterauftragnehmer in Ebenen; Konzentrationen und kritische Glieder werden sichtbar.',
     felder: [{ k: 'ebenen', typ: 'strs', label: 'Ebenen (; getrennt)', std: 'Unternehmen;Dienstleister;Unterauftragnehmer;Infrastruktur' },
-      { k: 'knoten', typ: 'liste', label: 'Glieder', sub: [{ k: 'id', typ: 'text', label: 'Kennung' }, { k: 'text', typ: 'text', label: 'Bezeichnung' }, { k: 'untertext', typ: 'text', label: 'Funktion' }, { k: 'ebene', typ: 'zahl', label: 'Ebene (1 bis n)' }, { k: 'kritisch', typ: 'bool', label: 'Kritisch' }] },
+      { k: 'knoten', typ: 'liste', label: 'Glieder', sub: [{ k: 'id', typ: 'text', label: 'Kennung' }, { k: 'text', typ: 'text', label: 'Bezeichnung' }, { k: 'untertext', typ: 'text', label: 'Funktion' }, { k: 'ebene', typ: 'zahl', label: 'Ebene (1 bis n)', grenze: [0, 50] }, { k: 'kritisch', typ: 'bool', label: 'Kritisch' }] },
       { k: 'kanten', typ: 'liste', label: 'Beziehungen', sub: [{ k: 'von', typ: 'text', label: 'Auftraggeber' }, { k: 'nach', typ: 'text', label: 'Auftragnehmer' }] }],
     plaene: [['ebene', 'Ebene für Ebene'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Drei kritische Dienstleistungen hängen am selben Rechenzentrumsbetreiber', untertitel: 'IKT-Dienstleisterkette für kritische und wichtige Funktionen nach DORA', quelle: 'Informationsregister, Beispieldaten',
+      titel: 'Drei kritische Dienstleistungen hängen am selben Rechenzentrumsbetreiber', untertitel: 'IT-Dienstleisterkette für kritische und wichtige Funktionen', quelle: 'Informationsregister, Beispieldaten',
       felder: { knoten: [
         { id: 'u', text: 'Unternehmen', ebene: 1 },
-        { id: 'd1', text: 'Depotbank-Software', untertext: 'Kernsystem als Dienst', ebene: 2, kritisch: true }, { id: 'd2', text: 'Cloud-Anbieter', untertext: 'Plattform', ebene: 2, kritisch: true }, { id: 'd3', text: 'Zahlungsdienst', untertext: 'Zahlungsabwicklung', ebene: 2, kritisch: true }, { id: 'd4', text: 'Personalabrechnung', untertext: 'Lohn und Gehalt', ebene: 2 },
+        { id: 'd1', text: 'Lagerverwaltungssoftware', untertext: 'Kernsystem als Dienst', ebene: 2, kritisch: true }, { id: 'd2', text: 'Cloud-Anbieter', untertext: 'Plattform', ebene: 2, kritisch: true }, { id: 'd3', text: 'Zahlungsdienst', untertext: 'Zahlungsabwicklung', ebene: 2, kritisch: true }, { id: 'd4', text: 'Personalabrechnung', untertext: 'Lohn und Gehalt', ebene: 2 },
         { id: 's1', text: 'Rechenzentrum Nord', untertext: 'Betreiber', ebene: 3 }, { id: 's2', text: 'Monitoring-Dienst', untertext: 'Betriebsüberwachung', ebene: 3 }, { id: 's3', text: 'Druckdienst', ebene: 3 },
         { id: 'i1', text: 'Stromnetz Region', ebene: 4 }, { id: 'i2', text: 'Glasfaser-Anbieter', ebene: 4 }],
         kanten: [['u', 'd1'], ['u', 'd2'], ['u', 'd3'], ['u', 'd4'], ['d1', 's1'], ['d3', 's1'], ['d2', 's1'], ['d1', 's2'], ['d4', 's3'], ['s1', 'i1'], ['s1', 'i2']].map((x) => ({ von: x[0], nach: x[1] })) }

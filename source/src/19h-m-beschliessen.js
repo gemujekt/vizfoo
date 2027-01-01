@@ -165,7 +165,7 @@
       F.einheit, F.dec, { k: 'summeText', typ: 'text', label: 'Beschriftung der Summe', std: 'Freigabe gesamt' }],
     plaene: [['punkt', 'Punkt für Punkt, dann die Summe'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Der Vorstand soll den Aufbau beschließen und 1,8 Mio. Euro für 2027 freigeben', untertitel: 'Beschlussantrag zum Ausweichbetrieb der Fondsbuchhaltung, Sitzung am 18. November 2026', quelle: 'Vorlage für die Vorstandssitzung, Entwurf', kennzeichnung: 'vorschlag',
+      titel: 'Der Vorstand soll den Aufbau beschließen und 1,8 Mio. Euro für 2027 freigeben', untertitel: 'Beschlussantrag zum Ausweichbetrieb der Auftragsabwicklung, Sitzung am 18. November 2026', quelle: 'Vorlage für die Vorstandssitzung, Beispielinhalte', kennzeichnung: 'vorschlag',
       felder: { einleitung: 'Der Vorstand beschließt:', einheit: 'Mio. Euro', dec: 1,
         punkte: [{ art: 'beschluss', text: 'Der Ausweichbetrieb wird an einem zweiten Cloud-Standort aufgebaut.', betrag: '', wer: 'IT-Leitung', frist: 'Mai 2027' },
           { art: 'beschluss', text: 'Für den Aufbau werden einmalig 0,6 Mio. Euro freigegeben.', betrag: 0.6, wer: 'Finanzen', frist: 'sofort' },
@@ -230,7 +230,7 @@
     beispiel: {
       titel: 'Sechs von sieben Stellen haben mitgezeichnet, offen ist nur der Betriebsrat', untertitel: 'Abstimmungsstand der Vorlage zum Ausweichbetrieb, Stand 6. November 2026', quelle: 'Umlauf des Vorstandsstabs, Beispielinhalte',
       felder: { stellen: [
-        { stelle: 'Fondsbuchhaltung', person: 'Bereichsleitung', votum: 'zustimmung', anmerkung: '', datum: '3. November' }, { stelle: 'IT-Betrieb', person: 'Leitung Betrieb', votum: 'zustimmung', anmerkung: '', datum: '4. November' },
+        { stelle: 'Auftragsabwicklung', person: 'Bereichsleitung', votum: 'zustimmung', anmerkung: '', datum: '3. November' }, { stelle: 'IT-Betrieb', person: 'Leitung Betrieb', votum: 'zustimmung', anmerkung: '', datum: '4. November' },
         { stelle: 'Informationssicherheit', person: 'Leitung', votum: 'auflage', anmerkung: 'Verschlüsselung mit eigenen Schlüsseln', datum: '5. November' }, { stelle: 'Compliance', person: 'Leitung', votum: 'auflage', anmerkung: 'Auslagerung vor Vertragsschluss anzeigen', datum: '5. November' },
         { stelle: 'Finanzen', person: 'Leitung Controlling', votum: 'zustimmung', anmerkung: 'Budget 2027 ist angepasst', datum: '6. November' }, { stelle: 'Einkauf', person: 'Leitung', votum: 'zustimmung', anmerkung: '', datum: '6. November' },
         { stelle: 'Betriebsrat', person: 'Vorsitz', votum: 'offen', anmerkung: 'Anhörung am 14. November', datum: '' }] }

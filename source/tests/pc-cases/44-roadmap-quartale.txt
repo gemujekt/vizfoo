@@ -1,4 +1,4 @@
-Hier ist die Roadmap für das Programm „Kernbanken-Modernisierung“ als vizfoo-JSON:
+Hier ist die Roadmap für das Programm „Modernisierung der Warenwirtschaft“ als vizfoo-JSON:
 
 ```json
 {
@@ -6,7 +6,7 @@ Hier ist die Roadmap für das Programm „Kernbanken-Modernisierung“ als vizfo
   "grafiken": [
     {
       "modul": "Roadmap",
-      "titel": "Die Migration der Kernbank ist bis Ende 2027 in drei Strängen abgeschlossen",
+      "titel": "Die Migration der Warenwirtschaft ist bis Ende 2027 in drei Strängen abgeschlossen",
       "untertitel": "Arbeitspakete je Strang, Quartale 2026 bis 2027",
       "quelle": "Programmplanung, Stand Oktober 2026",
       "felder": {

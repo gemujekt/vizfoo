@@ -72,7 +72,7 @@
       felder: { massstab: 'zeit', ereignisse: [
         { zeit: '06:52', titel: 'Erster Zugriff', text: 'Anmeldung mit gestohlenem Token', art: 'info' }, { zeit: '07:31', titel: 'Alarm im SIEM', text: 'Unmögliche Reise erkannt', art: 'alarm' },
         { zeit: '08:05', titel: 'SOC eskaliert', text: 'Bereitschaft informiert', art: 'massnahme' }, { zeit: '09:20', titel: 'Konto gesperrt', text: 'Token widerrufen', art: 'massnahme' },
-        { zeit: '10:11', titel: 'Eindämmung', text: 'Zwei Server isoliert', art: 'meilenstein' }, { zeit: '13:40', titel: 'Meldung an Aufsicht', text: 'Erstmeldung nach DORA', art: 'meilenstein' }],
+        { zeit: '10:11', titel: 'Eindämmung', text: 'Zwei Server isoliert', art: 'meilenstein' }, { zeit: '13:40', titel: 'Meldung an Aufsicht', text: 'Erstmeldung nach NIS2', art: 'meilenstein' }],
         phasen: [{ von: '06:52', bis: '07:31', text: 'Verweildauer' }, { von: '07:31', bis: '10:11', text: 'Reaktion bis Eindämmung' }] }
     },
     build(g, B) {
@@ -159,7 +159,7 @@
     plaene: [['std', 'Übersicht, Auswahl, Lupe'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Im Prozess Zahlungsverkehr steckt das größte Einzelrisiko: die manuelle Freigabe', untertitel: 'Prozesslandkarte mit Detail zum Zahlungsverkehr', quelle: 'Prozessrisikoanalyse, Beispiel',
-      felder: { teile: 'Kontoeröffnung;Depotführung;Zahlungsverkehr;Ordererfassung;Abrechnung;Meldewesen;Reklamation;Archivierung;Kündigung', fokus: 3, detailTitel: 'Zahlungsverkehr im Detail', details: 'Freigabe im Vier-Augen-Prinzip, aber per E-Mail;Grenzwert 50.000 Euro;Keine technische Sperre bei Änderung der Bankverbindung;Prüfung erst am Folgetag', kamera: false }
+      felder: { teile: 'Kontoeröffnung;Kundenstamm;Zahlungsverkehr;Auftragserfassung;Abrechnung;Meldewesen;Reklamation;Archivierung;Kündigung', fokus: 3, detailTitel: 'Zahlungsverkehr im Detail', details: 'Freigabe im Vier-Augen-Prinzip, aber per E-Mail;Grenzwert 50.000 Euro;Keine technische Sperre bei Änderung der Bankverbindung;Prüfung erst am Folgetag', kamera: false }
     },
     build(g, B) {
       const T = B.T, teile = GS.strs(B.f('teile', '')); if (!teile.length) return B.warnung('Keine Elemente.');
@@ -274,7 +274,7 @@
     plaene: [['schleife', 'Faktoren, dann Schleife für Schleife'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Technische Schulden verstärken sich selbst, nur geplante Kapazität bricht die Schleife', untertitel: 'Wirkungsgefüge Patchrückstand', quelle: 'Ursachenanalyse, Beispiel',
-      felder: { faktoren: [{ id: 'rueck', text: 'Patch-Rückstand' }, { id: 'stoer', text: 'Störungen und Ausfälle' }, { id: 'feuer', text: 'Zeit für Feuerwehreinsätze' }, { id: 'kap', text: 'Kapazität für Wartung' }, { id: 'plan', text: 'Geplante Wartungsfenster' }],
+      felder: { faktoren: [{ id: 'rueck', text: 'Patch-Rückstand' }, { id: 'stoer', text: 'Störungen und Ausfälle' }, { id: 'feuer', text: 'Zeit für Störungsbehebung' }, { id: 'kap', text: 'Kapazität für Wartung' }, { id: 'plan', text: 'Geplante Wartungsfenster' }],
         wirkungen: [{ von: 'rueck', nach: 'stoer', richtung: '+' }, { von: 'stoer', nach: 'feuer', richtung: '+' }, { von: 'feuer', nach: 'kap', richtung: '-' }, { von: 'kap', nach: 'rueck', richtung: '-' }, { von: 'plan', nach: 'kap', richtung: '+' }, { von: 'rueck', nach: 'plan', richtung: '+' }],
         schleifen: [{ text: 'Teufelskreis', art: 'verstaerkend', knoten: 'rueck;stoer;feuer;kap' }, { text: 'Gegensteuern', art: 'ausgleichend', knoten: 'rueck;plan;kap' }] }
     },

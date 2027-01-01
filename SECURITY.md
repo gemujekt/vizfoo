@@ -6,7 +6,7 @@ Security fixes are made for the latest release only. Please update to the newest
 
 | Version | Supported |
 |---|---|
-| 2.8.x | yes |
+| 2.9.x | yes |
 | older | no |
 
 ## Reporting a vulnerability
@@ -28,6 +28,20 @@ vizfoo is a single HTML file that runs entirely in the browser. Relevant reports
 - weaknesses in the Content Security Policy of the app or of exported recipient HTML files
 - any network access by the app (by design there is none; unsaved changes are kept in the browser's own storage on the device until you save, and you can turn this off)
 - tampered or unexpected content in the bundled third-party libraries under `source/vendor/`
+
+## Known limits of the browser
+
+In Chrome, all HTML files opened from the local disk share the same browser storage, so another local HTML file that you open in the same browser profile can read the automatic backup. The backup holds your last state, also after saving, for up to 30 days. You can turn it off under “More options”.
+
+## What a file contains when you share it
+
+| File | Earlier values, removed items, second versions |
+|---|---|
+| Studio file (“Save”, “Save as …”) | **yes**, so that files can be merged |
+| “Save clean copy …” | no |
+| Recipient version (interactive HTML) and all other exports | no |
+
+A studio file also contains notes, storyline, building blocks and saved snapshots. The clean copy leaves them out unless you clear the checkboxes. “Remove permanently” deletes an item from the file; copies and saved snapshots can still contain it.
 
 ## Verifying a download
 

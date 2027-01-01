@@ -47,7 +47,7 @@ GS.I18N.module('en', {
     "Jul": "Jul",
     "Scoring-Engine": "Scoring engine",
     "Dokumentenablage": "Document storage",
-    "Schnittstellen Kernbank": "Core banking interfaces",
+    "Schnittstellen Warenwirtschaft": "ERP interfaces",
     /* Texte im Aufbau */
     "{a} und {b}": "{a} and {b}",
     "Die Spalten „fortschritt“ und „puffer“ fehlen.": "The columns “fortschritt” and “puffer” are missing.",

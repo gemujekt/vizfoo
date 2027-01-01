@@ -72,6 +72,9 @@ GS.Zeitplan = class {
       const inf = { st, ef, dur: d, delay: 0 };
       this.info.set(e.id, inf); per[st].push([e, inf]);
     });
+    /* Elemente mit Ausblendung oder Varianten einmal nach Schritten ordnen, statt in jedem Schritt alle Elemente zu durchlaufen */
+    const wechsel = GS.range(N).map(() => []), vor = (k, d) => { if (wechsel[k]) wechsel[k].push(d); };
+    sz.els.forEach((e) => { if (e.aus != null) vor(e.aus, 0.5 * tf); if (e.zv) Object.keys(e.zv).forEach((k) => { if (e.zv[k]) vor(k, (red ? 0.25 : 0.95 * tf) + (e.zvdl || 0) * tf); }); });
     this.D = per.map((list, k) => {
       const ords = Array.from(new Set(list.map((x) => (x[0].ord == null ? 0 : x[0].ord)))).sort((a, b) => a - b);
       const rank = new Map(ords.map((o, i) => [o, i]));
@@ -79,10 +82,7 @@ GS.Zeitplan = class {
       let mx = 0.35;
       list.forEach(([e, inf]) => { inf.delay = (rank.get(e.ord == null ? 0 : e.ord) || 0) * gap + (red ? 0 : (e.dl || 0) * tf); mx = Math.max(mx, inf.delay + inf.dur); });
       /* Ausblenden, Varianten, Hervorhebung, Kamera in diesem Schritt */
-      sz.els.forEach((e) => {
-        if (e.aus === k) mx = Math.max(mx, 0.5 * tf);
-        if (e.zv && e.zv[k]) mx = Math.max(mx, (red ? 0.25 : 0.95 * tf) + (e.zvdl || 0) * tf);
-      });
+      wechsel[k].forEach((d) => { mx = Math.max(mx, d); });
       const s = sz.steps[k] || {};
       if (s.kamera) mx = Math.max(mx, red ? 0.3 : 1.3 * tf);
       Object.keys(sz.clips || {}).forEach((c) => { const cl = sz.clips[c]; if (cl.zv && cl.zv[k]) mx = Math.max(mx, red ? 0.3 : 1.2 * tf); });
@@ -95,13 +95,26 @@ GS.Zeitplan = class {
       t += this.D[k] + (k < N - 1 ? h : 0);
     }
     this.dauer = this.T[N - 1] + this.D[N - 1];
-    /* Hervorhebung je Schritt */
+    /* Hervorhebung je Schritt. Gemeint sind das Element selbst, seine Unterelemente („z:1“ trifft „z:1:t“ und „z:1/t“) und seine Gruppe;
+       ein Verzeichnis nach Namensanfang spart den Durchlauf aller Elemente je Schritt und Kennung */
+    let nachAnfang = null, nachGruppe = null;
+    const eintragen = (m, k, id) => { const l = m.get(k); if (l) l.push(id); else m.set(k, [id]); };
+    const verzeichnis = () => {
+      nachAnfang = new Map(); nachGruppe = new Map();
+      sz.els.forEach((e) => {
+        eintragen(nachAnfang, e.id, e.id);
+        for (let i = 0; i < e.id.length; i++) { const c = e.id[i]; if (c === ':' || c === '/') eintragen(nachAnfang, e.id.slice(0, i), e.id); }
+        if (e.hgrp != null) eintragen(nachAnfang, String(e.hgrp), e.id);
+        if (e.grp != null) eintragen(nachGruppe, String(e.grp), e.id);
+      });
+    };
     this.hebeSet = GS.range(N).map((k) => {
       const s = sz.steps[k] || {}; if (!s.hebe || !s.hebe.length) return null;
+      if (!nachAnfang) verzeichnis();
       const set = new Set();
       s.hebe.forEach((h) => {
-        if (String(h).indexOf('grp:') === 0) { const gname = String(h).slice(4); sz.els.forEach((e) => { if (e.grp === gname) set.add(e.id); }); }
-        else sz.els.forEach((e) => { if (e.id === h || e.id.indexOf(h + ':') === 0 || e.id.indexOf(h + '/') === 0 || e.hgrp === h) set.add(e.id); });
+        const name = String(h);
+        ((name.indexOf('grp:') === 0 ? nachGruppe.get(name.slice(4)) : nachAnfang.get(name)) || []).forEach((id) => set.add(id));
       });
       return { set, dimm: s.dimm !== false };
     });

@@ -22,7 +22,7 @@
       { k: 'folgen', typ: 'liste', label: 'Folgen', sub: [{ k: 'text', typ: 'text', label: 'Folge' }, { k: 'barrieren', typ: 'area', label: 'Barrieren (Name: Wirksamkeit 0 bis 4)' }] }],
     plaene: [['std', 'Ereignis, Ursachen, Folgen, Schwachstellen'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Gegen Erpressung schützen viele Barrieren, doch die Wiederherstellung ist nur teilweise wirksam', untertitel: 'Bowtie-Analyse Ransomware im Kernbankensystem, Wirksamkeit der Barrieren von 0 bis 4', quelle: 'Risikoworkshop, Beispielinhalte',
+      titel: 'Gegen Erpressung schützen viele Barrieren, doch die Wiederherstellung ist nur teilweise wirksam', untertitel: 'Bowtie-Analyse Ransomware in der Warenwirtschaft, Wirksamkeit der Barrieren von 0 bis 4', quelle: 'Risikoworkshop, Beispielinhalte',
       felder: { gefahr: 'Kriminelle Gruppen mit Erpressungssoftware', ereignis: 'Kernsystem verschlüsselt',
         bedrohungen: [{ text: 'Phishing mit Schadanhang', barrieren: 'Mailfilter: 3\nSchulung: 2' }, { text: 'Gestohlene Zugangsdaten', barrieren: 'Passkeys: 4\nAnomalie­erkennung: 2' }, { text: 'Lücke im Fernzugang', barrieren: 'Patch­prozess: 2\nSegmen­tierung: 3' }],
         folgen: [{ text: 'Ausfall des Zahlungsverkehrs', barrieren: 'Ausweich­betrieb: 2\nWieder­herstellung: 1' }, { text: 'Abfluss von Kundendaten', barrieren: 'Verschlüs­selung: 3\nAbfluss­kontrolle: 2' }, { text: 'Meldepflicht und Aufsicht', barrieren: 'Krisenstab: 3\nMelde­prozess: 4' }] }
@@ -189,11 +189,11 @@
     felder: [{ k: 'person', typ: 'text', label: 'Person oder Rolle', std: '' }, { k: 'phasen', typ: 'liste', label: 'Phasen', sub: [{ k: 'name', typ: 'text', label: 'Phase' }, { k: 'handlung', typ: 'area', label: 'Handlungen' }, { k: 'kontakt', typ: 'text', label: 'Kontaktpunkte' }, { k: 'erleben', typ: 'zahl', label: 'Erleben −2 bis +2' }, { k: 'schmerz', typ: 'text', label: 'Schmerzpunkt' }, { k: 'chance', typ: 'text', label: 'Chance' }] }],
     plaene: [['phase', 'Phase für Phase'], ['zeile', 'Ebene für Ebene'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Beim Zugang zu neuen Systemen kippt das Erleben, dort liegt der größte Hebel', untertitel: 'Reise einer neuen Fondsmanagerin durch die Sicherheitsprozesse in den ersten acht Wochen', quelle: 'Interviews mit Neueingestellten, Beispielinhalte',
-      felder: { person: 'Neue Fondsmanagerin', phasen: [
+      titel: 'Beim Zugang zu neuen Systemen kippt das Erleben, dort liegt der größte Hebel', untertitel: 'Weg einer neuen Fachkraft durch die Sicherheitsprozesse in den ersten acht Wochen', quelle: 'Interviews mit Neueingestellten, Beispielinhalte',
+      felder: { person: 'Neue Fachkraft', phasen: [
         { name: 'Vertrag', handlung: 'Unterlagen unterschreiben', kontakt: 'Personalportal', erleben: 1, schmerz: 'Doppelte Angaben', chance: 'Daten einmal erfassen' },
         { name: 'Erster Tag', handlung: 'Gerät abholen, anmelden', kontakt: 'IT-Ausgabe', erleben: 1, schmerz: 'Wartezeit am Schalter', chance: 'Gerät vorab zusenden' },
-        { name: 'Zugänge', handlung: 'Rechte für Handelssysteme beantragen', kontakt: 'Antragsportal, Vorgesetzte', erleben: -2, schmerz: 'Neun Tage bis zum Handelszugang', chance: 'Rollenpaket je Funktion' },
+        { name: 'Zugänge', handlung: 'Rechte für Fachsysteme beantragen', kontakt: 'Antragsportal, Vorgesetzte', erleben: -2, schmerz: 'Neun Tage bis zum Zugang', chance: 'Rollenpaket je Funktion' },
         { name: 'Schulung', handlung: 'Pflichtschulungen absolvieren', kontakt: 'Lernplattform', erleben: -1, schmerz: 'Sechs Stunden ohne Bezug zur Rolle', chance: 'Kurze Lernpfade je Rolle' },
         { name: 'Alltag', handlung: 'Mit Passkey arbeiten, Fragen klären', kontakt: 'Servicedesk, Chat', erleben: 2, schmerz: 'Wenige', chance: 'Paten für Sicherheitsfragen' }] }
     },
@@ -241,7 +241,7 @@
     plaene: [['spalte', 'Regelwerk für Regelwerk'], ['std', 'Matrix, dann Lücken'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Eine Kontrolle deckt im Mittel drei Regelwerke ab, Lücken bestehen bei Lieferanten und KI', untertitel: 'Abbildung des internen Kontrollsystems auf Regelwerke, Stand Oktober 2026', quelle: 'Kontrollregister, Beispieldaten', felder: { grenze: 55 },
-      daten: { spalten: [{ k: 'kontrolle', label: 'Kontrolle', typ: 'text' }, { k: 'dora', label: 'DORA', typ: 'text' }, { k: 'nis2', label: 'NIS2', typ: 'text' }, { k: 'iso', label: 'ISO 27001', typ: 'text' }, { k: 'bait', label: 'BAIT', typ: 'text' }, { k: 'aiact', label: 'EU AI Act', typ: 'text' }],
+      daten: { spalten: [{ k: 'kontrolle', label: 'Kontrolle', typ: 'text' }, { k: 'dora', label: 'NIS2', typ: 'text' }, { k: 'nis2', label: 'NIS2', typ: 'text' }, { k: 'iso', label: 'ISO 27001', typ: 'text' }, { k: 'bait', label: 'BAIT', typ: 'text' }, { k: 'aiact', label: 'EU AI Act', typ: 'text' }],
         zeilen: [['Zugriffsrechte prüfen', 'voll', 'voll', 'voll', 'voll', 'teil'], ['Patchmanagement', 'voll', 'voll', 'voll', 'voll', ''], ['Notfallübungen', 'voll', 'teil', 'teil', 'voll', ''], ['Lieferanten bewerten', 'teil', 'teil', 'voll', 'teil', ''], ['Protokollierung', 'voll', 'voll', 'voll', 'voll', 'teil'],
           ['Meldung von Vorfällen', 'voll', 'voll', 'teil', 'teil', 'teil'], ['Risikobewertung KI', '', '', 'teil', '', 'teil'], ['Datensicherung testen', 'voll', 'teil', 'voll', 'voll', ''], ['Schulung', 'teil', 'voll', 'voll', 'voll', 'teil']] }
     },

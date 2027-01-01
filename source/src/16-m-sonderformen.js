@@ -190,7 +190,7 @@
       rows.forEach((r, i) => {
         const v = Mg.map((m) => m[i]), tot = GS.sum(v) || 1, y = box.y + kopf + i * rh + (rh - bh) / 2, gname = String(r.gruppe);
         B.text({ id: 'g:' + i, x: box.x, y: y + bh / 2, vAnchor: 'middle', w: labW - 24, text: gname, size: txt, weight: 700, maxLines: 1, st: plan === 'zeile' ? i + 1 : 0, ord: i, bind: GS.D.cellBind(r, B, 'gruppe') });
-        if (GS.sum(v) > 0 && Math.abs(GS.sum(v.map((q) => +((q || 0) / tot * 100).toFixed(Math.max(0, d)))) - 100) > 1e-6) rund = true;
+        if (GS.sum(v) > 0 && Math.abs(GS.sum(v.map((q) => +((q || 0) / tot * 100).toFixed(GS.clamp(d, 0, 10)))) - 100) > 1e-6) rund = true;
         let x = x0;
         R.forEach((s, j) => {
           const w = (x1 - x0) * v[j] / tot, p = v[j] / tot * 100, col = farbe(j), st = plan === 'zeile' ? i + 1 : plan === 'reihe' ? j + 1 : 0;
@@ -289,7 +289,7 @@
     beispiel: {
       titel: 'Das Kundenportal ist vom größten zum kleinsten Risiko geworden', untertitel: 'Rang der Anwendungen nach offenen kritischen Schwachstellen, Quartalsende', quelle: 'Schwachstellenscanner, Beispieldaten', felder: { hebe: 'Kundenportal' },
       daten: { spalten: [{ k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'q1', label: 'Q1 2026', typ: 'zahl' }, { k: 'q2', label: 'Q2 2026', typ: 'zahl' }, { k: 'q3', label: 'Q3 2026', typ: 'zahl' }, { k: 'q4', label: 'Q4 2026', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 61, 44, 22, 9], ['Datenplattform', 40, 46, 38, 29], ['Altsystem Archiv', 33, 31, 30, 24], ['Handelssystem', 25, 28, 35, 31], ['Personalsystem', 12, 20, 18, 21], ['CRM', 18, 9, 11, 12]] }
+        zeilen: [['Kundenportal', 61, 44, 22, 9], ['Datenplattform', 40, 46, 38, 29], ['Altsystem Archiv', 33, 31, 30, 24], ['Lagersystem', 25, 28, 35, 31], ['Personalsystem', 12, 20, 18, 21], ['CRM', 18, 9, 11, 12]] }
     },
     build(g, B) {
       const T = B.T, box = B.box, rows = B.zeilen(), P = B.reihen(); if (!rows.length || P.length < 2) return B.warnung('Mindestens zwei Zeitpunkte nötig.');
@@ -364,7 +364,7 @@
       { k: 'ab', typ: 'text', label: 'Überschneidung 1 und 2', std: '' }, { k: 'ac', typ: 'text', label: 'Überschneidung 1 und 3', std: '' }, { k: 'bc', typ: 'text', label: 'Überschneidung 2 und 3', std: '' }],
     plaene: [['einzeln', 'Bereich für Bereich, dann die Mitte'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Gute KI-Anwendungsfälle liegen dort, wo Nutzen, Daten und Beherrschbarkeit zusammenkommen', untertitel: 'Auswahlkriterien für die ersten KI-Anwendungsfälle', quelle: 'KI-Strategie, Entwurf', kennzeichnung: 'einordnung',
+      titel: 'Gute KI-Anwendungsfälle liegen dort, wo Nutzen, Daten und Beherrschbarkeit zusammenkommen', untertitel: 'Auswahlkriterien für die ersten KI-Anwendungsfälle', quelle: 'KI-Strategie, Beispielinhalte', kennzeichnung: 'einordnung',
       felder: { mitte: 'Zuerst umsetzen', ab: 'Pilot mit Datenpflege', ac: 'Nutzen ohne Grundlage', bc: 'Sicher, aber wenig Wirkung',
         mengen: [{ titel: 'Spürbarer Nutzen', text: 'messbare Zeit- oder Qualitätsgewinne' }, { titel: 'Verfügbare Daten', text: 'freigegeben, aktuell, geprüft' }, { titel: 'Beherrschbares Risiko', text: 'Mensch prüft, Fehler sind umkehrbar' }] }
     },
