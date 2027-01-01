@@ -3,11 +3,13 @@
 'use strict';
 
 const GS = window.GS = window.GS || {};
-GS.VERSION = '2.8.1';
+GS.VERSION = '2.9.0';
 
 /* ---------------------------------------------------------------- Hilfen */
 GS.uid = (p) => (p || 'g') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 GS.clone = (o) => JSON.parse(JSON.stringify(o));
+/* Nachschlagewerk ohne geerbte Namen: Wird es mit Text aus einer Datei befragt, findet „constructor“ oder „toString“ nichts */
+GS.nachschlagewerk = (o) => Object.assign(Object.create(null), o);
 /* Text ohne HTML-Tags; wiederholt, bis nichts mehr zu entfernen ist (verschachtelte Reste wie "<<b>b>") */
 GS.ohneTags = (s) => { let t = String(s == null ? '' : s), alt; do { alt = t; t = t.replace(/<[^>]*>/g, ''); } while (t !== alt); return t; };
 GS.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +18,8 @@ GS.lerp = (a, b, t) => a + (b - a) * t;
 GS.sum = (a) => a.reduce((s, v) => s + (+v || 0), 0);
 GS.max = (a) => (a.length ? Math.max.apply(null, a) : 0);
 GS.min = (a) => (a.length ? Math.min.apply(null, a) : 0);
-GS.range = (n) => Array.from({ length: Math.max(0, n | 0) }, (_, i) => i);
+/* Zahlenreihe 0 bis n − 1; höchstens eine Million, damit eine riesige Zahl aus einer Datei nicht den Speicher füllt */
+GS.range = (n) => Array.from({ length: Math.max(0, Math.min(Math.trunc(n) || 0, 1e6)) }, (_, i) => i);
 GS.round = (v, d) => { const f = Math.pow(10, d == null ? 2 : d); return Math.round(v * f) / f; };
 GS.hash = (s) => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 GS.slug = (s) => String(s || 'grafik').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'grafik';
@@ -75,6 +78,8 @@ GS.num = (v) => { const n = GS.zahlLesen(v); return n == null ? 0 : n; };
 GS.isNum = (v) => { if (typeof v === 'number') return isFinite(v); if (GS.zahlLesen(v) == null) return false; return /^(?:[%€$£]|EUR|USD|GBP|CHF)?$/i.test(GS._zahlTeile(v).rest); };
 GS.fmt = (n, dec) => {
   n = +n || 0;
+  /* toFixed wirft über 100 Stellen; mehr als zehn zeigt keine Grafik */
+  if (dec != null) dec = GS.clamp(Math.trunc(+dec) || 0, 0, 10);
   if (dec == null) dec = Math.abs(n % 1) > 1e-9 ? (Math.abs(n) < 10 ? GS.decFor([n]) : (Math.abs(n % 1) > 0.05 ? 1 : 0)) : 0;
   const neg = n < 0 && Math.abs(n) >= Math.pow(10, -dec) / 2; n = Math.abs(n);
   const s = n.toFixed(dec).split('.'), en = GS.inhalt === 'en';
@@ -109,7 +114,7 @@ GS.mitEinheit = (txt, einheit) => {
 };
 GS.wert = (n, o) => { o = o || {}; return (o.praefix || '') + GS.mitEinheit(o.vorzeichen ? GS.fmtS(n, o.dec) : GS.fmt(n, o.dec), o.einheit) ; };
 GS.strs = (s) => Array.isArray(s) ? s.map((x) => String(x).trim()).filter(Boolean) : String(s == null ? '' : s).split(/\n|;/).map((x) => x.replace(/^\s*[-–•]\s*/, '').trim()).filter(Boolean);
-GS.nums = (s) => Array.isArray(s) ? s.map(GS.num) : String(s == null ? '' : s).split(/[;|]/).map((x) => x.trim()).filter((x) => x !== '').map(GS.num);
+GS.nums = (s) => Array.isArray(s) ? s.map(GS.num) : String(s == null ? '' : s).split(/[;|]/).map((x) => x.trim()).filter((x) => x !== '').map(GS.num).map((x) => GS.clamp(x, -1e15, 1e15));
 
 /* Stärke eines Zusammenhangs (Korrelationskoeffizient r), einheitlich für alle Module: |r| < 0,3 schwach, < 0,7 mittel, sonst stark */
 GS.korrStaerke = (r) => { const a = Math.abs(+r || 0); return a < 0.3 ? 'schwach' : a < 0.7 ? 'mittel' : 'stark'; };
@@ -189,12 +194,12 @@ GS.schrift = (s) => {
 GS.grauAus = (t) => ({ g100: t.c.panel3, g150: GS.mix(t.c.panel3, t.c.line, 0.4), g200: t.c.context, g300: t.c.line, g400: GS.mix(t.c.line, t.c.lineStrong, 0.35), g800: t.c.muted, g1000: t.c.text });
 /* Gestaltung zur Laufzeit: Schrift aus dem Schlüssel der Edition oder aus einer eigenen Beschreibung (schriftDef) */
 GS.themeAus = (t) => {
-  const T = GS.clone(t);
+  const T = GS.clone(t); T.c = GS.nachschlagewerk(T.c); T.status = GS.nachschlagewerk(T.status);
   T.font = GS.schrift(t.schriftDef || GS.EDITION.schriften[t.schrift]);
   T.grau = Object.assign(GS.grauAus(T), t.grau || {});
   return T;
 };
-GS.THEMES = {};
+GS.THEMES = GS.nachschlagewerk();
 GS.EDITION.gestaltungen.forEach((t) => { const T = GS.themeAus(t); GS.THEMES[T.id] = T; });
 GS.STANDARD = GS.THEMES[GS.EDITION.vorgaben.gestaltung] ? GS.EDITION.vorgaben.gestaltung : Object.keys(GS.THEMES)[0];
 /* Eigene Designs liegen im Projekt (meta.designs: [{ id, name, rezept, theme }]); die Quelle setzt die Anwendung */
@@ -229,7 +234,7 @@ GS.farbe = (T, r, fallback) => {
 };
 
 /* ---------------------------------------------------------------- Flächenformate */
-GS.FORMATE = {
+GS.FORMATE = GS.nachschlagewerk({
   '16:9': { w: 1920, h: 1080, name: '16:9 (1920 × 1080)' },
   '4:3': { w: 1440, h: 1080, name: '4:3 (1440 × 1080)' },
   '1:1': { w: 1080, h: 1080, name: '1:1 (1080 × 1080)' },
@@ -242,7 +247,7 @@ GS.FORMATE = {
   'drittel': { w: 640, h: 1080, name: 'Ein Drittel der Folie (640 × 1080)', folie: '16:9', platz: ['links', 'mitte', 'rechts'] },
   'halb-quer': { w: 1920, h: 540, name: 'Halbe Folie quer (1920 × 540)', folie: '16:9', platz: ['oben', 'unten'] },
   'viertel': { w: 960, h: 540, name: 'Viertel der Folie (960 × 540)', folie: '16:9', platz: ['oben-links', 'oben-rechts', 'unten-links', 'unten-rechts'] }
-};
+});
 /* Maßstab eines Folienanteils: Die Grafik wird auf einer größeren Fläche aufgebaut und beim Platzieren auf der Folie verkleinert,
    so passt mehr Inhalt in den Anteil (die Schrift wird auf der Folie entsprechend kleiner). Nur bei Folienanteilen, sonst 1. */
 GS.MASSSTAB = [1, 0.85, 0.75, 0.6, 0.5];
@@ -262,12 +267,12 @@ GS.folienPlatz = (g) => {
 /* Symbolsätze der Edition. Ein Satz hat eine Art ("flaeche": farbige Flächensymbole mit Platzhalterfarben,
    "linie": Strichsymbole mit currentColor) und ordnet Begriffe (cloud, server, …) seinen Schlüsseln zu.
    Referenzen: Begriff ("cloud"), "<satz>:<schluessel>" oder nur "<schluessel>". */
-GS.SATZ = {};
+GS.SATZ = GS.nachschlagewerk();
 GS.SATZ_ORDER = [];
-GS._umkehr = {};
+GS._umkehr = GS.nachschlagewerk();
 (GS.EDITION.symbole.saetze || []).forEach((s) => {
-  GS.SATZ[s.id] = s; GS.SATZ_ORDER.push(s.id);
-  const u = (GS._umkehr[s.id] = {}); Object.keys(s.begriffe || {}).forEach((b) => { if (u[s.begriffe[b]] == null) u[s.begriffe[b]] = b; });
+  GS.SATZ[s.id] = Object.assign({}, s, { begriffe: GS.nachschlagewerk(s.begriffe) }); GS.SATZ_ORDER.push(s.id);
+  const u = (GS._umkehr[s.id] = GS.nachschlagewerk()); Object.keys(s.begriffe || {}).forEach((b) => { if (u[s.begriffe[b]] == null) u[s.begriffe[b]] = b; });
 });
 GS.BEGRIFFE = Object.keys(GS.EDITION.symbole.begriffe || {});
 GS._begriffSet = new Set(GS.BEGRIFFE);
@@ -276,7 +281,7 @@ GS.loadIcons = () => {
   let j = null; const el = document.getElementById('data-symbole');
   try { j = el && el.textContent.trim() ? JSON.parse(el.textContent) : null; } catch (e) { j = null; }
   GS.icons = j || {};
-  GS.SATZ_ORDER.forEach((id) => { const s = GS.icons[id] = GS.icons[id] || {}; s.svg = s.svg || {}; s.meta = s.meta || {}; });
+  GS.SATZ_ORDER.forEach((id) => { const s = GS.icons[id] = GS.icons[id] || {}; s.svg = GS.nachschlagewerk(s.svg); s.meta = GS.nachschlagewerk(s.meta); });
 };
 GS.svgVon = (set, key) => { const s = GS.icons[set]; return s && s.svg && key != null ? s.svg[key] || null : null; };
 GS.begriffVon = (set, key) => (GS._umkehr[set] || {})[key];
@@ -308,16 +313,21 @@ GS.iconRef = (ref, T) => {
 };
 /* bekannt in T oder, ohne T, in irgendeiner Gestaltung */
 GS.iconBekannt = (ref, T) => (T ? !!GS.iconRef(ref, T) : Object.keys(GS.THEMES).some((k) => !!GS.iconRef(ref, GS.THEMES[k])));
+/* Farbcode, der unverändert in ein SVG gesetzt werden darf: #hex, currentColor, transparent, ein Farbname aus Buchstaben oder var(--name); sonst null */
+GS.farbcode = (v) => (typeof v === 'string' && /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]{3,20}|var\(--[a-z0-9-]{1,40}\))$/i.test(v) ? v : null);
 /* Einfärbung: Strichsymbole in der Farbe; Flächensymbole: Leit-Platzhalter → farbe, Akzent-Platzhalter → akzent */
 GS.iconColored = (r, T, farbe, akzent) => {
   let s = r.svg; const info = GS.SATZ[r.set] || {};
+  /* die Farben können aus einer Datei stammen (Feld, Anpassung, eigenes Design) und stehen gleich im SVG-Text */
+  const rolle = (k) => GS.farbcode(T.c[k]) || 'currentColor';
+  farbe = GS.farbcode(farbe); akzent = GS.farbcode(akzent);
   if (info.art === 'linie') {
-    s = s.replace(/currentColor/g, farbe || T.c.primary);
+    s = s.replace(/currentColor/g, farbe || rolle('primary'));
     if (info.strich) s = s.replace(/stroke-width="2"/, 'stroke-width="' + info.strich + '"');
   } else {
     const ph = info.platzhalter || {}, L = ph.leit, Ak = ph.akzent;
-    const f = farbe || (T.dark ? T.c.text : L || T.c.primary);
-    const a = akzent || (farbe && farbe !== L && farbe !== T.c.primary ? farbe : (T.dark ? T.c.primary : Ak || T.c.accent));
+    const f = farbe || (T.dark ? rolle('text') : L || rolle('primary'));
+    const a = akzent || (farbe && farbe !== L && farbe !== T.c.primary ? farbe : (T.dark ? rolle('primary') : Ak || rolle('accent')));
     if (L) s = s.replace(new RegExp(L, 'gi'), '§F§');
     if (Ak) s = s.replace(new RegExp(Ak, 'gi'), '§A§');
     s = s.replace(/§F§/g, f).replace(/§A§/g, a);
@@ -331,7 +341,7 @@ GS.iconParts = (ref, T, farbe, akzent) => {
   const s = GS.iconColored(r, T, farbe, akzent);
   const vb = (/viewBox="([^"]+)"/.exec(s) || [])[1] || info.viewBox || (linie ? '0 0 24 24' : '0 0 72 72');
   const inner = s.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  const rootAttr = linie ? ' fill="none" stroke="' + GS.esc(farbe || T.c.primary) + '" stroke-width="' + (info.strich || '2') + '" stroke-linecap="round" stroke-linejoin="round"' : '';
+  const rootAttr = linie ? ' fill="none" stroke="' + GS.esc(GS.farbcode(farbe) || GS.farbcode(T.c.primary) || 'currentColor') + '" stroke-width="' + (info.strich || '2') + '" stroke-linecap="round" stroke-linejoin="round"' : '';
   return { vb, inner, rootAttr, svg: s, set: r.set };
 };
 GS.iconDataUri = (ref, T, farbe, px) => {
@@ -388,6 +398,8 @@ GS.wrap = (text, size, w, maxW, T) => {
       let rest = word;
       while (M(rest) > maxW + 0.5 && ohne(rest).length > 2) {
         let k = rest.length - 1;
+        /* sehr langes Wort: halbieren, solange schon die Hälfte nicht passt, statt Zeichen für Zeichen von hinten zu messen */
+        while (k > 60 && M(rest.slice(0, k >> 1) + '-') > maxW) k >>= 1;
         while (k > 1 && M(rest.slice(0, k) + '-') > maxW) k--;
         const hy = Math.max(rest.lastIndexOf('-', k), rest.lastIndexOf('­', k));
         if (hy > 2) k = hy + 1;

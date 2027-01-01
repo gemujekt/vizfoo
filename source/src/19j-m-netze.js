@@ -213,7 +213,7 @@
       { k: 'knoten', typ: 'liste', label: 'Knotenliste (optional)', hilfe: 'Kennung wie in der Tabelle, Bezeichnung im Bild, vorgegebene Gruppe', sub: [{ k: 'id', typ: 'text', label: 'Kennung' }, { k: 'text', typ: 'text', label: 'Bezeichnung' }, { k: 'gruppe', typ: 'text', label: 'Vorgegebene Gruppe' }] }],
     plaene: [['std', 'Netz, Gruppen, Brücken, Schnittknoten, Aussage'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Über drei Personen laufen 76 % der Wege zwischen den Teams; fällt Lena aus, ist das Recht abgeschnitten', untertitel: 'Abstimmungen je Monat zwischen zwei Personen im Programm Kundenportal, Gruppen automatisch gefunden', quelle: 'Kalenderauswertung, Beispieldaten',
+      titel: 'Über drei Schnittstellen laufen 76 % der Wege zwischen den Teams; das Recht hängt an einer einzigen Verbindung', untertitel: 'Abstimmungen je Monat zwischen zwei Personen im Programm Kundenportal, Gruppen automatisch gefunden', quelle: 'Befragung der Teams, Beispieldaten',
       felder: { gruppen: 'auto', beschriftung: 'wichtig', bruecken: 3, art: 'personen', einheit: 'Abstimmungen je Monat', startwert: 1,
         knoten: [['Anna', 'Vertrieb'], ['Ben', 'Vertrieb'], ['Clara', 'Vertrieb'], ['David', 'Vertrieb'], ['Eva', 'Vertrieb'], ['Felix', 'Vertrieb'], ['Greta', 'Vertrieb'], ['Hanna', 'Vertrieb'],
           ['Ida', 'Produkt'], ['Jonas', 'Produkt'], ['Katrin', 'Produkt'], ['Lena', 'Produkt'], ['Mia', 'Produkt'], ['Nils', 'Produkt'], ['Olga', 'Produkt'], ['Paul', 'Produkt'],

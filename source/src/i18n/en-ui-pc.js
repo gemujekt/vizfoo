@@ -260,7 +260,7 @@ GS.I18N.add('en', {
   "Wie eine Phishing-Mail zum Datenabfluss führt und wo wir sie stoppen": "How a phishing email leads to data loss and where we stop it",
   "alle Mitarbeitenden": "all employees",
   "fünf bis sieben Schritte": "five to seven steps",
-  "/Konzept Ausweichbetrieb Fondsbuchhaltung.docx": "/Fund accounting fallback operations concept.docx",
+  "/Konzept Ausweichbetrieb Auftragsabwicklung.docx": "/Order processing fallback operations concept.docx",
   "Der Vorstand beschließt den Ausweichbetrieb an einem zweiten Cloud-Standort": "The board approves fallback operations at a second cloud site",
   "Vorstand": "Board",
   "/Statusbericht Programm Identität September.xlsx": "/Identity program status report September.xlsx",

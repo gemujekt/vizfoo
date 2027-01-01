@@ -127,7 +127,7 @@ GS.I18N.module('en', {
   },
   strategiehaus: {
     'Ein ERP, ein MES, eine Datenplattform: Vier Säulen tragen die IT-Strategie 2030': 'One ERP, one MES, one data platform: four pillars support the 2030 IT strategy',
-    'Strategiehaus der IT 2027 bis 2030': 'IT strategy house 2027 to 2030', 'IT-Strategie 2030, Entwurf für die Geschäftsführung': 'IT strategy 2030, draft for the executive board',
+    'Strategiehaus der IT 2027 bis 2030': 'IT strategy house 2027 to 2030', 'IT-Strategie 2030, Beispielinhalte': 'IT strategy 2030, draft for the executive board',
     'Jede Pumpe vernetzt, die IT im Takt der Fabrik': 'Every pump connected, IT in step with the factory',
     'Bis 2030 ein ERP, ein MES und eine Datenplattform für alle vier Werke': 'By 2030, one ERP, one MES and one data platform for all four plants',
     'Ein digitaler Kern': 'One digital core', 'Standard-ERP für alle Werke': 'Standard ERP for all plants', 'Stammdaten aus einer Hand': 'One source for master data', 'Altsystem abgeschaltet': 'Legacy system shut down', 'ERP-Altsystem Ende 2029 aus': 'Legacy ERP off by end of 2029',

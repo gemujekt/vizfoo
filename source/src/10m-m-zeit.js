@@ -52,7 +52,7 @@
       const z = ist.map(([t, v]) => ['Ist', t, v]);
       ist.forEach(([t, v]) => { z.push(['Planung ' + t, t, v]); p[t].forEach((w, k) => z.push(['Planung ' + t, t + k + 1, w])); });
       return { titel: 'Seit 2018 versprach jede Planung sinkende Betriebskosten, tatsächlich stiegen sie um fast sechs Prozent im Jahr',
-        untertitel: 'Betriebskosten der Fondsverwaltung in Mio. Euro: Ist und Planungen der Jahre 2018 bis 2026 für die drei Folgejahre',
+        untertitel: 'Betriebskosten des Fuhrparks in Mio. Euro: Ist und Planungen der Jahre 2018 bis 2026 für die drei Folgejahre',
         quelle: 'Controlling, Beispieldaten', felder: { ist: 'Ist', einheit: 'Mio. Euro', vorlauf: 'jahr', fehler: true, hebe: 'Planung 2023' },
         daten: { spalten: [{ k: 'reihe', label: 'Reihe', typ: 'text' }, { k: 'zeit', label: 'Jahr', typ: 'zahl' }, { k: 'wert', label: 'Mio. Euro', typ: 'zahl' }], zeilen: z } };
 
@@ -98,7 +98,7 @@
       ticks.forEach((t, i) => B.line({ id: 'gy:' + i, x1: cx0, y1: Y(t), x2: cx1 + 20, y2: Y(t), stroke: 'line', sw: 1.5, st: 0, dim: false, role: 'raster', ef: 'einblenden' }));
       GS.wertAchse(B, Y, cx0, ticks, { dec: decT, marke: false });
       if (ein) GS.achsTitel(B, ein, box.x, box.y - 2, { id: 'yein' });
-      const jahre = []; for (let t = Math.ceil(t0 - 1e-9); t <= t1 + 1e-9; t++) jahre.push(t);
+      const jahre = [], js = GS.schrittweite(t1 - t0, 1); for (let t = Math.ceil(t0 / js - 1e-9) * js; t <= t1 + 1e-9; t += js) jahre.push(t);
       const jt = jahre.length ? jahre : [t0, t1], jab = Math.max(1, Math.ceil(jt.length * GS.textW('2000', sm, 400, T) * 1.6 / Math.max(1, cx1 - cx0)));
       jt.forEach((t, i) => { if (i % jab === 0) B.text({ id: 'xj:' + i, role: 'achse', x: X(t), y: cy1 + 10, anchor: 'middle', text: jahrText(t), size: sm, color: 'muted', st: 0, dim: false, ef: 'einblenden' }); });
       B.line({ id: 'xa', x1: cx0, y1: cy1, x2: cx1 + 20, y2: cy1, stroke: 'lineStrong', sw: 2, st: 0, dim: false, role: 'achse', ef: 'einblenden' });
@@ -275,13 +275,12 @@
       { k: 'hebe', typ: 'text', label: 'Ereignis hervorheben', std: '' }],
     plaene: [['std', 'Tag, frühe Ereignisse, Lupe, jüngste Ereignisse'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Wäre die Geschichte der Frankfurter Börse ein einziger Tag, käme der DAX erst um 21:56 Uhr und Bitcoin um 23:04 Uhr',
-      untertitel: 'Ereignisse der Börsen- und Fondsgeschichte von 1585 bis 2026, verdichtet auf 24 Stunden',
+      titel: 'Wäre die Geschichte des Rechnens ein einziger Tag, käme das World Wide Web erst um 21:55 Uhr und der KI-Chatbot um 23:46 Uhr',
+      untertitel: 'Ereignisse der Rechentechnik von 1623 bis 2026, verdichtet auf 24 Stunden',
       quelle: 'Eigene Zusammenstellung, Jahreszahlen gerundet',
-      felder: { skala: 'tag', start: 1585, ende: 2026, endeName: 'heute', lupe: true, hebe: 'Start des DAX' },
+      felder: { skala: 'tag', start: 1623, ende: 2026, endeName: 'heute', lupe: true, hebe: 'World Wide Web' },
       daten: { spalten: [{ k: 'ereignis', label: 'Ereignis', typ: 'text' }, { k: 'jahr', label: 'Jahr', typ: 'zahl' }],
-        zeilen: [['Gründung der Frankfurter Börse', 1585], ['Erster Investmentfonds in Amsterdam', 1774], ['Erstes deutsches Börsengesetz', 1896], ['Erster deutscher Investmentfonds', 1950], ['Start des DAX', 1988],
-          ['Elektronischer Handel mit Xetra', 1997], ['Euro als Buchgeld', 1999], ['Erster ETF in Deutschland', 2000], ['Pleite von Lehman Brothers', 2008], ['Bitcoin', 2009], ['Kurssturz zu Beginn der Pandemie', 2020]] }
+        zeilen: [['Erste mechanische Rechenmaschine', 1623], ['Rechenmaschine für alle Grundrechenarten', 1673], ['Lochkarten steuern Webstühle', 1805], ['Entwurf der Analytischen Maschine', 1837], ['Erster programmierbarer Computer', 1941], ['Arpanet', 1969], ['Mikroprozessor', 1971], ['World Wide Web', 1991], ['Erste Suchmaschinen', 1994], ['Smartphone mit Touchscreen', 2007], ['KI-Chatbot', 2022]] }
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), plan = B.plan, alles = plan === 'alles', tag = B.f('skala', 'tag') !== 'jahr';
@@ -380,19 +379,19 @@
     key: 'tagesuhr', gruppe: 'plan', name: 'Besetzung, Lücken und Ereignisse auf einer 24-Stunden-Uhr', symbol: 'frist',
     kurz: 'Ein Zifferblatt über 24 Stunden mit einer Bahn je Schicht, Team oder Dienst (auch über Mitternacht und aus anderen Zeitzonen umgerechnet). Außen die gemeinsame Abdeckung mit den Lücken, darauf Ereignisse nach Uhrzeit; gezählt wird, wie viele in eine Lücke fallen.',
     daten: { spalten: [{ k: 'name', label: 'Schicht oder Team', typ: 'text' }, { k: 'von', label: 'Von (hh:mm)', typ: 'text' }, { k: 'bis', label: 'Bis (hh:mm)', typ: 'text' }, { k: 'versatz', label: 'Zeitversatz in Stunden', typ: 'zahl' }] },
-    felder: [{ k: 'zeitzone', typ: 'text', label: 'Bezugszeit', std: '', hilfe: 'zum Beispiel Frankfurter Zeit; Versatz wird darauf umgerechnet' },
+    felder: [{ k: 'zeitzone', typ: 'text', label: 'Bezugszeit', std: '', hilfe: 'zum Beispiel Berliner Zeit; Versatz wird darauf umgerechnet' },
       { k: 'ereignisse', typ: 'liste', label: 'Ereignisse', sub: [{ k: 'name', typ: 'text', label: 'Ereignis' }, { k: 'zeit', typ: 'text', label: 'Uhrzeit (hh:mm)' }] },
       { k: 'ereignisName', typ: 'text', label: 'Bezeichnung der Ereignisse (Mehrzahl)', std: 'Ereignisse' },
       { k: 'hebe', typ: 'text', label: 'Schicht hervorheben', std: '' }],
     plaene: [['std', 'Zifferblatt, Schichten, Abdeckung, Ereignisse'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Die Hälfte der kritischen Alarme fällt in die fünf Nachtstunden, in denen niemand Dienst hat',
-      untertitel: 'Besetzung der Sicherheitsleitstellen und kritische Alarme im November 2026 nach Uhrzeit (Frankfurter Zeit)',
+      untertitel: 'Besetzung der Sicherheitsleitstellen und kritische Alarme im November 2026 nach Uhrzeit (Berliner Zeit)',
       quelle: 'Dienstplan und Alarmprotokoll, Beispieldaten',
-      felder: { zeitzone: 'Frankfurter Zeit', ereignisName: 'kritische Alarme',
+      felder: { zeitzone: 'Berliner Zeit', ereignisName: 'kritische Alarme',
         ereignisse: [['Alarm', '02:40'], ['Alarm', '03:15'], ['Alarm', '03:50'], ['Alarm', '04:30'], ['Alarm', '05:10'], ['Alarm', '06:20'], ['Alarm', '09:05'], ['Alarm', '11:30'], ['Alarm', '14:45'], ['Alarm', '17:20'], ['Alarm', '20:10'], ['Alarm', '23:40']].map(([n, z]) => ({ name: n, zeit: z })) },
       daten: { spalten: [{ k: 'name', label: 'Leitstelle', typ: 'text' }, { k: 'von', label: 'Von', typ: 'text' }, { k: 'bis', label: 'Bis', typ: 'text' }, { k: 'versatz', label: 'Versatz (h)', typ: 'zahl' }],
-        zeilen: [['Leitstelle Frankfurt', '07:00', '19:00', 0], ['Leitstelle Austin', '08:00', '16:00', 7], ['Rufbereitschaft', '23:00', '02:00', 0]] }
+        zeilen: [['Leitstelle Berlin', '07:00', '19:00', 0], ['Leitstelle Austin', '08:00', '16:00', 7], ['Rufbereitschaft', '23:00', '02:00', 0]] }
     },
     build(g, B) {
       const T = B.T, box = B.box, lab = B.fs('label'), sm = B.fs('klein'), gross = B.fs('zahl'), plan = B.plan, alles = plan === 'alles';

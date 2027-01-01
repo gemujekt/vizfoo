@@ -1,4 +1,4 @@
-# Part D of the user guide 2.1: p&c, export, recipients, keyboard shortcuts, problems, limits, glossary
+# Part D of the user guide: p&c, export, recipients, keyboard shortcuts, problems, limits, glossary
 # expects: kap(), bild(), zwei(); the generator replaces the placeholders §NAME§, §SYMBOLE§
 
 # ------------------------------------------------------------------ p&c
@@ -273,8 +273,10 @@ kap('probleme', 'Most common questions and problems take one step to solve', '''
 <h3>Opening and saving</h3>
 <div class="faq">
 <details><summary>The file only shows a loading message or “… could not be unpacked”.</summary><p>The browser is too old to unpack the compressed program parts. Open the file in a current version of Chrome, Edge, Firefox or Safari. The message appears in German (“… konnte nicht entpackt werden”) or in English. In a recipient version it uses the project language; otherwise it uses the interface language last chosen in the browser, or the browser language. If no language can be determined, it appears in both languages.</p></details>
-<details><summary>Every time I save, I get a download instead of overwriting the file.</summary><p>Chrome and Edge save directly to the same file: the first time you save, you choose the location, and after that <kbd>Ctrl</kbd>+<kbd>S</kbd> overwrites this file. Firefox and Safari create a download; the message then reads “Saved as download: … Use it to replace the previous file.” If the file is in a location without write permission, the studio also saves it as a download.</p></details>
-<details><summary>A change is gone.</summary><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes up to 100 steps while the file is open. You can restore older snapshots under “Versions” in the “More options” menu, provided you saved a snapshot.</p></details>
+<details><summary>Every time I save, I get a download instead of overwriting the file.</summary><p>Chrome and Edge save directly to the same file: the first time you save, you choose the file you opened, and after that <kbd>Ctrl</kbd>+<kbd>S</kbd> writes there. Firefox and Safari create a download; the message then reads “Saved as download: … This file contains your work; open it from now on.” If the file is in a location without write permission, the studio also saves it as a download.</p></details>
+<details><summary>A change is gone.</summary><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes up to 100 steps while the file is open. You can restore older snapshots under “Versions” in the “More options” menu, provided you saved a snapshot. You bring back removed slides on the left under “Removed”.</p></details>
+<details><summary>Two people have changed the same file.</summary><p>Open one of the two files and drag the other one into the window. The studio shows what will be added and merges both. If both changed the same place, both entries are kept (see <a href="#gemeinsam">Working together</a>).</p></details>
+<details><summary>The studio reports “The file comes from a newer release”.</summary><p>To make sure nothing gets lost, the studio does not write to this file. Save your work as a new file, open the newer file with a double-click and drag your file into that window.</p></details>
 </div>
 <h3>Content and visualization</h3>
 <div class="faq">
@@ -317,7 +319,9 @@ kap('probleme', 'Most common questions and problems take one step to solve', '''
 kap('grenzen', 'Version §VERSION§ has known limits', '''
 <h3>Working and saving</h3>
 <ul>
-<li>One person edits a file; several people cannot work on it at the same time. Your own building blocks are stored in the project and travel with the studio file; you can also pass on custom designs as a design file.</li>
+<li>Several people work together with files: the studio merges the states when you save or merge a version (<a href="#gemeinsam">Working together</a>). Live editing in a shared window is not available.</li>
+<li>Two people do not type letter by letter in the same sentence; this gives two versions to choose from.</li>
+<li>Your own building blocks are stored in the project and travel with the studio file; you can also pass on custom designs as a design file.</li>
 <li>Only Chrome and Edge save directly to the same file; other browsers save as a download.</li>
 <li>Undo goes back up to 100 steps and works only while the file is open. Save lasting snapshots under “Versions”.</li>
 <li>The interface and graphics are available in German and English. When you switch the language, the studio only translates unchanged sample and default texts, standard steps and common units, not your own texts.</li>
@@ -353,6 +357,7 @@ kap('glossar', 'Glossary', '''
 <tr><td><b>Building block</b></td><td>Your own saved graphic with content that you can insert like a module.</td></tr>
 <tr><td><b>Editing level</b></td><td>Permission for recipients chosen at HTML export: Off, Change text and data, or Full.</td></tr>
 <tr><td><b>Command palette</b></td><td>Input for commands in everyday language, opened with <kbd>Ctrl</kbd>+<kbd>K</kbd>, for example “Add Q1 2027” or “Unit EUR m”.</td></tr>
+<tr><td><b>Clean copy</b></td><td>Studio file for sharing, without removed items, second versions and earlier values.</td></tr>
 <tr><td><b>Data sheet</b></td><td>Table below the graphic, shown and hidden with the “Data” button at the stage; cell and element light up together.</td></tr>
 <tr><td><b>Design</b></td><td>Look of the graphics with color roles, palettes and font. You can choose from §GESTALTUNGEN§, as well as custom designs from color codes, a PowerPoint template, a logo or a design file.</td></tr>
 <tr><td><b>Edition</b></td><td>Version of the studio with its own name, logo, interface, icon library, fonts and standard designs; the core with modules and functions is the same in all editions.</td></tr>
@@ -373,5 +378,6 @@ kap('glossar', 'Glossary', '''
 <tr><td><b>Knowledge file</b></td><td>Module catalog for the assistant with all modules, fields, data columns and examples.</td></tr>
 <tr><td><b>Time slider</b></td><td>Playback mode that shows the periods of a data table one after the other; the “Time slider” option in the playback bar.</td></tr>
 <tr><td><b>Additional element</b></td><td>Text, callout, rectangle, highlight (frame), circle, line, arrow or icon that you place on top of the graphic.</td></tr>
+<tr><td><b>Two versions</b></td><td>Two entries by different people in the same place; both are kept until you decide.</td></tr>
 </tbody></table></div>
 ''')

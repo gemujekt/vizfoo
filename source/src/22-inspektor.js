@@ -84,7 +84,7 @@
     const pr = A.pruefZahl || { f: 0, w: 0 };
     r.innerHTML = tabs.map((t) => '<button role="tab" aria-selected="' + (A.tab === t[0]) + '" class="' + (A.tab === t[0] ? 'aktiv' : '') + '" data-act="tab" data-t="' + t[0] + '">' + esc(tt(t[1])) + (t[0] === 'pruefung' && pr.f + pr.w ? ' <span class="zahl-badge ' + (pr.f ? 'f' : 'w') + '">' + (pr.f + pr.w) + '</span>' : '') + '</button>').join('');
     const scroll = box.scrollTop;
-    if (!g || !m) { box.innerHTML = '<p class="leer">' + esc(g ? tt('Unbekanntes Modul „{m}“.', { m: g.modul }) : tt('Keine Grafik.')) + '</p>'; return; }
+    if (!g || !m) { box.innerHTML = '<p class="leer">' + esc(g ? tt(GS.Zeichenschutz.TEXTE.unbekannt) + ' ' + tt('Sie bleibt mit allen Angaben in der Datei erhalten.') + ' ' + tt('Form: {m}', { m: g.modul }) : tt('Keine Grafik.')) + '</p>'; return; }
     box.innerHTML = N[A.tab] ? N[A.tab](g, m) : '';
     if (A.tab === 'pruefung' && GS.Pruefung) GS.Pruefung.rendern(box);
     box.scrollTop = scroll;
@@ -474,6 +474,7 @@
   N.aenderung = (act, t) => {
     const g = A.g(); if (!g) return;
     switch (act) {
+      case 'sperre-wahl': A.sperreWahl(g, t.value); return;
       case 'feld': { const pfad = t.getAttribute('data-pfad'), v = N.wertAus(t); A.commit(() => GS.set(g, pfad, v), { sofort: true, keinInspektor: !/^felder\..*\.(art|grafik)$/.test(pfad) && pfad !== 'format' }); if (pfad === 'format' || pfad === 'rahmen' || pfad === 'massstab') A.thumbCache.clear(); return; }
       case 'plan': A.commit(() => { g.schrittplan = t.value; }, { sofort: true }); N.nachLaden('schritte'); return;
       case 'tempo': A.commit(() => { g.anim.tempo = t.value; }, { sofort: true }); return;
@@ -486,7 +487,6 @@
   N.eingabe = (act, t) => {
     const g = A.g(); if (!g) return;
     switch (act) {
-      case 'sperre-wahl': A.sperreWahl(g, t.value); return;
       case 'feld': { const pfad = t.getAttribute('data-pfad'), v = N.wertAus(t); if (t.getAttribute('data-typ') === 'zahl' && !N.markiere(t, N.zahlGueltig(t.value))) return; A.commit(() => GS.set(g, pfad, v), { gruppe: 'f:' + pfad, keinInspektor: true }); if (/^felder\.[^.]+\.\d+\./.test(pfad)) { const m = /^(felder\.[^.]+)\.(\d+)\./.exec(pfad); const head = $('.ekopf[data-pfad="' + m[1] + '"][data-i="' + m[2] + '"] .et'); const f = N.feldDef(g, m[1]); if (head && f) head.textContent = N.listeTitel(f, GS.get(g, m[1])[+m[2]]) || tt('(leer)'); } if (pfad === 'titel') { const k = $('.karte-g.aktiv .t'); if (k) k.textContent = v || tt('(ohne Titel)'); } return; }
       case 'zelle': { const r = +t.getAttribute('data-r'), c = +t.getAttribute('data-c'), sp = g.daten.spalten[c]; if (!sp || !g.daten.zeilen[r]) return; if (sp.typ === 'zahl' && !N.markiere(t, N.zahlGueltig(t.value))) return; const v = sp.typ === 'zahl' ? N.zahlLesen(t.value) : t.value; A.commit(() => { g.daten.zeilen[r][c] = v; }, { gruppe: 'z:' + r + ':' + c, keinInspektor: true }); return; }
       case 'spalte-label': { const c = +t.getAttribute('data-c'); if (!g.daten.spalten[c]) return; A.commit(() => { g.daten.spalten[c].label = t.value; }, { gruppe: 'sl:' + c, keinInspektor: true }); return; }

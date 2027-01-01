@@ -69,7 +69,7 @@
           ['Antragsstrecke', 'Jan', 8, 3, 30], ['Antragsstrecke', 'Feb', 20, 7, 30], ['Antragsstrecke', 'Mär', 33, 12, 30], ['Antragsstrecke', 'Apr', 45, 18, 30], ['Antragsstrecke', 'Mai', 58, 22, 30], ['Antragsstrecke', 'Jun', 70, 27, 30], ['Antragsstrecke', 'Jul', 81, 31, 30],
           ['Scoring-Engine', 'Jan', 6, 4, 30], ['Scoring-Engine', 'Feb', 15, 10, 30], ['Scoring-Engine', 'Mär', 24, 20, 30], ['Scoring-Engine', 'Apr', 32, 33, 30], ['Scoring-Engine', 'Mai', 40, 50, 30], ['Scoring-Engine', 'Jun', 46, 57, 30], ['Scoring-Engine', 'Jul', 52, 68, 30],
           ['Dokumentenablage', 'Jan', 10, 14, 25], ['Dokumentenablage', 'Feb', 19, 27, 25], ['Dokumentenablage', 'Mär', 27, 37, 25], ['Dokumentenablage', 'Apr', 35, 42, 25], ['Dokumentenablage', 'Mai', 47, 43, 25], ['Dokumentenablage', 'Jun', 59, 44, 25], ['Dokumentenablage', 'Jul', 70, 46, 25],
-          ['Schnittstellen Kernbank', 'Mär', 5, 14, 40], ['Schnittstellen Kernbank', 'Apr', 12, 19, 40], ['Schnittstellen Kernbank', 'Mai', 20, 24, 40], ['Schnittstellen Kernbank', 'Jun', 27, 28, 40], ['Schnittstellen Kernbank', 'Jul', 33, 32, 40]] }
+          ['Schnittstellen Warenwirtschaft', 'Mär', 5, 14, 40], ['Schnittstellen Warenwirtschaft', 'Apr', 12, 19, 40], ['Schnittstellen Warenwirtschaft', 'Mai', 20, 24, 40], ['Schnittstellen Warenwirtschaft', 'Jun', 27, 28, 40], ['Schnittstellen Warenwirtschaft', 'Jul', 33, 32, 40]] }
     },
     build(g, B) {
       const T = B.T, lab = B.fs('label'), sm = B.fs('klein'), txt = B.fs('text'), plan = B.plan, alles = plan === 'alles', terminPlan = plan === 'termin';

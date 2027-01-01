@@ -479,10 +479,10 @@
     felder: [F.dec, { k: 'bezug', typ: 'auswahl', label: 'Größe bezogen auf', std: 'spalte', opt: [['spalte', 'Maximum der Spalte'], ['gesamt', 'Maximum der ganzen Tabelle']] }, F.hebe],
     plaene: [['spalte', 'Spalte für Spalte'], ['zeile', 'Zeile für Zeile'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Das Kundenportal führt bei Nutzern und Vorfällen, die Depotverwaltung bei Schwachstellen und Betriebskosten', untertitel: 'Anwendungen nach fünf Kennzahlen; Kreisgröße relativ zum Spaltenmaximum', quelle: 'Anwendungsinventar, Beispieldaten',
+      titel: 'Das Kundenportal führt bei Nutzern und Vorfällen, die Auftragsverwaltung bei Schwachstellen und Betriebskosten', untertitel: 'Anwendungen nach fünf Kennzahlen; Kreisgröße relativ zum Spaltenmaximum', quelle: 'Anwendungsinventar, Beispieldaten',
       felder: { hebe: 'Kundenportal' },
       daten: { spalten: [{ k: 'zeile', label: 'Anwendung', typ: 'text' }, { k: 'nutzer', label: 'Nutzer in Tsd.', typ: 'zahl' }, { k: 'vorfaelle', label: 'Vorfälle', typ: 'zahl' }, { k: 'schwach', label: 'Offene Schwachstellen', typ: 'zahl' }, { k: 'alter', label: 'Alter in Jahren', typ: 'zahl' }, { k: 'kosten', label: 'Betrieb in Tsd. Euro', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 9.0, 14, 23, 4, 820], ['Depotverwaltung', 2.4, 11, 61, 14, 1240], ['Handelssystem', 0.3, 6, 18, 11, 980], ['Datenplattform', 0.6, 7, 34, 3, 610], ['Personalsystem', 1.8, 2, 9, 9, 240], ['CRM', 1.5, 9, 27, 7, 530], ['Zahlungsverkehr', 0.4, 8, 15, 16, 1120], ['Intranet', 4.1, 3, 12, 5, 160]] }
+        zeilen: [['Kundenportal', 9.0, 14, 23, 4, 820], ['Auftragsverwaltung', 2.4, 11, 61, 14, 1240], ['Lagersystem', 0.3, 6, 18, 11, 980], ['Datenplattform', 0.6, 7, 34, 3, 610], ['Personalsystem', 1.8, 2, 9, 9, 240], ['CRM', 1.5, 9, 27, 7, 530], ['Zahlungsverkehr', 0.4, 8, 15, 16, 1120], ['Intranet', 4.1, 3, 12, 5, 160]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');

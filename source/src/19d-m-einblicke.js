@@ -306,8 +306,8 @@
     plaene: [['std', 'Wertkette, dann Bewegung'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Die Beratungslogik bleibt unser Unterschied, Rechenleistung und Identität kaufen wir zu', untertitel: 'Wertkette der digitalen Anlageberatung nach Sichtbarkeit und Reifegrad', quelle: 'Strategieworkshop, Beispielinhalte',
-      felder: { hebe: 'Beratungslogik', komponenten: [{ name: 'Anlageberatung online', sichtbarkeit: 96, reife: 58, braucht: 'Beratungslogik; Kundenportal' }, { name: 'Kundenportal', sichtbarkeit: 78, reife: 66, braucht: 'Identitätsprüfung; Depotführung' },
-        { name: 'Beratungslogik', sichtbarkeit: 70, reife: 22, nach: 42, braucht: 'Kundendaten; Marktdaten' }, { name: 'Identitätsprüfung', sichtbarkeit: 52, reife: 70, nach: 90, braucht: '' }, { name: 'Depotführung', sichtbarkeit: 46, reife: 80, braucht: 'Rechenleistung' },
+      felder: { hebe: 'Beratungslogik', komponenten: [{ name: 'Anlageberatung online', sichtbarkeit: 96, reife: 58, braucht: 'Beratungslogik; Kundenportal' }, { name: 'Kundenportal', sichtbarkeit: 78, reife: 66, braucht: 'Identitätsprüfung; Kontoführung' },
+        { name: 'Beratungslogik', sichtbarkeit: 70, reife: 22, nach: 42, braucht: 'Kundendaten; Marktdaten' }, { name: 'Identitätsprüfung', sichtbarkeit: 52, reife: 70, nach: 90, braucht: '' }, { name: 'Kontoführung', sichtbarkeit: 46, reife: 80, braucht: 'Rechenleistung' },
         { name: 'Kundendaten', sichtbarkeit: 34, reife: 40, nach: 58, braucht: 'Rechenleistung' }, { name: 'Marktdaten', sichtbarkeit: 26, reife: 84, braucht: '' }, { name: 'Rechenleistung', sichtbarkeit: 8, reife: 94, braucht: '' }] }
     },
     build(g, B) {

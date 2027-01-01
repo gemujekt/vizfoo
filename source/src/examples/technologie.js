@@ -31,7 +31,7 @@ GS.Beispiele.add({
     }
     const R = tx('roc');
     const rc = neu('roc', {
-      titel: 'Der Faktenprüfer trennt gut: Beim besten Ausgleich fängt er 84 % der falschen Antworten ab', untertitel: 'Antworten von Tessaro 3 im Prüfdatensatz nach Score des Faktenprüfers und Urteil der Fachprüfer', quelle: 'Feldwerk Evaluierung, 2.914 begutachtete Antworten, Beispieldaten',
+      titel: 'Der Faktenprüfer trennt gut: Beim besten Ausgleich fängt er 84 % der falschen Antworten ab', untertitel: 'Antworten von Tessaro 3 im Prüfdatensatz nach Score des Faktenprüfers und Urteil der Fachprüfung', quelle: 'Feldwerk Evaluierung, 2.914 begutachtete Antworten, Beispieldaten',
       felder: { positiv: R('fehlerhaft'), negativ: R('korrekt') },
       daten: { spalten: [{ k: 'score', label: 'Score', typ: 'zahl' }, { k: 'klasse', label: 'Fehlerhaft (1 = ja, 0 = nein)', typ: 'zahl' }, { k: 'anzahl', label: 'Antworten', typ: 'zahl' }], zeilen: rocZ }
     });
@@ -58,7 +58,7 @@ GS.Beispiele.add({
           ['Agent für Routineaufgaben', 188, 52, 10, 64, 4, 2, ''], ['Protokolle zusammenfassen', 152, 48, 12, 102, 4, 2, ''], ['Sprachsteuerung', 64, 18, 6, 220, 10, 2, ''], ['Avatar mit Gesicht', 22, 6, 4, 196, 90, 2, '']] }
     });
     /* 7 Freie Szene: Weg einer Anfrage durch Tessaro Assist */
-    const sz = neu('szene', { titel: 'Eine Anfrage, sechs Stationen: Jede Antwort wird geprüft, bevor sie das Rechenzentrum verlässt', untertitel: 'Freie Szene: So beantwortet Tessaro Assist eine Frage', quelle: 'Feldwerk Produktarchitektur, vereinfacht' });
+    const sz = neu('szene', { titel: 'Eine Anfrage, sechs Stationen: Jede Antwort wird geprüft, bevor sie das Rechenzentrum verlässt', untertitel: 'Freie Szene: So beantwortet Tessaro Assist eine Frage', quelle: 'Feldwerk Produktarchitektur, Beispielinhalte' });
     const Z = tx('szene');
     sz.szene = {
       layout: { art: 'frei' },
@@ -69,7 +69,7 @@ GS.Beispiele.add({
         { id: 'abruf', typ: 'knoten', text: Z('Wissensabruf'), untertext: Z('3 passende Stellen aus 12.000 Dokumenten'), symbol: 'daten', art: 'datenspeicher', x: 51.5, y: 13, b: 22, h: 18 },
         { id: 'modell', typ: 'knoten', text: Z('Tessaro 3 antwortet'), untertext: Z('formuliert mit Quellenangaben'), symbol: 'modell', art: 'fokus', x: 76.5, y: 13, b: 22, h: 18 },
         { id: 'pruef', typ: 'knoten', text: Z('Faktenprüfer'), untertext: Z('vergleicht Antwort und Quellen'), symbol: 'pruefung', x: 76.5, y: 45, b: 22, h: 18 },
-        { id: 'antwort', typ: 'knoten', text: Z('Antwort mit Quellen'), untertext: Z('nach 1,4 Sekunden beim Nutzer'), symbol: 'assistent', art: 'fokus', x: 0, y: 45, b: 21, h: 18 },
+        { id: 'antwort', typ: 'knoten', text: Z('Antwort mit Quellen'), untertext: Z('nach 1,4 Sekunden zugestellt'), symbol: 'assistent', art: 'fokus', x: 0, y: 45, b: 21, h: 18 },
         { id: 'zaehl', typ: 'zaehler', wert: 2.1, dezimalen: 1, text: '2,1', praefix: Z('Anfragen je Tag in Mio.: '), x: 0, y: 80, b: 45, h: 12, groesse: 'untertitel' },
         { id: 'quote', typ: 'zaehler', wert: 97.6, dezimalen: 1, text: '97,6', praefix: Z('Ohne Beanstandung in %: '), x: 52, y: 80, b: 46, h: 12, groesse: 'untertitel' },
         { id: 'k1', typ: 'kante', von: 'frage', nach: 'filter' }, { id: 'k2', typ: 'kante', von: 'filter', nach: 'abruf' }, { id: 'k3', typ: 'kante', von: 'abruf', nach: 'modell' },
@@ -141,7 +141,7 @@ GS.Beispiele.add({
         ['Fälle auf dem Hauptpfad', '22 von 40 Updates laufen ohne Abweichung durch, das sind 55 %.'], ['Abweichungen', 'Neun Updates brauchen ein Nachtraining, sieben einen zusätzlichen Angriffstest.'],
         ['Häufigste Varianten', 'Fünf Varianten, drei Updates werden nach dem Entscheid verworfen.'], ['Längste Wartezeit', 'Nach einem Nachtraining dauert es im Mittel 6,6 Tage, bis die Tests wieder beginnen.']],
       lagebild: [['Überblick', 'Das Lagebild verbindet zwei Blickwinkel auf den Betrieb.'], ['Antwortzeit', 'Seit dem Update am 21. November antwortet Tessaro Assist rund 110 Millisekunden langsamer.'],
-        ['Freigaben', 'Nachtrainings sind der größte Zeitfresser bei den Freigaben.']]
+        ['Freigaben', 'Nachtrainings kosten bei den Freigaben die meiste Zeit.']]
     };
     gs.forEach((g) => { if (UT[g.modul]) ut(g, UT[g.modul]); });
     return gs;

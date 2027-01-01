@@ -90,7 +90,7 @@
     felder: [{ k: 'eintraege', typ: 'liste', label: 'Einträge', sub: [{ k: 'text', typ: 'text', label: 'Thema' }, { k: 'status', typ: 'auswahl', label: 'Status', opt: STATUS }, { k: 'wort', typ: 'text', label: 'Eigenes Statuswort (optional)', hilfe: 'ersetzt „im Plan“, „gefährdet“, „kritisch“ oder „offen“, etwa durch „hoch“ oder „niedrig“' }, { k: 'kommentar', typ: 'text', label: 'Kommentar' }, { k: 'verantwortlich', typ: 'text', label: 'Verantwortlich' }, { k: 'termin', typ: 'text', label: 'Termin' }] }],
     plaene: [['std', 'Gemeinsamer Aufbau'], ['einzeln', 'Zeile für Zeile'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Zwei von sechs DORA-Arbeitspaketen sind gefährdet, eines ist kritisch', untertitel: 'Status der DORA-Umsetzung, Stand September 2026', quelle: 'Programmbüro, Beispiel',
+      titel: 'Zwei von sechs NIS2-Arbeitspaketen sind gefährdet, eines ist kritisch', untertitel: 'Status der NIS2-Umsetzung, Stand September 2026', quelle: 'Programmbüro, Beispiel',
       felder: { eintraege: [
         { text: 'IKT-Risikomanagementrahmen', status: 'gut', kommentar: 'Richtlinie verabschiedet', verantwortlich: 'Informationssicherheit', termin: 'erledigt' },
         { text: 'Informationsregister', status: 'warnung', kommentar: 'Unterauftragnehmer unvollständig', verantwortlich: 'Auslagerungsmanagement', termin: '30.11.2026' },
@@ -172,7 +172,7 @@
     beispiel: {
       titel: 'Drei Anwendungen vereinen drei Viertel aller offenen kritischen Schwachstellen', untertitel: 'Offene kritische Schwachstellen je Anwendung, Top 8', quelle: 'Schwachstellenscanner, Beispieldaten',
       daten: { spalten: [{ k: 'name', label: 'Anwendung', typ: 'text' }, { k: 'wert', label: 'Offen', typ: 'zahl' }, { k: 'vorher', label: 'Vormonat', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 38, 31], ['Datenplattform', 29, 33], ['Altsystem Archiv', 24, 25], ['Handelssystem', 9, 14], ['Personalsystem', 7, 4], ['Intranet', 6, 6], ['CRM', 5, 9], ['Reisekosten', 2, 3], ['Wiki', 1, 2]] }
+        zeilen: [['Kundenportal', 38, 31], ['Datenplattform', 29, 33], ['Altsystem Archiv', 24, 25], ['Lagersystem', 9, 14], ['Personalsystem', 7, 4], ['Intranet', 6, 6], ['CRM', 5, 9], ['Reisekosten', 2, 3], ['Wiki', 1, 2]] }
     },
     build(g, B) {
       const T = B.T, ein = B.f('einheit', ''), schlecht = B.fb('mehrIstSchlecht', true);
@@ -311,7 +311,7 @@
       felder: { sichtbar: 6, ereignisse: [
         { zeit: '06:40', text: 'Kritische Lücke in VPN-Gateway veröffentlicht', schwere: 'hoch', quelle: 'Hersteller' }, { zeit: '07:05', text: 'Prüfung: zwei Gateways betroffen, Patch verfügbar', schwere: 'mittel', quelle: 'Schwachstellenmanagement' },
         { zeit: '07:31', text: 'Alarm: Anmeldung aus ungewöhnlichem Land', schwere: 'hoch', quelle: 'SIEM' }, { zeit: '07:48', text: 'Konto gesperrt, Fall eröffnet', schwere: 'mittel', quelle: 'SOC' },
-        { zeit: '08:15', text: 'Warnung der Aufsicht zu Betrugsmails', schwere: 'mittel', quelle: 'BaFin' }, { zeit: '08:40', text: 'Patch auf erstem Gateway eingespielt', schwere: 'niedrig', quelle: 'Netzbetrieb' }, { zeit: '09:10', text: 'Zweites Gateway gepatcht, Lücke geschlossen', schwere: 'niedrig', quelle: 'Netzbetrieb' }] }
+        { zeit: '08:15', text: 'Behördliche Warnung zu Betrugsmails', schwere: 'mittel', quelle: 'Behörde' }, { zeit: '08:40', text: 'Patch auf erstem Gateway eingespielt', schwere: 'niedrig', quelle: 'Netzbetrieb' }, { zeit: '09:10', text: 'Zweites Gateway gepatcht, Lücke geschlossen', schwere: 'niedrig', quelle: 'Netzbetrieb' }] }
     },
     build(g, B) {
       const T = B.T, el = B.liste('ereignisse'); if (!el.length) return B.warnung('Keine Ereignisse.');
@@ -348,7 +348,7 @@
       titel: 'Zwei kritische Dienstleister haben noch keine getestete Ausstiegsstrategie', untertitel: 'Kritische IKT-Dienstleister nach Vertragsvolumen', quelle: 'Informationsregister, Beispieldaten',
       felder: { balken: 'volumen', statusSpalte: 'status', sortieren: 'volumen' },
       daten: { spalten: [{ k: 'name', label: 'Dienstleister', typ: 'text' }, { k: 'funktion', label: 'Funktion', typ: 'text' }, { k: 'volumen', label: 'Volumen in Tsd. Euro', typ: 'zahl' }, { k: 'land', label: 'Standort', typ: 'text' }, { k: 'status', label: 'Ausstieg getestet', typ: 'auswahl', opt: STATUS }],
-        zeilen: [['Cloud-Anbieter', 'Plattform', 4200, 'EU', 'warnung'], ['Depotbank-Software', 'Kernsystem', 3100, 'DE', 'kritisch'], ['Zahlungsdienst', 'Zahlungen', 1250, 'DE', 'gut'], ['Rechenzentrum Nord', 'Betrieb', 980, 'DE', 'kritisch'], ['Monitoring-Dienst', 'Überwachung', 310, 'EU', 'gut']] }
+        zeilen: [['Cloud-Anbieter', 'Plattform', 4200, 'EU', 'warnung'], ['Lagerverwaltungssoftware', 'Kernsystem', 3100, 'DE', 'kritisch'], ['Zahlungsdienst', 'Zahlungen', 1250, 'DE', 'gut'], ['Rechenzentrum Nord', 'Betrieb', 980, 'DE', 'kritisch'], ['Monitoring-Dienst', 'Überwachung', 310, 'EU', 'gut']] }
     },
     build(g, B) {
       const T = B.T; let rows = B.zeilen(); const sp = B.spalten(); if (!rows.length || !sp.length) return B.warnung('Keine Daten.');
@@ -395,7 +395,7 @@
     beispiel: {
       titel: 'Beide Rechenzentren laufen, die Ersatzverbindung nach Süd ist gestört', untertitel: 'Lage der Standorte und Verbindungen, 14. Mai 2026, 09:30 Uhr', quelle: 'Netzbetrieb, Beispiel',
       felder: { regionen: [{ text: 'Region Nord', x: 2, y: 4, w: 46, h: 50 }, { text: 'Region Süd', x: 52, y: 40, w: 46, h: 56 }, { text: 'Cloud (EU)', x: 2, y: 62, w: 40, h: 34 }],
-        standorte: [{ id: 'rz1', text: 'Rechenzentrum Nord', x: 14, y: 22, art: 'rz', status: 'gut' }, { id: 'hq', text: 'Zentrale', x: 34, y: 40, art: 'buero', status: 'gut' }, { id: 'rz2', text: 'Rechenzentrum Süd', x: 70, y: 62, art: 'rz', status: 'gut' }, { id: 'f2', text: 'Filiale Süd', x: 88, y: 84, art: 'buero', status: 'warnung' }, { id: 'cl', text: 'Cloud-Region Frankfurt', x: 18, y: 80, art: 'cloud', status: 'gut' }, { id: 'dl', text: 'Dienstleister Betrieb', x: 80, y: 18, art: 'dienstleister', status: 'offen' }],
+        standorte: [{ id: 'rz1', text: 'Rechenzentrum Nord', x: 14, y: 22, art: 'rz', status: 'gut' }, { id: 'hq', text: 'Zentrale', x: 34, y: 40, art: 'buero', status: 'gut' }, { id: 'rz2', text: 'Rechenzentrum Süd', x: 70, y: 62, art: 'rz', status: 'gut' }, { id: 'f2', text: 'Filiale Süd', x: 88, y: 84, art: 'buero', status: 'warnung' }, { id: 'cl', text: 'Cloud-Region Mitte', x: 18, y: 80, art: 'cloud', status: 'gut' }, { id: 'dl', text: 'Dienstleister Betrieb', x: 80, y: 18, art: 'dienstleister', status: 'offen' }],
         verbindungen: [{ von: 'rz1', nach: 'rz2', text: 'Spiegelung', art: 'primaer' }, { von: 'hq', nach: 'rz1', art: 'primaer' }, { von: 'hq', nach: 'rz2', text: 'Ersatzweg gestört', art: 'backup' }, { von: 'rz2', nach: 'f2', art: 'primaer' }, { von: 'rz1', nach: 'cl', text: 'Express-Verbindung', art: 'primaer' }, { von: 'dl', nach: 'rz1', text: 'Fernwartung', art: 'backup' }] }
     },
     build(g, B) {
@@ -485,9 +485,9 @@
       if (!kl.length) { B.text({ id: 'leer', x: box.x, y: box.y, w: box.w, h: box.h, text: B.t('Fügen Sie im Feld „Kacheln“ Grafiken aus diesem Projekt hinzu.'), size: B.fs('text'), color: 'muted', align: 'center', va: 'middle' }); return; }
       let auto = 0;
       for (let i = 0; i < kl.length; i++) {
-        const k = kl[i], g2 = (proj.grafiken || []).find((x) => x.id === k.grafik);
-        if (!g2 || g2.modul === 'lagebild' || g2.modul === 'szene' && !g2.szene) continue;
-        const m = GS.MODULE[g2.modul]; if (!m) continue;
+        const k = kl[i], g1 = (proj.grafiken || []).find((x) => x.id === k.grafik);
+        if (!g1 || g1.modul === 'lagebild' || g1.modul === 'szene' && !g1.szene) continue;
+        const Z = GS.Zeichenschutz, m = GS.MODULE[g1.modul], g2 = Z.begrenze(g1).g;
         let c = k.spalte ? Math.round(GS.num(k.spalte)) - 1 : auto % C, r = k.zeile ? Math.round(GS.num(k.zeile)) - 1 : Math.floor(auto / C); auto++;
         const bw = Math.max(1, Math.round(GS.num(k.breite) || 1)), bh = Math.max(1, Math.round(GS.num(k.hoehe) || 1));
         const x = box.x + c * (cw + gap), y = box.y + r * (ch + gap), w = bw * cw + (bw - 1) * gap, h = bh * ch + (bh - 1) * gap;
@@ -498,7 +498,8 @@
         const kf = GS.clamp(Math.min(w / 1700, h / 820) * 1.25, 0.72, 1);
         const sub = B.sub({ x: x + 20, y: tt.y + tt.h + 14, w: w - 40, h: y + h - (tt.y + tt.h + 14) - 16 }, 'k' + i + ':', g2, kf);
         sub.plan = 'alles';
-        try { await m.build(g2, sub); } catch (e) { B.warnung('Kachel {n}: {f}', { n: i + 1, f: e.message }); }
+        if (!m || Z.gesperrt(g1)) Z.kasten(sub, sub.box, GS.tg(Z.TEXTE[m ? 'gesperrt' : 'unbekannt']));
+        else try { await m.build(g2, sub); } catch (e) { B.warnung('Kachel {n}: {f}', { n: i + 1, f: e.message }); }
         B.root.els.slice(i0).forEach((e) => { e.st = st; e.kachel = i; e.aus = undefined; if (e.zv) { const keys = Object.keys(e.zv).map(Number); const last = Math.max(...keys); e.zv = { [st]: Object.assign({}, ...keys.filter((q) => q <= last).map((q) => e.zv[q])) }; } });
       }
     }

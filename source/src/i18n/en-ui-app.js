@@ -65,7 +65,6 @@ GS.I18N.add('en', {
   'Aus anderer Studio-Datei übernehmen': 'Import from another studio file',
   'Projekt einer älteren oder anderen {n}-Datei': 'Project from an older or different {n} file',
   'Speichern unter …': 'Save as …',
-  'neue Datei anlegen': 'Creates a new file',
   'Musterkatalog anlegen': 'Create sample catalog',
   'Die Form „{k}“ gibt es nicht. Die Galerie zeigt alle Formen.': 'There is no form called “{k}”. The gallery shows all forms.', 'Galerie öffnen': 'Open gallery', 'Das Beispielprojekt „{k}“ gibt es nicht.': 'There is no sample project called “{k}”.',
   'alle Module mit Beispiel in diesem Projekt': 'All modules with sample content in this project',
@@ -320,7 +319,7 @@ GS.I18N.add('en', {
   'Zahlenformat, Beschriftungen und unveränderte Beispieltexte; eigene Texte bleiben, wie sie sind': 'Number format, labels and unchanged sample texts; your own texts stay as they are',
   'Klassifizierung in der Fußzeile jeder Grafik zeigen': 'Show classification in the footer of every graphic',
   'Zusätzliche Abkürzungen für die Prüfung': 'Additional abbreviations for the check',
-  'Die Prüfung meldet Wörter ab vier Großbuchstaben als Versalschreibung. Abkürzungen hier eintragen, getrennt durch Leerzeichen oder Komma, z. B. KAGB SFDR': 'The check reports words with four or more capital letters as all caps. Enter abbreviations here, separated by spaces or commas, for example UCITS AIFMD',
+  'Die Prüfung meldet Wörter ab vier Großbuchstaben als Versalschreibung. Abkürzungen hier eintragen, getrennt durch Leerzeichen oder Komma, z. B. MINT UNESCO': 'The check reports words with four or more capital letters as all caps. Enter abbreviations here, separated by spaces or commas, for example STEM UNESCO',
   /* Versionen */
   'Bezeichnung des Stands, z. B. Abstimmung Fachbereich': 'Snapshot name, for example review with the business unit',
   'Bezeichnung des Stands': 'Snapshot name',
@@ -397,13 +396,13 @@ GS.I18N.module('en', {
     'Gezeigt sind die geschlossenen Schwachstellen je Quartal 2026.': 'The chart shows vulnerabilities closed per quarter in 2026.',
     'Kritische Schwachstellen': 'Critical vulnerabilities',
     'Die Zahl geschlossener kritischer Schwachstellen steigt von 42 auf 78, fast eine Verdopplung.': 'The number of closed critical vulnerabilities rises from 42 to 78, almost doubling.',
-    'Hohe Schwachstellen': 'High vulnerabilities',
-    'Auch bei hohen Schwachstellen wächst die Menge, aber langsamer: von 118 auf 152.': 'Closed high vulnerabilities grow too, but more slowly: from 118 to 152.'
+    'Hohe Schwachstellen': 'High-severity vulnerabilities',
+    'Auch bei hohen Schwachstellen wächst die Menge, aber langsamer: von 118 auf 152.': 'Closed high-severity vulnerabilities grow too, but more slowly: from 118 to 152.'
   },
   linie: {
     'Die Linien zeigen die mittlere Zeit bis zur Eindämmung in Stunden; gestrichelt sind Zielwert und Eskalationsschwelle.': 'The lines show the mean time to contain in hours; the dashed lines are the target and the escalation threshold.',
     'Kritische Vorfälle werden seit Juli unter dem Ziel von acht Stunden eingedämmt.': 'Since July, critical incidents have been contained within the eight-hour target.',
-    'Hohe Vorfälle lagen schon im Frühjahr unter dem Ziel und bleiben stabil.': 'High incidents were already below target in spring and remain stable.'
+    'Hohe Vorfälle lagen schon im Frühjahr unter dem Ziel und bleiben stabil.': 'High-severity incidents were already below target in spring and remain stable.'
   },
   balken: {
     'Das Kundenportal überholt bis Oktober alle anderen Bereiche bei der Patchquote': 'By October, the customer portal overtakes all other areas in patch rate',
@@ -432,7 +431,7 @@ GS.I18N.module('en', {
     'Datenhaltung': 'Data storage',
     'Sitzungen liegen in einer eigenen Datenbank, getrennt vom Kernsystem.': 'Sessions are stored in a separate database, apart from the core system.',
     'Außensysteme': 'External systems',
-    'Bestände kommen über mTLS aus der Depotverwaltung, die Anmeldung über den Identitätsanbieter.': 'Holdings come from custody management over mTLS, sign-in goes through the identity provider.'
+    'Auftragsdaten kommen über mTLS aus der Auftragsverwaltung, die Anmeldung über den Identitätsanbieter.': 'Order data comes from order management over mTLS, sign-in goes through the identity provider.'
   },
   angriffsablauf: {
     'Oben läuft der Angriff in fünf Phasen, unten die Antwort der Verteidigung.': 'The top row shows the attack in five phases, the bottom row the defense response.',
@@ -461,7 +460,7 @@ GS.I18N.module('en', {
     'Um 09:20 ist das Konto gesperrt und das Token widerrufen.': 'At 09:20, the account is locked and the token revoked.',
     'Um 10:11 sind beide betroffenen Server isoliert.': 'At 10:11, both affected servers are isolated.',
     'Meldung': 'Notification',
-    'Die Erstmeldung an die Aufsicht nach DORA folgt um 13:40.': 'The initial DORA notification to the supervisor follows at 13:40.',
+    'Die Erstmeldung an die Aufsicht nach NIS2 folgt um 13:40.': 'The initial NIS2 notification to the authority follows at 13:40.',
     'Verweildauer 39 Minuten, Reaktion bis zur Eindämmung 2 Stunden 40 Minuten.': 'Dwell time 39 minutes, response until containment 2 hours 40 minutes.'
   },
   szene: {
@@ -522,8 +521,8 @@ GS.I18N.add('en', {
   'Rohdaten sichern': 'Save raw data',
   'Rohdaten': 'Raw data',
   'KI-Assistent': 'AI assistant',
-  'Eine Grafik kennt diese Fassung nicht, sie bleibt weg: {l}': 'This version does not know one graphic, it is left out: {l}',
-  '{n} Grafiken kennt diese Fassung nicht, sie bleiben weg: {l}': 'This version does not know {n} graphics, they are left out: {l}',
+  'Die Form einer Grafik kennt diese Fassung noch nicht; sie bleibt erhalten und erscheint als Platzhalter: {l}': 'This version does not know the type of one graphic yet; it is kept and shown as a placeholder: {l}',
+  'Die Form von {n} Grafiken kennt diese Fassung noch nicht; sie bleiben erhalten und erscheinen als Platzhalter: {l}': 'This version does not know the type of {n} graphics yet; they are kept and shown as placeholders: {l}',
   '1 Eintrag ist keine Zahl und bleibt leer.': '1 entry is not a number and stays empty.',
   '{n} Einträge sind keine Zahlen und bleiben leer.': '{n} entries are not numbers and stay empty.',
   'Eingefügt. Prüfen Sie, ob Titel und Quelle noch passen.': 'Pasted. Check whether title and source still fit.'

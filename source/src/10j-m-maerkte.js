@@ -107,8 +107,8 @@
       { k: 'ereignisse', typ: 'liste', label: 'Ereignisse', hilfe: 'Datum wie in der Datenspalte', sub: [{ k: 'datum', typ: 'text', label: 'Datum' }, { k: 'text', typ: 'text', label: 'Ereignis' }] }],
     plaene: [['std', 'Schlusskurse, Kerzen, Durchschnitte, Marken, Aussage'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Seit der Zinssenkung im April liegt der Fonds über seiner 50-Tage-Linie und hat den Verlust aufgeholt',
-      untertitel: 'Börsenkurs eines Mischfonds je Handelstag in Euro, Umsatz in Tausend Anteilen, erstes Halbjahr 2026', quelle: 'Börsendaten, Beispieldaten',
+      titel: 'Seit der Zinssenkung im April liegt die Aktie über ihrer 50-Tage-Linie und hat den Verlust aufgeholt',
+      untertitel: 'Börsenkurs einer Aktie je Handelstag in Euro, Umsatz in Tausend Stück, erstes Halbjahr 2026', quelle: 'Börsendaten, Beispieldaten',
       felder: { einheit: 'Euro', schnittKurz: 20, schnittLang: 50, band: false, takt: 'tage', ereignisse: [{ datum: '01.04.2026', text: 'Leitzinssenkung' }] },
       daten: { spalten: [{ k: 'datum', label: 'Handelstag', typ: 'text' }, { k: 'eroeffnung', label: 'Eröffnung', typ: 'zahl' }, { k: 'hoch', label: 'Hoch', typ: 'zahl' }, { k: 'tief', label: 'Tief', typ: 'zahl' }, { k: 'schluss', label: 'Schluss', typ: 'zahl' }, { k: 'umsatz', label: 'Umsatz in Tsd. Anteilen', typ: 'zahl' }], zeilen: KZ }
     },
@@ -547,7 +547,7 @@
     plaene: [['std', 'Bezugslinie, Werte auf der Linie, gemessene Lage, Band, Ränder'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Extreme Tagesrenditen kamen fast sechsmal so oft vor wie bei einer Normalverteilung',
-      untertitel: 'Tägliche Rendite eines Aktienfonds in Prozent an 250 Handelstagen 2025, als extrem gelten Ausschläge über drei Standardabweichungen', quelle: 'Fondsdaten, Beispieldaten',
+      untertitel: 'Tägliche Rendite eines Aktienindex in Prozent an 250 Handelstagen 2025, als extrem gelten Ausschläge über drei Standardabweichungen', quelle: 'Marktdaten, Beispieldaten',
       felder: { band: true, verfahren: 'exakt', startwert: 1, extreme: 4, einheit: '%' },
       daten: { spalten: [{ k: 'datum', label: 'Handelstag', typ: 'text' }, { k: 'wert', label: 'Tagesrendite in %', typ: 'zahl' }], zeilen: QQ }
     },

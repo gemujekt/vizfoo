@@ -65,8 +65,8 @@ GS.I18N.protokoll = true;
 GS.I18N.roh = (lang, s, key, still) => {
   if (typeof s !== 'string' || !s || !lang || lang === 'de' || !/[A-Za-zÄÖÜäöüß]/.test(s)) return s;
   const m = key && GS.I18N.m[lang] && GS.I18N.m[lang][key];
-  let v = m && m[s]; if (v) return v;
-  v = (GS.I18N.w[lang] || {})[s]; if (v) return v;
+  let v = m && m[s]; if (v && typeof v === 'string') return v;
+  v = (GS.I18N.w[lang] || {})[s]; if (v && typeof v === 'string') return v;
   if (!still && GS.I18N.protokoll) { const k = lang + '\u0001' + (key || '') + '\u0001' + s; GS.I18N.fehlend.set(k, (GS.I18N.fehlend.get(k) || 0) + 1); }
   return s;
 };

@@ -215,7 +215,7 @@
         { name: 'Privileged Access', gesamt: 'kritisch', zeit: 'kritisch', budget: 'warnung', qualitaet: 'gut', risiko: 'kritisch', fortschritt: 38, soll: 60, trend: 'ab', kommentar: 'Zwei Architekturstellen unbesetzt' },
         { name: 'SIEM-Migration', gesamt: 'warnung', zeit: 'warnung', budget: 'gut', qualitaet: 'warnung', risiko: 'warnung', fortschritt: 55, soll: 62, trend: 'auf', kommentar: 'Regelübernahme zu 80 % geprüft' },
         { name: 'Netzsegmentierung', gesamt: 'kritisch', zeit: 'kritisch', budget: 'kritisch', qualitaet: 'warnung', risiko: 'warnung', fortschritt: 21, soll: 45, trend: 'ab', kommentar: 'Dienstleister fällt aus, Nachbesetzung' },
-        { name: 'Notfallübung DORA', gesamt: 'gut', zeit: 'gut', budget: 'gut', qualitaet: 'gut', risiko: 'gut', fortschritt: 90, soll: 85, trend: 'gleich', kommentar: 'Übung am 12. November' },
+        { name: 'Notfallübung Lieferkette', gesamt: 'gut', zeit: 'gut', budget: 'gut', qualitaet: 'gut', risiko: 'gut', fortschritt: 90, soll: 85, trend: 'gleich', kommentar: 'Übung am 12. November' },
         { name: 'Datenklassifizierung', gesamt: 'warnung', zeit: 'gut', budget: 'warnung', qualitaet: 'gut', risiko: 'warnung', fortschritt: 48, soll: 50, trend: 'auf', kommentar: 'Lizenzkosten höher als geplant' },
         { name: 'Lieferantenprüfung', gesamt: 'gut', zeit: 'gut', budget: 'gut', qualitaet: 'warnung', risiko: 'gut', fortschritt: 64, soll: 60, trend: 'auf', kommentar: '41 von 60 Lieferanten bewertet' }] }
     },
@@ -324,8 +324,8 @@
     beispiel: {
       titel: 'In allen vier Zukunftsbildern trägt eine Strategie: eigene Erkennung plus geprüfte Partner', untertitel: 'Szenarien für die Sicherheitsorganisation 2030 aus zwei kritischen Unsicherheiten', quelle: 'Strategieworkshop, Beispielinhalte',
       felder: { xName: 'Verfügbarkeit von Fachkräften', xLinks: 'knapp', xRechts: 'ausreichend', yName: 'Bedrohungslage', yOben: 'verschärft', yUnten: 'stabil',
-        szenarien: [{ titel: 'Belagerung', text: 'Staatlich gestützte Gruppen greifen dauerhaft an, das eigene Team ist zu klein.', indikatoren: 'Angriffe auf Branchenkollegen\nOffene Stellen über 6 Monate' },
-          { titel: 'Wettrüsten', text: 'Hoher Druck, aber starke eigene Teams; Vorsprung entsteht durch Tempo.', indikatoren: 'Neue Angriffstechniken je Quartal\nBewerbungen je Stelle' },
+        szenarien: [{ titel: 'Dauerdruck', text: 'Gut ausgestattete Gruppen greifen dauerhaft an, das eigene Team ist zu klein.', indikatoren: 'Angriffe auf Branchenkollegen\nOffene Stellen über 6 Monate' },
+          { titel: 'Wettlauf', text: 'Hoher Druck, aber starke eigene Teams; Vorsprung entsteht durch Tempo.', indikatoren: 'Neue Angriffstechniken je Quartal\nBewerbungen je Stelle' },
           { titel: 'Verwaltung des Mangels', text: 'Ruhige Lage, aber Wissen geht verloren; Abhängigkeit von Dienstleistern wächst.', indikatoren: 'Fluktuation im Team\nAnteil externer Leistungen' },
           { titel: 'Ruhiges Fahrwasser', text: 'Gute Besetzung und stabile Lage erlauben Ausbau und Innovation.', indikatoren: 'Budget je Mitarbeitenden\nGemeldete Vorfälle der Branche' }],
         mitteTitel: 'Robuste Strategie', mitteText: 'Eigene Erkennung, automatisierte Abläufe, zwei geprüfte Partner' }
@@ -372,8 +372,8 @@
     plaene: [['std', 'Analyse, dann Strategien'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Aus der Lage folgen vier Stoßrichtungen, Vorrang hat der Ausbau der eigenen Erkennung', untertitel: 'SWOT der Informationssicherheit mit abgeleiteten Strategien, 2027', quelle: 'Strategieklausur, Beispielinhalte',
-      felder: { staerken: 'Erfahrenes SOC-Team\nHohe Akzeptanz im Vorstand\nModerne Identitätsplattform', schwaechen: 'Lücken in der Cloud-Erkennung\nAbhängigkeit von zwei Schlüsselpersonen\nAltsysteme im Handel', chancen: 'KI-gestützte Analyse\nDORA schafft Budgetdruck nach oben\nBranchenweite Austauschgruppe', risiken: 'Professionelle Erpressergruppen\nFachkräftemangel\nLieferkette als Einfallstor',
-        so: 'KI-Assistenz im SOC einführen (S1, O1)\nDORA-Budget für Erkennung nutzen (S2, O2)', wo: 'Cloud-Erkennung über Partner aufbauen (W1, O3)\nWissen in Abläufen festhalten (W2, O1)', st: 'Übungen gegen Erpressung ausweiten (S1, T1)\nLieferanten mit Plattform prüfen (S3, T3)', wt: 'Altsysteme abschotten (W3, T1)\nNachfolge für Schlüsselrollen sichern (W2, T2)' }
+      felder: { staerken: 'Erfahrenes SOC-Team\nHohe Akzeptanz im Vorstand\nModerne Identitätsplattform', schwaechen: 'Lücken in der Cloud-Erkennung\nAbhängigkeit von zwei Schlüsselpersonen\nAltsysteme im Handel', chancen: 'KI-gestützte Analyse\nNIS2 schafft Budgetdruck nach oben\nBranchenweite Austauschgruppe', risiken: 'Professionelle Erpressergruppen\nFachkräftemangel\nLieferkette als Einfallstor',
+        so: 'KI-Assistenz im SOC einführen (S1, O1)\nNIS2-Budget für Erkennung nutzen (S2, O2)', wo: 'Cloud-Erkennung über Partner aufbauen (W1, O3)\nWissen in Abläufen festhalten (W2, O1)', st: 'Übungen gegen Erpressung ausweiten (S1, T1)\nLieferanten mit Plattform prüfen (S3, T3)', wt: 'Altsysteme abschotten (W3, T1)\nNachfolge für Schlüsselrollen sichern (W2, T2)' }
     },
     build(g, B) {
       const T = B.T, sm = B.fs('klein'), lab = B.fs('label'), box = B.box, plan = B.plan === 'std', gp = 10;
@@ -414,7 +414,7 @@
       daten: { spalten: [{ k: 'dimension', label: 'Dimension', typ: 'text' }, { k: 'faktor', label: 'Faktor', typ: 'text' }, { k: 'wirkung', label: 'Wirkung', typ: 'zahl' }, { k: 'zeit', label: 'Zeithorizont', typ: 'text' }, { k: 'art', label: 'Art', typ: 'text' }],
         zeilen: [['Politik', 'Geopolitische Spannungen', 5, 'kurz', 'Risiko'], ['Politik', 'Förderung europäischer Cloud', 3, 'mittel', 'Chance'], ['Wirtschaft', 'Kostendruck im Betrieb', 4, 'kurz', 'Risiko'], ['Wirtschaft', 'Konsolidierung der Anbieter', 3, 'mittel', 'Risiko'],
           ['Gesellschaft', 'Fachkräftemangel', 5, 'lang', 'Risiko'], ['Gesellschaft', 'Vertrauen als Kaufgrund', 3, 'mittel', 'Chance'], ['Technologie', 'KI in Angriff und Abwehr', 5, 'kurz', 'beides'], ['Technologie', 'Passwortlose Anmeldung', 4, 'mittel', 'Chance'], ['Technologie', 'Quantensichere Verfahren', 3, 'lang', 'Risiko'],
-          ['Umwelt', 'Energiebedarf der Rechenzentren', 2, 'mittel', 'Risiko'], ['Umwelt', 'Klimafolgen für Standorte', 2, 'lang', 'Risiko'], ['Recht', 'DORA-Aufsicht', 5, 'kurz', 'Risiko'], ['Recht', 'EU AI Act', 4, 'mittel', 'beides'], ['Recht', 'NIS2-Umsetzung', 4, 'kurz', 'Chance']] }
+          ['Umwelt', 'Energiebedarf der Rechenzentren', 2, 'mittel', 'Risiko'], ['Umwelt', 'Klimafolgen für Standorte', 2, 'lang', 'Risiko'], ['Recht', 'NIS2-Aufsicht', 5, 'kurz', 'Risiko'], ['Recht', 'EU AI Act', 4, 'mittel', 'beides'], ['Recht', 'NIS2-Umsetzung', 4, 'kurz', 'Chance']] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Faktoren.');

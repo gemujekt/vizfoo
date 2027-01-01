@@ -26,7 +26,13 @@ GS.Player = class {
   halten() { const h = this.g && this.g.anim && this.g.anim.halten; return h == null || h === '' ? 2 : GS.num(h); }
   /* Grafik laden und anzeigen */
   async laden(g, o) {
+    /* Merker für die Dauer des Zeichnens (20d-zeichenschutz.js); bei einem Teil gilt er der ganzen Folie */
+    const ganz = g && (GS.folieVon(this.projekt(), g.id) || g), fertig = GS.Zeichenschutz.merken(ganz);
+    try { return await this.zeichnenLassen(g, o); } finally { fertig(); }
+  }
+  async zeichnenLassen(g, o) {
     o = o || {};
+    if (this.trotzdem) { this.trotzdem.remove(); this.trotzdem = null; }
     const seq = ++this._seq;
     const wechsel = !this.g || !g || this.g.id !== g.id;
     /* laufende Wiedergabe oder Übergang anhalten: sonst zeichnet die alte Schleife mit dem alten Zeitplan weiter und setzt am Ende
@@ -209,6 +215,12 @@ GS.Player = class {
     const add = (txt, fn, titel) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gs-chip'; b.innerHTML = GS.esc(txt) + ' <span aria-hidden="true">×</span>'; b.title = titel || GS.t('Aufheben'); b.setAttribute('aria-label', titel || GS.t('{t}, aufheben', { t: txt })); b.onclick = fn; c.appendChild(b); };
     if (this.ctx.filter) add(GS.t('Filter: {w}', { w: this.ctx.filter.wert }), () => { this.ctx.filter = null; this.laden(this.g, { schritt: this.k }); });
     Object.keys(this.ctx.aus || {}).forEach((k) => add(GS.t('ausgeblendet: {k}', { k }), () => { delete this.ctx.aus[k]; this.laden(this.g, { schritt: this.k }); }));
+    /* nach einem Hänger steht hier ein Platzhalter; gezeichnet wird die Grafik erst auf Wunsch */
+    if (this.sz && this.sz.platzhalter === 'gesperrt') {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn primaer gs-trotzdem'; b.textContent = GS.t('Trotzdem zeichnen');
+      b.onclick = (ev) => { ev.stopPropagation(); const g = this.g; GS.Zeichenschutz.freigeben(GS.folieVon(this.projekt(), g.id) || g); this.laden(g, { morph: false }).then(() => { if (this.opt.freigegeben) this.opt.freigegeben(g); }); };
+      this.trotzdem = b; this.flaeche.appendChild(b);
+    }
     if (this.verlauf.length && this.opt.wechsle) add(GS.t('Zurück'), () => { const id = this.verlauf.pop(); this.opt.wechsle(id, true); }, GS.t('Zurück zur vorigen Grafik'));
   }
   tipZeigen(e, x, y) {

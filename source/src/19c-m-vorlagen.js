@@ -21,9 +21,9 @@
     beispiel: {
       titel: 'Ein einziger ungeschützter Übergang verbindet die alte Fachanwendung direkt mit dem Internet', untertitel: 'Netztopologie des Kundenportals nach Zonen, Stand Oktober 2026', quelle: 'Netzdokumentation, Beispielinhalte',
       felder: { knoten: [
-        { id: 'inet', name: 'Internet', ebene: 'Internet', symbol: 'cloud', text: 'Kundinnen, Partner, Angreifer' }, { id: 'waf', name: 'Web Application Firewall', ebene: 'DMZ', symbol: 'schutz', status: 'gut' }, { id: 'lb', name: 'Lastverteiler', ebene: 'DMZ', symbol: 'netz', status: 'gut' }, { id: 'alt', name: 'Altes Partnerportal', ebene: 'DMZ', symbol: 'server', status: 'kritisch', text: 'ohne WAF, direkt erreichbar' },
+        { id: 'inet', name: 'Internet', ebene: 'Internet', symbol: 'cloud', text: 'Kundschaft, Partner, Angriffe' }, { id: 'waf', name: 'Web Application Firewall', ebene: 'DMZ', symbol: 'schutz', status: 'gut' }, { id: 'lb', name: 'Lastverteiler', ebene: 'DMZ', symbol: 'netz', status: 'gut' }, { id: 'alt', name: 'Altes Partnerportal', ebene: 'DMZ', symbol: 'server', status: 'kritisch', text: 'ohne WAF, direkt erreichbar' },
         { id: 'web', name: 'Portal-Webserver', ebene: 'Intern', symbol: 'server', status: 'gut' }, { id: 'api', name: 'Portal-API', ebene: 'Intern', symbol: 'schnittstelle', status: 'warnung', text: 'Patch offen' }, { id: 'idp', name: 'Identitätsdienst', ebene: 'Intern', symbol: 'identitaet', status: 'gut' },
-        { id: 'db', name: 'Kundendatenbank', ebene: 'Daten', symbol: 'daten', status: 'gut' }, { id: 'depot', name: 'Depotverwaltung', ebene: 'Daten', symbol: 'tresor', status: 'gut' }],
+        { id: 'db', name: 'Kundendatenbank', ebene: 'Daten', symbol: 'daten', status: 'gut' }, { id: 'depot', name: 'Auftragsverwaltung', ebene: 'Daten', symbol: 'tresor', status: 'gut' }],
         verbindungen: [{ von: 'inet', nach: 'waf', art: 'verschluesselt', text: 'HTTPS' }, { von: 'inet', nach: 'alt', art: 'kritisch', text: 'HTTP, ungefiltert' }, { von: 'waf', nach: 'lb', art: 'normal' }, { von: 'lb', nach: 'web', art: 'verschluesselt' }, { von: 'web', nach: 'api', art: 'verschluesselt' }, { von: 'alt', nach: 'api', art: 'kritisch', text: 'alte Schnittstelle' }, { von: 'api', nach: 'idp', art: 'verschluesselt', text: 'OIDC' }, { von: 'api', nach: 'db', art: 'verschluesselt' }, { von: 'api', nach: 'depot', art: 'verschluesselt', text: 'mTLS' }] }
     },
     build(g, B) {
@@ -77,7 +77,7 @@
       titel: 'Die Datenplattform ist mit allen Bereichen verflochten und damit der kritischste Knoten', untertitel: 'Schnittstellenaufrufe zwischen Anwendungsdomänen je Tag in Tausend, Oktober 2026', quelle: 'API-Gateway, Beispieldaten',
       felder: { einheit: 'Tsd.', hebe: 'Datenplattform' },
       daten: { spalten: [{ k: 'von', label: 'Von', typ: 'text' }, { k: 'nach', label: 'Nach', typ: 'text' }, { k: 'wert', label: 'Aufrufe', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 'Datenplattform', 420], ['Kundenportal', 'Depotverwaltung', 310], ['Kundenportal', 'Identität', 560], ['Depotverwaltung', 'Datenplattform', 260], ['Depotverwaltung', 'Zahlungsverkehr', 180], ['Zahlungsverkehr', 'Datenplattform', 140], ['Zahlungsverkehr', 'Identität', 90], ['Datenplattform', 'Berichtswesen', 380], ['Identität', 'Datenplattform', 120], ['Berichtswesen', 'Depotverwaltung', 60]] }
+        zeilen: [['Kundenportal', 'Datenplattform', 420], ['Kundenportal', 'Auftragsverwaltung', 310], ['Kundenportal', 'Identität', 560], ['Auftragsverwaltung', 'Datenplattform', 260], ['Auftragsverwaltung', 'Zahlungsverkehr', 180], ['Zahlungsverkehr', 'Datenplattform', 140], ['Zahlungsverkehr', 'Identität', 90], ['Datenplattform', 'Berichtswesen', 380], ['Identität', 'Datenplattform', 120], ['Berichtswesen', 'Auftragsverwaltung', 60]] }
     },
     build(g, B) {
       const T = B.T, rows = D.ohneNegative(B, B.zeilen(), 'wert').map((r) => ({ r, a: String(r.von || ''), b: String(r.nach || ''), v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.v > 0 && x.a && x.b); if (!rows.length) return B.warnung('Keine Daten.');
@@ -164,10 +164,10 @@
     felder: [{ k: 'reihenfolge', typ: 'strs', label: 'Reihenfolge der Knoten (leer = Auftreten)', std: '' }, { k: 'hebe', typ: 'text', label: 'Knoten hervorheben', std: '' }],
     plaene: [['einzeln', 'Ein Knoten je Schritt'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Die Depotverwaltung hängt an sieben Systemen, vier davon liegen in der Cloud', untertitel: 'Schnittstellen zwischen Anwendungen; Bogenstärke = Aufrufe je Tag in Tausend', quelle: 'Schnittstellenkatalog, Beispieldaten',
-      felder: { reihenfolge: 'Kundenportal;Identität;Datenplattform;CRM;Depotverwaltung;Zahlungsverkehr;Handelssystem;Berichtswesen;Archiv', hebe: 'Depotverwaltung' },
+      titel: 'Die Auftragsverwaltung hängt an sieben Systemen, vier davon liegen in der Cloud', untertitel: 'Schnittstellen zwischen Anwendungen; Bogenstärke = Aufrufe je Tag in Tausend', quelle: 'Schnittstellenkatalog, Beispieldaten',
+      felder: { reihenfolge: 'Kundenportal;Identität;Datenplattform;CRM;Auftragsverwaltung;Zahlungsverkehr;Lagersystem;Berichtswesen;Archiv', hebe: 'Auftragsverwaltung' },
       daten: { spalten: [{ k: 'von', label: 'Von', typ: 'text' }, { k: 'nach', label: 'Nach', typ: 'text' }, { k: 'wert', label: 'Aufrufe', typ: 'zahl' }],
-        zeilen: [['Kundenportal', 'Identität', 56], ['Kundenportal', 'Depotverwaltung', 31], ['Kundenportal', 'Datenplattform', 42], ['Identität', 'Depotverwaltung', 12], ['Datenplattform', 'Depotverwaltung', 26], ['CRM', 'Depotverwaltung', 8], ['Depotverwaltung', 'Zahlungsverkehr', 18], ['Depotverwaltung', 'Handelssystem', 22], ['Depotverwaltung', 'Berichtswesen', 14], ['Handelssystem', 'Zahlungsverkehr', 9], ['Berichtswesen', 'Archiv', 5], ['Datenplattform', 'Berichtswesen', 38]] }
+        zeilen: [['Kundenportal', 'Identität', 56], ['Kundenportal', 'Auftragsverwaltung', 31], ['Kundenportal', 'Datenplattform', 42], ['Identität', 'Auftragsverwaltung', 12], ['Datenplattform', 'Auftragsverwaltung', 26], ['CRM', 'Auftragsverwaltung', 8], ['Auftragsverwaltung', 'Zahlungsverkehr', 18], ['Auftragsverwaltung', 'Lagersystem', 22], ['Auftragsverwaltung', 'Berichtswesen', 14], ['Lagersystem', 'Zahlungsverkehr', 9], ['Berichtswesen', 'Archiv', 5], ['Datenplattform', 'Berichtswesen', 38]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen().map((r) => ({ r, a: String(r.von || ''), b: String(r.nach || ''), hat: GS.zahlLesen(r.wert) != null && GS.num(r.wert) >= 0, v: Math.max(0, GS.num(r.wert)) })).filter((x) => x.a && x.b); if (!rows.length) return B.warnung('Keine Daten.');
@@ -345,7 +345,7 @@
       titel: 'Sieben von zehn Zielen sind im Plan, die Lücken liegen bei Kosten je Vorfall und Fachkräften', untertitel: 'Balanced Scorecard der Informationssicherheit, Stand drittes Quartal 2026', quelle: 'Strategiecontrolling, Beispieldaten',
       felder: { ziele: [
         { perspektive: 'finanzen', ziel: 'Schaden je Jahr begrenzen', kennzahl: 'erwarteter Schaden', ist: '1,6 Mio. Euro', soll: 'unter 2 Mio. Euro', status: 'gut' }, { perspektive: 'finanzen', ziel: 'Kosten je Vorfall senken', kennzahl: 'Kosten je Vorfall', ist: '48 Tsd. Euro', soll: '35 Tsd. Euro', status: 'kritisch' }, { perspektive: 'finanzen', ziel: 'Budget im Plan halten', kennzahl: 'Abweichung Budget', ist: '+2 %', soll: '± 5 %', status: 'gut' },
-        { perspektive: 'kunden', ziel: 'Keine Feststellung der Aufsicht', kennzahl: 'offene Feststellungen', ist: '0', soll: '0', status: 'gut' }, { perspektive: 'kunden', ziel: 'Vertrauen der Kundinnen', kennzahl: 'Zufriedenheit Sicherheit', ist: '4,2 von 5', soll: '4,3 von 5', status: 'warnung' },
+        { perspektive: 'kunden', ziel: 'Keine Feststellung der Aufsicht', kennzahl: 'offene Feststellungen', ist: '0', soll: '0', status: 'gut' }, { perspektive: 'kunden', ziel: 'Vertrauen der Kundschaft', kennzahl: 'Zufriedenheit Sicherheit', ist: '4,2 von 5', soll: '4,3 von 5', status: 'warnung' },
         { perspektive: 'prozesse', ziel: 'Schneller erkennen', kennzahl: 'Zeit bis Erkennung', ist: '21 min', soll: '15 min', status: 'warnung' }, { perspektive: 'prozesse', ziel: 'Schwachstellen fristgerecht schließen', kennzahl: 'kritische in Frist', ist: '94 %', soll: '95 %', status: 'gut' }, { perspektive: 'prozesse', ziel: 'Alle Konten stark anmelden', kennzahl: 'zweiter Faktor', ist: '98 %', soll: '98 %', status: 'gut' },
         { perspektive: 'lernen', ziel: 'Fachkräfte halten und gewinnen', kennzahl: 'offene Stellen', ist: '6', soll: '2', status: 'kritisch' }, { perspektive: 'lernen', ziel: 'Sicherheitskultur stärken', kennzahl: 'Klickrate Phishing', ist: '6 %', soll: '5 %', status: 'gut' }] }
     },
@@ -383,8 +383,8 @@
       { k: 'argumente', typ: 'liste', label: 'Argumente', sub: [{ k: 'text', typ: 'text', label: 'Argument' }, { k: 'seite', typ: 'auswahl', label: 'Seite', opt: [['pro', 'dafür'], ['kontra', 'dagegen']] }, { k: 'gewicht', typ: 'zahl', label: 'Gewicht 1 bis 5' }] }],
     plaene: [['seite', 'Erst dafür, dann dagegen, dann Ergebnis'], ['einzeln', 'Argument für Argument'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Die Argumente für den Wechsel in die Cloud überwiegen mit 13 zu 8 Gewichtspunkten', untertitel: 'Abwägung zur Migration der Depotverwaltung in die Cloud; Gewicht 1 (gering) bis 5 (entscheidend)', quelle: 'Entscheidungsvorlage, Beispielinhalte',
-      felder: { frage: 'Depotverwaltung in die Cloud migrieren?', argumente: [
+      titel: 'Die Argumente für den Wechsel in die Cloud überwiegen mit 13 zu 8 Gewichtspunkten', untertitel: 'Abwägung zur Migration der Auftragsverwaltung in die Cloud; Gewicht 1 (gering) bis 5 (entscheidend)', quelle: 'Entscheidungsvorlage, Beispielinhalte',
+      felder: { frage: 'Auftragsverwaltung in die Cloud migrieren?', argumente: [
         { text: 'Betriebskosten sinken um ein Viertel', seite: 'pro', gewicht: 4 }, { text: 'Skalierung zu Spitzenzeiten ohne Vorlauf', seite: 'pro', gewicht: 3 }, { text: 'Sicherheitsdienste des Anbieters inklusive', seite: 'pro', gewicht: 4 }, { text: 'Ende der Wartung der alten Plattform 2028', seite: 'pro', gewicht: 2 },
         { text: 'Abhängigkeit von einem Anbieter', seite: 'kontra', gewicht: 3 }, { text: 'Aufsichtliche Anzeige und Prüfung nötig', seite: 'kontra', gewicht: 2 }, { text: 'Migration bindet das Kernteam zwölf Monate', seite: 'kontra', gewicht: 3 }] }
     },

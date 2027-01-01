@@ -1,4 +1,4 @@
-# Teil D des Benutzerhandbuchs 2.1: p&c, Export, Empfänger, Tastenkürzel, Probleme, Grenzen, Glossar
+# Teil D des Benutzerhandbuchs: p&c, Export, Empfänger, Tastenkürzel, Probleme, Grenzen, Glossar
 # erwartet: kap(), bild(), zwei(); Platzhalter §NAME§, §SYMBOLE§ ersetzt der Generator
 
 # ------------------------------------------------------------------ p&c
@@ -273,8 +273,10 @@ kap('probleme', 'Häufige Fragen und Probleme lassen sich meist in einem Schritt
 <h3>Öffnen und Speichern</h3>
 <div class="faq">
 <details><summary>Die Datei zeigt nur eine Lademeldung oder „… konnte nicht entpackt werden“.</summary><p>Der Browser ist zu alt, um die komprimierten Programmteile zu entpacken. Öffnen Sie die Datei in einem aktuellen Chrome, Edge, Firefox oder Safari. Die Meldung erscheint auf Deutsch oder Englisch („… could not be unpacked“): bei einer Empfängerfassung in der Sprache des Projekts, sonst in der zuletzt im Browser gewählten Sprache der Oberfläche oder in der Sprache des Browsers. Lässt sich keine Sprache bestimmen, steht sie in beiden Sprachen da.</p></details>
-<details><summary>Beim Speichern erscheint jedes Mal ein Download statt Überschreiben.</summary><p>Direkt in dieselbe Datei speichern Chrome und Edge: Beim ersten Speichern wählen Sie den Ort, danach überschreibt <kbd>Strg</kbd>+<kbd>S</kbd> diese Datei. Firefox und Safari legen einen Download an; die Meldung lautet dann „Als Download gespeichert: … Ersetzen Sie damit die bisherige Datei.“ Liegt die Datei an einem Ort ohne Schreibrecht, speichert das Studio ebenfalls als Download.</p></details>
-<details><summary>Eine Änderung ist weg.</summary><p><kbd>Strg</kbd>+<kbd>Z</kbd> nimmt bis zu 100 Schritte zurück, solange die Datei geöffnet ist. Ältere Stände stellen Sie unter „Versionen“ im Menü „Weitere Funktionen“ wieder her, sofern Sie einen Stand gesichert haben.</p></details>
+<details><summary>Beim Speichern erscheint jedes Mal ein Download statt Überschreiben.</summary><p>Direkt in dieselbe Datei speichern Chrome und Edge: Beim ersten Speichern wählen Sie die geöffnete Datei aus, danach schreibt <kbd>Strg</kbd>+<kbd>S</kbd> dorthin. Firefox und Safari legen einen Download an; die Meldung lautet dann „Als Download gespeichert: … Diese Datei enthält Ihre Arbeit; öffnen Sie künftig sie.“ Liegt die Datei an einem Ort ohne Schreibrecht, speichert das Studio ebenfalls als Download.</p></details>
+<details><summary>Eine Änderung ist weg.</summary><p><kbd>Strg</kbd>+<kbd>Z</kbd> nimmt bis zu 100 Schritte zurück, solange die Datei geöffnet ist. Ältere Stände stellen Sie unter „Versionen“ im Menü „Weitere Funktionen“ wieder her, sofern Sie einen Stand gesichert haben. Entfernte Folien holen Sie links unter „Entfernt“ zurück.</p></details>
+<details><summary>Zwei Personen haben dieselbe Datei geändert.</summary><p>Öffnen Sie eine der beiden Dateien und ziehen Sie die andere in das Fenster. Das Studio zeigt, was dazukommt, und führt beide zusammen. Haben beide dieselbe Stelle geändert, bleiben beide Eingaben erhalten (siehe <a href="#gemeinsam">Gemeinsam arbeiten</a>).</p></details>
+<details><summary>Das Studio meldet „Die Datei stammt aus einer neueren Fassung“.</summary><p>Damit nichts verloren geht, schreibt das Studio nicht in diese Datei. Speichern Sie Ihren Stand als neue Datei, öffnen Sie die neuere Datei per Doppelklick und ziehen Sie Ihre Datei dort in das Fenster.</p></details>
 </div>
 <h3>Inhalte und Darstellung</h3>
 <div class="faq">
@@ -317,7 +319,9 @@ kap('probleme', 'Häufige Fragen und Probleme lassen sich meist in einem Schritt
 kap('grenzen', 'Version §VERSION§ hat bekannte Grenzen', '''
 <h3>Arbeiten und Speichern</h3>
 <ul>
-<li>Eine Person bearbeitet eine Datei; gleichzeitiges Arbeiten mehrerer Personen gibt es nicht. Eigene Bausteine liegen im Projekt und reisen mit der Studio-Datei; eigene Designs geben Sie auch als Designdatei weiter.</li>
+<li>Mehrere Personen arbeiten mit Dateien zusammen: Das Studio führt die Stände beim Speichern oder Einarbeiten zusammen (<a href="#gemeinsam">Gemeinsam arbeiten</a>). Gleichzeitiges Arbeiten in einem Fenster gibt es nicht.</li>
+<li>Ändern zwei Personen denselben Satz, entstehen zwei Fassungen, zwischen denen Sie wählen.</li>
+<li>Eigene Bausteine liegen im Projekt und reisen mit der Studio-Datei; eigene Designs geben Sie auch als Designdatei weiter.</li>
 <li>Direkt in dieselbe Datei speichern nur Chrome und Edge; andere Browser speichern als Download.</li>
 <li>Rückgängig reicht bis zu 100 Schritte zurück und gilt nur, solange die Datei geöffnet ist. Dauerhafte Stände sichern Sie unter „Versionen“.</li>
 <li>Oberfläche und Grafiken gibt es auf Deutsch und Englisch. Beim Sprachwechsel übersetzt das Studio nur unveränderte Beispiel- und Vorgabetexte, Standardschritte und gängige Einheiten, keine eigenen Texte.</li>
@@ -353,6 +357,7 @@ kap('glossar', 'Glossar', '''
 <tr><td><b>Baustein</b></td><td>Eigene, gespeicherte Grafik mit Inhalt, die sich wie ein Modul einfügen lässt.</td></tr>
 <tr><td><b>Bearbeitungsstufe</b></td><td>Beim HTML-Export gewählte Freigabe für Empfänger: Aus, Texte und Daten oder Voll.</td></tr>
 <tr><td><b>Befehlszeile</b></td><td>Eingabe für Befehle in Alltagssprache, geöffnet mit <kbd>Strg</kbd>+<kbd>K</kbd>, zum Beispiel „Q1 2027 anfügen“ oder „Einheit Mio. Euro“.</td></tr>
+<tr><td><b>Bereinigte Kopie</b></td><td>Studio-Datei zum Weitergeben, ohne Entferntes, zweite Fassungen und frühere Werte.</td></tr>
 <tr><td><b>Datenblatt</b></td><td>Tabelle unter der Grafik, ein- und ausgeblendet mit dem Knopf „Daten“ an der Bühne; Zelle und Element leuchten gegenseitig auf.</td></tr>
 <tr><td><b>Design</b></td><td>Erscheinungsbild der Grafiken mit Farbrollen, Paletten und Schrift. Zur Wahl stehen §GESTALTUNGEN§ sowie eigene Designs aus Farbcodes, PowerPoint-Vorlage, Logo oder Designdatei.</td></tr>
 <tr><td><b>Edition</b></td><td>Fassung des Studios mit eigenem Namen, Logo, Oberfläche, Symbolbibliothek, Schriften und Standarddesigns; der Kern mit Modulen und Funktionen ist in allen Editionen gleich.</td></tr>
@@ -373,5 +378,6 @@ kap('glossar', 'Glossar', '''
 <tr><td><b>Wissensdatei</b></td><td>Modulkatalog für den Assistenten mit allen Modulen, Feldern, Datenspalten und Beispielen.</td></tr>
 <tr><td><b>Zeitregler</b></td><td>Abspielart, die die Perioden einer Datentabelle nacheinander zeigt; Auswahl „Zeitregler“ in der Steuerleiste.</td></tr>
 <tr><td><b>Zusatzelement</b></td><td>Text, Hinweisfeld, Rechteck, Markierung (Rahmen), Kreis, Linie, Pfeil oder Symbol, das Sie über die Grafik legen.</td></tr>
+<tr><td><b>Zwei Fassungen</b></td><td>Zwei Eingaben verschiedener Personen an derselben Stelle; beide bleiben erhalten, bis Sie entscheiden.</td></tr>
 </tbody></table></div>
 ''')

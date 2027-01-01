@@ -20,7 +20,7 @@ Here are the two views you asked for.
     },
     {
       "module": "Stakeholder map",
-      "title": "The works council is influential and still sceptical",
+      "title": "The finance team is influential and still sceptical",
       "source": "Change team, own assessment",
       "fields": { "rings": "Core;Involved;Informed" },
       "data": [

@@ -42,7 +42,7 @@ GS.Beispiele = (() => {
   /* Beispielprojekt öffnen: ersetzt das Projekt in einem Rückgängig-Schritt; Design, eigene Designs, Klassifizierung und Versionen bleiben */
   A.beispielLaden = (id) => {
     const lang = GS.I18N.gueltig(A.p.meta.sprache) ? A.p.meta.sprache : GS.inhalt, pj = GS.Beispiele.bauen(lang, id);
-    A.commit(() => { const meta = Object.assign({}, A.p.meta, { titel: pj.meta.titel, sprache: lang }); A.p = A.normalize({ meta, grafiken: pj.grafiken, versionen: A.p.versionen }); A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' });
+    A.commit(() => { const meta = Object.assign({}, A.p.meta, { titel: pj.meta.titel, sprache: lang }); A.p = A.normalize({ meta, grafiken: pj.grafiken, versionen: A.p.versionen }); A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles', neuesProjekt: true });
     A.toast(tr('„{v}“ geöffnet', { v: pj.meta.titel }), tr('Rückgängig'), () => A.undo());
   };
   A.beispielWahl = () => {

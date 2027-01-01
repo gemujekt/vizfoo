@@ -465,7 +465,7 @@
       const akt = A.g(), mods = D.VORSCHAU.filter((k) => GS.MODULE[k] && (!akt || akt.modul !== k)).slice(0, 3);
       const gs = (akt ? [akt] : []).concat(mods.map((k) => GS.neueGrafik(k)));
       const bilder = $('.de-bilder', box);
-      if (bilder.children.length !== gs.length) bilder.innerHTML = gs.map((g, i) => '<figure class="de-bild' + (i === 0 && akt ? ' gross' : '') + '"><div class="vorschau"></div><figcaption>' + esc(i === 0 && akt ? ui('Aktuelle Grafik') : GS.tm(g.modul, GS.MODULE[g.modul].name)) + '</figcaption></figure>').join('');
+      if (bilder.children.length !== gs.length) bilder.innerHTML = gs.map((g, i) => '<figure class="de-bild' + (i === 0 && akt ? ' gross' : '') + '"><div class="vorschau"></div><figcaption>' + esc(i === 0 && akt ? ui('Aktuelle Grafik') : A.modulName(g.modul)) + '</figcaption></figure>').join('');
       for (let i = 0; i < gs.length; i++) {
         try {
           const sz = await GS.resolve(gs[i], { theme: '__vorschau', projekt: A.p }); if (t !== Z.token) return;

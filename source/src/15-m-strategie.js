@@ -76,7 +76,7 @@
         argumente: [
           { titel: 'Angreifer kommen über Identitäten', text: 'Sieben von zehn Vorfällen begannen mit gestohlenen Zugangsdaten oder Phishing; das Netz war selten der Einstieg.', beleg: '72 % der Vorfälle 2026' },
           { titel: 'Die Wirkung tritt schneller ein', text: 'Phishing-resistente Anmeldung ist in sechs Monaten flächendeckend möglich; die Segmentierung braucht zwei Jahre.', beleg: '6 statt 24 Monate' },
-          { titel: 'Die Aufsicht erwartet es', text: 'DORA und die Prüfungsfeststellungen 2026 verlangen starke Authentisierung für privilegierte Zugänge.', beleg: '2 offene Feststellungen' }],
+          { titel: 'Die Aufsicht erwartet es', text: 'Die interne Vorgabe und die Prüfungsfeststellungen 2026 verlangen starke Authentisierung für privilegierte Zugänge.', beleg: '2 offene Feststellungen' }],
         folgerung: 'Budget 2027 zu 60 % für Identität und Zugriff, Segmentierung als zweite Welle ab 2028 einplanen.' }
     },
     build(g, B) {
@@ -125,7 +125,7 @@
       { k: 'beschriftungen', typ: 'strs', label: 'Beschriftungen (; getrennt)', std: 'Situation;Komplikation;Frage;Antwort' }],
     plaene: [['einzeln', 'Baustein für Baustein'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Ohne Inventar der KI-Agenten können wir die neuen Aufsichtsfragen nicht beantworten', untertitel: 'Argumentationslinie der Vorstandsvorlage KI-Steuerung', quelle: 'Vorstandsvorlage, Entwurf', kennzeichnung: 'vorschlag',
+      titel: 'Ohne Inventar der KI-Agenten können wir die neuen Aufsichtsfragen nicht beantworten', untertitel: 'Argumentationslinie der Vorstandsvorlage KI-Steuerung', quelle: 'Vorstandsvorlage, Beispielinhalte', kennzeichnung: 'vorschlag',
       felder: { situation: 'Fachbereiche setzen seit 2025 KI-Assistenten und erste Agenten ein. Die Nutzung wächst monatlich um rund 15 %.', komplikation: 'Agenten handeln mit eigenen Berechtigungen. Niemand kann heute sagen, welche Agenten auf Kundendaten zugreifen.', frage: 'Wie stellen wir bis zur nächsten Prüfung nachweisbar fest, welche Agenten mit welchen Rechten laufen?', antwort: 'Ein zentrales Agenten-Inventar mit Eigentümer, Zweck und Berechtigungen, verbindlich für jeden produktiven Agenten ab dem ersten Quartal 2027.' }
     },
     build(g, B) {
@@ -157,7 +157,7 @@
       felder: { punkte: [
         { aussage: 'Angriffe werden fast dreimal so schnell erkannt wie im Vorjahr', text: 'Neue Erkennungsregeln und die Automatisierung im SOC verkürzen die Zeit bis zur Erkennung.', kennzahl: '18 min', kennzahlText: 'mittlere Erkennungszeit, Vorjahr 52 min' },
         { aussage: 'Kritische Schwachstellen sind innerhalb der Frist geschlossen', text: 'Die Patchquote bei kritischen Schwachstellen liegt seit dem zweiten Quartal stabil über dem Ziel.', kennzahl: '96 %', kennzahlText: 'in Frist geschlossen, Ziel 95 %' },
-        { aussage: 'Dienstleisterrisiken sind die größte offene Lücke', text: 'Für drei kritische Dienstleister fehlen getestete Ausstiegsstrategien nach DORA.', kennzahl: '3 von 11', kennzahlText: 'kritische Dienstleister ohne Ausstiegsplan' },
+        { aussage: 'Dienstleisterrisiken sind die größte offene Lücke', text: 'Für drei kritische Dienstleister fehlen getestete Ausstiegsstrategien.', kennzahl: '3 von 11', kennzahlText: 'kritische Dienstleister ohne Ausstiegsplan' },
         { aussage: 'Der Wiederanlauf ist für die Hälfte der Kernprozesse erprobt', text: 'Bis Ende 2027 sollen alle zwölf Kernprozesse einmal vollständig getestet sein.', kennzahl: '6 von 12', kennzahlText: 'Kernprozesse mit getestetem Wiederanlauf' }] }
     },
     build(g, B) {
@@ -250,7 +250,7 @@
       });
       if (leg) {
         const ly = box.y + box.h - sm * 1.6, stufen = max === 4 ? ['nicht erfüllt', 'gering', 'teilweise', 'weitgehend', 'vollständig'].map((x) => B.t(x)) : null; let lx = box.x;
-        GS.range(Math.round(max) + 1).forEach((v) => {
+        [0].concat(GS.stufen(Math.round(max))).forEach((v) => {
           S.harvey(B, 'leg:' + v, lx + 13, ly + sm * 0.6, 12, v, max, { st: 0, ord: 0, dim: false, role: 'legende' });
           const t = B.text({ id: 'leg:' + v + ':t', x: lx + 34, y: ly + sm * 0.6, vAnchor: 'middle', text: GS.fmt(v) + (stufen ? ' ' + stufen[v] : ''), size: sm, color: 'muted', st: 0, dim: false, role: 'legende' });
           lx += 34 + t.w + 36;
@@ -440,10 +440,10 @@
     felder: [F.einheit, F.dec, { k: 'hebe', typ: 'text', label: 'Anbieter hervorheben (Spaltenname)', std: '' }],
     plaene: [['segment', 'Segment für Segment'], ['reihe', 'Anbieter für Anbieter'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Im wachsenden Segment Nachhaltigkeit hat das Haus den kleinsten Anteil', untertitel: 'Fondsvermögen im Privatkundengeschäft nach Segment und Anbieter in Mrd. Euro', quelle: 'Marktstatistik, Beispieldaten',
-      felder: { einheit: 'Mrd. Euro', hebe: 'Eigenes Haus' },
-      daten: { spalten: [{ k: 'segment', label: 'Segment', typ: 'text' }, { k: 'eigen', label: 'Eigenes Haus', typ: 'zahl' }, { k: 'a', label: 'Wettbewerber A', typ: 'zahl' }, { k: 'b', label: 'Wettbewerber B', typ: 'zahl' }, { k: 'rest', label: 'Übrige', typ: 'zahl' }],
-        zeilen: [['Aktien', 48, 61, 39, 92], ['Renten', 36, 28, 22, 41], ['Mischfonds', 52, 30, 26, 37], ['Immobilien', 41, 18, 12, 19], ['Nachhaltigkeit', 9, 24, 17, 30]] }
+      titel: 'Im wachsenden Segment Elektro hat das eigene Unternehmen den kleinsten Anteil', untertitel: 'Umsatz mit Nutzfahrzeugen nach Segment und Anbieter in Mrd. Euro', quelle: 'Marktstatistik, Beispieldaten',
+      felder: { einheit: 'Mrd. Euro', hebe: 'Eigenes Unternehmen' },
+      daten: { spalten: [{ k: 'segment', label: 'Segment', typ: 'text' }, { k: 'eigen', label: 'Eigenes Unternehmen', typ: 'zahl' }, { k: 'a', label: 'Wettbewerber A', typ: 'zahl' }, { k: 'b', label: 'Wettbewerber B', typ: 'zahl' }, { k: 'rest', label: 'Übrige', typ: 'zahl' }],
+        zeilen: [['Transporter', 48, 61, 39, 92], ['Busse', 36, 28, 22, 41], ['Lkw', 52, 30, 26, 37], ['Immobilien', 41, 18, 12, 19], ['Nachhaltigkeit', 9, 24, 17, 30]] }
     },
     build(g, B) {
       const T = B.T, box = B.box, rows = B.zeilen(), R = GS.D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');
@@ -491,7 +491,7 @@
       titel: 'Zwei Geschäftsfelder sollen bis 2030 in die Wachstumszone wechseln', untertitel: 'Geschäftsfelder nach Marktattraktivität und Wettbewerbsstärke, Kreisgröße nach Erträgen in Mio. Euro', quelle: 'Strategieklausur 2026, Beispieldaten', kennzeichnung: 'einordnung',
       felder: { einheit: 'Mio. Euro' },
       daten: { spalten: [{ k: 'name', label: 'Geschäftsfeld', typ: 'text' }, { k: 'x', label: 'Stärke', typ: 'zahl' }, { k: 'y', label: 'Attraktivität', typ: 'zahl' }, { k: 'groesse', label: 'Erträge', typ: 'zahl' }, { k: 'zielX', label: 'Ziel Stärke', typ: 'zahl' }, { k: 'zielY', label: 'Ziel Attraktivität', typ: 'zahl' }],
-        zeilen: [['Publikumsfonds', 78, 58, 420, '', ''], ['Spezialfonds', 58, 74, 260, 76, 88], ['Immobilien', 70, 35, 180, '', ''], ['Nachhaltige Fonds', 32, 84, 60, 58, 86], ['Altersvorsorge digital', 22, 66, 25, '', ''], ['Strukturierte Produkte', 28, 22, 40, '', '']] }
+        zeilen: [['Transporter', 78, 58, 420, '', ''], ['Sonderfahrzeuge', 58, 74, 260, 76, 88], ['Immobilien', 70, 35, 180, '', ''], ['Elektrofahrzeuge', 32, 84, 60, 58, 86], ['Digitale Dienste', 22, 66, 25, '', ''], ['Ersatzteilhandel', 28, 22, 40, '', '']] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), lab = B.fs('label'), sm = B.fs('klein');

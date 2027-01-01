@@ -354,7 +354,6 @@ GS.I18N.add('en', {
   '{a} als „{b}“': '{a} as “{b}”',
   'Ohne Angabe: {l}.': 'Empty: {l}.',
   '„{a}“ steht als Ergebnis, weil der Wert der Summe der Schritte entspricht.': '“{a}” is set as the result because its value equals the sum of the steps.',
-  'Dieses Dateiformat lässt sich nicht einfügen. Möglich sind Excel, CSV und Text.': 'This file format cannot be pasted. Excel, CSV and text are supported.',
   /* Bühne: Befehlszeile */
   'Befehle': 'Commands',
   'Befehl': 'Command',

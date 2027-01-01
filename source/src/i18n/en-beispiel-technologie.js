@@ -32,12 +32,12 @@ GS.I18N.module('en', {
   },
   roc: {
     'Der Faktenprüfer trennt gut: Beim besten Ausgleich fängt er 84 % der falschen Antworten ab': 'The fact checker separates well: at the best balance, it catches 84% of wrong answers',
-    'Antworten von Tessaro 3 im Prüfdatensatz nach Score des Faktenprüfers und Urteil der Fachprüfer': 'Tessaro 3 answers in the test set by fact checker score and expert reviewers’ verdict',
+    'Antworten von Tessaro 3 im Prüfdatensatz nach Score des Faktenprüfers und Urteil der Fachprüfung': 'Tessaro 3 answers in the test set by fact checker score and expert verdict',
     'Feldwerk Evaluierung, 2.914 begutachtete Antworten, Beispieldaten': 'Feldwerk evaluation, 2,914 reviewed answers, sample data',
     'fehlerhaft': 'wrong', 'korrekt': 'correct', 'Fehlerhaft (1 = ja, 0 = nein)': 'Wrong (1 = yes, 0 = no)', 'Antworten': 'Answers',
     'Jede Schwelle des Faktenprüfers ergibt einen Punkt: erkannte falsche Antworten gegen Fehlalarme.': 'Each threshold of the fact checker gives one point: wrong answers caught versus false alarms.',
     'Die Kurve liegt weit über der Diagonale, die Fläche darunter beträgt 0,91.': 'The curve lies far above the diagonal; the area below it is 0.91.',
-    'Streng eingestellt schlägt der Prüfer selten falsch an, übersieht aber jede zweite falsche Antwort.': 'Set strictly, the checker rarely raises a false alarm but misses every second wrong answer.',
+    'Streng eingestellt schlägt der Prüfer selten falsch an, übersieht aber jede zweite falsche Antwort.': 'Set strictly, the checker rarely raises a false alarm but misses half of the wrong answers.',
     'Locker eingestellt fängt er 98 % ab, hält aber mehr als die Hälfte der korrekten Antworten auf.': 'Set leniently, it catches 98% but holds up more than half of the correct answers.',
     'Schwelle 0,65: streng': 'Threshold 0.65: strict', 'Schwelle 0,35: locker': 'Threshold 0.35: lenient', 'Schwelle 0,50: bester Ausgleich': 'Threshold 0.50: best balance',
     'Bei 0,50 erkennt er 84 % der falschen Antworten bei 18 % Fehlalarmen.': 'At 0.50, it catches 84% of wrong answers with 18% false alarms.'
@@ -80,11 +80,11 @@ GS.I18N.module('en', {
   },
   szene: {
     'Eine Anfrage, sechs Stationen: Jede Antwort wird geprüft, bevor sie das Rechenzentrum verlässt': 'One request, six stations: every answer is checked before it leaves the data center',
-    'Freie Szene: So beantwortet Tessaro Assist eine Frage': 'Free scene: how Tessaro Assist answers a question', 'Feldwerk Produktarchitektur, vereinfacht': 'Feldwerk product architecture, simplified',
+    'Freie Szene: So beantwortet Tessaro Assist eine Frage': 'Free scene: how Tessaro Assist answers a question', 'Feldwerk Produktarchitektur, Beispielinhalte': 'Feldwerk product architecture, simplified',
     'Rechenzentrum Feldwerk in der EU': 'Feldwerk data center in the EU', 'Frage kommt an': 'Question arrives', 'Wie lange gilt die Kündigungsfrist?': 'How long is the notice period?',
     'Schutzfilter': 'Safety filter', 'prüft auf Missbrauch und Geheimnisse': 'checks for misuse and secrets', 'Wissensabruf': 'Knowledge retrieval', '3 passende Stellen aus 12.000 Dokumenten': '3 matching passages from 12,000 documents',
     'Tessaro 3 antwortet': 'Tessaro 3 answers', 'formuliert mit Quellenangaben': 'writes with cited sources', 'Faktenprüfer': 'Fact checker', 'vergleicht Antwort und Quellen': 'compares answer and sources',
-    'Antwort mit Quellen': 'Answer with sources', 'nach 1,4 Sekunden beim Nutzer': 'with the user after 1.4 seconds', 'Anfragen je Tag in Mio.: ': 'Requests per day in millions: ', 'Ohne Beanstandung in %: ': 'Without objection in %: ',
+    'Antwort mit Quellen': 'Answer with sources', 'nach 1,4 Sekunden zugestellt': 'delivered after 1.4 seconds', 'Anfragen je Tag in Mio.: ': 'Requests per day in millions: ', 'Ohne Beanstandung in %: ': 'Passed without issues in %: ',
     'Frage': 'Question', 'Schutz': 'Safety', 'Abruf': 'Retrieval', 'Antwort': 'Answer', 'Prüfung': 'Check', 'Ausgabe': 'Output', 'Betrieb': 'Operations',
     'Eine Nutzerin fragt nach der Kündigungsfrist in ihrem Vertrag.': 'A user asks about the notice period in her contract.',
     'Im Rechenzentrum prüft zuerst ein Schutzfilter auf Missbrauch und Geheimnisse.': 'In the data center, a safety filter first checks for misuse and secrets.',
@@ -96,7 +96,7 @@ GS.I18N.module('en', {
     'Keine Antwort verlässt das Rechenzentrum ungeprüft.': 'No answer leaves the data center unchecked.'
   },
   kontrollkarte: {
-    'Seit dem Update am 21. November antwortet Tessaro Assist systematisch langsamer': 'Since the update on November 21, Tessaro Assist has been answering systematically slower',
+    'Seit dem Update am 21. November antwortet Tessaro Assist systematisch langsamer': 'Since the update on November 21, Tessaro Assist has been answering consistently more slowly',
     'Mittlere Antwortzeit je Tag im November 2026 in Millisekunden, Grenzen aus den ersten zwei Wochen': 'Average response time per day in November 2026 in milliseconds, limits from the first two weeks',
     'Betriebsüberwachung Tessaro Assist, Beispieldaten': 'Tessaro Assist operations monitoring, sample data',
     'Tag': 'Day', 'Antwortzeit in ms': 'Response time in ms',
@@ -125,6 +125,6 @@ GS.I18N.module('en', {
     'Antwortzeit je Tag in Millisekunden, November': 'Response time per day in milliseconds, November', 'Freigabe von 40 Modellupdates': 'Release of 40 model updates',
     'Das Lagebild verbindet zwei Blickwinkel auf den Betrieb.': 'The situation report combines two perspectives on operations.',
     'Antwortzeit': 'Response time', 'Seit dem Update am 21. November antwortet Tessaro Assist rund 110 Millisekunden langsamer.': 'Since the update on November 21, Tessaro Assist has been answering around 110 milliseconds slower.',
-    'Freigaben': 'Releases', 'Nachtrainings sind der größte Zeitfresser bei den Freigaben.': 'Retraining is the biggest time sink in releases.'
+    'Freigaben': 'Releases', 'Nachtrainings kosten bei den Freigaben die meiste Zeit.': 'Retraining takes the most time in releases.'
   }
 });

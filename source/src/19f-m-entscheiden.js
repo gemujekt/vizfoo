@@ -59,12 +59,12 @@
       { k: 'belegTitel', typ: 'text', label: 'Beschriftung der Belege', std: 'Beleg' }],
     plaene: [['std', 'Stufe für Stufe, dann die Empfehlung'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Aus Lage, Ziel und Bewertung folgt der zweite Cloud-Standort als Ausweichbetrieb', untertitel: 'Herleitung der Empfehlung für den Ausweichbetrieb der Fondsbuchhaltung', quelle: 'Vorlage für die Vorstandssitzung, Beispielinhalte', kennzeichnung: 'vorschlag',
-      felder: { frage: 'Wie läuft die Fondsbuchhaltung weiter, wenn das Rechenzentrum ausfällt?',
+      titel: 'Aus Lage, Ziel und Bewertung folgt der zweite Cloud-Standort als Ausweichbetrieb', untertitel: 'Herleitung der Empfehlung für den Ausweichbetrieb der Auftragsabwicklung', quelle: 'Vorlage für die Vorstandssitzung, Beispielinhalte', kennzeichnung: 'vorschlag',
+      felder: { frage: 'Wie läuft die Auftragsabwicklung weiter, wenn das Rechenzentrum ausfällt?',
         stufen: [
-          { titel: 'Ausgangslage', aussage: 'Die Fondsbuchhaltung läuft in einem einzigen Rechenzentrum.', beleg: '1 Standort, kein Umschalttest', symbol: 'server' },
-          { titel: 'Problem', aussage: 'Ein Ausfall stoppt die Preisberechnung für alle Fonds.', beleg: '0,9 Mio. Euro Schaden je Tag', symbol: 'vorfall' },
-          { titel: 'Ziel', aussage: 'Nach vier Stunden läuft der Betrieb an einem zweiten Standort.', beleg: 'Frist der Aufsicht: Mitte 2027', symbol: 'ziel' },
+          { titel: 'Ausgangslage', aussage: 'Die Auftragsabwicklung läuft in einem einzigen Rechenzentrum.', beleg: '1 Standort, kein Umschalttest', symbol: 'server' },
+          { titel: 'Problem', aussage: 'Ein Ausfall stoppt die Auslieferung aller Bestellungen.', beleg: '0,9 Mio. Euro Schaden je Tag', symbol: 'vorfall' },
+          { titel: 'Ziel', aussage: 'Nach vier Stunden läuft der Betrieb an einem zweiten Standort.', beleg: 'Interne Frist: Mitte 2027', symbol: 'ziel' },
           { titel: 'Optionen', aussage: 'Drei von fünf Wegen erfüllen alle Muss-Kriterien.', beleg: '5 geprüft, 3 zulässig', symbol: 'filter' },
           { titel: 'Bewertung', aussage: 'Der zweite Cloud-Standort ist am schnellsten bereit und bleibt im Budget.', beleg: 'Nutzwert 7,8 von 10', symbol: 'abwaegung' }],
         empfehlung: 'Ausweichbetrieb an einem zweiten Cloud-Standort aufbauen und 1,2 Mio. Euro jährlich freigeben.' }
@@ -128,7 +128,7 @@
       { k: 'marke', typ: 'text', label: 'Wort an der empfohlenen Option', std: 'Empfehlung' }],
     plaene: [['option', 'Option für Option, dann die Empfehlung'], ['merkmal', 'Merkmal für Merkmal, dann die Empfehlung'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Nur der zweite Cloud-Standort ist vor der Frist bereit und jährlich testbar', untertitel: 'Drei Optionen für den Ausweichbetrieb der Fondsbuchhaltung im Steckbrief', quelle: 'Angebote und eigene Schätzung, Beispieldaten', kennzeichnung: 'vorschlag',
+      titel: 'Nur der zweite Cloud-Standort ist vor der Frist bereit und jährlich testbar', untertitel: 'Drei Optionen für den Ausweichbetrieb der Auftragsabwicklung im Steckbrief', quelle: 'Angebote und eigene Schätzung, Beispieldaten', kennzeichnung: 'vorschlag',
       felder: { empfehlung: 'Zweiter Cloud-Standort', betont: 'Einmalige Kosten;Kosten je Jahr;Bereit ab' },
       daten: { spalten: [{ k: 'merkmal', label: 'Merkmal', typ: 'text' }, { k: 'a', label: 'Eigenes Rechenzentrum', typ: 'text' }, { k: 'b', label: 'Zweiter Cloud-Standort', typ: 'text' }, { k: 'c', label: 'Dienstleister im Notfall', typ: 'text' }],
         zeilen: [['Lösung', 'Zweites Rechenzentrum in eigener Hand', 'Ausweichbetrieb in einer zweiten Cloud-Region', 'Dienstleister hält ein Ersatzsystem vor'],
@@ -319,10 +319,10 @@
       { k: 'titelGruende', typ: 'text', label: 'Überschrift der Gründe', std: 'Warum diese Option' }, { k: 'titelBedingungen', typ: 'text', label: 'Überschrift der Bedingungen', std: 'Unter diesen Bedingungen' }, { k: 'titelVerworfen', typ: 'text', label: 'Überschrift der Alternativen', std: 'Geprüft und verworfen' }],
     plaene: [['std', 'Empfehlung, Gründe, Bedingungen, Alternativen'], ['alles', 'Alles auf einmal']],
     beispiel: {
-      titel: 'Der zweite Cloud-Standort sichert den Betrieb vor der Frist und bleibt im Budget', untertitel: 'Empfehlung an den Vorstand zum Ausweichbetrieb der Fondsbuchhaltung', quelle: 'Vorlage für die Vorstandssitzung, Beispielinhalte', kennzeichnung: 'vorschlag',
+      titel: 'Der zweite Cloud-Standort sichert den Betrieb vor der Frist und bleibt im Budget', untertitel: 'Empfehlung an den Vorstand zum Ausweichbetrieb der Auftragsabwicklung', quelle: 'Vorlage für die Vorstandssitzung, Beispielinhalte', kennzeichnung: 'vorschlag',
       felder: { empfehlung: 'Ausweichbetrieb an einem zweiten Cloud-Standort aufbauen und im Mai 2027 in Betrieb nehmen.',
         eckwerte: [{ wert: '1,2 Mio. Euro', text: 'Kosten je Jahr' }, { wert: '9 Monate', text: 'bis zum Betrieb' }, { wert: '4 Stunden', text: 'Wiederanlauf' }],
-        gruende: [{ titel: 'Als einzige Option vor der Frist der Aufsicht bereit', beleg: 'Betrieb ab Mai 2027, Frist Mitte 2027' }, { titel: 'Höchster Nutzwert bei mittleren Kosten', beleg: '7,8 von 10 Punkten, 6,6 Mio. Euro in fünf Jahren' }, { titel: 'Der Ernstfall lässt sich jedes Jahr üben', beleg: 'Umschalttest ohne Betriebsunterbrechung' }],
+        gruende: [{ titel: 'Als einzige Option vor der internen Frist bereit', beleg: 'Betrieb ab Mai 2027, Frist Mitte 2027' }, { titel: 'Höchster Nutzwert bei mittleren Kosten', beleg: '7,8 von 10 Punkten, 6,6 Mio. Euro in fünf Jahren' }, { titel: 'Der Ernstfall lässt sich jedes Jahr üben', beleg: 'Umschalttest ohne Betriebsunterbrechung' }],
         bedingungen: 'Ausstieg in zwölf Monaten vertraglich gesichert;Datenhaltung nur in der EU;Erster Umschalttest vor der Abnahme',
         verworfen: [{ option: 'Eigenes Rechenzentrum', grund: 'Erst Ende 2028 bereit, 4,8 Mio. Euro Investition' }, { option: 'Dienstleister im Notfall', grund: 'Kein Umschalttest vor 2028 möglich' }] }
     },

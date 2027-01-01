@@ -3,7 +3,7 @@
 (() => {
   /* Aufteilungen der Inhaltsfläche einer Folie: je Feld [x, y, breite, höhe] in Anteilen der Fläche.
      Die Bezeichnungen werden beim Anzeigen übersetzt. */
-  GS.AUFTEILUNG = {
+  GS.AUFTEILUNG = GS.nachschlagewerk({
     '1-1': { name: 'Zwei Hälften', felder: [[0, 0, 1 / 2, 1], [1 / 2, 0, 1 / 2, 1]] },
     '2-1': { name: 'Zwei Drittel links, ein Drittel rechts', felder: [[0, 0, 2 / 3, 1], [2 / 3, 0, 1 / 3, 1]] },
     '1-2': { name: 'Ein Drittel links, zwei Drittel rechts', felder: [[0, 0, 1 / 3, 1], [1 / 3, 0, 2 / 3, 1]] },
@@ -11,7 +11,7 @@
     'oben-unten': { name: 'Oben und unten', felder: [[0, 0, 1, 1 / 2], [0, 1 / 2, 1, 1 / 2]] },
     '1+2': { name: 'Links groß, rechts zwei übereinander', felder: [[0, 0, 1 / 2, 1], [1 / 2, 0, 1 / 2, 1 / 2], [1 / 2, 1 / 2, 1 / 2, 1 / 2]] },
     '2x2': { name: 'Vier Felder', felder: [[0, 0, 1 / 2, 1 / 2], [1 / 2, 0, 1 / 2, 1 / 2], [0, 1 / 2, 1 / 2, 1 / 2], [1 / 2, 1 / 2, 1 / 2, 1 / 2]] }
-  };
+  });
   GS.aufteilung = (g) => GS.AUFTEILUNG[(g && g.felder && g.felder.aufteilung)] || GS.AUFTEILUNG['1-1'];
   /* Teile einer Folie: vollständige Grafiken mit `feld` (Nummer des Feldes ab 0). Sie stehen in der Folie, nicht in der Liste des Projekts. */
   GS.teile = (g) => (g && g.modul === 'folie' && Array.isArray(g.teile) ? g.teile : []);
@@ -39,7 +39,15 @@
      art 'folge': Teil der ganzen Folie, seine Schritte beginnen bei `ab`. Gibt den letzten belegten Schritt zurück. */
   GS.teilBauen = async (B, t, feld, i, art, ab, eigenePlaene) => {
     const m = GS.MODULE[t.modul], R = B.root, pre = art === 'aktiv' ? '' : 't' + i + ':', s = teilMass(t);
-    if (!m || t.modul === 'folie' || t.modul === 'lagebild') { B.warnung('Feld {n}: Diese Darstellung kann nicht Teil einer Folie sein.', { n: i + 1 }); return ab; }
+    if (!m) {
+      /* Form aus einer neueren Fassung: Der Teil bleibt und zeigt im Feld einen Platzhalter */
+      const Z = GS.Zeichenschutz, satz = GS.tg(Z.TEXTE.unbekannt), i0 = R.els.length;
+      B.warnung('Feld {n}: {w}', { n: i + 1, w: satz });
+      Z.kasten(new GS.B({ g: t, T: B.T, W: B.W, H: B.H, ctx: B.ctx, prefix: pre, root: R, box: feld }), feld, satz);
+      R.els.slice(i0).forEach((e) => { if (art !== 'aktiv') e.teil = t.id; if (art === 'kontext') e.kontext = true; else e.st = ab; });
+      return ab;
+    }
+    if (t.modul === 'folie' || t.modul === 'lagebild') { B.warnung('Feld {n}: Diese Darstellung kann nicht Teil einer Folie sein.', { n: i + 1 }); return ab; }
     const k = GS.clamp(Math.min(feld.w / 1500, feld.h / 760) * 1.2, 0.8, 1);
     const b = new GS.B({ g: t, T: B.T, W: B.W, H: B.H, ctx: B.ctx, prefix: pre, k, box: { x: feld.x, y: feld.y, w: feld.w / s, h: feld.h / s } });
     b.plan = art === 'aktiv' || (art === 'folge' && eigenePlaene) ? (t.schrittplan || m.planStd || 'std') : 'alles';

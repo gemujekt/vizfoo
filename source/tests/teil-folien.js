@@ -209,11 +209,11 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   const dOk = dl.menu && dl.zeilen === 2 && dl.kern === 'Das Kundenportal sta' && dl.geaendert === 'Das Budget reicht bis zum Start im Mai' && dl.plus === 3 && dl.minus === 2 && dl.titel === 2 && dl.weg && dl.zurueck && dl.en.length === 0 && dl.enTitel === 'Storyline' && dl.enInsp && /Slide with several parts \/ Text block/.test(dl.enModul) && dl.bleibt[0] === 1 && dl.bleibt[1];
   ok('Dialog „Storyline“: Plan ändern, Zeilen, entfernen und zurückholen; englische Fassung; Speichern behält Teile und Plan', dOk, JSON.stringify(dl).slice(0, 500));
 
-  /* ---------------------------------------------------------------- Nachbesserungen: Status, Kennzahlkachel, Prüfung, Sprache, Ziehen, p&c */
+  /* ---------------------------------------------------------------- Weitere Fälle: Status, Kennzahlkachel, Prüfung, Sprache, Ziehen, p&c */
   const nb = await p.evaluate(async () => {
     const A = GS.App, V = window.vizfoo, CP = GS.CP, out = {}, texte = async (g) => (await GS.resolve(g, { theme: A.T().id, projekt: A.p })).els.filter((e) => e.t === 'text').map((e) => e.text);
     const tab = { spalten: [{ k: 'name', label: 'Risiko', typ: 'text' }, { k: 'bew', label: 'Bewertung', typ: 'text' }, { k: 'st', label: 'Stand', typ: 'auswahl', opt: [['kritisch', 'blockiert'], ['warnung', 'in Klärung'], ['gut', 'erledigt']] }], zeilen: [['Schnittstelle', 'hoch', 'kritisch'], ['Testkapazität', 'mittel', 'in Klärung'], ['Datenschutz', 'lila', 'gut']] };
-    const n = (await V.aufruf('vizfoo_schreiben', { modus: 'neues_projekt', titel: 'Nachbesserung', grafiken: [
+    const n = (await V.aufruf('vizfoo_schreiben', { modus: 'neues_projekt', titel: 'Weitere Fälle', grafiken: [
       { modul: 'tabelle', titel: 'Das größte Risiko liegt in der Schnittstelle zum Bestandssystem', quelle: 'Controlling', kennzeichnung: '', felder: { statusSpalte: 'bew' }, daten: tab },
       { modul: 'tabelle', titel: 'Der Stand der Risiken ist in zwei Fällen noch nicht geklärt', quelle: 'Controlling', kennzeichnung: '', felder: { statusSpalte: 'st' }, daten: tab },
       { modul: 'kpi', titel: 'Der Pilot zeigt eine hohe Annahme des neuen Portals', quelle: 'Controlling', kennzeichnung: '', felder: { kacheln: [{ titel: 'Anmeldequote', wert: 62, einheit: '%', deltaText: 'von 400 Pilotkunden' }] } },
@@ -249,7 +249,7 @@ const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!b
   });
   const nbOk = JSON.stringify(nb.status1) === JSON.stringify(['hoch', 'mittel', 'lila']) && nb.warn1 && JSON.stringify(nb.status2) === JSON.stringify(['blockiert', 'in Klärung', 'erledigt']) && nb.kpi && JSON.stringify(nb.wort) === JSON.stringify(['hoch', 'im Plan']) && nb.planist;
   ok('Module: Statuswörter hoch, mittel, niedrig und eigene Beschriftungen; Zusatztext der Kachel ohne Veränderung; Plan/Ist im schmalen Feld', nbOk, JSON.stringify([nb.status1, nb.warn1, nb.status2, nb.kpi, nb.wort, nb.planist]));
-  const nb2 = nb.leer.length >= 2 && nb.leer.some((x) => /frei/.test(x)) && nb.leer.some((x) => /füllt nur/.test(x)) && nb.mass === 0.5 && nb.zug >= 76 && nb.zug <= 84 && /^Two of six DORA/.test(nb.en);
+  const nb2 = nb.leer.length >= 2 && nb.leer.some((x) => /frei/.test(x)) && nb.leer.some((x) => /füllt nur/.test(x)) && nb.mass === 0.5 && nb.zug >= 76 && nb.zug <= 84 && /^Two of six NIS2/.test(nb.en);
   ok('Prüfung nennt freie und kaum gefüllte Felder; Ziehen im verkleinerten Teil; Sprachwechsel übersetzt Teile', nb2, JSON.stringify([nb.leer, nb.mass, nb.zug, nb.en]));
   const nb3 = nb.pc[0] === 'saeulen@0,textblock@1' && nb.pc[1] === 1 && !nb.pc[2] && nb.katalog && nb.laenge.every((x) => x < 7900);
   ok('p&c: Folie mit Teilen lesen (doppeltes Feld ausweichen, fremdes Feld melden), Katalog mit Teilen, Anweisung unter 7.900 Zeichen', nb3, JSON.stringify([nb.pc, nb.katalog, nb.laenge]));

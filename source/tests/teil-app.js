@@ -441,14 +441,14 @@ const MOD = 'ControlOrMeta';
     });
     await pruefe('Englisch: Meldungen beim Löschen von Kachelgrafiken und Hinweis der Projektvorlagen übersetzt', async () => {
       const r = await q.evaluate(async () => {
-        /* Vergleich gegen den normalisierten Stand: Rückgängig normalisiert auch die eben aus der Galerie eingefügte Grafik */
+        /* Vergleich der normalisierten Stände: Eine eben aus der Galerie eingefügte Grafik ist noch nicht normalisiert */
         GS.I18N.fehlend.clear(); const A = GS.App, lb = () => A.p.grafiken.find((g) => g.modul === 'lagebild'), vor = JSON.stringify(A.normalize(JSON.parse(JSON.stringify(A.p)))), out = {};
         const kpi = lb().felder.kacheln[0].grafik; document.querySelector('.karte-g[data-id="' + kpi + '"] [data-act="g-loeschen"]').click();
         out.toast = document.querySelector('.toast span').textContent; A.undo();
         A.auswahl = new Set(lb().felder.kacheln.slice(0, 2).map((k) => k.grafik)); A.auswahlLoeschen(); out.dlg = document.querySelector('.dlg .dlg-inhalt').textContent;
         [...document.querySelectorAll('.dlg-fuss .btn')].find((b) => b.classList.contains('primaer')).click(); out.toast2 = document.querySelector('.toast span').textContent; A.undo();
         A.projektVorlagen(); const d = document.querySelector('.dlg'); d.querySelector('input[name="pv-ziel"][value="neu"]').click(); d.querySelector('[data-pm="lagebild"][data-t="lb"]').click(); out.hinweis = d.querySelector('.dlg-fuss .links-t').textContent; A.allesSchliessen();
-        out.fehlt = GS.I18N.fehlendListe('en').filter((x) => !x.key).map((x) => x.s); out.gleich = JSON.stringify(A.p) === vor;
+        out.fehlt = GS.I18N.fehlendListe('en').filter((x) => !x.key).map((x) => x.s); out.gleich = JSON.stringify(A.normalize(JSON.parse(JSON.stringify(A.p)))) === vor;
         return out;
       });
       const gut = r.toast === 'Graphic deleted, 1 tile removed from the situation report' && /Tiles in situation reports/.test(r.dlg) && r.toast2 === '2 graphics deleted, 2 tiles removed from the situation report' && /stays empty/.test(r.hinweis) && !r.fehlt.length && r.gleich;

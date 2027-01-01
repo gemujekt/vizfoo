@@ -14,7 +14,7 @@ const DATEI = path.resolve(ED, EDI.ausgabe || 'dist/vizfoo.html');
 const OUT = path.join(__dirname, 'output'); fs.mkdirSync(OUT, { recursive: true });
 const erg = []; const ok = (name, bestanden, info) => { erg.push({ name, ok: !!bestanden, info: info || '' }); console.log((bestanden ? '  ok    ' : '  FEHLER') + '  ' + name + (info ? '  ·  ' + info : '')); };
 
-/* Befunde der deutschen Regeln vor der Umstellung (Texte wörtlich); Quelle und Alternativtext der Verbindungen sind gewollt neu,
+/* Erwartete Befunde der deutschen Regeln (Texte wörtlich); Quelle und Alternativtext der Verbindungen gehören dazu,
    ebenso die Warnung zu mitten getrennten Wörtern */
 const DE_SOLL = [
   [['fehler', 'geviert', 'Geviertstrich: Doppelpunkt, Komma, Klammern oder Mitteltrennpunkt verwenden.'],
@@ -299,7 +299,7 @@ const SCHREIB = ['geviert', 'versal', 'prozent', 'minus', 'zahl', 'strich', 'tit
   const pOk = pfade.length > 0 && !pfade.some((x) => /^(titel|untertitel|quelle|fussnote|alt)$|^(felder|daten|schritte|extras)\./.test(x)) && pfade.includes('Action title') && pfade.some((x) => /^Data, row 2, column 1$/.test(x));
   ok('Prüfung auf Englisch ohne interne Pfade', pOk, [...new Set(pfade)].join(' · '));
 
-  /* ---------------------------------------------------------------- 8 Befunde aus dem p&c-Test: Knotenüberlauf, Zufallstreffer, Annahme, Folienzahl, neues Projekt */
+  /* ---------------------------------------------------------------- 8 Knotenüberlauf, Zufallstreffer, Annahme, Folienzahl, neues Projekt */
   const pc = await p.evaluate(async () => {
     const P = GS.Pruefung, A = GS.App, Z = GS.Buehne, E = GS.Export, r = {};
     const vor = JSON.stringify(A.p), reg = (l, k) => l.filter((x) => x.regel === k);

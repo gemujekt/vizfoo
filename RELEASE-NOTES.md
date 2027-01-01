@@ -1,5 +1,32 @@
 # Versionshinweise
 
+## 2.9.0 (1. Januar 2027)
+
+Mehrere Personen können jetzt mit Dateien an einer Präsentation arbeiten. vizfoo führt ihre Änderungen zusammen, statt sie zu überschreiben, und bleibt dabei eine einzelne HTML-Datei ohne Server und ohne Netzverbindung.
+
+### Neu
+
+- **Speichern führt zusammen:** In Chrome und Edge liest vizfoo die Datei vor dem Schreiben erneut. Hat zwischenzeitlich eine andere Person gespeichert, werden beide Stände vereint. Eine Meldung nennt die übernommenen Änderungen, mit „Ansehen“ und „Zurücknehmen“.
+- **Fassung einarbeiten:** Eine zweite Datei derselben Präsentation ziehen Sie in das Fenster oder wählen sie im Menü. vizfoo zeigt vorab, was sich ändert. Das funktioniert in jedem Browser, zum Beispiel mit Dateien aus E-Mails.
+- **Zwei Fassungen:** Haben zwei Personen denselben Text oder dieselbe Zahl geändert, bleiben beide Eingaben erhalten. vizfoo stellt sie als fertige Folien gegenüber.
+- **Entfernt:** Entfernte Folien stehen unter der Folienliste und lassen sich zurückholen, auch nach dem Speichern.
+- **Bereinigte Kopie:** Für die Weitergabe erstellt vizfoo eine Datei ohne entfernte Inhalte, zweite Fassungen und frühere Werte.
+- **Eigene Präsentation:** Aus einer Vorlage entsteht eine Datei, die nicht mehr mit dem Original zusammengeführt wird.
+
+### Behoben
+
+- **Große Werte:** Sehr große Zahlen, Tabellen und Texte blockieren das Fenster nicht mehr. vizfoo begrenzt sie nur für die Darstellung und weist darauf hin.
+- **Blockierte Grafiken:** Hat eine Grafik das Fenster blockiert, erscheint nach dem Neuladen ein Platzhalter. Der Rest des Projekts bleibt erreichbar.
+- **Unbekannte Formen** aus neueren Versionen bleiben mit allen Inhalten erhalten.
+- **Datentabelle:** Eine Eingabe erreicht immer die Zeile, in der sie begonnen wurde.
+- **Freie Szene:** Breite Beschriftungen liegen nicht mehr auf benachbarten Knoten.
+
+### Geändert
+
+- **Studio-Datei:** Sie enthält jetzt auch frühere Werte und Entferntes, damit sich Dateien zusammenführen lassen. Verwenden Sie für die Weitergabe die bereinigte Kopie. Empfängerfassungen und alle Exporte enthalten diese Angaben nicht.
+- **Erstes Speichern:** Nach dem Öffnen per Doppelklick wählen Sie die Datei einmal je Fenster aus, weil vizfoo sie vor dem Schreiben liest.
+- **Beispiele:** Die Beispielinhalte sind neutral und einheitlich, die Texte auf Deutsch und Englisch überarbeitet.
+
 ## 2.8.1 (28. Dezember 2026)
 
 Diese Version sorgt dafür, dass eigene Zahlen dort ankommen, wo sie hingehören. Haben Sie mit 2.8.0 oder früher Tabellen mit zwei Textspalten eingefügt (Sankey, Wasserfall, Heatmap, Treemap, Gewinnschwelle), eine Spalte mit Jahreszahlen oder eine der unten genannten Formen genutzt, prüfen Sie diese Grafiken bitte.

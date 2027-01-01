@@ -6,7 +6,7 @@ vizfoo can be driven by the AI application you already use. There are three ways
 |---|---|---|
 | **MCP server** (this folder) | Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI and any other application that starts local MCP servers | Node.js 18 or later |
 | **Browser agents** | Agents that operate your browser (browser extensions, computer use, Playwright-based agents) | nothing; open `vizfoo.html` |
-| **Call as text** | Agents that can only click and type; trying things out | nothing; "More functions → AI connection …" |
+| **Call as text** | Agents that can only click and type; trying things out | nothing; "More options → AI connection …" |
 
 The existing bridge p&c (copy a brief, paste the answer) stays as it is and needs none of this.
 
@@ -140,7 +140,7 @@ await vizfoo.aufruf('vizfoo_bild', { breite: 960 });     // { bild: { mime, base
 
 Where the browser offers WebMCP (`document.modelContext`, in Chrome and Edge behind an origin trial or flag at the time of writing), the tools are registered there as well; the dialog "AI connection" shows whether it is active. WebMCP needs a secure context with a real origin, so use the address of the MCP server or another local web server rather than `file://`.
 
-Agents that only see and click use "More functions → AI connection …": paste `{"werkzeug": "vizfoo_projekt", "argumente": {}}` into the field "Call", press "Run", read the result.
+Agents that only see and click use "More options → AI connection …": paste `{"werkzeug": "vizfoo_projekt", "argumente": {}}` into the field "Call", press "Run", read the result.
 
 ## Releasing the package (maintainers)
 

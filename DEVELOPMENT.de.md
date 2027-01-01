@@ -66,6 +66,7 @@ node tests/testsuite.js --edition ../../meine-edition
 npm run test:schnell                       # ohne Video, GIF und Bildvergleich (englisch: npm run test:quick)
 npm run test:referenz                      # Referenzbilder nach gewollten Gestaltungsänderungen neu anlegen (test:reference)
 node tests/teil-m1.js                      # eine einzelne Teilprüfung
+node tests/teil-regelwerk.js --lang        # Regelwerk mit zehnmal so vielen Zufallsläufen
 ```
 
 Jeder npm-Befehl hat einen englischen Namen neben dem deutschen: `test:quick` (`test:schnell`), `test:reference` (`test:referenz`), `check:vendor` (`pruefen:vendor`), `symbols:lucide` (`symbole:lucide`); dazu `new:form` für neue Formen.
@@ -197,7 +198,7 @@ Mitgelieferte Projekte mit je zehn Grafiken; das mit dem kleinsten Rang erschein
 - Ein Projekt ist eine Datei `source/src/examples/<id>.js`, die sich mit `GS.Beispiele.add({ id, rang, titel, kurz, module, grafiken(H) })` anmeldet (`source/src/27-beispiele.js`). Die Helfer `H.neu(modul, { titel, untertitel, quelle, felder, daten, perioden })` und `H.ut(grafik, [[titel, text], …])` legen Grafiken und Bildunterschriften an; Texte laufen über das Modulwörterbuch.
 - Englische Texte stehen in `source/src/i18n/en-beispiel-<id>.js`: Titel und Kurztext allgemein, alle Texte der Grafiken je Modul. Gleiche deutsche Texte müssen in allen Projekten gleich übersetzt sein.
 - Prüfen: `node tools/beispielbild.js <id> [de,en] [ordner] [html]` zeichnet jede Grafik als PNG und meldet Schritte, Warnungen, Überläufe, fehlende Übersetzungen und eine falsche Zahl von Bildunterschriften. Kleine Kacheln im Lagebild zusätzlich im Bild ansehen; nicht jede Überlappung gilt als Überlauf.
-- `VP_BEISPIELE=<id>,<id> python3 build.py` baut nur diese Projekte ein, etwa um mehrere Projekte nebeneinander zu entwickeln (mit `--ausgabe` in getrennte Dateien).
+- `VIZFOO_BEISPIELE=<id>,<id> python3 build.py` baut nur diese Projekte ein, etwa um mehrere Projekte nebeneinander zu entwickeln (mit `--ausgabe` in getrennte Dateien).
 - Titel und Bildunterschriften müssen zu den Daten passen; Zahlen darin nachrechnen. Alle Daten sind erfunden und tragen „Beispieldaten“ in der Quelle.
 
 ## Benutzerhandbuch
@@ -233,18 +234,22 @@ Die HTML-Datei enthält gzip-komprimierte Teile in `<script type="application/x-
 | `03-anim.js` | Zeitplan der Animation (`GS.Zeitplan`), Schritt- und Endbilder |
 | `04-rahmen.js` | Achsen und Skalen (`GS.lin`, `GS.band`, `GS.nice`, `GS.wertAchse`, `GS.katAchse`), Karten und Badges |
 | `10-…19b-m-*.js` | Module, thematisch auf Dateien verteilt; die Gruppe in der Bibliothek legt jedes Modul selbst fest (`gruppe`, siehe `GS.GRUPPEN`) |
-| `10b-m-verlaeufe.js`, `10c-m-anteile.js`, `17b-m-topo.js`, `19c-m-vorlagen.js` | Erweiterung um 35 Module (siehe `EXTENSIONS.md`): Datenlandschaft mit Höhenlinien (`topo`, Marching Squares in `GS.A.konturen`), Verteilungsformen, Verläufe im Detail, Anteile und Flüsse, Netze, Status und Bewertung |
+| `10b-m-verlaeufe.js`, `10c-m-anteile.js`, `17b-m-topo.js`, `19c-m-vorlagen.js` | Erweiterung um 35 Module: Datenlandschaft mit Höhenlinien (`topo`, Marching Squares in `GS.A.konturen`), Verteilungsformen, Verläufe im Detail, Anteile und Flüsse, Netze, Status und Bewertung |
 | `10d-m-einblicke.js`, `19d-m-einblicke.js` | 15 Module mit eigener Auswertung: Themenfluss, Renditedreieck (annualisierte Rendite je Zeitraum), UpSet, Konversionstrichter, Bilanzstruktur mit Kennzahlen, Quantil-Punktdiagramm (Umkehrfunktion der Normalverteilung), Verweildauer (Kaplan-Meier), verbundene Streuung, Cluster-Heatmap (hierarchische Gruppierung mit mittlerem Abstand), Kachelkarte (`KARTEN`: Bundesländer, EU), Fischgräte, Wertstrom, Durchlaufzeiten mit Perzentilen, Fehlerbaum (UND/ODER durchgerechnet), Wardley-Karte. Die Datenspalte `periode` ist im Kern für Perioden reserviert und darf in eigenen Modulen nicht anders verwendet werden |
-| `10e-m-evidenz.js`, `10f-m-modelle.js`, `10g-m-erklaeren.js`, `10h-m-produkt.js`, `10i-m-wachstum.js`, `19e-m-entscheiden.js` | 30 Module aus Forschung und Produktpräsentation (siehe `EXTENSIONS.md` Abschnitt 7): Evidenz und Unsicherheit, Modellgüte, Erklären mit Formwandel, Produkt und Wachstum, Märkte, Prozesse und Gremien |
-| `19f-m-entscheiden.js`, `19g-m-abwaegen.js`, `19h-m-beschliessen.js` | 15 Module für Entscheidungsvorlagen (siehe `EXTENSIONS.md` Abschnitt 8): Herleitung, Steckbrief, Muss-Kriterien, Kriteriengewichte, Empfehlung, Annahmen, Kipppunkte, Risiken je Option, Kosten und Nutzen, Szenarien, Kosten des Abwartens, Abhängigkeiten, Beschlussantrag, Mitzeichnung, nächste Schritte. Gemeinsame Bausteine in `GS.E` (`pille`, `kern`, `haken`, `kreuz`, `kopf`) |
-| `10j-m-maerkte.js`, `10k-m-zeitraffer.js`, `17c-m-muster.js`, `19j-m-netze.js`, `19k-m-steuern.js` | 10 besondere Darstellungsformen (siehe `EXTENSIONS.md` Abschnitt 9): Kerzen mit gleitenden Durchschnitten, Q-Q-Diagramm, Rangfolge im Zeitraffer, Marey-Diagramm, Nightingale-Rose, Einflussmatrix nach Vester, Netzwerkanalyse (Louvain, Zwischenzentralität, Schnittknoten), Kreiskartogramm, Fieberkurve der kritischen Kette, morphologischer Kasten. Kraftlayouts mit d3-force deterministisch über eigenen Pseudozufall |
-| `10l-m-karten.js`, `10m-m-zeit.js` | 10 Module redaktioneller Infografik (siehe `EXTENSIONS.md` Abschnitt 10): Ströme zwischen Orten, Entfernungsringe (Großkreis), bivariate Kachelkarte, Höhenvergleich, Füllform, Prognosen gegen das Ist, Takt, Zeitraffer auf einen Tag, 24-Stunden-Uhr, Blasenleiste. Gemeinsame Ortstabelle `ORTE` mit Koordinaten in `10l`, Zeithilfen (`uhr`, `datum`, `sig`) in `10m` |
-| `09-geo.js`, `09b-geo-daten.js`, `10n-m-laender.js` | Länder und Kontinente (siehe `EXTENSIONS.md` Abschnitt 11): Kartenkern `GS.GEO` (Gebiete, Namenserkennung mit Vorschlag, flächentreue Projektionen, Ausschnitte mit Nebenkarten, Umrisse, Globus), Geodaten aus `tools/geodaten.js`, sechs Module: Flächenkarte, Mengen, Anteile, Verläufe, Umrisse, Länderprofil. Neue Kartenformen nehmen `GS.GEO.karte(gebiet, box)` und zeichnen je Land eine eigene Form |
-| `19l-m-felder.js`, `19n-m-betrieb.js`, `19o-m-nachhaltigkeit.js` | Betrieb und Lieferkette, Nachhaltigkeit und Energie (siehe `EXTENSIONS.md` Abschnitt 12): gemeinsame Bausteine `GS.TF` (Achsen, die ihre Beschriftung ausdünnen, Schraffur, Kernsatz) und 30 Module |
+| `10e-m-evidenz.js`, `10f-m-modelle.js`, `10g-m-erklaeren.js`, `10h-m-produkt.js`, `10i-m-wachstum.js`, `19e-m-entscheiden.js` | 30 Module aus Forschung und Produktpräsentation: Evidenz und Unsicherheit, Modellgüte, Erklären mit Formwandel, Produkt und Wachstum, Märkte, Prozesse und Gremien |
+| `19f-m-entscheiden.js`, `19g-m-abwaegen.js`, `19h-m-beschliessen.js` | 15 Module für Entscheidungsvorlagen: Herleitung, Steckbrief, Muss-Kriterien, Kriteriengewichte, Empfehlung, Annahmen, Kipppunkte, Risiken je Option, Kosten und Nutzen, Szenarien, Kosten des Abwartens, Abhängigkeiten, Beschlussantrag, Mitzeichnung, nächste Schritte. Gemeinsame Bausteine in `GS.E` (`pille`, `kern`, `haken`, `kreuz`, `kopf`) |
+| `10j-m-maerkte.js`, `10k-m-zeitraffer.js`, `17c-m-muster.js`, `19j-m-netze.js`, `19k-m-steuern.js` | 10 besondere Darstellungsformen: Kerzen mit gleitenden Durchschnitten, Q-Q-Diagramm, Rangfolge im Zeitraffer, Marey-Diagramm, Nightingale-Rose, Einflussmatrix nach Vester, Netzwerkanalyse (Louvain, Zwischenzentralität, Schnittknoten), Kreiskartogramm, Fieberkurve der kritischen Kette, morphologischer Kasten. Kraftlayouts mit d3-force deterministisch über eigenen Pseudozufall |
+| `10l-m-karten.js`, `10m-m-zeit.js` | 10 Module redaktioneller Infografik: Ströme zwischen Orten, Entfernungsringe (Großkreis), bivariate Kachelkarte, Höhenvergleich, Füllform, Prognosen gegen das Ist, Takt, Zeitraffer auf einen Tag, 24-Stunden-Uhr, Blasenleiste. Gemeinsame Ortstabelle `ORTE` mit Koordinaten in `10l`, Zeithilfen (`uhr`, `datum`, `sig`) in `10m` |
+| `09-geo.js`, `09b-geo-daten.js`, `10n-m-laender.js` | Länder und Kontinente: Kartenkern `GS.GEO` (Gebiete, Namenserkennung mit Vorschlag, flächentreue Projektionen, Ausschnitte mit Nebenkarten, Umrisse, Globus), Geodaten aus `tools/geodaten.js`, sechs Module: Flächenkarte, Mengen, Anteile, Verläufe, Umrisse, Länderprofil. Neue Kartenformen nehmen `GS.GEO.karte(gebiet, box)` und zeichnen je Land eine eigene Form |
+| `19l-m-felder.js`, `19n-m-betrieb.js`, `19o-m-nachhaltigkeit.js` | Betrieb und Lieferkette, Nachhaltigkeit und Energie: gemeinsame Bausteine `GS.TF` (Achsen, die ihre Beschriftung ausdünnen, Schraffur, Kernsatz) und 30 Module |
 | `14-szene-frei.js` | freie Szene und Lagebild-Komposition |
 | `20-player.js` | Abspielen, Schritte, Zeitregler |
-| `21-app.js` | Oberfläche, Projekt, Vorlagen (`A.VORLAGEN`), Speichern in place |
+| `20d-zeichenschutz.js` | Obergrenzen unmittelbar vor dem Zeichnen (Zahlen, Texte, Zeilen, Listen), Platzhalter für unbekannte Formen, Merker gegen Hänger |
+| `20a-annahme.js`, `20b-regelwerk.js`, `20c-buch.js` | Annahme, Regelwerk und Buch für [gemeinsames Arbeiten](#gemeinsam-arbeiten); reine Rechnung, läuft auch in Node |
+| `21-app.js` | Oberfläche, Projekt, Vorlagen (`A.VORLAGEN`), Inhalt der gespeicherten Datei (`A.standDatei`, `A.serialisieren`) |
 | `21b-sprache.js` | Sprachwechsel der Anwendung: Oberfläche und Sprache der Grafiken gemeinsam oder getrennt, ein Rückgängig-Schritt |
+| `21c-sicherung.js` | automatische Sicherung im Browser (IndexedDB); Wiederherstellen arbeitet ein |
+| `21d-anschluss.js` | macht aus jedem `A.commit` ein Paket, Rückgängig und Wiederholen, arbeitet fremde Änderungen ein |
 | `i18n/*.js` | Wörterbücher (Englisch) je Bereich und Moduldatei; Vorlagen mit `node tools/sprache.js vorlage <moduldatei.js>` |
 | `forms/*.js` | neue Formen, je Datei eine; Wörterbücher daneben als `<schluessel>.en.js`; der Build bindet sie ohne Eintrag in `KERN` ein |
 | `styles/*.css` | zusätzliche Stilblätter je Bereich, nach `app.css` geladen |
@@ -252,6 +257,7 @@ Die HTML-Datei enthält gzip-komprimierte Teile in `<script type="application/x-
 | `24-sammel.js` | Mehrere Grafiken ändern: Änderungsarten (`GS.Sammel.ARTEN`), Suchen und Ersetzen nur in freien Texten, Assistent in drei Schritten, Anwenden als ein Rückgängig-Schritt |
 | `25-design.js` | Eigene Designs: Generator aus Markenfarben (`GS.Design.erzeugen`, Lesbarkeit über OKLCH-Helligkeit bei gleichem Farbton), Prüfung (Kontrast, Unterscheidbarkeit, Farbsehschwäche), Import aus Farbcodes, PowerPoint-Vorlage, Bild und Designdatei (`vizfoo-design/1`), Auswahlmenü und Editor. Designs liegen in `meta.designs` des Projekts, `GS.theme()` findet sie über `GS.designQuelle`; der Browser merkt sie zusätzlich unter „Meine Designs“ |
 | `23-pruefung.js` | Prüfregeln (Schreibregeln, Kontrast, Mindestgröße, Überlauf, schräge Verbinder, Abkürzungsliste `P.ABK`) |
+| `29-fassungen.js`, `29b-datei.js` | Zwei Fassungen und Entferntes; Speichern mit Vereinen, Fassung einarbeiten, gemeinsame Datei, bereinigte Kopie |
 | `30-export.js` | SVG, PNG, PDF, PowerPoint (Animation auf einer Folie oder Morph je Schritt), draw.io, CSV, Excel, JSON, HTML, GIF, WebM, MP4 |
 | `40-copilot.js` | KI-Brücke p&c: Anweisung, Wissensdatei, Aufträge, Übernahme mit Prüfbericht |
 | `41-ki.js` | KI-Anbindung: Werkzeuge (`GS.KI.WERKZEUGE`) für mitgebrachte KI-Anwendungen, erreichbar über den lokalen MCP-Server (Brücke), `window.vizfoo`, WebMCP und den Dialog „KI-Anbindung“ |
@@ -269,6 +275,47 @@ Regeln für Änderungen:
 - Nach Änderungen an Werkzeugen: `npm run build`, dann `node tools/ki-werkzeuge.js`; `node tests/teil-ki.js` prüft die Übereinstimmung, die Werkzeuge in der Seite und den Server bis in die geöffnete Seite.
 - Der Server bekommt keine Werkzeuge für Dateien, Befehle oder das Netz; er schreibt nur Exporte in den Exportordner und prüft `Host` und `Origin` jeder Anfrage.
 - Die direkt geöffnete Datei baut keine Verbindung auf: Die Brücke startet nur mit dem Meta-Element und unter `http:`; die Sicherheitsrichtlinie der Datei lässt ohne die Ersetzung durch den Server (`connect-src 'self'`) keinen Abruf zu.
+
+<a id="gemeinsam-arbeiten"></a>
+## Gemeinsam arbeiten
+
+Ein Regelwerk führt Dateien derselben Präsentation zusammen, ohne Server.
+
+| Teil | Aufgabe |
+|---|---|
+| **Regelwerk** (`20b-regelwerk.js`) | `R.ableiten(vorher, nachher)` leitet aus zwei Projekten kleine Änderungen (`ops`) ab, `R.anwenden(S, paket)` wendet sie an. Dieselben Pakete in derselben Reihenfolge ergeben überall denselben Stand. |
+| **Annahme** (`20a-annahme.js`) | Prüft fremde Pakete und Stände grob: Pfade, Größen, Arten von Werten. Wertebereiche einzelner Formen gehören in den Zeichenschutz (`20d-zeichenschutz.js`), der den Stand nie ändert. |
+| **Buch** (`20c-buch.js`) | Ausgangsstand und Pakete, jedes mit Stempel (Fenster, Zähler) und logischer Uhr. `B.vereinen` legt die Pakete zweier Dateien zusammen, ordnet sie nach Uhr und Fenster und spielt sie nach. Ab 4.000 Paketen oder rund 2 Millionen Zeichen wandert die ältere Hälfte in den Ausgangsstand. |
+| **Anschluss** (`21d-anschluss.js`) | `A.commit` bleibt der einzige Weg, das Projekt zu ändern. Das Paket entsteht aus dem Unterschied, Module und Dialoge brauchen dafür nichts Eigenes. |
+
+**Die Regeln in Kürze**
+
+- Jede Änderung nennt den Wert, den die Person gesehen hat. Stimmt er noch, gilt sie. Stimmt er nicht mehr, werden Text und Zahl zur zweiten Fassung (`S.fass`), bei Einstellungen wie Farbe oder Lage gilt der letzte Wert (`R.istInhalt` unterscheidet beides).
+- Entferntes liegt im Korb (`S.korb`) und nimmt später eintreffende Änderungen weiter an.
+- Ein Formwechsel gilt ganz oder gar nicht; jede Form einer Grafik trägt eine eigene Nummer.
+- Rückgängig ist die Umkehrung der eigenen Änderung und lässt stehen, was andere seither geändert haben.
+- Ohne gemeinsames Buch (Dateien aus 2.8.1 und älter, Empfängerfassungen) steht jede Abweichung als zweite Fassung daneben, und nichts gilt als gelöscht.
+
+**Das Buch in der Datei:** `app-state` enthält `buch` neben `projekt`. Wurde das Projekt von Hand oder durch ein Werkzeug geändert, zählt das Projekt, und der Unterschied wird im Buch nachgetragen. Ältere Fassungen übergehen das Feld und lassen es beim Speichern weg. Das Buch enthält frühere Werte und Entferntes; `B.uebergeben` erzeugt die bereinigte Kopie ohne beides.
+
+**Regeln für Änderungen am Code**
+
+- Ändern Sie `A.p` nur in `A.commit`. Tritt ein anderes Projekt an dieselbe Stelle, geben Sie `neuesProjekt: true` mit; sonst gälte beim Zusammenführen alles Alte als gelöscht.
+- Merken Sie sich über eine Pause hinweg keine Zeilen- oder Foliennummern, denn andere können sie verschoben haben. Nehmen Sie die Kennungen.
+- Fremde Änderungen werden in die vorhandenen Objekte von `A.p` eingearbeitet, Inhalte können sich also zwischen zwei Ereignissen ändern. Holen Sie eine Grafik mit `A.g()` neu, statt sie aufzuheben. Die Grafik, in der jemand gerade schreibt oder zieht, bleibt solange unberührt (`N.gehalten`).
+- Anwenden und Annehmen müssen in jeder Fassung mit derselben Nummer dasselbe ergeben: kein Datum, kein Zufall, keine Sprache.
+
+**Nummer des Regelwerks:** `NUMMER` in `20b-regelwerk.js` (zurzeit 1) steigt, sobald dieselben Pakete einen anderen Stand ergäben oder die Annahme anders entschiede. Sie steigt nicht für neue Formen, Texte, die Oberfläche oder den Zeichenschutz. Das bewirkt die Nummer:
+
+- Eine Datei mit höherer Nummer wird weder zusammengeführt noch überschrieben. vizfoo bittet darum, die neuere Datei zu öffnen und dort einzuarbeiten.
+
+**Tests**
+
+| Teilprüfung | Prüft |
+|---|---|
+| `teil-regelwerk.js` | Regelwerk und Buch in Node: Zufallsläufe mit unabhängigem Schiedsrichter (`hilfen/zufall-gemeinsam.js`), Gegenproben, die auffallen müssen, Einzelfälle. Braucht keinen Build. |
+| `teil-anschluss.js` | Jede Änderung in der Anwendung ergibt ein Paket, das das Projekt genau wiedergibt, für jede Form |
+| `teil-fassungen.js` | Speichern, Zusammenführen, zwei Fassungen, Entferntes, bereinigte Kopie und Sicherung mit echten Dateien in mehreren Fenstern |
 
 ## Folienanteile
 
@@ -302,6 +349,8 @@ GS.modul({
 ```
 
 **Zahlen und Lücken:** `GS.num(v)` ergibt für nicht Lesbares 0. Eine leere Zelle ist aber keine 0. Nennen Sie notwendige Zahlenspalten in der Moduldefinition (`daten: { spalten: […], pflicht: ['wert'] }`), dann lässt `B.zeilen()` Zeilen ohne diesen Wert aus und meldet ihre Zahl. Bei mehreren Reihen prüfen Sie jede Zelle mit `GS.zahlLesen(v)` (Zahl oder `null`), lassen fehlende Werte aus und melden sie mit `B.luecke(n)`.
+
+**Große Zahlen:** Steuert ein Zahlenfeld die Zahl der Durchläufe einer Schleife (Stufen, Ebenen, Jahre), nennen Sie mit `grenze: [von, bis]` in der Feld- oder Spaltenbeschreibung den sinnvollen Bereich; der Zeichenschutz (`20d-zeichenschutz.js`) begrenzt den Wert nur für die Zeichnung. Für Skalen gibt es `GS.stufen(hi)`. Wächst der Aufbau stark mit der Zahl der Zeilen oder Einträge, gehört die Form in `Z.JE_FORM`; `tests/teil-schutz.js` prüft jede Form mit 5.000 Zeilen und riesigen Zahlen.
 
 Textfelder mit `vorschlag: 'gebiet'` bekommen eine Vorschlagsliste (`N.VORSCHLAEGE` in `22-inspektor.js`), `daten.orte: '<spalte>'` blendet „Länder eintragen“ ein.
 
@@ -355,6 +404,6 @@ Ein Release entsteht ausschließlich in GitHub Actions aus einer Versionsmarke (
 2. `CHANGELOG.md` (Abschnitt `## [x.y.z] - Datum`, Verweise am Ende) und `RELEASE-NOTES.md` ergänzen.
 3. Bauen, dann `node tools/ki-werkzeuge.js` (schreibt `mcp/werkzeuge.json` mit der neuen Version), `npm run mcp:pack -- --set-version` (Version in `mcp/package.json`, `server.json`, `manifest.json`), `npm run mcp:pack -- --check` und `npm test`.
 4. `git tag -s vx.y.z -m "vizfoo x.y.z"` (ohne Schlüssel `git tag -a`) und `git push origin vx.y.z`.
-5. `.github/workflows/release.yml` prüft, dass Marke und Version übereinstimmen, prüft `vendor/`, baut, testet, erzeugt Handbuch, Kurzanleitung und p&c-Dateien, schreibt `SHA256SUMS` und die Stückliste, erstellt die Herkunftsbestätigung (`actions/attest-build-provenance`), veröffentlicht das Release mit dem Abschnitt aus `CHANGELOG.md` stellt die App samt Formseiten (`forms/`, `de/forms/`, `sitemap.xml`) als Live-Demo auf GitHub Pages und hängt MCP-Paket (`vizfoo-mcp-x.y.z.tgz`) und Bundle (`.mcpb`) an. Sind die Repository-Variablen `NPM_PUBLISH` und `MCP_REGISTRY_PUBLISH` auf `true` gesetzt, veröffentlicht er das Paket zusätzlich auf npm (Trusted Publishing mit Provenance) und im offiziellen MCP Registry; siehe [mcp/README.md](mcp/README.md).
+5. `.github/workflows/release.yml` prüft, dass Marke und Version übereinstimmen, prüft `vendor/`, baut, testet, erzeugt Handbuch, Kurzanleitung und p&c-Dateien, schreibt `SHA256SUMS` und die Stückliste, erstellt die Herkunftsbestätigung (`actions/attest-build-provenance`), veröffentlicht das Release mit dem Abschnitt aus `CHANGELOG.md`, stellt die App samt Formseiten (`forms/`, `de/forms/`, `sitemap.xml`) als Live-Demo auf GitHub Pages und hängt MCP-Paket (`vizfoo-mcp-x.y.z.tgz`) und Bundle (`.mcpb`) an. Sind die Repository-Variablen `NPM_PUBLISH` und `MCP_REGISTRY_PUBLISH` auf `true` gesetzt, veröffentlicht er das Paket zusätzlich auf npm (Trusted Publishing mit Provenance) und im offiziellen MCP Registry; siehe [mcp/README.md](mcp/README.md).
 
 Der Build ist reproduzierbar: `npm ci && npm run build` aus der Marke ergibt dieselbe `vizfoo.html` wie das Release. Die CI baut bei jeder Änderung zweimal und vergleicht. Der Bildvergleich der Testsuite läuft nur lokal, weil Schriften unter Linux anders gerastert werden; die CI nutzt `npm run test:quick` (gleich `npm run test:schnell`).

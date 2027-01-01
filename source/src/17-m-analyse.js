@@ -237,7 +237,7 @@
     beispiel: {
       titel: 'Nur zwei Bereiche verfehlen die Zielzeit sicher, bei vier reicht die Datenlage nicht', untertitel: 'Mittlere Zeit bis zur Eindämmung in Stunden je Bereich mit 95-%-Konfidenzintervall, 2026', quelle: 'Vorfallregister, Beispieldaten', felder: { referenz: 8, referenzText: 'Ziel 8 h', einheit: 'h', dec: 1 },
       daten: { spalten: [{ k: 'gruppe', label: 'Bereich', typ: 'text' }, { k: 'schaetzung', label: 'Mittel', typ: 'zahl' }, { k: 'unten', label: 'Untergrenze', typ: 'zahl' }, { k: 'oben', label: 'Obergrenze', typ: 'zahl' }, { k: 'n', label: 'Vorfälle', typ: 'zahl' }],
-        zeilen: [['Handel', 5.2, 4.1, 6.4, 64], ['Fondsverwaltung', 6.8, 5.2, 8.5, 41], ['Vertrieb', 7.4, 5.0, 10.1, 18], ['Personal', 9.1, 5.8, 12.9, 9], ['Kundenportal', 10.6, 9.0, 12.3, 52], ['Immobilien', 8.8, 4.9, 13.2, 7], ['Rechenzentrum', 11.9, 10.2, 13.8, 37]] }
+        zeilen: [['Handel', 5.2, 4.1, 6.4, 64], ['Logistik', 6.8, 5.2, 8.5, 41], ['Vertrieb', 7.4, 5.0, 10.1, 18], ['Personal', 9.1, 5.8, 12.9, 9], ['Kundenportal', 10.6, 9.0, 12.3, 52], ['Immobilien', 8.8, 4.9, 13.2, 7], ['Rechenzentrum', 11.9, 10.2, 13.8, 37]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(); if (!rows.length) return B.warnung('Keine Daten.');
@@ -439,12 +439,12 @@
     key: 'vergleichsprofil', gruppe: 'vergleich', name: 'Polaritätsprofil mehrerer Angebote', symbol: 'abwaegung',
     kurz: 'Gegensatzpaare je Zeile auf einer Siebenerskala, je Angebot ein Profil mit eigener Markenform und Linienart; größte Abstände werden markiert.',
     daten: { spalten: [{ k: 'links', label: 'Pol links', typ: 'text' }, { k: 'rechts', label: 'Pol rechts', typ: 'text' }], frei: 'zahl', min: 2 },
-    felder: [{ k: 'stufen', typ: 'zahl', label: 'Stufen der Skala', std: 7 }, { k: 'hebe', typ: 'text', label: 'Eigenes Angebot (Spaltenname)', std: '' }],
+    felder: [{ k: 'stufen', typ: 'zahl', label: 'Stufen der Skala', std: 7, grenze: [0, 100] }, { k: 'hebe', typ: 'text', label: 'Eigenes Angebot (Spaltenname)', std: '' }],
     plaene: [['reihe', 'Angebot für Angebot'], ['alles', 'Alles auf einmal']],
     beispiel: {
       titel: 'Das eigene Sicherheitsangebot wirkt verlässlicher, aber schwerfälliger als die Konkurrenz', untertitel: 'Wahrnehmung durch 120 Fachbereichsleitungen, Mittelwerte auf einer Skala von 1 bis 7', quelle: 'Befragung interner Kunden, Beispieldaten', felder: { hebe: 'Eigenes Team' },
       daten: { spalten: [{ k: 'links', label: 'Pol links', typ: 'text' }, { k: 'rechts', label: 'Pol rechts', typ: 'text' }, { k: 'eigen', label: 'Eigenes Team', typ: 'zahl' }, { k: 'mdr', label: 'Externer Dienst', typ: 'zahl' }, { k: 'cloud', label: 'Cloud-Werkzeug', typ: 'zahl' }],
-        zeilen: [['verlässlich', 'unberechenbar', 1.8, 3.1, 3.6], ['schnell', 'langsam', 5.1, 2.6, 2.2], ['verständlich', 'fachchinesisch', 3.4, 4.6, 2.5], ['flexibel', 'starr', 5.4, 3.0, 2.8], ['nah am Geschäft', 'fern vom Geschäft', 2.5, 5.6, 5.9], ['günstig', 'teuer', 3.9, 5.2, 3.0], ['vorausschauend', 'reagierend', 4.6, 3.3, 4.4]] }
+        zeilen: [['verlässlich', 'unberechenbar', 1.8, 3.1, 3.6], ['schnell', 'langsam', 5.1, 2.6, 2.2], ['verständlich', 'voller Fachbegriffe', 3.4, 4.6, 2.5], ['flexibel', 'starr', 5.4, 3.0, 2.8], ['nah am Geschäft', 'fern vom Geschäft', 2.5, 5.6, 5.9], ['günstig', 'teuer', 3.9, 5.2, 3.0], ['vorausschauend', 'reagierend', 4.6, 3.3, 4.4]] }
     },
     build(g, B) {
       const T = B.T, rows = B.zeilen(), R = GS.D.reihen(B); if (!rows.length || !R.length) return B.warnung('Keine Daten.');

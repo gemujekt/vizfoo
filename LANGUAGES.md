@@ -106,6 +106,8 @@ GS.I18N.module('en', { saeulen: { 'Säulen gruppiert und gestapelt': 'Grouped an
 | Freie Szene, Szenensprache | free scene, scene language |
 | Kachel, Ampel | tile, traffic light (RAG) |
 | Lagebild | situation report |
+| Zwei Fassungen, Entfernt | two versions, removed |
+| Fassung einarbeiten, bereinigte Kopie | merge a version, clean copy |
 | Mehrere Grafiken ändern | Edit multiple graphics |
 | Auftrag (an p&c) | brief |
 | Antwort übernehmen | import response |
@@ -128,7 +130,7 @@ GS.I18N.module('en', { saeulen: { 'Säulen gruppiert und gestapelt': 'Grouped an
 | im Plan, gefährdet, kritisch, offen (Status) | on track, at risk, critical, open |
 | Aufsicht (Behörde), aufsichtlich | regulator, regulatory (Aufsichtsrat: supervisory board) |
 | Zeit bis zur Erkennung, mittlere Zeit bis zur Eindämmung | time to detect (MTTD), mean time to contain (MTTC) |
-| eigenes Rechenzentrum, Depotverwaltung, Onlinedepot | in-house data center, securities custody, online brokerage account |
+| eigenes Rechenzentrum, Auftragsverwaltung, Onlineshop | in-house data center, order management, online shop |
 | Schutzbedarf, Ziel (Sollwert), Aussage (Schritt) | protection level, target, key message |
 | Prozentpunkte, Pkt. | percentage points, pp |
 | Nebenbei mitnehmen (Quadrant) | fill-ins |
@@ -192,7 +194,3 @@ These changes belong in one pull request, with the German and English behavior u
 - **User guide:** a chapter folder `manual/chapters-fr/` with the same chapters and image names as `chapters-en/`, and the language in `"sprachen"` of `manual.json`.
 - **Tests:** the module checks `tests/teil-m1.js` to `teil-m5.js` build every module in English; add the new language there.
 - **Terms:** add a column for the new language to the table of binding terms above, so that all translators use the same words.
-
-### Why the core does not contain the fallback yet
-
-The fallback alone would not make a third language usable: without steps 2.1 and 2.3 to 2.5 a French interface would still format numbers the German way. Keeping all core changes together in one tested pull request leaves today's build unchanged until the new language is ready.

@@ -38,7 +38,18 @@
     /* Projekte ohne Angabe sind deutsch (Stand vor der Zweisprachigkeit) */
     if (!GS.I18N.gueltig(p.meta.sprache)) p.meta.sprache = 'de';
     const norm = (g, alsTeil) => {
-      const m = GS.MODULE[g.modul]; if (!m || (alsTeil && (g.modul === 'folie' || g.modul === 'lagebild'))) return null;
+      const m = GS.MODULE[g.modul]; if (alsTeil && (g.modul === 'folie' || g.modul === 'lagebild')) return null;
+      if (!m) {
+        /* Form aus einer neueren Fassung: Die Grafik bleibt mit allen Angaben und erscheint als Platzhalter (20d-zeichenschutz.js).
+           Ergänzt wird nur, was Liste, Prüfung und Exporte überall voraussetzen. Ohne Formname ist der Eintrag unbrauchbar und entfällt. */
+        if (typeof g.modul !== 'string' || !g.modul.trim()) return null;
+        const o = Object.assign({}, g), obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+        ['titel', 'untertitel', 'quelle', 'fussnote', 'alt'].forEach((k) => { if (typeof o[k] !== 'string') o[k] = ''; });
+        ['felder', 'anpassungen', 'anim', 'interaktion', 'perioden'].forEach((k) => { o[k] = obj(o[k]); }); ['extras', 'schritte'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = []; });
+        if (o.daten && !(Array.isArray(o.daten.spalten) && Array.isArray(o.daten.zeilen))) delete o.daten;
+        if (!o.id) o.id = GS.uid('g');
+        return o;
+      }
       const d = GS.neueGrafik(g.modul, false);
       const o = Object.assign(d, g);
       o.felder = o.felder || {}; o.anpassungen = o.anpassungen || {}; o.extras = Array.isArray(o.extras) ? o.extras : []; o.schritte = Array.isArray(o.schritte) ? o.schritte : [];
@@ -82,40 +93,8 @@
   /* Beispielprojekt in der Sprache der Oberfläche: Beispiele der Module und die eigenen Texte (GS.tg) in dieser Sprache */
   /* Beispielprojekt (beim ersten Start und als Inhaltsquelle der Übersetzung): Projekte in src/examples, siehe 27-beispiele.js */
   A.beispielProjekt = (lang, id) => GS.Beispiele.bauen(lang, id);
-  /* Rückgängig und Wiederholen: Schnappschüsse des Projekts. Ein Sprachwechsel merkt sich zusätzlich die Oberflächensprache (ui: {von, nach}),
+  /* A.commit, A.undo, A.redo: siehe 21d-anschluss.js. Ein Sprachwechsel merkt sich zusätzlich die Oberflächensprache (ui: {von, nach}),
      damit Rückgängig den ganzen Wechsel zurücknimmt. */
-  A.undoS = []; A.redoS = [];
-  A.commit = (fn, o) => {
-    o = o || {};
-    const now = Date.now(), last = A.undoS[A.undoS.length - 1];
-    if (!(o.gruppe && last && last.gruppe === o.gruppe && now - last.zeit < 1500)) {
-      A.undoS.push({ s: JSON.stringify(A.p), cur: A.cur, gruppe: o.gruppe, zeit: now, ui: o.ui });
-      if (A.undoS.length > 100) A.undoS.shift();
-      if (A.toastWeg) A.toastWeg();
-    } else last.zeit = now;
-    A.redoS = [];
-    fn();
-    A.setDirty(true);
-    A.aktualisieren(o.was || 'grafik', o);
-  };
-  A.zustandLaden = (s, cur) => {
-    A.p = A.normalize(JSON.parse(s));
-    A.cur = A.p.grafiken.some((g) => g.id === cur) ? cur : ((A.p.grafiken[0] || {}).id || null);
-  };
-  A.undo = () => {
-    const u = A.undoS.pop(); if (!u) return A.toast(tr('Nichts rückgängig zu machen'));
-    clearTimeout(A._t); A.toastWeg();
-    A.redoS.push({ s: JSON.stringify(A.p), cur: A.cur, ui: u.ui });
-    A.zustandLaden(u.s, u.cur); A.setDirty(true);
-    A.nachVerlauf(u.ui && u.ui.von);
-  };
-  A.redo = () => {
-    const u = A.redoS.pop(); if (!u) return A.toast(tr('Nichts zu wiederholen'));
-    clearTimeout(A._t); A.toastWeg();
-    A.undoS.push({ s: JSON.stringify(A.p), cur: A.cur, ui: u.ui, zeit: Date.now() });
-    A.zustandLaden(u.s, u.cur); A.setDirty(true);
-    A.nachVerlauf(u.ui && u.ui.nach);
-  };
   A.nachVerlauf = (lang) => {
     if (lang && lang !== GS.sprache && GS.I18N.gueltig(lang) && A.neuZeichnen) { GS.spracheSetzen(lang, A.studio()); A.neuZeichnen(); return; }
     A.aktualisieren('alles');
@@ -144,8 +123,8 @@
   A.thumb = async (g, w) => {
     const key = A.thumbSchluessel(g, w);
     if (A.thumbCache.has(key)) return A.thumbCache.get(key);
-    let svg = '';
-    try { const sz = await GS.resolve(g, { theme: A.p.meta.gestaltung, projekt: A.p }); svg = GS.SVG.string(GS.endFrame(sz), A.T(), { w: w || 320, h: Math.round((w || 320) * sz.H / sz.W) }); } catch (e) { console.warn(e); }
+    let svg = ''; const fertig = GS.Zeichenschutz.merken(g);
+    try { const sz = await GS.resolve(g, { theme: A.p.meta.gestaltung, projekt: A.p }); svg = GS.SVG.string(GS.endFrame(sz), A.T(), { w: w || 320, h: Math.round((w || 320) * sz.H / sz.W) }); } catch (e) { console.warn(e); } finally { fertig(); }
     if (A.thumbCache.size > 600) A.thumbCache.clear();
     A.thumbCache.set(key, svg);
     return svg;
@@ -183,7 +162,8 @@
       projekt: () => A.p, theme: () => A.p.meta.gestaltung, platzhalter: () => A.studio(),
       status: () => A.leisteAktualisieren(), zeit: () => A.leisteZeit(),
       klick: (e, ev) => A.buehneKlick(e, ev), doppelklick: (e, ev) => A.direktBearbeiten(e, ev), drueck: (e, ev) => A.ziehenStart(e, ev),
-      bearbeiten: () => A.darfBearbeiten(), wechsle: (id) => { A.waehle(id); }, nachZeichnen: () => A.auswahlZeichnen()
+      bearbeiten: () => A.darfBearbeiten(), wechsle: (id) => { A.waehle(id); }, nachZeichnen: () => A.auswahlZeichnen(),
+      freigegeben: () => { A.thumbCache.clear(); A.listeRendern(); A.leisteRendern(); }
     });
     A.buehneLeisteRendern(); A.leisteRendern(); A.listeRendern(); A.inspektorRendern();
     document.addEventListener('click', A.globalKlick);
@@ -522,8 +502,13 @@
     const g = A.g(), ex = g.extras.find((x) => 'x:' + x.id === e.id); if (!ex) return;
     const p0 = A.player.svgPunkt(ev.clientX, ev.clientY), w0 = ex.w, h0 = ex.h, ms = A.teilMass(g);
     const mv = (m) => { const p = A.player.svgPunkt(m.clientX, m.clientY); ex.w = Math.max(20, Math.round(w0 + (p[0] - p0[0]) / ms)); ex.h = Math.max(ex.typ === 'linie' || ex.typ === 'pfeil' ? -2000 : 20, Math.round(h0 + (p[1] - p0[1]) / ms)); A.ladeGrafik({ morph: false }); };
-    const snap = JSON.stringify(A.p);
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (ex.w === w0 && ex.h === h0) return; A.undoS.push({ s: snap, cur: A.cur, zeit: Date.now() }); A.redoS = []; A.setDirty(true); A.inspektorRendern(); A.thumbAktualisieren(A.cur); };
+    const up = () => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+      const w = ex.w, h = ex.h; if (w === w0 && h === h0) return;
+      /* die Zwischenstände beim Ziehen sind nur Vorschau; geschrieben wird einmal am Ende */
+      ex.w = w0; ex.h = h0;
+      A.commit(() => { ex.w = w; ex.h = h; }, { sofort: true });
+    };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   };
   A.bindLesen = (g, bind) => {
@@ -740,7 +725,7 @@
     switch (act) {
       case 'gestaltung': A.commit(() => { A.p.meta.gestaltung = t.value; }, { was: 'alles' }); return;
       case 'wahl': A.waehle(t.value); return;
-      case 'modus': { const g = A.g(); if (g) { g.perioden = Object.assign({}, g.perioden, { an: t.value === 'perioden' }); A.setDirty(true); } pl.setzeModus(t.value).then(() => A.leisteRendern()); return; }
+      case 'modus': { const g = A.g(); if (g) A.commit(() => { g.perioden = Object.assign({}, g.perioden, { an: t.value === 'perioden' }); }, { was: 'keine' }); pl.setzeModus(t.value).then(() => A.leisteRendern()); return; }
       case 'tempo': { const g = A.g(); if (g) A.commit(() => { g.anim.tempo = t.value; }, { sofort: true }); return; }
       case 'schleife': A.schleife = t.checked; return;
     }
@@ -801,7 +786,7 @@
   A.projektNeu = (gs, titel) => {
     gs = (gs || []).filter(Boolean); if (!gs.length) return [];
     const t = titel || GS.tl(GS.inhalt, 'Neues Grafikprojekt');
-    A.commit(() => { const meta = Object.assign({}, A.p.meta, { titel: t }); A.p = A.normalize({ meta, grafiken: gs, versionen: A.p.versionen }); A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' });
+    A.commit(() => { const meta = Object.assign({}, A.p.meta, { titel: t }); A.p = A.normalize({ meta, grafiken: gs, versionen: A.p.versionen }); A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles', neuesProjekt: true });
     A.auswahlModus = false; A.aktualisieren('alles');
     A.toast(tn(gs.length, 'Neues Projekt mit 1 Grafik angelegt', 'Neues Projekt mit {n} Grafiken angelegt'), tr('Rückgängig'), () => A.undo());
     return gs;
@@ -823,10 +808,10 @@
     [tr('Projekt-Einstellungen'), tr('Titel, Klassifizierung, Sprache der Grafiken, Abkürzungen'), () => A.einstellungen()],
     [tr('Versionen'), tr('Stände sichern, vergleichen, wiederherstellen'), () => A.versionen()],
     '-',
+    ...GS.Datei.menu(),
     [tr('Projekt als JSON exportieren'), tr('zum Weitergeben oder für {a}', { a: GS.ASSISTENT }), () => GS.Export.json(true)],
     [tr('Projekt oder Grafik aus JSON laden'), tr('ersetzt oder ergänzt Grafiken'), () => A.jsonLaden()],
     [tr('Aus anderer Studio-Datei übernehmen'), tr('Projekt einer älteren oder anderen {n}-Datei', { n: GS.NAME }), () => A.dateiUebernehmen()],
-    [tr('Speichern unter …'), tr('neue Datei anlegen'), () => A.speichern(true)],
     [GS.Sicherung.an() ? tr('Automatische Sicherung ausschalten') : tr('Automatische Sicherung einschalten'), tr('Ungespeicherte Änderungen in diesem Browser aufheben'), () => { const an = !GS.Sicherung.an(); GS.Sicherung.schalten(an); A.toast(an ? tr('Automatische Sicherung eingeschaltet') : tr('Automatische Sicherung ausgeschaltet, vorhandene Sicherungen gelöscht')); }],
     '-',
     [tr('Musterkatalog anlegen'), tr('alle Module mit Beispiel in diesem Projekt'), () => A.musterkatalog()],
@@ -1297,7 +1282,7 @@
     if (o.ersetzen) {
       const eine = (auswahl || []).length === 1 && auswahl[0].v;
       const titel = GS.tl(lang, eine && !eine.leer ? eine.name : 'Neues Grafikprojekt');
-      A.commit(() => { const meta = Object.assign({}, A.p.meta, { titel, sprache: lang }); A.p = A.normalize({ meta, grafiken: gs, versionen: A.p.versionen }); A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' });
+      A.commit(() => { const meta = Object.assign({}, A.p.meta, { titel, sprache: lang }); A.p = A.normalize({ meta, grafiken: gs, versionen: A.p.versionen }); A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles', neuesProjekt: true });
       A.toast(tr('Projekt „{v}“ angelegt', { v: titel }), tr('Rückgängig'), () => A.undo());
     } else {
       const i = A.p.grafiken.findIndex((x) => x.id === A.cur);
@@ -1332,7 +1317,7 @@
             (ng ? '' : '<div class="hinweis-box warn">' + esc(tr('Die Datei enthält keine Grafiken, die diese Fassung lesen kann.')) + '</div>');
           A.dialog({ titel: tr('Aus anderer Studio-Datei übernehmen'), inhalt: box, schmal: true, knoepfe: ng ? [[tr('Abbrechen'), null],
             [tr('Grafiken ergänzen'), () => { A.commit(() => { A.inProjektsprache(A.neueKennungen(n.grafiken), von).forEach((g) => A.p.grafiken.push(g)); }, { was: 'alles' }); A.toast(tn(ng, '1 Grafik ergänzt', '{n} Grafiken ergänzt'), tr('Rückgängig'), () => A.undo()); }],
-            [tr('Projekt ersetzen'), () => { A.commit(() => { A.p = n; A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' }); A.toast(tr('Projekt übernommen'), tr('Rückgängig'), () => A.undo()); }, true]] : [[tr('Schließen'), null, true]] });
+            [tr('Projekt ersetzen'), () => { A.commit(() => { A.p = n; A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles', neuesProjekt: true }); A.toast(tr('Projekt übernommen'), tr('Rückgängig'), () => A.undo()); }, true]] : [[tr('Schließen'), null, true]] });
         } catch (e) { A.toast(tr('Datei nicht lesbar: {f}', { f: e.message })); }
       };
       r.readAsText(f, 'utf-8');
@@ -1368,7 +1353,7 @@
       '<div class="feld"><label for="pe-g">' + esc(tr('Design')) + '</label><select id="pe-g">' + GS.Design.optionen(m.gestaltung) + '</select></div></div>' +
       '<div class="feld"><label for="pe-s">' + esc(tr('Sprache der Grafiken')) + '</label><select id="pe-s">' + GS.SPRACHEN.map((s) => '<option value="' + s[0] + '"' + (GS.inhalt === s[0] ? ' selected' : '') + ' lang="' + s[0] + '">' + esc(s[1]) + '</option>').join('') + '</select><div class="hilfe">' + esc(tr('Zahlenformat, Beschriftungen und unveränderte Beispieltexte; eigene Texte bleiben, wie sie sind')) + '</div></div>' +
       '<div class="feld zeile"><input type="checkbox" class="schalter" id="pe-v"' + (m.vermerk ? ' checked' : '') + '><label for="pe-v">' + esc(tr('Klassifizierung in der Fußzeile jeder Grafik zeigen')) + '</label></div>' +
-      '<div class="feld"><label for="pe-ab">' + esc(tr('Zusätzliche Abkürzungen für die Prüfung')) + '</label><input type="text" id="pe-ab" value="' + esc(m.abkuerzungen) + '"><div class="hilfe">' + esc(tr('Die Prüfung meldet Wörter ab vier Großbuchstaben als Versalschreibung. Abkürzungen hier eintragen, getrennt durch Leerzeichen oder Komma, z. B. KAGB SFDR')) + '</div></div>',
+      '<div class="feld"><label for="pe-ab">' + esc(tr('Zusätzliche Abkürzungen für die Prüfung')) + '</label><input type="text" id="pe-ab" value="' + esc(m.abkuerzungen) + '"><div class="hilfe">' + esc(tr('Die Prüfung meldet Wörter ab vier Großbuchstaben als Versalschreibung. Abkürzungen hier eintragen, getrennt durch Leerzeichen oder Komma, z. B. MINT UNESCO')) + '</div></div>',
       knoepfe: [[tr('Abbrechen'), null], [tr('Übernehmen'), (dd) => {
         const lang = $('#pe-s', dd).value, von = GS.inhalt, titel = $('#pe-t', dd).value;
         A.commit(() => {
@@ -1459,13 +1444,13 @@
     if (o && GS.formatBekannt(o.format) && Array.isArray(o.grafiken)) {
       const ohneSprache = !(o.meta && GS.I18N.gueltig(o.meta.sprache));
       const n = A.normalize(GS.clone(o)), ng = n.grafiken.length;
-      const fremd = o.grafiken.filter((g) => g && typeof g === 'object' && !GS.MODULE[g.modul]).map((g) => String(g.titel || g.modul || '?'));
-      const fehlt = fremd.length ? '<p>' + esc(tn(fremd.length, 'Eine Grafik kennt diese Fassung nicht, sie bleibt weg: {l}', '{n} Grafiken kennt diese Fassung nicht, sie bleiben weg: {l}', { l: fremd.slice(0, 5).join('; ') + (fremd.length > 5 ? ' …' : '') })) + '</p>' : '';
+      const fremd = o.grafiken.filter((g) => g && typeof g === 'object' && typeof g.modul === 'string' && !GS.MODULE[g.modul]).map((g) => String(g.titel || g.modul || '?'));
+      const fehlt = fremd.length ? '<p>' + esc(tn(fremd.length, 'Die Form einer Grafik kennt diese Fassung noch nicht; sie bleibt erhalten und erscheint als Platzhalter: {l}', 'Die Form von {n} Grafiken kennt diese Fassung noch nicht; sie bleiben erhalten und erscheinen als Platzhalter: {l}', { l: fremd.slice(0, 5).join('; ') + (fremd.length > 5 ? ' …' : '') })) + '</p>' : '';
       if (!ng) return A.toast(tr('Die Datei enthält keine Grafiken, die diese Fassung lesen kann.'));
       A.dialog({ titel: tr('Projekt laden'), schmal: true, inhalt: '<p>' + esc(tn(ng, 'Die Datei enthält 1 Grafik.', 'Die Datei enthält {n} Grafiken.')) + '</p>' + fehlt, knoepfe: [[tr('Abbrechen'), null],
         [tr('Grafiken ergänzen'), () => { A.commit(() => { A.inProjektsprache(A.neueKennungen(n.grafiken), ohneSprache ? null : o.meta.sprache).forEach((g) => A.p.grafiken.push(g)); }, { was: 'alles' }); A.toast(tn(ng, '1 Grafik ergänzt', '{n} Grafiken ergänzt'), tr('Rückgängig'), () => A.undo()); }],
         /* neues Projekt ohne Sprachangabe: Sprache der Oberfläche */
-        [tr('Projekt ersetzen'), () => { A.commit(() => { A.p.meta = n.meta; if (ohneSprache) A.p.meta.sprache = GS.sprache; A.p.grafiken = n.grafiken; A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles' }); A.toast(tr('Projekt übernommen'), tr('Rückgängig'), () => A.undo()); }, true]] });
+        [tr('Projekt ersetzen'), () => { A.commit(() => { A.p.meta = n.meta; if (ohneSprache) A.p.meta.sprache = GS.sprache; A.p.grafiken = n.grafiken; A.cur = A.p.grafiken[0].id; A.sel = null; A.auswahl.clear(); }, { was: 'alles', neuesProjekt: true }); A.toast(tr('Projekt übernommen'), tr('Rückgängig'), () => A.undo()); }, true]] });
       return;
     }
     if (GS.Copilot) { GS.Copilot.oeffnen({ text: JSON.stringify(o) }); return; }
@@ -1473,32 +1458,33 @@
   };
 
   /* ================================================================ Speichern (in place) */
-  A.serialisieren = () => {
+  /* Der KI-Server liefert die Seite mit dem Pfad seiner Brücke und einer dafür gelockerten Sicherheitsrichtlinie aus (seiteHtml in
+     mcp/vizfoo-mcp.js). Beides gilt nur für diese Sitzung und gehört nicht in die gespeicherte Datei: Sie gleicht danach der gewöhnlichen. */
+  A.ohneBruecke = (doc) => {
+    doc.querySelectorAll('meta[name="vizfoo-bruecke"]').forEach((m) => { const n = m.nextSibling; if (n && n.nodeType === 3) n.data = n.data.replace(/^\n/, ''); m.remove(); });
+    const r = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    if (r) r.setAttribute('content', r.getAttribute('content').replace("connect-src 'self' data: blob:", 'connect-src data: blob:'));
+  };
+  /* Stand der Datei: neben dem Projekt das Buch der Änderungen. Ältere Fassungen übergehen es, Empfängerfassungen tragen keins */
+  A.standDatei = () => {
+    GS.Anschluss.abgeben(A.undoS[A.undoS.length - 1]);
     const st = { cfg: A.cfg, projekt: A.p, ansicht: { cur: A.cur } };
-    const json = JSON.stringify(st).replace(/</g, '\\u003c');
+    if (A.studio() && A.buch) st.buch = GS.Buch.packen(GS.Runde && GS.Runde.aktiv ? GS.Runde.alsBuch() : A.buch);
+    return st;
+  };
+  A.serialisieren = (stand) => {
+    const json = JSON.stringify(stand || A.standDatei()).replace(/</g, '\\u003c');
     const html = A.pristine.replace(/(<script type="application\/json" id="app-state">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b);
     return '<!doctype html>\n' + html;
   };
-  A.speichern = (saveAs) => {
-    /* Speicherzeitpunkt sprachneutral (ISO 8601); angezeigt wird er nirgends in der Anwendung, zur Anzeige A.zeitText */
-    A.p.meta.stand = A.zeitpunkt();
-    const html = A.serialisieren(), name = A.dateiname(A.studio() ? '' : tr('bearbeitet'), '.html');
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const stand = A.stand, fertig = (msg) => { if (A.stand === stand) A.setDirty(false); A.toast(msg); };
-    if (window.showSaveFilePicker && (saveAs || !A.handle)) {
-      window.showSaveFilePicker({ suggestedName: name, types: [{ description: GS.NAME + ' (HTML)', accept: { 'text/html': ['.html'] } }] })
-        .then((h) => { A.handle = h; return h.createWritable(); }).then((w) => w.write(blob).then(() => w.close()))
-        .then(() => fertig(tr('Gespeichert: {name}', { name: A.handle.name }))).catch((e) => { if (e && e.name === 'AbortError') return; A.download(blob, name); fertig(tr('Als Download gespeichert: {name}', { name })); });
-      return;
-    }
-    if (A.handle) { A.handle.createWritable().then((w) => w.write(blob).then(() => w.close())).then(() => fertig(tr('Gespeichert: {name}', { name: A.handle.name }))).catch(() => { A.download(blob, name); fertig(tr('Als Download gespeichert: {name}', { name })); }); return; }
-    A.download(blob, name); fertig(tr('Als Download gespeichert: {name}. Diese Datei enthält Ihre Arbeit; öffnen Sie künftig sie.', { name }));
-  };
+  /* A.speichern(saveAs): siehe 29b-datei.js */
 
   /* ================================================================ Präsentation und Lesefassung */
   A.praesentieren = (startId) => {
     if ($('.praes')) return;
-    const ids = A.studio() ? A.p.grafiken.map((g) => g.id) : A.empfGrafiken().map((g) => g.id);
+    /* In einer Runde läuft die Vorführung auf einer Kopie, damit nichts vor Publikum umspringt */
+    let P = A.praesStand ? A.praesStand() : null; const stand = () => P || A.p;
+    let ids = A.studio() ? stand().grafiken.map((g) => g.id) : A.empfGrafiken().map((g) => g.id);
     if (!ids.length) return;
     let gi = Math.max(0, ids.indexOf(startId || A.cur));
     const vorher = document.activeElement;
@@ -1510,30 +1496,35 @@
     const pb = $('.pb', o); pb.style.flex = '1'; pb.style.display = 'flex'; pb.style.minHeight = '0';
     const ut = $('.praes-ut', o), tt = $('.t', o);
     let utAn = true;
-    const pl = new GS.Player(pb, { projekt: () => A.p, theme: () => A.p.meta.gestaltung, rand: 12,
+    const pl = new GS.Player(pb, { projekt: stand, theme: () => stand().meta.gestaltung, rand: 12,
       status: (p) => { const inf = p.info(), s = (inf.steps || [])[inf.k]; tt.textContent = tr('{i} / {n}  ·  Schritt {k} / {N}', { i: gi + 1, n: ids.length, k: inf.k + 1, N: inf.N }); ut.hidden = !(utAn && s && s.text); ut.textContent = s && s.text ? s.text : ''; const b = $('[data-p="play"]', o); b.innerHTML = inf.playing ? I('pause') : I('play'); b.setAttribute('aria-label', inf.playing ? tr('Pause') : tr('Abspielen')); b.title = b.getAttribute('aria-label'); },
       wechsle: (id) => { const j = ids.indexOf(id); if (j >= 0) { gi = j; laden(0); } } });
-    const laden = (k) => pl.laden(A.p.grafiken.find((g) => g.id === ids[gi]), { schritt: k, animiert: k === 0 });
-    const weiter = () => { if (!pl.weiter() && gi < ids.length - 1) { gi++; laden(0); } };
-    const zurueck = () => { if (!pl.zurueck() && gi > 0) { gi--; pl.laden(A.p.grafiken.find((g) => g.id === ids[gi]), { start: 'ende', schritt: 999 }); } };
-    const ende = () => { pl.zerstoeren(); o.remove(); document.removeEventListener('keydown', key, true); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (vorher && vorher.focus && document.contains(vorher)) vorher.focus(); };
+    const g = () => stand().grafiken.find((x) => x.id === ids[gi]);
+    const laden = (k) => pl.laden(g(), { schritt: k, animiert: k === 0 }), letzter = () => pl.laden(g(), { start: 'ende', schritt: 999 });
+    /* Nummer der nächsten Folie in Richtung r; die Runde kann dabei auf einen neueren Stand wechseln (lauf.ziel) */
+    const lauf = { o, pl, stand, id: () => ids[gi], setze: (p, id) => { P = p; ids = p.grafiken.map((x) => x.id); gi = Math.max(0, ids.indexOf(id)); }, neuZeichnen: (k) => pl.laden(g(), { schritt: k, morph: false }) };
+    const naechste = (r) => (lauf.ziel ? lauf.ziel(r) : gi + r);
+    const weiter = () => { if (pl.weiter()) return; const n = naechste(1); if (n < ids.length) { gi = n; laden(0); } };
+    const zurueck = () => { if (pl.zurueck()) return; const n = naechste(-1); if (n >= 0) { gi = n; letzter(); } };
+    const ende = lauf.ende = () => { if (lauf.zu) lauf.zu(); pl.zerstoeren(); o.remove(); document.removeEventListener('keydown', key, true); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (vorher && vorher.focus && document.contains(vorher)) vorher.focus(); };
     const key = (ev) => {
       if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); ende(); }
-      else if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(ev.key)) { if ((ev.key === ' ' || ev.key === 'Enter') && ev.target.closest && ev.target.closest('.praes-leiste')) return; ev.preventDefault(); ev.stopPropagation(); weiter(); }
+      else if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(ev.key)) { if ((ev.key === ' ' || ev.key === 'Enter') && ev.target.closest && ev.target.closest('.praes-leiste, .vt-neu')) return; ev.preventDefault(); ev.stopPropagation(); weiter(); }
       else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(ev.key)) { ev.preventDefault(); ev.stopPropagation(); zurueck(); }
-      else if (ev.key === 'Home') { ev.preventDefault(); gi = 0; laden(0); }
-      else if (ev.key === 'End') { ev.preventDefault(); gi = ids.length - 1; pl.laden(A.p.grafiken.find((g) => g.id === ids[gi]), { start: 'ende', schritt: 999 }); }
+      else if (ev.key === 'Home') { ev.preventDefault(); naechste(1); gi = 0; laden(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); naechste(1); gi = ids.length - 1; letzter(); }
       else if ((ev.key || '').toLowerCase() === 'p' && !ev.ctrlKey && !ev.metaKey) { pl.playing ? pl.pause() : pl.abspielen(); }
     };
     document.addEventListener('keydown', key, true);
     o.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-p]'); if (!b) { if (!ev.target.closest('.gs-flaeche') && !ev.target.closest('.praes-leiste')) weiter(); return; }
+      const b = ev.target.closest('[data-p]'); if (!b) { if (!ev.target.closest('.gs-flaeche') && !ev.target.closest('.praes-leiste, .vt-neu')) weiter(); return; }
       const a = b.getAttribute('data-p');
       if (a === 'weiter') weiter(); else if (a === 'zurueck') zurueck(); else if (a === 'ende') ende(); else if (a === 'play') { pl.playing ? pl.pause() : pl.abspielen(); }
       else if (a === 'voll') { if (!document.fullscreenElement) o.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {}); }
     });
     $('[data-p="ut"]', o).onchange = (e) => { utAn = e.target.checked; pl.melde(); };
     if (o.requestFullscreen && A.studio()) o.requestFullscreen().catch(() => {});
+    if (A.praesOffen) A.praesOffen(lauf);
     o.focus();
     laden(0);
   };
@@ -1555,7 +1546,7 @@
     const g = A.g(); if (!g) return;
     let html = '<p>' + esc(g.titel || '') + '</p>';
     if (g.daten && g.daten.spalten && g.daten.spalten.length) html += '<div class="daten-wrap"><table class="daten"><thead><tr>' + g.daten.spalten.map((s) => '<th scope="col"' + (s.typ === 'zahl' ? ' class="zahl"' : '') + '><div class="sk">' + esc(s.label || s.k) + '</div></th>').join('') + '</tr></thead><tbody>' + g.daten.zeilen.map((z) => '<tr>' + z.map((v, i) => '<td style="padding:6px 8px' + (g.daten.spalten[i] && g.daten.spalten[i].typ === 'zahl' ? ';text-align:right' : '') + '">' + esc(typeof v === 'number' ? GS.fmt(v) : v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-    const m = GS.MODULE[g.modul];
+    const m = GS.modulVon(g.modul);
     (m.felder || []).filter((f) => f.typ === 'liste' && Array.isArray(g.felder[f.k]) && g.felder[f.k].length).forEach((f) => {
       html += '<h3>' + esc(GS.tm(g.modul, f.label)) + '</h3><div class="daten-wrap"><table class="daten"><thead><tr>' + f.sub.map((s) => '<th scope="col"' + (s.typ === 'zahl' ? ' class="zahl"' : '') + '><div class="sk">' + esc(GS.tm(g.modul, s.label)) + '</div></th>').join('') + '</tr></thead><tbody>' + g.felder[f.k].map((z) => '<tr>' + f.sub.map((s) => '<td style="padding:6px 8px' + (s.typ === 'zahl' ? ';text-align:right' : '') + '">' + esc(z[s.k] == null ? '' : (s.typ === 'zahl' && z[s.k] !== '' ? GS.fmt(GS.num(z[s.k])) : z[s.k])) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
     });
@@ -1577,12 +1568,16 @@
   A.init = async () => {
     /* Ausgangszustand der Datei ohne die zur Laufzeit entpackten Teile (data-z): so bleibt die gespeicherte Datei kompakt */
     const kl = document.documentElement.cloneNode(true); kl.querySelectorAll('[data-z]').forEach((n) => n.remove());
-    A.pristine = kl.outerHTML;
+    A.ohneBruecke(kl); A.pristine = GS.Runde ? GS.Runde.sauber(kl.outerHTML) : kl.outerHTML;
     GS.loadIcons();
     let raw = (document.getElementById('app-state') || {}).textContent || '', st = null, kaputt = false;
     try { st = raw.trim() ? JSON.parse(raw) : null; } catch (e) { kaputt = true; console.warn('Gespeicherter Stand nicht lesbar', e); }
     A.cfg = Object.assign({ modus: 'studio' }, (st && st.cfg) || {});
     A.p = st && st.projekt ? A.normalize(st.projekt) : A.beispielProjekt();
+    GS.Anschluss.oeffnen(A.p, st && st.buch);
+    A.ausDatei = !!(st && st.projekt);
+    /* noch nie gespeichert: Kennung aus Zufall. Zwei Präsentationen aus demselben Beispielprojekt gelten so nie als dieselbe */
+    if (!A.ausDatei) A.buch.id = GS.Buch.neueId();
     /* Empfängerfassung: Oberfläche in der Sprache des Projekts (nicht gemerkt); im Studio die Wahl im Browser. Ist im Browser nichts
        gemerkt und gibt die Edition keine Sprache vor, folgt auch das Studio der Sprache des gespeicherten Projekts (ohne sie zu merken). */
     const vorgabe = GS.EDITION.vorgaben && GS.EDITION.vorgaben.sprache;

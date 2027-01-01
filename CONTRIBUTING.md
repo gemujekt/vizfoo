@@ -32,7 +32,7 @@ npm run check:vendor             # check that source/vendor/ matches the npm pac
 node tools/beispielbild.js <id>  # check a sample project for overflow and missing translations
 ```
 
-Every npm command also has its older German name (`test:schnell`, `test:referenz`, `pruefen:vendor`, `symbole:lucide`); both work. The architecture, module API, editions and the user guide generator are described in [DEVELOPMENT.md](DEVELOPMENT.md); ideas for new forms are collected in [EXTENSIONS.md](EXTENSIONS.md).
+Every npm command also has its older German name (`test:schnell`, `test:referenz`, `pruefen:vendor`, `symbole:lucide`); both work. The architecture, module API, editions and the user guide generator are described in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Your first form in 30 minutes
 

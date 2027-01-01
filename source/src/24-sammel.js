@@ -28,7 +28,7 @@
     { k: 'format', gruppe: 'Fläche', label: 'Format', typ: 'wahl', opt: () => Object.keys(GS.FORMATE).map((k) => [k, GS.FORMATE[k].name]), pfad: () => 'format' },
     { k: 'rahmen', gruppe: 'Fläche', label: 'Rahmen', typ: 'wahl', opt: () => GS.RAHMEN, pfad: () => 'rahmen' },
     { k: 'aufbau', gruppe: 'Animation', label: 'Aufbau', typ: 'wahl', opt: () => [['schritte', 'Schritt für Schritt (Standard der Darstellung)'], ['alles', 'Alles auf einmal']],
-      passt: (g, m, v) => v !== 'alles' || (m.plaene || []).some((p) => p[0] === 'alles'), grund: 'ohne Aufbau „alles auf einmal“', pfad: () => 'schrittplan',
+      passt: (g, m, v) => !!m.key && (v !== 'alles' || (m.plaene || []).some((p) => p[0] === 'alles')), grund: 'ohne Aufbau „alles auf einmal“', pfad: () => 'schrittplan',
       wert: (g, m, v) => (v === 'alles' ? 'alles' : (m.planStd || (m.plaene || [['std']])[0][0])) },
     { k: 'tempo', gruppe: 'Animation', label: 'Tempo', typ: 'wahl', opt: () => [['ruhig', 'ruhig'], ['normal', 'normal'], ['zuegig', 'zügig']], pfad: () => 'anim.tempo' },
     { k: 'halten', gruppe: 'Animation', label: 'Haltezeit je Schritt in Sekunden', typ: 'zahl', ph: 'zum Beispiel 2', leer: 'leer: 2 Sekunden (Standard)', pfad: () => 'anim.halten', wert: (g, m, v) => (String(v == null ? '' : v).trim() === '' ? 2 : GS.num(v)) },
@@ -41,7 +41,7 @@
 
   /* freie Texte einer Grafik als {pfad, wert} */
   S.textStellen = (g, bereiche) => {
-    const m = GS.MODULE[g.modul] || {}, out = [];
+    const m = GS.modulVon(g.modul), out = [];
     const push = (pfad, v) => { if (typeof v === 'string' && v) out.push({ pfad, wert: v }); };
     if (bereiche.titel) ['titel', 'untertitel'].forEach((k) => push(k, g[k]));
     if (bereiche.angaben) ['quelle', 'fussnote', 'alt'].forEach((k) => push(k, g[k]));
@@ -72,7 +72,7 @@
 
   /* Änderungen auf eine Grafik anwenden (verändert g). Ergebnis: Status je Art und Ersetzungen */
   S.wende = (g, ae) => {
-    const m = GS.MODULE[g.modul] || {}, status = {}, ersetzt = [];
+    const m = GS.modulVon(g.modul), status = {}, ersetzt = [];
     S.ARTEN.forEach((a) => {
       if (!(a.k in ae)) return;
       const v = ae[a.k];
@@ -153,7 +153,7 @@
     /* Schritt 1: Grafiken */
     const schritt1 = () => {
       const mods = {}; A.p.grafiken.forEach((g) => { mods[g.modul] = (mods[g.modul] || 0) + 1; });
-      const q = Z.such.toLowerCase().trim(), sichtbar = A.p.grafiken.filter((g) => !q || ((g.titel || '') + ' ' + (GS.MODULE[g.modul] || {}).name + ' ' + mname(g.modul)).toLowerCase().indexOf(q) >= 0);
+      const q = Z.such.toLowerCase().trim(), sichtbar = A.p.grafiken.filter((g) => !q || ((g.titel || '') + ' ' + (GS.modulVon(g.modul)).name + ' ' + mname(g.modul)).toLowerCase().indexOf(q) >= 0);
       return '<div class="sm-leiste"><button type="button" class="btn klein" data-sm="alle">' + esc(tt('Alle')) + '</button><button type="button" class="btn klein" data-sm="keine">' + esc(tt('Keine')) + '</button>' +
         '<select class="sel klein" data-sm="art" aria-label="' + esc(tt('Alle einer Darstellung auswählen')) + '"><option value="">' + esc(tt('Alle einer Darstellung …')) + '</option>' + Object.keys(mods).map((k) => '<option value="' + k + '">' + esc(mname(k)) + ' (' + mods[k] + ')</option>').join('') + '</select>' +
         '<input class="ein" data-sm="such" placeholder="' + esc(tt('Titel oder Darstellung suchen')) + '" aria-label="' + esc(tt('Grafiken suchen')) + '" value="' + esc(Z.such) + '"></div>' +
@@ -161,7 +161,7 @@
     };
 
     /* Schritt 2: Änderungen */
-    const passtZahl = (a, v) => { if (!a.passt) return null; const ids = reihenfolge(); const n = ids.filter((id) => { const g = A.p.grafiken.find((x) => x.id === id); return a.passt(g, GS.MODULE[g.modul], v); }).length; return { n, von: ids.length }; };
+    const passtZahl = (a, v) => { if (!a.passt) return null; const ids = reihenfolge(); const n = ids.filter((id) => { const g = A.p.grafiken.find((x) => x.id === id); return a.passt(g, GS.modulVon(g.modul), v); }).length; return { n, von: ids.length }; };
     const zeile = (a) => {
       const an = a.k in Z.ae, v = an ? Z.ae[a.k] : '', pz = passtZahl(a, v === '' ? undefined : v), lab = S.label(a);
       const hinweis = pz && pz.n < pz.von ? '<span class="sm-passt">' + esc(tt('passt zu {n} von {m}', { n: pz.n, m: pz.von })) + '</span>' : '';
