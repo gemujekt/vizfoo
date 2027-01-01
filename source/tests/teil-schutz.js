@@ -4,18 +4,18 @@
 //   - Merker: Nach einem Hänger zeigt das nächste Laden einen Platzhalter mit „Trotzdem zeichnen“; gewöhnliches Neuladen nicht
 //   - unbekannte Formen bleiben in der Datei und erscheinen als Platzhalter, überall in der Oberfläche und in allen Exporten
 //   - Farben in Symbolen, Namen wie „constructor“, Auswahl „Freizuhaltende Flächen“, im KI-Server gespeicherte Dateien, Breite der Kopfleiste
-// Aufruf: node tests/teil-schutz.js [Pfad zur App] [--edition ORDNER] [--nur muster]   (vorher: python3 build.py)
+// Aufruf: node tests/teil-schutz.js [Pfad zur App] [--edition ORDNER] [--nur text]   (vorher: python3 build.py)
 const { chromium } = require('playwright');
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 const ARGV = process.argv.slice(2), wahl = (n) => (ARGV.includes(n) ? ARGV[ARGV.indexOf(n) + 1] : null);
 const ED = path.resolve(wahl('--edition') || path.join(__dirname, '..', '..', 'editions', 'neutral'));
 const APP = ARGV[0] && !ARGV[0].startsWith('--') ? path.resolve(ARGV[0]) : path.resolve(ED, JSON.parse(fs.readFileSync(path.join(ED, 'edition.json'), 'utf8')).ausgabe || 'dist/vizfoo.html');
-const NUR = wahl('--nur') ? new RegExp(wahl('--nur')) : null;
+const NUR = wahl('--nur'); // nur Prüfungen, deren Name diesen Text enthält
 /* gemeinsam genutzte Rechner in der CI sind langsamer und schwanken stärker */
 const GRENZE = process.env.CI ? 3000 : 1000, HAENGT = 10000, FENSTER = 4;
-let fehler = 0; const ok = (n, b, d) => { console.log((b ? '  ok      ' : '  FEHLER  ') + n + (d ? '  ·  ' + d : '')); if (!b) fehler++; };
+let fehler = 0, gelaufen = 0; const ok = (n, b, d) => { console.log((b ? '  ok      ' : '  FEHLER  ') + n + (d ? '  ·  ' + d : '')); if (!b) fehler++; };
 const js = (x) => JSON.stringify(x);
-const teil = async (name, fn) => { if (NUR && !NUR.test(name)) return; try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).split('\n')[0].slice(0, 300)); } };
+const teil = async (name, fn) => { if (NUR && !name.includes(NUR)) return; gelaufen++; try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).split('\n')[0].slice(0, 300)); } };
 
 const starten = async () => require('./browser-de')(await chromium.launch());
 const seite = async (b, datei, o) => {
@@ -245,5 +245,6 @@ const messreihe = async (nr, alle) => {
   });
 
   await zu(b); fs.rmSync(tmp, { recursive: true, force: true });
+  if (!gelaufen) ok('Auswahl mit --nur', false, 'keine Prüfung enthält „' + NUR + '“');
   console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
